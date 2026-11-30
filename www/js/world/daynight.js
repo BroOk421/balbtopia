@@ -498,6 +498,8 @@ function drawDayNightLight(ox, oy) {
       if (!tt) continue;
       const l = dnLightOf(tt);
       if (!l) continue;
+      // (Dec 1 2026, ladder.js) a streetlamp under another one is only the pole: the light is at the top one
+      if (ty > 0 && fg[(ty - 1) * WW + tx] === tt && BLOCK[tt].id === 'streetlamp') continue;
       // (owner: "a torch clicked off, its fire gone: no light either") a switched-off block (ANIM_OFF) gives none
       if (typeof ANIM_OFF !== 'undefined' && vari[ty * WW + tx] & ANIM_OFF && typeof canStopAnim === 'function' && canStopAnim(tt)) continue;
       // (owner: "the lights a bit more see-through; don't animate the torch's light") steady, softer

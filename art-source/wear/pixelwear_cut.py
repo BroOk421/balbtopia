@@ -127,6 +127,8 @@ ITEMS = {
 ITEMS.update({
     'shades/eye1.aseprite#eyestyle': 'blackout_shades', 'shades/eye2.aseprite#eyestyle': 'crimson_shades',
     'shades/laser_eye.aseprite#laser': 'laser_visor',  # ('laser' + 'Layer' blended)
+    # (owner, Dec 1 2026: shades.aseprite) his shades are on a layer named 'hair'
+    'shades/wrap-shades.aseprite#hairshades': 'wrap_shades',
     'hair/girlhair.aseprite': 'emo_bangs', 'hair/hair2.aseprite': 'scene_shag',
     # the two Hawaiian outfits: four pieces each (shirt = 'polo' + 'polosleeves*' over the arms; 'short'; 'sandals';
     # 'eyestyle' glasses)
@@ -533,6 +535,9 @@ for f, iid in ITEMS.items():
     elif part == 'eyestyle':
         cat = 'shades'
         cels['shades'] = cels['eyestyle']
+    elif part == 'hairshades':
+        cat = 'shades'
+        cels['shades'] = cels.pop('hair')
     elif part == 'laser':
         cat = 'shades'
         cels['shades'] = blend([cels[n] for n in ('laser', 'Layer') if n in cels])

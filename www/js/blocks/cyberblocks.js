@@ -277,7 +277,8 @@ for (const [, id] of CYB) {
 const VINE_UP = 150,
   VINE_DOWN = 220,
   VINE_SLIDE = 45;
-const vineAt = (tx, ty) => inW(tx, ty) && (BLOCK[fg[at(tx, ty)]] || {}).id === 'hanging_vines';
+// (Dec 1 2026) the Ladder (ladder.js) is climbed the same way
+const vineAt = (tx, ty) => inW(tx, ty) && ((BLOCK[fg[at(tx, ty)]] || {}).id === 'hanging_vines' || (BLOCK[fg[at(tx, ty)]] || {}).id === 'ladder');
 function inVine() {
   const cx = Math.floor((P.x + P.w / 2) / TS),
     y0 = Math.floor((P.y + 4) / TS),

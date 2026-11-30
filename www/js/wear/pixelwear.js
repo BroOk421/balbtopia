@@ -159,6 +159,8 @@ const PXW_LIST = [
   // (owner, same day: "yung sa laser ... gawin mo yan na yung recipe, tapos steel, medyo uncommon, wag mo lagay sa
   // shop"; his updated file: a gray visor) a gray visor with a red laser across: NOT sold, grown from a tree: Red Laser Gate + Steel Block (PXW_SEED)
   ['laser_visor', 'Laser Visor', 'face', 'Uncommon', 0, 'A gray visor with a red laser beam glowing across the eyes.', { noShop: true }],
+  // (owner, Dec 1 2026: shades.aseprite, "add mo yan sa game"; name / price by Claude) sold in the Shop
+  ['wrap_shades', 'Wraparound Shades', 'face', 'Uncommon', 2500, 'Wide black wraparound shades with a shine on the lenses.'],
 ];
 // ---------- the bare default character (owner, Nov 25 2026: "the default character has no sando and no pants: make
 // the blue shorts and the white sando wearables") ----------

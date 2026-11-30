@@ -83,7 +83,7 @@ function prismSnap(prev, c, ox, oy) {
     bub = drawBubble,
     busy = typeof shadowBusy !== 'undefined' ? shadowBusy : null;
   // the pose he has on his ride: standing riders (leaf, clouds, carpet) don't walk; on the carpet not even in the air
-  if (rd && (rd.kind === 'leaf' || rd.kind === 'cloud' || rd.kind === 'carpet')) c2.walking = false;
+  if (rd && (rd.kind === 'leaf' || rd.kind === 'cloud' || rd.kind === 'carpet' || rd.kind === 'skate')) c2.walking = false;
   if (rd && rd.kind === 'carpet') c2.ground = true;
   drawNameTag = () => 0;
   drawBubble = () => {};

@@ -935,5 +935,12 @@
    "idle"
   ],
   "top": 90
+ },
+ "wrap_shades": {
+  "cat": "shades",
+  "sk": false,
+  "poses": [
+   "idle"
+  ]
  }
 }

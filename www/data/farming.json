@@ -1423,6 +1423,9 @@
     "tree_trunk": {
       "growSeconds": 120
     },
+    "ladder": {
+      "growSeconds": 180
+    },
     "zigzag_stairs": {
       "growSeconds": 180
     },
@@ -6182,6 +6185,15 @@
       "result": "tree_trunk",
       "source": "balbtopia",
       "note": "Tree Trunk = Wood Block + Hedge (Balbtopia recipe, Nov 22 2026 build s)"
+    },
+    {
+      "seeds": [
+        "staircase",
+        "wood_block"
+      ],
+      "result": "ladder",
+      "source": "balbtopia",
+      "note": "Ladder = Staircase + Wood Block (Balbtopia recipe, Dec 1 2026)"
     },
     {
       "seeds": [

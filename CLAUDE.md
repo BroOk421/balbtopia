@@ -6343,3 +6343,36 @@ pads) shows while the ~130 scripts and the pictures load; landing.js only hides 
   shout / friend / private lines (globalchat.js gMuted also checks `isBlockedName`), no DMs (gotDM), no voice and no
   chat head. Saved in the player save: settings.blocked / settings.vmute [{ id, n }]; Menu -> Settings lists both
   with UNBLOCK / UNMUTE.
+
+## 2026-12-01 a: skateboards, Wraparound Shades, Ladder, streetlamps join (GAME_BUILD '2026-12-01 a')
+- Owner's files: skateboard-idle / skateboard-run / fire-skateboard / flying-skateboard / shades / ladder .aseprite
+  ("yung skateboard na idle kapag naka wearable dapat yun gamit pero kapag nag lakad yung animation naman is yung run
+  ... add mo yan sa tools tapos yung iba sa rides"). Names / prices by Claude.
+- NEW items/skaterides.js (right after aserides.js), Ride slot, kind 'skate'. His files are the STANDING body moved up
+  onto the board, so the rider is the game's own standing draw (rideStanding, no walking legs) and only the board
+  comes from his files: art-source/rides/skate_cut.py -> www/assets/rides/<id>_board.png (32 x 35 frames side by side,
+  file place, bottom row = ground; `lift` = rows the body is moved up), <id>_icon.png (his whole picture, mirrored),
+  ride_skateboard_held.png (skateboard-idle 'skateboard' layer, frame 1 = wheels showing, body moved back down).
+  - Skateboard `ride_skateboard` (Shop TOOLS 8,000, Uncommon, x1.3): standing still on the ground = normal character
+    carrying the board at the hip (drawn inside blockySleeves before the front sleeve: his layer order); walking or
+    in the air = on the board (skateboard-run, lift 4).
+  - Hover Skateboard `ride_flying_skateboard` (RIDES 60,000, Epic) and Blaze Skateboard `ride_fire_skateboard` (RIDES
+    100,000, Legendary, 12 glow frames x 100 ms): always on the board, lift 6 + hover 6 + bob 1, `flap`, ground shadow.
+  - prismtrail.js: skate riders' copies don't walk.
+- Wraparound Shades `wrap_shades` (face, Uncommon, Shop WEAR 2,500): art-source/wear/pixel/shades/wrap-shades.aseprite;
+  his shades are on a layer named 'hair': pixelwear_cut.py part `hairshades`. Cut with `pixelwear_cut.py . wrap_shades`.
+- NEW blocks/ladder.js (after treetrunk.js):
+  - Ladder, block 515 (NEXT FREE BLOCK: 516), his 32 x 32 picture www/assets/tiles/ladder.png (art-source/tiles/
+    ladder.aseprite), walk-through + platform on top, climbed like the Hanging Vines (cyberblocks.js `vineAt` now also
+    takes 'ladder'). Recipe Staircase + Wood Block (180 s; farming.json + SPLICE).
+  - Streetlamp (97): stacked streetlamps join into one post (`lampPic(head, foot, f)`): only the top one has the head
+    (and the night light: daynight.js skips a streetlamp with one above it), only the bottom one the foot, plain pole
+    pieces in between get a ring. A lone one is drawn as before.
+- schema.sql: shop_prices + keep list (wrap_shades, 3 skateboards), item_info (+ ladder, ladder_seed). RE-RUN schema.sql.
+- Tested offline (Chrome): all 3 boards idle / walking both ways, the held board, shades worn, a 4-tall ladder climbed,
+  3 stacked streetlamps + a lone one. Not checked yet: climbing DOWN off the top of a ladder with S (stays standing on
+  its top platform, same code as the vines).
+- STILL TO DO (owner asked, Dec 1 2026, continue later): voice chat -> the talking mouth moves while speaking (stops
+  when silent); fish: no S / M / L size marks (Display Box too); Vending Machine chat head (item name + price like
+  "1 World Lock per 10" / "10 each for 1 World Lock"); chat bubble that stacks lines (new line at the bottom, older ones
+  move up, same bubble; spam-safe).
