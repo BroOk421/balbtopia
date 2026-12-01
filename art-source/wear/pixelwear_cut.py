@@ -555,6 +555,7 @@ for f, iid in ITEMS.items():
     for old in os.listdir(d):
         os.remove(d + '/' + old)
     poses = {}
+    stache_mouth = None  # (Dec 1 2026: a mustache file's own mouth, see the stache branch)
     skinned = False
     if cat == 'tshirt':
         # the shirt replaces the white sando: where the sando shows and the shirt doesn't (a polo's open chest), the
@@ -691,6 +692,25 @@ for f, iid in ITEMS.items():
         a, ask = piece(cels[lname], tall_under(cels[lname], body))
         poses['idle'] = (a, ask)
         icon = cels[lname].copy()
+        if cat == 'stache' and 'mouth' in cels:
+            # (owner, Dec 1 2026: "yung mga bigote kung ano itsura ng bibig dun dapat ganon mo itsura ng character kapag
+            # naka suot babalik sa normal kapag inalis") his file's OWN mouth: a 'mouth' patch painted on the body
+            # frame under the mustache (pixelwear.js PXW_STACHE_MOUTH): the bare body's mouth (+1 px round it) in his
+            # plain skin, then his file's mouth layer; every pixel takes the wearer's skin tone (FACT)
+            fl = flat(cels, L)
+            dm = look['mouth'][..., 3] > 0
+            fm = cels['mouth'][..., 3] > 0
+            g2 = dm.copy()
+            g2[1:] |= dm[:-1]; g2[:-1] |= dm[1:]; g2[:, 1:] |= dm[:, :-1]; g2[:, :-1] |= dm[:, 1:]
+            sk_m = is_skin(look['shape']) & (look['shape'][..., 3] > 0)
+            plain = np.median(look['shape'][sk_m][:, :3], axis=0).astype(np.uint8)
+            mp = np.zeros_like(fl)
+            hide = g2 & ~fm
+            mp[hide, :3] = plain
+            mp[hide, 3] = 255
+            mp[fm] = cels['mouth'][fm]
+            if (fm != dm).any():
+                stache_mouth = mp  # (saved per skin tone after the poses as mouth_<skin>.png; the mustache itself stays one picture)
         # (Nov 26 2026) a head piece reaching past the body's 32 columns (a helmet's plume, a jester hat): the wider
         # layer (WIDE), with the bare body under it padded by those columns
         if (cat == 'hat' or iid in COMBINE) and lname in WIDE and WIDE['_side'] != (0, 0):
@@ -801,9 +821,16 @@ for f, iid in ITEMS.items():
     side = SIDE[0]
     for nm, (a, m) in poses.items():
         save_pose(d, nm, fit(a, side) if a.shape[1] != 32 else fit(a), fitm(m, side) if a.shape[1] != 32 else fitm(m), skinned)
+    if stache_mouth is not None:
+        save_pose(d, 'mouth', fit(stache_mouth), fitm(stache_mouth[..., 3] > 0), True)
+        meta_mouth = True
+    else:
+        meta_mouth = False
     ys, xs = np.where(icon[..., 3] > 0)
     Image.fromarray(icon[ys.min():ys.max() + 1, xs.min():xs.max() + 1][:, ::-1]).save(d + '/icon.png')
     meta[iid] = {'cat': cat, 'sk': skinned, 'poses': sorted(poses)}
+    if meta_mouth:
+        meta[iid]['mouth'] = True  # mouth_<skin>.png (pixelwear.js PXW_STACHE_MOUTH)
     if side != (0, 0):
         meta[iid]['side'] = int(max(side)) * S  # picture px more on each side (pixelwear.js PXW_SIDE)
     top = max(a.shape[0] for a, _ in poses.values()) - 35

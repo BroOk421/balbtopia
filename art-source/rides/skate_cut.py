@@ -19,9 +19,13 @@ OUT = ROOT + '/www/assets/rides/'
 # file -> (id, board layers)
 FILES = {
     'skateboard-run': ('ride_skateboard', ['skating']),
-    'fire-skateboard': ('ride_fire_skateboard', ['glow', 'skating']),
+    'fire-skateboard': ('ride_fire_skateboard', ['glow', 'skating']),  # (+ FIRE: stronger glow, glow-coloured stroke)
     'flying-skateboard': ('ride_flying_skateboard', ['skating']),
 }
+# (owner, Dec 1 2026: "yung blaze skateboard ang hina ng glow tapos dapat lagyan mo ng stroke medyo kulay din ng glow")
+# per file: the 'glow' layer's strength x boost (capped), and a 1 px stroke round the board ('skating') in the glow's
+# own colour (its strongest pixels' average, a little lighter), under the board and over the glow
+FIRE = {'fire-skateboard': {'boost': 2.4, 'cap': 0.9, 'stroke': 0.9, 'lighten': 0.25}}
 HELD_FILE, HELD_LAYER, HELD_FRAME = 'skateboard-idle', 'skateboard', 1  # (frame 1: the one with its wheels showing)
 
 
@@ -99,7 +103,42 @@ for f, (iid, board) in FILES.items():
     W, H, L, frames, durs = read(SRC + f + '.aseprite')
     names = [nm for nm, v, _ in L if v]
     lift = body_lift(frames[0], board, names)
-    sheet = np.concatenate([blend([fr[nm] for nm in names if nm in board and nm in fr], H, W) for fr in frames], axis=1)
+    fire = FIRE.get(f)
+    if fire:
+        gl = np.concatenate([fr['glow'] for fr in frames if 'glow' in fr])
+        strong = gl[..., 3] >= np.quantile(gl[..., 3][gl[..., 3] > 0], 0.8)
+        gcol = gl[..., :3][strong].mean(0)
+        gcol = gcol + (1 - gcol) * fire['lighten']
+        print(f, 'glow colour', (gcol * 255).astype(int))
+
+        # (owner: "yung pagkaroon ng stroke dapat isabay sa pagka glow fade to glow") the stroke's strength in each
+        # frame follows that frame's glow (its total, against the brightest frame's)
+        gsum = [float(fr['glow'][..., 3].sum()) if 'glow' in fr else 0.0 for fr in frames]
+        gmax = max(gsum) or 1.0
+
+    def frame_layers(fr, fi=0):
+        out = []
+        for nm in names:
+            if nm not in board or nm not in fr:
+                continue
+            c = fr[nm].copy()
+            if fire and nm == 'glow':
+                c[..., 3] = np.minimum(fire['cap'], c[..., 3] * fire['boost'])
+            if fire and nm == 'skating':
+                m = c[..., 3] > 0
+                ring = np.zeros_like(m)
+                ring[1:] |= m[:-1]
+                ring[:-1] |= m[1:]
+                ring[:, 1:] |= m[:, :-1]
+                ring[:, :-1] |= m[:, 1:]
+                ring &= ~m
+                st = np.zeros_like(c)
+                st[..., :3] = gcol
+                st[..., 3] = ring * fire['stroke'] * (gsum[fi] / gmax)
+                out.append(st)
+            out.append(c)
+        return out
+    sheet = np.concatenate([blend(frame_layers(fr, fi), H, W) for fi, fr in enumerate(frames)], axis=1)
     Image.fromarray(sheet).save(OUT + iid + '_board.png')
     icon(blend([frames[0][nm] for nm in names if nm in frames[0]], H, W), iid)
     meta[iid] = {'lift': int(lift), 'frames': len(frames), 'ms': int(durs[0])}

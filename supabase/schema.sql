@@ -609,6 +609,10 @@ begin
     if exists (select 1 from public.world_moves m where m.old_name = p_name and m.at > now() - interval '10 minutes') then
       raise exception 'This world moved to a new name' using errcode = 'P0001';
     end if;
+    -- (Dec 1 2026 m) a rare name (short, or an item's name) is made only by whoever bought it (buy_world_name)
+    if not public.world_name_ok(p_name) then
+      raise exception 'Buy the world name % first', p_name using errcode = 'P0001';
+    end if;
     -- a new world: you can only lock it for yourself
     own := case when req is not null and (lower(req) = lower(me) or gm) then req end;
     if not gm then p_data := public.alock_guard('{}'::jsonb, p_data, me); end if; -- area locks: only your own
@@ -1240,6 +1244,9 @@ insert into public.shop_prices (item, qty, gold, tracked, bc) values
   ('ride_skateboard', 1, 8000, true, 0),
   ('ride_flying_skateboard', 1, 60000, true, 0),
   ('ride_fire_skateboard', 1, 100000, true, 0),
+  -- (Dec 1 2026) the owner's new Flashlight (items/flashlight.js; the old grown 'flashlight' stays removed)
+  ('hand_flashlight', 1, 3000, true, 0),
+  ('red_fist', 1, 5000, true, 0),
   ('crimson_shades', 1, 2500, true, 0),
   ('emo_bangs', 1, 5000, true, 0),
   ('scene_shag', 1, 5000, true, 0),
@@ -1336,7 +1343,7 @@ insert into public.shop_prices (item, qty, gold, tracked, bc) values
   ('pet_jade_dragon', 1, 100000, true, 0)
 on conflict (item, qty) do update set gold = excluded.gold, tracked = excluded.tracked, bc = excluded.bc;
 -- anything no longer in the game's Shop list stops being sold
-delete from public.shop_prices where (item, qty) not in (values ('name_changer', 1), ('world_transfer', 1), ('beach_blast', 1), ('world_lock', 1), ('red_lock', 1), ('blue_lock', 1), ('atm_machine', 1), ('door_mover', 1), ('signal_jammer', 1), ('punch_jammer', 1), ('snow_weather_machine', 1), ('sunny_weather_machine', 1), ('rain_weather_machine', 1), ('desert_weather_machine', 1), ('blackout_weather_machine', 1), ('disco_weather_machine', 1), ('halloween_weather_machine', 1), ('night_weather_machine', 1), ('clear_world', 1), ('vending_machine', 1), ('item_vacuum', 1), ('coin_vacuum', 1), ('hologram_board', 1), ('hologram_sign', 1), ('shovel', 1), ('diamond_pickaxe', 1), ('black_diamond_pickaxe', 1), ('royal_silk_scarf', 1), ('prism_ring', 1), ('ride_horse', 1), ('ride_truck', 1), ('ride_car', 1), ('ride_harvester', 1), ('ride_carpet', 1), ('autumn_chest', 1), ('midnight_tee', 1), ('brown_tee', 1), ('gray_tee', 1), ('green_tee', 1), ('orange_tee', 1), ('pink_tee', 1), ('red_tee', 1), ('smiley_tee', 1), ('black_button_polo', 1), ('white_button_polo', 1), ('charcoal_open_shirt', 1), ('white_open_shirt', 1), ('red_open_shirt', 1), ('black_kung_fu_shirt', 1), ('white_kung_fu_shirt', 1), ('black_shorts', 1), ('blue_shorts', 1), ('lime_shorts', 1), ('orange_shorts', 1), ('red_shorts', 1), ('white_shorts', 1), ('black_sneakers', 1), ('charcoal_sneakers', 1), ('retro_sneakers', 1), ('black_flip_flops', 1), ('gray_flip_flops', 1), ('green_flip_flops', 1), ('orange_flip_flops', 1), ('red_flip_flops', 1), ('black_shades', 1), ('green_shades', 1), ('yellow_shades', 1), ('burst_fade', 1), ('wild_fade', 1), ('wild_side_part', 1), ('red_wild_fade', 1), ('red_side_part', 1), ('bob_cut', 1), ('good_boy_cut', 1), ('silver_wild_fade', 1), ('golden_bob_cut', 1), ('cloud_sole_sneakers', 1), ('shadow_hood', 1), ('shadow_robe', 1), ('gray_hoodie', 1), ('black_silk_scarf', 1), ('crimson_silk_scarf', 1), ('trucker_cap', 1), ('black_beanie', 1), ('frog_hood', 1), ('six_pack_abs', 1), ('golden_aura', 1), ('red_aura', 1), ('dark_diamond_aura', 1), ('diamond_aura', 1), ('white_aura', 1), ('handlebar_mustache', 1), ('gentleman_mustache', 1), ('button_mustache', 1), ('silver_walrus_mustache', 1), ('grandpa_beard', 1), ('lumberjack_beard', 1), ('bold_eyeliner', 1), ('shifty_eyes', 1), ('brown_neat_cut', 1), ('black_neat_cut', 1), ('red_neat_cut', 1), ('black_wolf_cut', 1), ('messy_wolf_cut', 1), ('red_wolf_cut', 1), ('emo_fringe', 1), ('hime_cut', 1), ('flipped_bob', 1), ('cherry_space_buns', 1), ('professor_tufts', 1), ('frost_spikes', 1), ('onyx_shades', 1), ('blank_face', 1), ('rocker_mohawk', 1), ('fluffy_afro', 1), ('gold_trim_jacket', 1), ('crimson_trim_jacket', 1), ('silver_trim_jacket', 1), ('caveman_fur', 1), ('messy_mop', 1), ('banana_suit', 1), ('orange_suit', 1), ('jester_hat', 1), ('spartan_helmet', 1), ('golden_spartan_helmet', 1), ('smiling_mask', 1), ('warrior_helmet', 1), ('warrior_abs', 1), ('warrior_loincloth', 1), ('warrior_sandals', 1), ('blackout_shades', 1), ('crimson_shades', 1), ('wrap_shades', 1), ('ride_skateboard', 1), ('ride_flying_skateboard', 1), ('ride_fire_skateboard', 1), ('emo_bangs', 1), ('scene_shag', 1), ('teal_aloha_shirt', 1), ('teal_board_shorts', 1), ('teal_beach_sandals', 1), ('teal_beach_specs', 1), ('red_aloha_shirt', 1), ('red_board_shorts', 1), ('red_beach_sandals', 1), ('red_beach_specs', 1), ('sky_boots', 1), ('rocket_jetpack', 1), ('white_sando', 1), ('navy_shorts', 1), ('silver_blade', 1), ('prism_blade', 1), ('void_cleaver', 1), ('obsidian_cleaver', 1), ('red_balloon', 1), ('piano', 1), ('genie_teapot', 1), ('microphone', 1), ('set_astronaut', 1), ('starter_pack', 1), ('set_music', 1), ('angel_wings', 1), ('tiny_angel_wings', 1), ('tiny_devil_wings', 1), ('vampire_wings', 1), ('tiny_vampire_wings', 1), ('golden_wings', 1), ('seraph_wings', 1), ('demon_wings', 1), ('phoenix_wings', 1), ('crystal_wings', 1), ('fairy_wings', 1), ('shadow_wings', 1), ('celestial_wings', 1), ('dragon_wings', 1), ('leaf_wings', 1), ('galaxy_wings', 1), ('hero_cape', 1), ('blue_hero_cape', 1), ('forest_cape', 1), ('vampire_cape', 1), ('royal_cape', 1), ('galaxy_cape', 1), ('golden_cape', 1), ('garden_scythe', 1), ('golden_scythe', 1), ('flame_scythe', 1), ('death_scythe', 1), ('furious_scythe', 1), ('reaper_scythe', 1), ('set_fishing', 1), ('set_stage', 1), ('set_factory', 1), ('pet_puppy', 1), ('pet_kitten', 1), ('pet_bunny', 1), ('pet_chick', 1), ('pet_piglet', 1), ('pet_turtle', 1), ('pet_bee', 1), ('pet_sprout_slime', 1), ('pet_penguin', 1), ('pet_parrot', 1), ('pet_panda', 1), ('pet_fox', 1), ('pet_husky', 1), ('pet_arctic_fox', 1), ('pet_bat', 1), ('pet_jellyfish', 1), ('pet_shark', 1), ('pet_snow_owl', 1), ('pet_farmer_cat', 1), ('pet_lion', 1), ('pet_green_dragon', 1), ('pet_ice_dragon', 1), ('pet_unicorn', 1), ('pet_phoenix', 1), ('pet_trex', 1), ('pet_cyborg', 1), ('pet_shadow_dragon', 1), ('pet_bone_dragon', 1), ('pet_glacier_dragon', 1), ('pet_pearl_dragon', 1), ('pet_jade_dragon', 1));
+delete from public.shop_prices where (item, qty) not in (values ('name_changer', 1), ('world_transfer', 1), ('beach_blast', 1), ('world_lock', 1), ('red_lock', 1), ('blue_lock', 1), ('atm_machine', 1), ('door_mover', 1), ('signal_jammer', 1), ('punch_jammer', 1), ('snow_weather_machine', 1), ('sunny_weather_machine', 1), ('rain_weather_machine', 1), ('desert_weather_machine', 1), ('blackout_weather_machine', 1), ('disco_weather_machine', 1), ('halloween_weather_machine', 1), ('night_weather_machine', 1), ('clear_world', 1), ('vending_machine', 1), ('item_vacuum', 1), ('coin_vacuum', 1), ('hologram_board', 1), ('hologram_sign', 1), ('shovel', 1), ('diamond_pickaxe', 1), ('black_diamond_pickaxe', 1), ('royal_silk_scarf', 1), ('prism_ring', 1), ('ride_horse', 1), ('ride_truck', 1), ('ride_car', 1), ('ride_harvester', 1), ('ride_carpet', 1), ('autumn_chest', 1), ('midnight_tee', 1), ('brown_tee', 1), ('gray_tee', 1), ('green_tee', 1), ('orange_tee', 1), ('pink_tee', 1), ('red_tee', 1), ('smiley_tee', 1), ('black_button_polo', 1), ('white_button_polo', 1), ('charcoal_open_shirt', 1), ('white_open_shirt', 1), ('red_open_shirt', 1), ('black_kung_fu_shirt', 1), ('white_kung_fu_shirt', 1), ('black_shorts', 1), ('blue_shorts', 1), ('lime_shorts', 1), ('orange_shorts', 1), ('red_shorts', 1), ('white_shorts', 1), ('black_sneakers', 1), ('charcoal_sneakers', 1), ('retro_sneakers', 1), ('black_flip_flops', 1), ('gray_flip_flops', 1), ('green_flip_flops', 1), ('orange_flip_flops', 1), ('red_flip_flops', 1), ('black_shades', 1), ('green_shades', 1), ('yellow_shades', 1), ('burst_fade', 1), ('wild_fade', 1), ('wild_side_part', 1), ('red_wild_fade', 1), ('red_side_part', 1), ('bob_cut', 1), ('good_boy_cut', 1), ('silver_wild_fade', 1), ('golden_bob_cut', 1), ('cloud_sole_sneakers', 1), ('shadow_hood', 1), ('shadow_robe', 1), ('gray_hoodie', 1), ('black_silk_scarf', 1), ('crimson_silk_scarf', 1), ('trucker_cap', 1), ('black_beanie', 1), ('frog_hood', 1), ('six_pack_abs', 1), ('golden_aura', 1), ('red_aura', 1), ('dark_diamond_aura', 1), ('diamond_aura', 1), ('white_aura', 1), ('handlebar_mustache', 1), ('gentleman_mustache', 1), ('button_mustache', 1), ('silver_walrus_mustache', 1), ('grandpa_beard', 1), ('lumberjack_beard', 1), ('bold_eyeliner', 1), ('shifty_eyes', 1), ('brown_neat_cut', 1), ('black_neat_cut', 1), ('red_neat_cut', 1), ('black_wolf_cut', 1), ('messy_wolf_cut', 1), ('red_wolf_cut', 1), ('emo_fringe', 1), ('hime_cut', 1), ('flipped_bob', 1), ('cherry_space_buns', 1), ('professor_tufts', 1), ('frost_spikes', 1), ('onyx_shades', 1), ('blank_face', 1), ('rocker_mohawk', 1), ('fluffy_afro', 1), ('gold_trim_jacket', 1), ('crimson_trim_jacket', 1), ('silver_trim_jacket', 1), ('caveman_fur', 1), ('messy_mop', 1), ('banana_suit', 1), ('orange_suit', 1), ('jester_hat', 1), ('spartan_helmet', 1), ('golden_spartan_helmet', 1), ('smiling_mask', 1), ('warrior_helmet', 1), ('warrior_abs', 1), ('warrior_loincloth', 1), ('warrior_sandals', 1), ('blackout_shades', 1), ('crimson_shades', 1), ('wrap_shades', 1), ('ride_skateboard', 1), ('ride_flying_skateboard', 1), ('ride_fire_skateboard', 1), ('hand_flashlight', 1), ('red_fist', 1), ('emo_bangs', 1), ('scene_shag', 1), ('teal_aloha_shirt', 1), ('teal_board_shorts', 1), ('teal_beach_sandals', 1), ('teal_beach_specs', 1), ('red_aloha_shirt', 1), ('red_board_shorts', 1), ('red_beach_sandals', 1), ('red_beach_specs', 1), ('sky_boots', 1), ('rocket_jetpack', 1), ('white_sando', 1), ('navy_shorts', 1), ('silver_blade', 1), ('prism_blade', 1), ('void_cleaver', 1), ('obsidian_cleaver', 1), ('red_balloon', 1), ('piano', 1), ('genie_teapot', 1), ('microphone', 1), ('set_astronaut', 1), ('starter_pack', 1), ('set_music', 1), ('angel_wings', 1), ('tiny_angel_wings', 1), ('tiny_devil_wings', 1), ('vampire_wings', 1), ('tiny_vampire_wings', 1), ('golden_wings', 1), ('seraph_wings', 1), ('demon_wings', 1), ('phoenix_wings', 1), ('crystal_wings', 1), ('fairy_wings', 1), ('shadow_wings', 1), ('celestial_wings', 1), ('dragon_wings', 1), ('leaf_wings', 1), ('galaxy_wings', 1), ('hero_cape', 1), ('blue_hero_cape', 1), ('forest_cape', 1), ('vampire_cape', 1), ('royal_cape', 1), ('galaxy_cape', 1), ('golden_cape', 1), ('garden_scythe', 1), ('golden_scythe', 1), ('flame_scythe', 1), ('death_scythe', 1), ('furious_scythe', 1), ('reaper_scythe', 1), ('set_fishing', 1), ('set_stage', 1), ('set_factory', 1), ('pet_puppy', 1), ('pet_kitten', 1), ('pet_bunny', 1), ('pet_chick', 1), ('pet_piglet', 1), ('pet_turtle', 1), ('pet_bee', 1), ('pet_sprout_slime', 1), ('pet_penguin', 1), ('pet_parrot', 1), ('pet_panda', 1), ('pet_fox', 1), ('pet_husky', 1), ('pet_arctic_fox', 1), ('pet_bat', 1), ('pet_jellyfish', 1), ('pet_shark', 1), ('pet_snow_owl', 1), ('pet_farmer_cat', 1), ('pet_lion', 1), ('pet_green_dragon', 1), ('pet_ice_dragon', 1), ('pet_unicorn', 1), ('pet_phoenix', 1), ('pet_trex', 1), ('pet_cyborg', 1), ('pet_shadow_dragon', 1), ('pet_bone_dragon', 1), ('pet_glacier_dragon', 1), ('pet_pearl_dragon', 1), ('pet_jade_dragon', 1));
 
 create table if not exists public.owned_items (
   player_id uuid not null references auth.users (id) on delete cascade,
@@ -1934,6 +1941,10 @@ begin
   end if;
   if exists (select 1 from public.worlds where name = p_new) then
     raise exception 'A world called % already exists' , p_new using errcode = 'P0001';
+  end if;
+  -- (Dec 1 2026 m) moving to a rare name needs that name bought first (buy_world_name)
+  if not public.world_name_ok(p_new) then
+    raise exception 'Buy the world name % first', p_new using errcode = 'P0001';
   end if;
   perform public.use_owned('world_transfer');
   insert into public.worlds (name, data, owner, updated_at, lockv) values (p_new, r.data, r.owner, now(), r.lockv + 1);
@@ -5594,7 +5605,13 @@ declare gone text[] := array[
     'fire_wand_seed', 'ice_wand_seed', 'chainsaw_seed', 'dragon_hand_seed', 'thunder_hammer_seed',
     'paper_umbrella_seed', 'autumn_cape_seed',
     -- (Nov 23 2026) the Cloud Ride and the Cloud Ring
-    'ride_cloud', 'cloud_ring', 'ride_cloud_seed', 'cloud_ring_seed'
+    'ride_cloud', 'cloud_ring', 'ride_cloud_seed', 'cloud_ring_seed',
+    -- (Dec 1 2026, owner: "yung red parachute alisin mo na sa game")
+    'ride_parachute', 'ride_parachute_seed',
+    -- (Dec 1 2026, owner: "alisin mo na yung kabayo na ride")
+    'ride_horse', 'ride_horse_seed',
+    -- (Dec 1 2026, owner: "alisin mo na yung lapis at flashlight, sword at shovel gagawa ako na lang ako ng bago")
+    'pencil', 'pencil_seed', 'flashlight', 'flashlight_seed', 'sword', 'sword_seed', 'shovel', 'shovel_seed'
 ];
 begin
   delete from public.bag where item = any (gone);
@@ -5963,7 +5980,7 @@ on conflict (item) do update set cls = excluded.cls;
 
 -- (Nov 27 2026 a) not sold (no shop_prices rows): Frost Horns (hair) and the Wheelchair, Witch's Broom, Red Parachute
 -- rides; their bag classes (hourly caps). Safe to re-run.
-insert into public.item_info (item, cls) values ('frost_horns', 'epic'), ('ride_wheelchair', 'rare'), ('ride_nimbus', 'legendary'), ('ride_parachute', 'epic')
+insert into public.item_info (item, cls) values ('frost_horns', 'epic'), ('ride_wheelchair', 'rare'), ('ride_nimbus', 'legendary')
 on conflict (item) do update set cls = excluded.cls;
 
 -- (Nov 28 2026 c) Devil Horns, Azure Devil Horns: hats, not sold (no shop_prices rows); bag classes. Safe to re-run.
@@ -6062,7 +6079,11 @@ begin
   select * into s from public.starter_week where player_id = auth.uid();
   return jsonb_build_object('ok', public.starter_ok(auth.uid()), 'n', coalesce(s.n, 0), 'last', s.last_day, 'today', d);
 end $$;
-create or replace function public.claim_starter(p_n integer)
+-- (Dec 1 2026, owner: "yung 2 na coins na makukuha alisin mo yung isa palitan mo ng wing mamimili ng isa sa tatlo kung
+-- seraph wing, leaf wing or celestial wing") day 6 = ONE of those wings, the player's pick (p_pick); the old one-argument
+-- function is replaced
+drop function if exists public.claim_starter(integer);
+create or replace function public.claim_starter(p_n integer, p_pick text default null)
 returns jsonb language plpgsql security definer set search_path = public as $$
 declare d date := (now() at time zone 'Asia/Manila')::date; s public.starter_week; w public.wallets; me uuid := auth.uid();
 begin
@@ -6076,23 +6097,285 @@ begin
   if p_n is distinct from s.n + 1 then raise exception 'Your next gift is day %', s.n + 1 using errcode = 'P0001'; end if;
   perform public.my_wallet();
   select * into w from public.wallets where id = me for update;
-  if p_n in (1, 2, 3, 4) then perform public.bag_init(me); end if;
+  if p_n = 6 and (p_pick is null or p_pick not in ('seraph_wings', 'leaf_wings', 'celestial_wings')) then
+    raise exception 'Pick Seraph, Leaf or Celestial Wings' using errcode = 'P0001';
+  end if;
+  if p_n in (1, 2, 3, 4, 6) then perform public.bag_init(me); end if;
   case p_n
     when 1 then perform public.bag_add(me, 'pickaxe', 1);
     when 2 then perform public.bag_add(me, 'worm', 10);
     when 3 then perform public.bag_add(me, 'world_lock', 1);
     when 4 then perform public.bag_add(me, 'fishing_rod', 1);
-    when 5, 6 then update public.wallets set gold = gold + 5000 where id = me returning * into w;
+    when 5 then update public.wallets set gold = gold + 5000 where id = me returning * into w;
+    when 6 then perform public.bag_add(me, p_pick, 1);
     else update public.wallets set bc = bc + 1 where id = me returning * into w;
   end case;
   update public.starter_week set n = p_n, last_day = d, at = now() where player_id = me;
   return jsonb_build_object('gold', w.gold, 'held', w.held, 'bc', w.bc, 'n', p_n, 'last', d, 'today', d);
 end $$;
 revoke execute on function public.starter_ok(uuid) from public, anon, authenticated;
-revoke execute on function public.starter_status(), public.claim_starter(integer) from public, anon;
-grant execute on function public.starter_status(), public.claim_starter(integer) to authenticated;
+revoke execute on function public.starter_status(), public.claim_starter(integer, text) from public, anon;
+grant execute on function public.starter_status(), public.claim_starter(integer, text) to authenticated;
 
 -- (Dec 1 2026) Wraparound Shades, the three skateboards (sold above), the Ladder (block 515, grown: Staircase + Wood
 -- Block); bag classes. Safe to re-run.
 insert into public.item_info (item, cls) values ('wrap_shades', 'uncommon'), ('ride_skateboard', 'uncommon'), ('ride_flying_skateboard', 'epic'), ('ride_fire_skateboard', 'legendary'), ('ladder', 'common'), ('ladder_seed', 'common')
+on conflict (item) do update set cls = excluded.cls;
+
+-- =====================================================================================================
+-- (Dec 1 2026 m, owner) RARE WORLD NAMES cost gold (www/js/world/worldprice.js). Making a NEW world with a short name
+-- or the name of an item / block / seed must be bought first; any other name stays free, and entering a world that
+-- already exists is always free. Prices (world_name_price):
+--   1 letter 200,000 · 2 letters 100,000 · 3 letters 80,000 · 4 letters 60,000 · 5 letters 50,000
+--   an item / block / seed name (Dirt -> DIRT, Dirt Seed -> DIRTSEED, also its id) or BUY + that name (BUYDIRT): 200,000
+-- The game's own worlds (LOBBY, START, RECIPES, MOON1-9, event worlds) are free. GMs pay nothing.
+-- world_name_items is the list of item names: made from the game's ITEMS by scripts/make-world-names.py, so run that
+-- again (and this block) when items are added. buy_world_name takes the gold and keeps the name for the buyer
+-- (world_name_buys); save_world / transfer_world only make a priced world for whoever bought it. Safe to re-run.
+create table if not exists public.world_name_items (name text primary key);
+alter table public.world_name_items enable row level security;
+revoke all on public.world_name_items from anon, authenticated;
+insert into public.world_name_items (name) values
+  ('0BLOCK'), ('0BLOCKSEED'), ('1BLOCK'), ('1BLOCKSEED'), ('2BLOCK'), ('2BLOCKSEED'), ('3BLOCK'), ('3BLOCKSEED'), ('4BLOCK'), ('4BLOCKSEED'),
+  ('5BLOCK'), ('5BLOCKSEED'), ('6BLOCK'), ('6BLOCKSEED'), ('7BLOCK'), ('7BLOCKSEED'), ('8BLOCK'), ('8BLOCKSEED'), ('9BLOCK'), ('9BLOCKSEED'),
+  ('ABCTOYBLOCK'), ('ABCTOYBLOCKSEED'), ('ABLOCK'), ('ABLOCKSEED'), ('AIRBLOWERDOWN'), ('AIRBLOWERLEFT'), ('AIRBLOWERRIGHT'), ('AIRBLOWERUP'), ('AIRBLOWERUPSEED'), ('AIRCONDITIONER'),
+  ('AIRDUCT'), ('AIRDUCTSEED'), ('AIREXHAUST'), ('AIREXHAUSTSEED'), ('AMBERGLASS'), ('AMBERGLASSSEED'), ('AMETHYSTBLOCK'), ('AMMONITEFOSSIL'), ('ANCIENTRUINS'), ('ANCIENTRUINSSEED'),
+  ('ANGELSTATUE'), ('ANGELSTATUESEED'), ('ANGELWINGS'), ('ANGLERFISH'), ('ANGLERFISHL'), ('ANGLERFISHM'), ('APPLE'), ('APPLESEED'), ('AQUABLOCK'), ('AQUABLOCKSEED'),
+  ('AQUARIUM'), ('AQUARIUMGLASS'), ('AQUARIUMSEED'), ('AQUAWALLPAPER'), ('ARCADEMACHINE'), ('ARCTICFOX'), ('ARGYLEBG'), ('ARGYLEBGSEED'), ('ARGYLEWALL'), ('ARGYLEWALLSEED'),
+  ('ARROWBLOCKDOWN'), ('ARROWBLOCKLEFT'), ('ARROWBLOCKRIGHT'), ('ARROWBLOCKUP'), ('ARROWBLOCKUPSEED'), ('ARROWBOARD'), ('ARROWBOARDSEED'), ('ARROWGATEDOWN'), ('ARROWGATELEFT'), ('ARROWGATERIGHT'),
+  ('ARROWGATEUP'), ('ARROWGATEUPSEED'), ('ARROWPLACARD'), ('ARROWPLACARDLEFT'), ('ARROWPLACARDSEED'), ('ARROWSIGN'), ('ARROWSIGNSEED'), ('ARTWALL'), ('ARTWALLSEED'), ('ASTRONAUTSET'),
+  ('ATMMACHINE'), ('AUTUMNCHEST'), ('AUTUMNLEAFBLOCK'), ('AUTUMNLEAFWALL'), ('AUTUMNLEAVES'), ('AUTUMNLEAVESSEED'), ('AUTUMNSCYTHE'), ('AUTUMNSTICK'), ('AUTUMNWINGS'), ('AZUREDEVILHORNS'),
+  ('AZUREHORNS'), ('BABYBATH'), ('BABYBATHSEED'), ('BABYBOTTLE'), ('BABYBOTTLESEED'), ('BABYCRIB'), ('BABYCRIBSEED'), ('BABYHIGHCHAIR'), ('BABYMOBILE'), ('BABYMOBILESEED'),
+  ('BABYRATTLE'), ('BABYRATTLESEED'), ('BABYSTROLLER'), ('BABYSTROLLERSEED'), ('BAGSLOT'), ('BAITBASKET'), ('BAITBASKETSEED'), ('BALLOONBUNCH'), ('BALLOONBUNCHSEED'), ('BAMBOOBLOCK'),
+  ('BAMBOOBLOCKSEED'), ('BANANASUIT'), ('BANANATREE'), ('BANANATREESEED'), ('BANIGMAT'), ('BANIGMATSEED'), ('BARNBLOCK'), ('BARNBLOCKSEED'), ('BARNDOOR'), ('BARNDOORSEED'),
+  ('BARREL'), ('BARRELSEED'), ('BASALT'), ('BASALTBLOCK'), ('BASALTBLOCKSEED'), ('BASALTSEED'), ('BASKETBALLHOOP'), ('BASSNOTE'), ('BASSNOTESEED'), ('BAT'),
+  ('BATHTUB'), ('BATHTUBSEED'), ('BBLOCK'), ('BBLOCKSEED'), ('BEACHBLAST'), ('BEACHUMBRELLA'), ('BEANBAG'), ('BEANBAGSEED'), ('BED'), ('BEDSEED'),
+  ('BEE'), ('BELLNOTE'), ('BELLNOTESEED'), ('BENTDANGERSIGN'), ('BIGARROW'), ('BIGARROWSEED'), ('BIOHAZARDSIGN'), ('BIRDCAGE'), ('BIRDCAGESEED'), ('BIRTHDAYCAKE'),
+  ('BIRTHDAYCAKESEED'), ('BLACKBEANIE'), ('BLACKBLOCK'), ('BLACKBLOCKSEED'), ('BLACKBUTTONPOLO'), ('BLACKCRYSTAL'), ('BLACKCRYSTALWALL'), ('BLACKDIAMONDLOCK'), ('BLACKFLIPFLOPS'), ('BLACKKUNGFUSHIRT'),
+  ('BLACKNEATCUT'), ('BLACKOUTMACHINE'), ('BLACKOUTSHADES'), ('BLACKSHADES'), ('BLACKSHORTS'), ('BLACKSILKSCARF'), ('BLACKSNEAKERS'), ('BLACKWALLPAPER'), ('BLACKWOLFCUT'), ('BLANKFACE'),
+  ('BLAZESKATEBOARD'), ('BLUEBERRY'), ('BLUEBERRYSEED'), ('BLUEBLOCK'), ('BLUEBLOCKSEED'), ('BLUECRYSTAL'), ('BLUECRYSTALBLOCK'), ('BLUECRYSTALGATE'), ('BLUECRYSTALWALL'), ('BLUECRYSTALWINGS'),
+  ('BLUEDYE'), ('BLUEDYESEED'), ('BLUEGLASSBLOCK'), ('BLUEHEROCAPE'), ('BLUELOCK'), ('BLUENEON'), ('BLUENEONSEED'), ('BLUESHORTS'), ('BLUESWIMFLOAT'), ('BLUEUMBRELLA'),
+  ('BLUEUMBRELLASEED'), ('BLUEWALLPAPER'), ('BOBCUT'), ('BOLDEYELINER'), ('BONEDRAGON'), ('BONEPLATFORM'), ('BONEPLATFORMSEED'), ('BONSAITREE'), ('BONSAITREESEED'), ('BOOKCASE'),
+  ('BOOKCASESEED'), ('BOOMBOX'), ('BOOMBOXSEED'), ('BOUNCEBLOCK'), ('BOUNCEBLOCKSEED'), ('BOUNCEMUSHROOM'), ('BOXINGGLOVE'), ('BOXINGGLOVESEED'), ('BRICKBACKGROUND'), ('BRICKS'),
+  ('BRICKSSEED'), ('BROWNBLOCK'), ('BROWNBLOCKSEED'), ('BROWNNEATCUT'), ('BROWNTEE'), ('BROWNWALLPAPER'), ('BUBBLEGUM'), ('BUBBLEGUMSEED'), ('BUBBLETEA'), ('BUBBLETEASEED'),
+  ('BUBBLEWRAP'), ('BUBBLEWRAPSEED'), ('BUNNY'), ('BURSTFADE'), ('BUSH'), ('BUSHBLOCK'), ('BUSHBLOCKSEED'), ('BUSHSEED'), ('BUTTONMUSTACHE'), ('CACTUS'),
+  ('CACTUSPOT'), ('CACTUSPOTSEED'), ('CACTUSSEED'), ('CALTROPS'), ('CALTROPSSEED'), ('CAMOBLOCK'), ('CAMOBLOCKSEED'), ('CAMOUFLAGEBLOCK'), ('CAMPFIRE'), ('CAMPFIRESEED'),
+  ('CANDYBLOCK'), ('CANDYBLOCKSEED'), ('CANDYCANEBLOCK'), ('CANDYPLATFORM'), ('CANDYSTRIPEBG'), ('CANDYSTRIPEWALL'), ('CAPIZWINDOW'), ('CAPIZWINDOWSEED'), ('CARAMELBLOCK'), ('CARAMELBLOCKSEED'),
+  ('CARDBOARDBOX'), ('CARDBOARDBOXSEED'), ('CARPETBLOCK'), ('CARPETBLOCKSEED'), ('CAVE'), ('CAVEBACKGROUND'), ('CAVEMANFUR'), ('CAVESEED'), ('CBLOCK'), ('CBLOCKSEED'),
+  ('CEILINGSPOTLIGHT'), ('CELESTIALWINGS'), ('CERAMICTILE'), ('CERAMICTILESEED'), ('CHAIN'), ('CHAINSEED'), ('CHANGENAME'), ('CHARCOALSNEAKERS'), ('CHECKERMARBLE'), ('CHECKERWALLPAPER'),
+  ('CHECKPOINT'), ('CHECKPOINTSEED'), ('CHECKPOINTTOWER'), ('CHEESEBLOCK'), ('CHEESEBLOCKSEED'), ('CHERRY'), ('CHERRYBLOSSOM'), ('CHERRYPLANKS'), ('CHERRYPLANKSSEED'), ('CHERRYSEED'),
+  ('CHERRYSPACEBUNS'), ('CHERRYWOODPLANKS'), ('CHEST'), ('CHESTSEED'), ('CHICK'), ('CHICKENSWIMFLOAT'), ('CHOCOLATEBLOCK'), ('CHRISTMASLIGHTS'), ('CHRISTMASTREE'), ('CIRCUITBLOCK'),
+  ('CIRCUITBLOCKSEED'), ('CLEARWORLD'), ('CLOUDBLOCK'), ('CLOUDBLOCKSEED'), ('CLOUDPLATFORM'), ('CLOUDS'), ('CLOUDSSEED'), ('CLOUDSTONEBLOCK'), ('CLOWNFISH'), ('CLOWNFISHL'),
+  ('CLOWNFISHM'), ('COBBLESTONE'), ('COBBLESTONESEED'), ('COCONUTTREE'), ('COCONUTTREESEED'), ('COINFOUNTAIN'), ('COINFOUNTAINSEED'), ('COINVACUUM'), ('COLOURROLLBLOCK'), ('COOKIEBLOCK'),
+  ('COOKIEBLOCKSEED'), ('COPPERBLOCK'), ('COPPERBLOCKSEED'), ('COPPERPLUMBING'), ('CORALBLOCK'), ('CORALBLOCKSEED'), ('CORALORANGE'), ('CORALPINK'), ('CORALPURPLE'), ('CORALTEAL'),
+  ('COUCH'), ('COUCHSEED'), ('CRAPPYSIGN'), ('CRAPPYSIGNSEED'), ('CRATE'), ('CRATESEED'), ('CRIMSONSHADES'), ('CRIMSONSILKSCARF'), ('CRUDEOIL'), ('CRYSTALBLOCK'),
+  ('CRYSTALBLOCKSEED'), ('CRYSTALCLUSTER'), ('CRYSTALGATE'), ('CRYSTALLOCK'), ('CRYSTALPLATFORM'), ('CRYSTALSHARDGATE'), ('CRYSTALWINGS'), ('CUPCAKE'), ('CUPCAKESEED'), ('DAISY'),
+  ('DAISYSEED'), ('DANGERSIGN'), ('DANGERSIGNSEED'), ('DARKAQUABLOCK'), ('DARKBLUEBLOCK'), ('DARKBRICKS'), ('DARKBRICKSSEED'), ('DARKBRICKWALL'), ('DARKBROWNBLOCK'), ('DARKCAVE'),
+  ('DARKCAVESEED'), ('DARKDIAMONDAURA'), ('DARKGREENBLOCK'), ('DARKGREYBLOCK'), ('DARKOAKPLANKS'), ('DARKORANGEBLOCK'), ('DARKPASTELAQUABG'), ('DARKPASTELBLUEBG'), ('DARKPASTELMINTBG'), ('DARKPASTELPINKBG'),
+  ('DARKPURPLEBLOCK'), ('DARKREDBLOCK'), ('DARKREDBLOCKSEED'), ('DARKSCYTHE'), ('DARKSCYTHESEED'), ('DARKYELLOWBLOCK'), ('DASREDBALLOON'), ('DBLOCK'), ('DBLOCKSEED'), ('DEATHSCYTHE'),
+  ('DEATHSCYTHESEED'), ('DEATHSPIKES'), ('DEATHSPIKESSEED'), ('DEMONWINGS'), ('DESERTMACHINE'), ('DESKLAMP'), ('DESKLAMPSEED'), ('DEVILHORNS'), ('DIAMONDAURA'), ('DIAMONDLOCK'),
+  ('DIAMONDPICKAXE'), ('DIAMONDPLATE'), ('DIAMONDPLATESEED'), ('DIAPERSTACK'), ('DIAPERSTACKSEED'), ('DICEBLOCK'), ('DICEBLOCKSEED'), ('DINERTILES'), ('DINERTILESSEED'), ('DINOSKULLFOSSIL'),
+  ('DIRT'), ('DIRTSEED'), ('DISCOBALL'), ('DISCOBALLSEED'), ('DISCOFLOOR'), ('DISCOFLOORSEED'), ('DISCOMACHINE'), ('DISPLAYBOX'), ('DISPLAYBOXSEED'), ('DIVINGBOARD'),
+  ('DIVINGBOARDSEED'), ('DOGPAINTING'), ('DOGPAINTINGSEED'), ('DOLPHIN'), ('DOLPHINL'), ('DOLPHINM'), ('DONUTBLOCK'), ('DONUTBLOCKSEED'), ('DOOR'), ('DOORMOVER'),
+  ('DOORSEED'), ('DOWNARROWBLOCK'), ('DOWNARROWGATE'), ('DRAGONWINGS'), ('DREAMSTONEBLOCK'), ('DRESSER'), ('DRESSERSEED'), ('DRUMNOTE'), ('DRUMNOTESEED'), ('DRUMSET'),
+  ('DRUMSETSEED'), ('DUCKPAINTING'), ('DUCKPAINTINGSEED'), ('DUNGEONDOOR'), ('DUNGEONDOORSEED'), ('DUSKBRICKBG'), ('DUSKBRICKBGSEED'), ('DUSKBRICKWALL'), ('DYEBLUE'), ('DYEBLUESEED'),
+  ('DYEFIRE'), ('DYEFIRESEED'), ('DYEFROST'), ('DYEFROSTSEED'), ('DYEGALAXY'), ('DYEGALAXYSEED'), ('DYEGOLD'), ('DYEGOLDSEED'), ('DYELAVENDER'), ('DYELAVENDERSEED'),
+  ('DYEMINT'), ('DYEMINTSEED'), ('DYEPINK'), ('DYEPINKSEED'), ('DYEPURPLE'), ('DYEPURPLESEED'), ('DYERAINBOW'), ('DYERAINBOWSEED'), ('DYERED'), ('DYEREDSEED'),
+  ('DYESILVER'), ('DYESILVERSEED'), ('EASEL'), ('EASELSEED'), ('EBLOCK'), ('EBLOCKSEED'), ('ELECTRICFAN'), ('ELECTRICFANSEED'), ('ELEVATOR'), ('ELEVATOREXIT'),
+  ('ELEVATORSEED'), ('EMERALDBLOCK'), ('EMERALDBLOCKSEED'), ('EMOBANGS'), ('EMOFRINGE'), ('EMPTYBOTTLE'), ('EMPTYCAN'), ('EVILBRICKS'), ('EVILBRICKSSEED'), ('EXTRABAGSLOT'),
+  ('FACTORYBUTTON'), ('FACTORYCORE'), ('FACTORYCORESEED'), ('FACTORYCUTTER'), ('FACTORYGATE'), ('FACTORYGATESEED'), ('FACTORYPACK'), ('FACTORYPLATE'), ('FACTORYPLATESEED'), ('FACTORYWALL'),
+  ('FACTORYWALLSEED'), ('FAIRYWINGS'), ('FALLMACHINE'), ('FARMERCAT'), ('FBLOCK'), ('FBLOCKSEED'), ('FIREDYE'), ('FIREDYESEED'), ('FIREFLYJAR'), ('FIREFLYJARSEED'),
+  ('FIREHYDRANT'), ('FIREHYDRANTSEED'), ('FIREPLACE'), ('FIREPLACESEED'), ('FIRETRUCK'), ('FISHBOWL'), ('FISHBOWLSEED'), ('FISHFOSSIL'), ('FISHINGROD'), ('FISHINGRODSEED'),
+  ('FISHTANK'), ('FISHTANKLID'), ('FISHTANKLIDSEED'), ('FISHTANKSEED'), ('FISHTANKSET'), ('FLAMESCYTHE'), ('FLAMESCYTHESEED'), ('FLIPPEDBOB'), ('FLOORLAMP'), ('FLOORLAMPSEED'),
+  ('FLOUNDER'), ('FLOUNDERL'), ('FLOUNDERM'), ('FLOWERPOT'), ('FLOWERPOTSEED'), ('FLOWERYWALLPAPER'), ('FLUFFYAFRO'), ('FLUTENOTE'), ('FLUTENOTESEED'), ('FOLIAGE'),
+  ('FOLIAGESEED'), ('FORESTCAPE'), ('FOUNTAIN'), ('FOUNTAINSEED'), ('FOX'), ('FRIDGE'), ('FRIDGESEED'), ('FROGHOOD'), ('FROSTBLOCK'), ('FROSTBLOCKSEED'),
+  ('FROSTDYE'), ('FROSTDYESEED'), ('FROSTHORNS'), ('FROSTSPIKES'), ('FRUITBASKET'), ('FRUITBASKETSEED'), ('FUELCAN'), ('FUELCANSEED'), ('FUELJAR'), ('FUELTANK'),
+  ('FUELTANKSEED'), ('FURIOUSSCYTHE'), ('GALAXYBLOCK'), ('GALAXYBLOCKSEED'), ('GALAXYCAPE'), ('GALAXYDYE'), ('GALAXYDYESEED'), ('GALAXYWINGS'), ('GAMINGPC'), ('GAMINGPCSEED'),
+  ('GARDENSCYTHE'), ('GARDENSCYTHESEED'), ('GBLOCK'), ('GBLOCKSEED'), ('GENERATOR'), ('GENERATORSEED'), ('GENIETEAPOT'), ('GIFTBOX'), ('GIFTBOXSEED'), ('GINGERBREADBLOCK'),
+  ('GLACIERDRAGON'), ('GLASSBLOCK'), ('GLASSBLOCKSEED'), ('GLASSJAR'), ('GLASSJARSEED'), ('GLASSPANE'), ('GLASSPANESEED'), ('GLOBE'), ('GLOBESEED'), ('GLOWBLOCK'),
+  ('GLOWBLOCKSEED'), ('GLOWINGSTONE'), ('GOLDBRICKS'), ('GOLDBRICKSSEED'), ('GOLDCOINPILE'), ('GOLDCOINPILESEED'), ('GOLDCOINSBLOCK'), ('GOLDDYE'), ('GOLDDYESEED'), ('GOLDENAURA'),
+  ('GOLDENBLOCK'), ('GOLDENBLOCKSEED'), ('GOLDENBOBCUT'), ('GOLDENCAPE'), ('GOLDENPICKAXE'), ('GOLDENPLATFORM'), ('GOLDENROD'), ('GOLDENRODSEED'), ('GOLDENSCYTHE'), ('GOLDENSCYTHESEED'),
+  ('GOLDENSHIPWRECK'), ('GOLDENSHRIMP'), ('GOLDENTROPHY'), ('GOLDENTROPHYSEED'), ('GOLDENWINGS'), ('GOLDLOCK'), ('GOLDTRIMJACKET'), ('GOLDVEIN'), ('GOLDVEINSEED'), ('GOLDWARPPOD'),
+  ('GOODBOYCUT'), ('GRANDFATHERCLOCK'), ('GRANDPABEARD'), ('GRANITEBLOCK'), ('GRANITEBLOCKSEED'), ('GRASS'), ('GRASSSEED'), ('GRAYFLIPFLOPS'), ('GRAYHOODIE'), ('GRAYNEON'),
+  ('GRAYNEONSEED'), ('GRAYTEE'), ('GREENACID'), ('GREENBLOCK'), ('GREENBLOCKSEED'), ('GREENCRYSTAL'), ('GREENCRYSTALWALL'), ('GREENDRAGON'), ('GREENFLIPFLOPS'), ('GREENLASERGATE'),
+  ('GREENLEAFGLIDER'), ('GREENNEON'), ('GREENNEONSEED'), ('GREENSHADES'), ('GREENSWIMFLOAT'), ('GREENTEE'), ('GREENWALLPAPER'), ('GREYBLOCK'), ('GREYBLOCKSEED'), ('GREYWALLPAPER'),
+  ('GRIMSTONE'), ('GRIMSTONESEED'), ('GUARDGLASS'), ('GUARDGLASSSEED'), ('GUITAR'), ('GUITARSEED'), ('HALLOWEENMACHINE'), ('HALOHALO'), ('HALOHALOSEED'), ('HAMMOCK'),
+  ('HAMMOCKSEED'), ('HANDSCYTHE'), ('HANDSCYTHESEED'), ('HANGINGGUYTRAP'), ('HANGINGSNAPPLANT'), ('HANGINGVINES'), ('HANGINGVINESSEED'), ('HAPPYJOYPLAQUE'), ('HARVESTER'), ('HAYBALE'),
+  ('HAYBALESEED'), ('HBLOCK'), ('HBLOCKSEED'), ('HEARTWALL'), ('HEARTWALLBG'), ('HEARTWALLBGSEED'), ('HEARTWALLSEED'), ('HEDGE'), ('HEDGESEED'), ('HEROCAPE'),
+  ('HEXAGONTILES'), ('HEXAGONTILESSEED'), ('HEXTILES'), ('HEXTILESSEED'), ('HIGHCHAIR'), ('HIGHCHAIRSEED'), ('HIMECUT'), ('HOLOGRAMBOARD'), ('HOLOGRAMGATE'), ('HOLOGRAMSIGN'),
+  ('HONEYCOMBBLOCK'), ('HONEYJAR'), ('HONEYJARSEED'), ('HOSPITALBED'), ('HOSPITALBEDSEED'), ('HOUSEENTRANCE'), ('HOVERSKATEBOARD'), ('HUNTERBOW'), ('HUNTERBOWSEED'), ('HUNTERSBOW'),
+  ('HUNTERSBOWSEED'), ('HUSKY'), ('IBLOCK'), ('IBLOCKSEED'), ('ICE'), ('ICEBRICKS'), ('ICEBRICKSSEED'), ('ICECREAMBLOCK'), ('ICECREAMCART'), ('ICECREAMCARTSEED'),
+  ('ICECRUSTBLOCK'), ('ICEDRAGON'), ('ICEPLATFORM'), ('ICEPLATFORMSEED'), ('ICESCULPTURES'), ('ICESEED'), ('ICESTAR'), ('ICESTARSEED'), ('IRONBARS'), ('IRONBARSSEED'),
+  ('IRONLANTERN'), ('IRONLANTERNSEED'), ('IRONSCYTHE'), ('IRONSCYTHESEED'), ('ITEMVACUUM'), ('ITEMWARPPOD'), ('JACKOLANTERN'), ('JACKOLANTERNSEED'), ('JADEBLOCK'), ('JADEBLOCKSEED'),
+  ('JADEDRAGON'), ('JAMJAR'), ('JAMJARSEED'), ('JAR'), ('JARSEED'), ('JBLOCK'), ('JBLOCKSEED'), ('JELLYBLOCK'), ('JELLYBLOCKSEED'), ('JELLYFISH'),
+  ('JELLYFISHL'), ('JELLYFISHM'), ('JESTERHAT'), ('KARAOKEMACHINE'), ('KBLOCK'), ('KBLOCKSEED'), ('KITTEN'), ('KNIFE'), ('KNIFESEED'), ('LADDER'),
+  ('LADDERSEED'), ('LANTERN'), ('LANTERNSEED'), ('LARGEANGLERFISH'), ('LARGECLOWNFISH'), ('LARGEDOLPHIN'), ('LARGEFLOUNDER'), ('LARGEJELLYFISH'), ('LARGEMARLIN'), ('LARGEOCTOPUS'),
+  ('LARGESEAHORSE'), ('LARGESEATURTLE'), ('LARGESHARK'), ('LARGESQUID'), ('LARGESTINGRAY'), ('LARGEWHALE'), ('LASERGUN'), ('LASERVISOR'), ('LASERVISORSEED'), ('LAVA'),
+  ('LAVALAMP'), ('LAVALAMPSEED'), ('LAVAROCK'), ('LAVAROCKSEED'), ('LAVASEED'), ('LAVENDERDYE'), ('LAVENDERDYESEED'), ('LBLOCK'), ('LBLOCKSEED'), ('LEAFBLOCK'),
+  ('LEAFBLOCKSEED'), ('LEAFGLIDER'), ('LEAFPLATFORM'), ('LEAFPLATFORMSEED'), ('LEAFWINGS'), ('LEAFYBRANCH'), ('LEAFYBRANCHSEED'), ('LEFTARROWBLOCK'), ('LEFTARROWBOARD'), ('LEFTARROWGATE'),
+  ('LEGENDARYSTONE'), ('LETTERA'), ('LETTERASEED'), ('LETTERB'), ('LETTERBSEED'), ('LETTERC'), ('LETTERCSEED'), ('LETTERD'), ('LETTERDSEED'), ('LETTERE'),
+  ('LETTERESEED'), ('LETTERF'), ('LETTERFSEED'), ('LETTERG'), ('LETTERGSEED'), ('LETTERH'), ('LETTERHSEED'), ('LETTERI'), ('LETTERISEED'), ('LETTERJ'),
+  ('LETTERJSEED'), ('LETTERK'), ('LETTERKSEED'), ('LETTERL'), ('LETTERLSEED'), ('LETTERM'), ('LETTERMSEED'), ('LETTERN'), ('LETTERNSEED'), ('LETTERO'),
+  ('LETTEROSEED'), ('LETTERP'), ('LETTERPSEED'), ('LETTERQ'), ('LETTERQSEED'), ('LETTERR'), ('LETTERRSEED'), ('LETTERS'), ('LETTERSSEED'), ('LETTERT'),
+  ('LETTERTSEED'), ('LETTERU'), ('LETTERUSEED'), ('LETTERV'), ('LETTERVSEED'), ('LETTERW'), ('LETTERWSEED'), ('LETTERX'), ('LETTERXSEED'), ('LETTERY'),
+  ('LETTERYSEED'), ('LETTERZ'), ('LETTERZSEED'), ('LIFTGATE'), ('LIFTGATESEED'), ('LIMESHORTS'), ('LION'), ('LOLLIPOP'), ('LOLLIPOPSEED'), ('LUCKYCAT'),
+  ('LUCKYCATSEED'), ('LUCKYCOLORBLOCK'), ('LUMBERJACKBEARD'), ('MAGICMUSHROOM'), ('MAGMABLOCK'), ('MAGMABLOCKSEED'), ('MAILBOX'), ('MAILBOXSEED'), ('MANNEQUIN'), ('MANNEQUINSEED'),
+  ('MAPLEPLANKBLOCK'), ('MARBLEBLOCK'), ('MARBLEBLOCKSEED'), ('MARBLEPILLAR'), ('MARBLEPILLARSEED'), ('MARLIN'), ('MARLINL'), ('MARLINM'), ('MBLOCK'), ('MBLOCKSEED'),
+  ('MEDIUMANGLERFISH'), ('MEDIUMCLOWNFISH'), ('MEDIUMDOLPHIN'), ('MEDIUMFLOUNDER'), ('MEDIUMJELLYFISH'), ('MEDIUMMARLIN'), ('MEDIUMOCTOPUS'), ('MEDIUMSEAHORSE'), ('MEDIUMSEATURTLE'), ('MEDIUMSHARK'),
+  ('MEDIUMSQUID'), ('MEDIUMSTINGRAY'), ('MEDIUMWHALE'), ('MEGAWATERGUN'), ('MESSYMOP'), ('MESSYWOLFCUT'), ('MICROPHONE'), ('MICROPHONESTAND'), ('MICSTAND'), ('MICSTANDSEED'),
+  ('MIDNIGHTTEE'), ('MINTDYE'), ('MINTDYESEED'), ('MONSTERAPLANT'), ('MONSTERSWIMFLOAT'), ('MOONROCK'), ('MOONROCKSEED'), ('MOONROCKWALL'), ('MOONROCKWALLSEED'), ('MOONSAND'),
+  ('MOONSANDSEED'), ('MOONSANDWALL'), ('MOONSANDWALLSEED'), ('MOSAICTILES'), ('MOSAICTILESSEED'), ('MOSSYBRICKS'), ('MOSSYBRICKSSEED'), ('MOSSYCOBBLESTONE'), ('MOSSYSTONE'), ('MOSSYSTONESEED'),
+  ('MUDBLOCK'), ('MUDBLOCKSEED'), ('MUDGLOB'), ('MUDGLOBSEED'), ('MUSHROOM'), ('MUSHROOMBLOCK'), ('MUSHROOMSEED'), ('MUSICPACK'), ('MUSICSET'), ('MYSTERYDOOR'),
+  ('MYSTERYDOORSEED'), ('NAMECHANGER'), ('NAVYSHORTS'), ('NBLOCK'), ('NBLOCKSEED'), ('NEEDLETRAP'), ('NEEDLETRAPSEED'), ('NEONBLUE'), ('NEONBLUESEED'), ('NEONGRAY'),
+  ('NEONGRAYSEED'), ('NEONGREEN'), ('NEONGREENSEED'), ('NEONLIGHTS'), ('NEONLIGHTSSEED'), ('NEONOFF'), ('NEONOFFSEED'), ('NEONORANGE'), ('NEONORANGESEED'), ('NEONPLATFORM'),
+  ('NEONPLATFORMSEED'), ('NEONPURPLE'), ('NEONPURPLESEED'), ('NEONRED'), ('NEONREDSEED'), ('NEONWHITE'), ('NEONWHITESEED'), ('NEONYELLOW'), ('NEONYELLOWSEED'), ('NIGHTMACHINE'),
+  ('NIPATHATCH'), ('NIPATHATCHSEED'), ('NOAHROD'), ('NOAHRODSEED'), ('NOAHSROD'), ('NOAHSRODSEED'), ('NOCTURNSCYTHE'), ('NOTEBLOCK'), ('NOTEBLOCKSEED'), ('NOTICEBOARD'),
+  ('NOTICEBOARDSEED'), ('NUMBER0'), ('NUMBER0SEED'), ('NUMBER1'), ('NUMBER1SEED'), ('NUMBER2'), ('NUMBER2SEED'), ('NUMBER3'), ('NUMBER3SEED'), ('NUMBER4'),
+  ('NUMBER4SEED'), ('NUMBER5'), ('NUMBER5SEED'), ('NUMBER6'), ('NUMBER6SEED'), ('NUMBER7'), ('NUMBER7SEED'), ('NUMBER8'), ('NUMBER8SEED'), ('NUMBER9'),
+  ('NUMBER9SEED'), ('OBLOCK'), ('OBLOCKSEED'), ('OBSIDIAN'), ('OBSIDIANBLOCK'), ('OBSIDIANCLEAVER'), ('OBSIDIANSEED'), ('OCTAGONWALLSIGN'), ('OCTOPUS'), ('OCTOPUSL'),
+  ('OCTOPUSM'), ('OILDRUM'), ('OILDRUMSEED'), ('OLDETIMEYRADIO'), ('OLDRADIO'), ('OLDRADIOSEED'), ('OLDSHOE'), ('OLDSIGN'), ('OLDSIGNSEED'), ('ONYXBLOCK'),
+  ('ONYXBLOCKSEED'), ('ONYXSHADES'), ('ORANGE'), ('ORANGEBLOCK'), ('ORANGEBLOCKSEED'), ('ORANGECORAL'), ('ORANGEFLIPFLOPS'), ('ORANGENEON'), ('ORANGENEONSEED'), ('ORANGESEED'),
+  ('ORANGESHORTS'), ('ORANGESUIT'), ('ORANGETEE'), ('ORANGEWALLPAPER'), ('PAINTINGDINKDUCK'), ('PAINTINGYERFDOG'), ('PAINTWALL'), ('PAINTWALLSEED'), ('PAMALO'), ('PAMALOSEED'),
+  ('PANDA'), ('PARKBENCH'), ('PARKBENCHSEED'), ('PAROL'), ('PAROLSEED'), ('PARROT'), ('PASSWORDDOOR'), ('PASSWORDDOORSEED'), ('PASTELAQUABG'), ('PASTELAQUABGSEED'),
+  ('PASTELBLUEBG'), ('PASTELBLUEBGSEED'), ('PASTELCHECKBG'), ('PASTELCREAMBG'), ('PASTELLAVENDERBG'), ('PASTELMINTBG'), ('PASTELMINTBGSEED'), ('PASTELPEACHBG'), ('PASTELPINKBG'), ('PASTELPINKBGSEED'),
+  ('PASTELTILES'), ('PASTELTILESSEED'), ('PASTELWAVEWALL'), ('PASTELYELLOWBG'), ('PBLOCK'), ('PBLOCKSEED'), ('PEARLBLOCK'), ('PEARLBLOCKSEED'), ('PEARLDRAGON'), ('PENGUIN'),
+  ('PETARCTICFOX'), ('PETBAT'), ('PETBEE'), ('PETBONEDRAGON'), ('PETBUNNY'), ('PETCHICK'), ('PETCYBORG'), ('PETFARMERCAT'), ('PETFOX'), ('PETGLACIERDRAGON'),
+  ('PETGREENDRAGON'), ('PETHUSKY'), ('PETICEDRAGON'), ('PETJADEDRAGON'), ('PETJELLYFISH'), ('PETKITTEN'), ('PETLION'), ('PETPANDA'), ('PETPARROT'), ('PETPEARLDRAGON'),
+  ('PETPENGUIN'), ('PETPHOENIX'), ('PETPIGLET'), ('PETPUPPY'), ('PETSHADOWDRAGON'), ('PETSHARK'), ('PETSNOWOWL'), ('PETSPROUTSLIME'), ('PETTREX'), ('PETTURTLE'),
+  ('PETUNICORN'), ('PHANTOMRING'), ('PHOENIX'), ('PHOENIXWINGS'), ('PIANO'), ('PIANONOTE'), ('PIANONOTESEED'), ('PIANOSEED'), ('PICKAXE'), ('PICKAXESEED'),
+  ('PICKETFENCE'), ('PICKETFENCESEED'), ('PIGGYBANK'), ('PIGGYBANKSEED'), ('PIGLET'), ('PINKCORAL'), ('PINKDYE'), ('PINKDYESEED'), ('PINKTEE'), ('PIRATEFLAG'),
+  ('PIRATEFLAGSEED'), ('PLAINAPRICOTBG'), ('PLAINASHGRAYBG'), ('PLAINBLUEGRAYBG'), ('PLAINBUTTERBG'), ('PLAINCHARCOALBG'), ('PLAINCORALBG'), ('PLAINCORALBGSEED'), ('PLAINDARKGRAYBG'), ('PLAINGRAPHITEBG'),
+  ('PLAINGRAYBG'), ('PLAINGRAYBGSEED'), ('PLAINIRONGRAYBG'), ('PLAINLILACBG'), ('PLAINLILACBGSEED'), ('PLAINMAUVEBG'), ('PLAINMAUVEBGSEED'), ('PLAINPORTAL'), ('PLAINPORTALSEED'), ('PLAINROSEBG'),
+  ('PLAINROSEBGSEED'), ('PLAINSAGEBG'), ('PLAINSAGEBGSEED'), ('PLAINSANDBG'), ('PLAINSANDBGSEED'), ('PLAINSKYBG'), ('PLAINSKYBGSEED'), ('PLAINSLATEBG'), ('PLAINSLATEBGSEED'), ('PLAINTEALBG'),
+  ('PLAINTEALBGSEED'), ('PLAINWARMGRAYBG'), ('PLUMBING'), ('PLUMBINGSEED'), ('POINTYSIGN'), ('POINTYSIGNSEED'), ('POLKADOTBG'), ('POLKADOTBGSEED'), ('POLKADOTBLOCK'), ('POLKADOTWALL'),
+  ('POLKADOTWALLSEED'), ('POOLTILES'), ('POOLTILESSEED'), ('POPPY'), ('POPPYSEED'), ('PORTAL'), ('PORTALSEED'), ('PORTCULLIS'), ('PORTCULLISSEED'), ('POTOFGOLD'),
+  ('POTOFGOLDSEED'), ('POTTEDFERN'), ('POTTEDFERNSEED'), ('POTTEDMONSTERA'), ('POTTEDTULIPS'), ('POTTEDTULIPSSEED'), ('PRESSUREBOOSTER'), ('PRESSUREPLATE'), ('PRISMBLADE'), ('PRISMRING'),
+  ('PROFESSORTUFTS'), ('PUNCHBLOCKER'), ('PUNCHJAMMER'), ('PUPPY'), ('PURPLEBLOCK'), ('PURPLEBLOCKSEED'), ('PURPLECORAL'), ('PURPLEDYE'), ('PURPLEDYESEED'), ('PURPLENEON'),
+  ('PURPLENEONSEED'), ('PURPLEWALLPAPER'), ('QBLOCK'), ('QBLOCKSEED'), ('QUESTIONDOOR'), ('QUESTIONDOORSEED'), ('QUILTBLOCK'), ('QUILTBLOCKSEED'), ('RAINBOW'), ('RAINBOWARCH'),
+  ('RAINBOWARCHSEED'), ('RAINBOWBLOCK'), ('RAINBOWBLOCKSEED'), ('RAINBOWDYE'), ('RAINBOWDYESEED'), ('RAINBOWSEED'), ('RAINMACHINE'), ('RBLOCK'), ('RBLOCKSEED'), ('REAPERSCYTHE'),
+  ('REDALOHASHIRT'), ('REDAURA'), ('REDBALLOON'), ('REDBALLOONSEED'), ('REDBEACHSANDALS'), ('REDBEACHSPECS'), ('REDBLOCK'), ('REDBLOCKSEED'), ('REDBOARDSHORTS'), ('REDBRICKS'),
+  ('REDBRICKSSEED'), ('REDCAR'), ('REDCARPET'), ('REDCARPETSEED'), ('REDCRYSTAL'), ('REDCRYSTALBLOCK'), ('REDCRYSTALGATE'), ('REDCRYSTALWALL'), ('REDCRYSTALWINGS'), ('REDCURTAIN'),
+  ('REDDYE'), ('REDDYESEED'), ('REDFLIPFLOPS'), ('REDGLASSBLOCK'), ('REDHEROCAPE'), ('REDLASERGATE'), ('REDLASERGATESEED'), ('REDLOCK'), ('REDNEATCUT'), ('REDNEON'),
+  ('REDNEONSEED'), ('REDOPENSHIRT'), ('REDSHORTS'), ('REDSIDEPART'), ('REDTEE'), ('REDVSBLUECONSOLE'), ('REDVSBLUEPACK'), ('REDWALLPAPER'), ('REDWALLPAPERSEED'), ('REDWILDFADE'),
+  ('REDWOLFCUT'), ('REDWOODWALL'), ('REDWOODWALLSEED'), ('RETROSNEAKERS'), ('RETROTV'), ('RETROTVSEED'), ('RICECOOKER'), ('RICECOOKERSEED'), ('RIDECAR'), ('RIDECARPET'),
+  ('RIDEHARVESTER'), ('RIDELEAF'), ('RIDELEAFGREEN'), ('RIDELEAFYELLOW'), ('RIDENIMBUS'), ('RIDESKATEBOARD'), ('RIDETRUCK'), ('RIDEWHEELCHAIR'), ('RIGHTARROWBLOCK'), ('RIGHTARROWGATE'),
+  ('ROCK'), ('ROCKBACKGROUND'), ('ROCKERMOHAWK'), ('ROCKETJETPACK'), ('ROCKETSHIP'), ('ROCKETSHIPSEED'), ('ROCKINGHORSE'), ('ROCKINGHORSESEED'), ('ROCKSEED'), ('ROMANTICBUSHES'),
+  ('ROSE'), ('ROSEHEDGE'), ('ROSEHEDGESEED'), ('ROSEQUARTZBLOCK'), ('ROSESEED'), ('ROULETTEBLOCK'), ('ROYALCAPE'), ('ROYALSILKSCARF'), ('ROYALVELVET'), ('ROYALVELVETSEED'),
+  ('RUBBERDUCK'), ('RUBBERDUCKSEED'), ('RUBYBLOCK'), ('RUBYBLOCKSEED'), ('RUINBRICKS'), ('RUINBRICKSSEED'), ('RUSTICFENCE'), ('RUSTICFENCESEED'), ('RUSTYMETAL'), ('RUSTYMETALSEED'),
+  ('RVBCONSOLE'), ('SAKURALEAVES'), ('SAKURALEAVESSEED'), ('SAND'), ('SANDCASTLE'), ('SANDCASTLESEED'), ('SANDSEED'), ('SANDSTONE'), ('SANDSTONEBRICKS'), ('SANDSTONESEED'),
+  ('SAPPHIREBLOCK'), ('SAWBLADE'), ('SAWBLADESEED'), ('SBLOCK'), ('SBLOCKSEED'), ('SCARECROW'), ('SCARECROWSEED'), ('SCENESHAG'), ('SCHOOLDESK'), ('SCHOOLDESKSEED'),
+  ('SCREENDOOR'), ('SCREENDOORSEED'), ('SEAHORSE'), ('SEAHORSEL'), ('SEAHORSEM'), ('SEASHELL'), ('SEASHELLSEED'), ('SEATURTLE'), ('SEATURTLEL'), ('SEATURTLEM'),
+  ('SEAWEED'), ('SEAWEEDSEED'), ('SECRETPASSAGE'), ('SERAPHWINGS'), ('SETASTRONAUT'), ('SETFACTORY'), ('SETFISHING'), ('SETMUSIC'), ('SETRVB'), ('SETSTAGE'),
+  ('SHADOWDRAGON'), ('SHADOWHOOD'), ('SHADOWLOCK'), ('SHADOWROBE'), ('SHADOWWINGS'), ('SHARK'), ('SHARKL'), ('SHARKM'), ('SHIFTYEYES'), ('SHIPFLAG'),
+  ('SHIPWRECK'), ('SHRIMP'), ('SIDEWALK'), ('SIDEWALKSEED'), ('SIGN'), ('SIGNALJAMMER'), ('SIGNSEED'), ('SILVERBLADE'), ('SILVERDYE'), ('SILVERDYESEED'),
+  ('SILVERTRIMJACKET'), ('SILVERWILDFADE'), ('SIXPACKABS'), ('SKATEBOARD'), ('SKELETON'), ('SKELETONSEED'), ('SKULLSIGN'), ('SKULLSIGNSEED'), ('SKYBOOTS'), ('SLATETILES'),
+  ('SLATETILESSEED'), ('SLIDEICE'), ('SLIDEICESEED'), ('SMALLANGLERFISH'), ('SMALLCLOWNFISH'), ('SMALLDOLPHIN'), ('SMALLFISHTANK'), ('SMALLFLOUNDER'), ('SMALLJELLYFISH'), ('SMALLMARLIN'),
+  ('SMALLOCTOPUS'), ('SMALLSEAHORSE'), ('SMALLSEATURTLE'), ('SMALLSHARK'), ('SMALLSQUID'), ('SMALLSTINGRAY'), ('SMALLWHALE'), ('SMILEYPLAQUE'), ('SMILEYPLAQUESEED'), ('SMILEYTEE'),
+  ('SMILINGMASK'), ('SNAIL'), ('SNAPPLANT'), ('SNAPPLANTSEED'), ('SNOWBLOCK'), ('SNOWBLOCKSEED'), ('SNOWGLOBE'), ('SNOWGLOBESEED'), ('SNOWMACHINE'), ('SNOWMAN'),
+  ('SNOWMANSEED'), ('SNOWOWL'), ('SNOWYROCKS'), ('SNOWYROCKSSEED'), ('SOLARPANEL'), ('SOLARPANELSEED'), ('SPARKLEBLOCK'), ('SPARKLEBLOCKSEED'), ('SPARTANHELMET'), ('SPIKEGATE'),
+  ('SPIKEGATESEED'), ('SPINTRIGGER'), ('SPINTRIGGERSEED'), ('SPLASHTICKET'), ('SPONGE'), ('SPONGESEED'), ('SPOTLIGHT'), ('SPOTLIGHTSEED'), ('SPRING'), ('SPRINGSEED'),
+  ('SPROUTSLIME'), ('SQUID'), ('SQUIDL'), ('SQUIDM'), ('STAGE'), ('STAGEBLOCK'), ('STAGEPLATFORM'), ('STAGETRUSS'), ('STAINEDGLASS'), ('STAINEDGLASSSEED'),
+  ('STAIRCASE'), ('STAIRCASESEED'), ('STALACTITE'), ('STALACTITESEED'), ('STARFISH'), ('STARFISHSEED'), ('STARRYBLOCK'), ('STARRYBLOCKSEED'), ('STARRYNIGHTBLOCK'), ('STARRYWALL'),
+  ('STARRYWALLBG'), ('STARRYWALLBGSEED'), ('STARRYWALLSEED'), ('STARTERPACK'), ('STEAMPIPE'), ('STEAMPIPESEED'), ('STEELBEAM'), ('STEELBEAMSEED'), ('STEELBLOCK'), ('STEELBLOCKSEED'),
+  ('STEELBRIDGE'), ('STEELBRIDGESEED'), ('STEELGRATE'), ('STEELGRATESEED'), ('STEELSCREENDOOR'), ('STEELTRUSSPOST'), ('STINGRAY'), ('STINGRAYL'), ('STINGRAYM'), ('STONEPUSHERDOWN'),
+  ('STONEPUSHERLEFT'), ('STONEPUSHERRIGHT'), ('STONEPUSHERUP'), ('STONEWALL'), ('STONEWALLSEED'), ('STORAGECHEST'), ('STORAGECHESTSEED'), ('STOVE'), ('STOVESEED'), ('STREETLAMP'),
+  ('STREETLAMPSEED'), ('STREETSIGN'), ('STREETSIGNSEED'), ('STRIPEYWALLPAPER'), ('SUCTIONHOSE'), ('SUCTIONHOSESEED'), ('SUCTIONINTAKE'), ('SUGARCANE'), ('SUGARCANESEED'), ('SUGGESTIONBOARD'),
+  ('SUNFLOWER'), ('SUNFLOWERSEED'), ('SUNMACHINE'), ('SUPERBOUNCE'), ('SUPERBOUNCEBLOCK'), ('SUPERBOUNCESEED'), ('SUPERCRATEBOX'), ('TANKLID'), ('TANKLIDSEED'), ('TBLOCK'),
+  ('TBLOCKSEED'), ('TEALALOHASHIRT'), ('TEALBEACHSANDALS'), ('TEALBEACHSPECS'), ('TEALBOARDSHORTS'), ('TEALCORAL'), ('TEDDYBEAR'), ('TEDDYBEARSEED'), ('TELESCOPE'), ('TELESCOPESEED'),
+  ('TERRACOTTABLOCK'), ('TERRACOTTATILES'), ('TICKETMASTER'), ('TIGERBLOCK'), ('TIGERBLOCKSEED'), ('TINYANGELWINGS'), ('TINYDEVILWINGS'), ('TINYVAMPIREWINGS'), ('TIRESTACK'), ('TIRESTACKSEED'),
+  ('TOILET'), ('TOILETSEED'), ('TOMATO'), ('TOMATOSEED'), ('TOMBSTONE'), ('TOMBSTONESEED'), ('TOPAZBLOCK'), ('TOPAZBLOCKSEED'), ('TORCH'), ('TORCHSEED'),
+  ('TORNSHIPFLAG'), ('TOYBLOCK'), ('TOYBLOCKSEED'), ('TOYBRICKS'), ('TOYBRICKSSEED'), ('TOYCAR'), ('TOYCARSEED'), ('TOYROBOT'), ('TOYROBOTSEED'), ('TOYROCKET'),
+  ('TOYROCKETSEED'), ('TRAFFICCONE'), ('TRAFFICCONESEED'), ('TREASURECHEST'), ('TREETRUNK'), ('TREETRUNKSEED'), ('TREX'), ('TRUCKERCAP'), ('TSUNAMIBLASTER'), ('TULIPPOT'),
+  ('TULIPPOTSEED'), ('TURTLE'), ('TYAPA'), ('UBLOCK'), ('UBLOCKSEED'), ('UNICORN'), ('UNICORNPLUSH'), ('UNICORNPLUSHSEED'), ('UNLITNEON'), ('UNLITNEONSEED'),
+  ('UPARROWBLOCK'), ('UPARROWBLOCKSEED'), ('UPARROWGATE'), ('UPARROWGATESEED'), ('VAMPIRECAPE'), ('VAMPIREWINGS'), ('VBLOCK'), ('VBLOCKSEED'), ('VENDINGMACHINE'), ('VENUSGUYTRAP'),
+  ('VENUSGUYTRAPSEED'), ('VINEBLOCK'), ('VINEBLOCKSEED'), ('VINEWALL'), ('VINEWALLPAPER'), ('VINEWALLSEED'), ('VINEYBLOCK'), ('VINEYBLOCKSEED'), ('VINEYWALLPAPER'), ('VOIDCLEAVER'),
+  ('WARRIORABS'), ('WARRIORHELMET'), ('WARRIORLOINCLOTH'), ('WARRIORSANDALS'), ('WATERBUCKET'), ('WATERBUCKETSEED'), ('WATERDISPENSER'), ('WATERGUN'), ('WATERGUNSEED'), ('WATERMELONBLOCK'),
+  ('WAVEWALLBG'), ('WAVEWALLBGSEED'), ('WAVYWALLPAPER'), ('WBLOCK'), ('WBLOCKSEED'), ('WETSPONGE'), ('WHALE'), ('WHALEL'), ('WHALEM'), ('WHEELCHAIR'),
+  ('WHITEAURA'), ('WHITEBLOCK'), ('WHITEBLOCKSEED'), ('WHITEBRICKS'), ('WHITEBRICKSSEED'), ('WHITEBUTTONPOLO'), ('WHITECRYSTAL'), ('WHITECRYSTALWALL'), ('WHITEKUNGFUSHIRT'), ('WHITENEON'),
+  ('WHITENEONSEED'), ('WHITEOPENSHIRT'), ('WHITESANDO'), ('WHITESHORTS'), ('WHITEWALLPAPER'), ('WILDFADE'), ('WILDSIDEPART'), ('WINDOW'), ('WINDOWSEED'), ('WISDOMOWL'),
+  ('WISDOMOWLSEED'), ('WISHINGWELL'), ('WISHINGWELLSEED'), ('WITCHSBROOM'), ('WOODBLOCK'), ('WOODBLOCKSEED'), ('WOODENBACKGROUND'), ('WOODENBOOMERANG'), ('WOODENCHAIR'), ('WOODENCHAIRSEED'),
+  ('WOODENCRATE'), ('WOODENCRATESEED'), ('WOODENPLATFORM'), ('WOODENTABLE'), ('WOODENTABLESEED'), ('WOODENWALLSIGN'), ('WOODENWINDOW'), ('WOODENWINDOWSEED'), ('WOODWALLSIGN'), ('WOODWALLSIGNSEED'),
+  ('WOOLBLOCK'), ('WOOLBLOCKSEED'), ('WORLDLOCK'), ('WORLDTRANSFER'), ('WORM'), ('WRAPAROUNDSHADES'), ('WRAPSHADES'), ('WRENCH'), ('XBLOCK'), ('XBLOCKSEED'),
+  ('YBLOCK'), ('YBLOCKSEED'), ('YELLOWBLOCK'), ('YELLOWBLOCKSEED'), ('YELLOWLEAFGLIDER'), ('YELLOWNEON'), ('YELLOWNEONSEED'), ('YELLOWSHADES'), ('YELLOWWALLPAPER'), ('ZBLOCK'),
+  ('ZBLOCKSEED'), ('ZIGZAGSTAIRS'), ('ZIGZAGSTAIRSSEED')
+on conflict (name) do nothing;
+
+create table if not exists public.world_name_buys (
+  name text primary key,
+  buyer uuid not null,
+  buyer_name text,
+  gold bigint not null default 0,
+  at timestamptz not null default now()
+);
+alter table public.world_name_buys enable row level security;
+revoke all on public.world_name_buys from anon, authenticated;
+
+create or replace function public.world_name_price(p_name text)
+returns bigint language plpgsql stable security definer set search_path = public as $$
+declare n text := upper(coalesce(p_name, '')); l integer;
+begin
+  if n !~ '^[A-Z0-9]{1,16}$' then return 0; end if;
+  if n in ('LOBBY', 'START', 'RECIPES', 'MOON', 'MOONEVENT', 'SPLASHWARS', 'SPLASHPRIZE') or n ~ '^MOON[1-9]$'
+    or n ~ '^SPW[A-Z0-9]{6}$' then return 0; end if;
+  if exists (select 1 from public.world_name_items where name = n)
+    or (n like 'BUY%' and length(n) > 3 and exists (select 1 from public.world_name_items where name = substr(n, 4))) then
+    return 200000;
+  end if;
+  l := length(n);
+  return case l when 1 then 200000 when 2 then 100000 when 3 then 80000 when 4 then 60000 when 5 then 50000 else 0 end;
+end $$;
+
+-- what a name costs for you now: price 0 = free; bought = you already paid; taken = someone else bought it;
+-- exists = it's already a world (entering is free)
+create or replace function public.world_name_info(p_name text)
+returns jsonb language plpgsql stable security definer set search_path = public as $$
+declare n text := upper(trim(coalesce(p_name, ''))); b public.world_name_buys;
+begin
+  select * into b from public.world_name_buys where name = n;
+  return jsonb_build_object('price', public.world_name_price(n),
+    'exists', exists (select 1 from public.worlds where name = n),
+    'bought', b.buyer is not null and b.buyer = auth.uid(),
+    'taken', b.buyer is not null and b.buyer is distinct from auth.uid());
+end $$;
+
+create or replace function public.world_name_ok(p_name text)
+returns boolean language sql stable security definer set search_path = public as $$
+  select public.is_gm() or public.world_name_price(p_name) = 0
+    or exists (select 1 from public.world_name_buys where name = upper(p_name) and buyer = auth.uid())
+$$;
+
+create or replace function public.buy_world_name(p_name text)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare me text := public.my_name(); n text := upper(trim(coalesce(p_name, ''))); price bigint; w public.wallets;
+  b public.world_name_buys; gm boolean := public.is_gm();
+begin
+  if me is null then raise exception 'Not signed in' using errcode = '42501'; end if;
+  if public.is_banned() then raise exception 'This account is banned' using errcode = '42501'; end if;
+  if n !~ '^[A-Z0-9]{1,16}$' then raise exception 'Use 1 to 16 letters or numbers' using errcode = 'P0001'; end if;
+  perform pg_advisory_xact_lock(hashtext('world:' || n));
+  if exists (select 1 from public.worlds where name = n) then
+    raise exception 'A world called % already exists', n using errcode = 'P0001';
+  end if;
+  price := public.world_name_price(n);
+  perform public.my_wallet();
+  select * into w from public.wallets where id = auth.uid() for update;
+  select * into b from public.world_name_buys where name = n for update;
+  if b.buyer is not null then
+    if b.buyer = auth.uid() then return jsonb_build_object('gold', w.gold, 'held', w.held, 'bc', w.bc, 'name', n, 'paid', 0); end if;
+    raise exception 'Someone already bought the name %', n using errcode = 'P0001';
+  end if;
+  if price <= 0 then raise exception 'That name is free' using errcode = 'P0001'; end if;
+  if not gm then
+    if w.gold < price then raise exception 'Not enough gold (% needed)', to_char(price, 'FM999,999,999') using errcode = 'P0001'; end if;
+    update public.wallets set gold = gold - price where id = auth.uid() returning * into w;
+  end if;
+  insert into public.world_name_buys (name, buyer, buyer_name, gold) values (n, auth.uid(), me, case when gm then 0 else price end);
+  return jsonb_build_object('gold', w.gold, 'held', w.held, 'bc', w.bc, 'name', n, 'paid', case when gm then 0 else price end);
+end $$;
+revoke execute on function public.world_name_price(text), public.world_name_ok(text) from public, anon, authenticated;
+revoke execute on function public.world_name_info(text), public.buy_world_name(text) from public, anon;
+grant execute on function public.world_name_info(text), public.buy_world_name(text) to authenticated;
+
+-- (Dec 1 2026 s) the owner's new Flashlight: Shop tool, 3,000 gold (sold above). Safe to re-run.
+insert into public.item_info (item, cls) values ('hand_flashlight', 'common'), ('red_fist', 'rare')
 on conflict (item) do update set cls = excluded.cls;

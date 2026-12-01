@@ -489,6 +489,41 @@ function renderInv() {
     $('grid').innerHTML = '<p class="mnote">Bag error: ' + esc(String(e && e.message)) + '</p>';
   }
 }
+// (build q, owner: the GM's bag with every item took seconds to open) a bag cell's picture is drawn only when the cell
+// scrolls into view (IntersectionObserver); its iconCanvas is made then too. Small bags draw at once as before.
+let bagIconObs = null;
+const BAG_LAZY_FROM = 120; // cells
+function bagIcon(id, lazy) {
+  const src = !lazy && iconCanvas(id);
+  const c = document.createElement('canvas');
+  if (src) {
+    c.width = src.width;
+    c.height = src.height;
+    c.getContext('2d').drawImage(src, 0, 0);
+    return c;
+  }
+  c.width = c.height = 32;
+  c.dataset.icon = id;
+  if (!bagIconObs && typeof IntersectionObserver === 'function')
+    bagIconObs = new IntersectionObserver(
+      (ents) => {
+        for (const e of ents) {
+          if (!e.isIntersecting) continue;
+          const el = e.target;
+          bagIconObs.unobserve(el);
+          const im = ITEMS[el.dataset.icon] && iconCanvas(el.dataset.icon);
+          if (!im) continue;
+          el.width = im.width;
+          el.height = im.height;
+          el.getContext('2d').drawImage(im, 0, 0);
+        }
+      },
+      { rootMargin: '120px' },
+    );
+  if (bagIconObs) bagIconObs.observe(c);
+  else return bagIcon(id, false);
+  return c;
+}
 function renderInvNow() {
   const gr = $('grid');
   gr.innerHTML = '';
@@ -552,6 +587,8 @@ function renderInvNow() {
     };
     gr.appendChild(b);
   }
+  const lazy = shown.length > BAG_LAZY_FROM;
+  if (bagIconObs) bagIconObs.disconnect(); // (the old cells are gone)
   for (let p = 0; p < (gm || q || bagPick ? shown.length : BAG_MAX - (heldS ? 1 : 0)); p++) {
     const i = p < shown.length ? shown[p] : -1 - p,
       s = inv[i];
@@ -573,9 +610,7 @@ function renderInvNow() {
       };
     } else if (s) {
       const it = ITEMS[s.id];
-      const ic = iconCanvas(s.id).cloneNode();
-      ic.getContext('2d').drawImage(iconCanvas(s.id), 0, 0);
-      b.appendChild(ic);
+      b.appendChild(bagIcon(s.id, lazy));
       // how many, bottom right (owner, Nov 13 2026: for GMs too; was hidden in a GM's bag since build m)
       if (s.qty > 1) b.insertAdjacentHTML('beforeend', `<span class="n">${s.qty}</span>`);
       if (hand === s.id) b.insertAdjacentHTML('beforeend', '<span class="hand">HAND</span>');

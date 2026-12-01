@@ -26,6 +26,12 @@ const GONE_ITEMS = new Set([
   'pet_raptor',
   // (owner, Nov 23 2026: "remove the cloud rides") the Cloud Ride and the Cloud Ring that put you on it
   'ride_cloud', 'cloud_ring',
+  // (owner, Dec 1 2026: "yung red parachute alisin mo na sa game") its line in aserides.js is gone too
+  'ride_parachute',
+  // (owner, Dec 1 2026: "alisin mo na yung kabayo na ride") the Brown Horse
+  'ride_horse',
+  // (owner, Dec 1 2026: "alisin mo na yung lapis at flashlight, sword at shovel gagawa ako na lang ako ng bago")
+  'pencil', 'flashlight', 'sword', 'shovel',
   // code-drawn weapons (the Water Gun and Laser Gun stay: Splash Wars / asteroids)
   'katana', 'fire_sword', 'ice_sword', 'golden_sword', 'plasma_sword', 'battle_axe', 'war_hammer', 'spear', 'bolo', 'arnis_stick', 'leaf_blower', 'paper_umbrella', 'smores_staff', 'heart_bow', 'fire_wand', 'ice_wand', 'chainsaw', 'dragon_hand', 'thunder_hammer',
 ]);
@@ -38,6 +44,7 @@ for (const id of GONE_ITEMS) {
 }
 if (typeof WEAR !== 'undefined') for (let k = WEAR.length - 1; k >= 0; k--) if (isGone(WEAR[k].id)) WEAR.splice(k, 1);
 for (let k = SHOP.length - 1; k >= 0; k--) if (isGone(SHOP[k].id)) SHOP.splice(k, 1);
+if (typeof RIDES !== 'undefined') for (let k = RIDES.length - 1; k >= 0; k--) if (isGone(RIDES[k].id)) delete RIDE_BY_ID[RIDES[k].id], RIDES.splice(k, 1);
 for (const key in SPLICE) if (isGone(SPLICE[key]) || key.split('+').some(isGone)) delete SPLICE[key];
 applyWorld = ((prev) =>
   function (...a) {

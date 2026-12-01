@@ -287,7 +287,7 @@ for (const [id, [ms, n]] of Object.entries(PXW_ANIM)) {
     x.imageSmoothingEnabled = false;
     x.drawImage(im, -PXW_PAD - (PXW_SIDE[id] || 0), -(PXW_TOP[id] || 0));
   };
-  for (let f = 1; f < n; f++) pxwImg(id, 'idle_f' + f);
+  for (let f = 0; f < n; f++) pxwImg(id, f ? 'idle_f' + f : 'idle'); // (build o: frame 0 too, so no frame starts empty)
 }
 // shades: start loading now (their WEAR_ART canvas is made again when the picture arrives: pxwImg)
 for (const [id, , slot] of PXW_LIST) if (PXW_ART_SLOTS.includes(slot)) pxwImg(id, 'idle');
@@ -721,3 +721,33 @@ function pxwWornMask(eq, W, H) {
   }
   return m;
 }
+
+// ---------- a mustache's own mouth (owner, Dec 1 2026: "yung mga bigote kung ano itsura ng bibig dun dapat ganon mo
+// itsura ng character kapag naka suot babalik sa normal kapag inalis") ----------
+// pixelwear_cut.py saves, for the mustaches whose file has a mouth different from the bare body's, mouth_<skin>.png:
+// the bare mouth painted over in plain skin and his file's mouth on it, on the body frame's grid. Drawn on the plain
+// face (render.js calls drawTalk only there: not angry / swimming / in the air / a joke or blank face), before the
+// talking mouth (which still opens over it) and under the mustache (drawn later with the worn things).
+const PXW_STACHE_MOUTH = new Set(['handlebar_mustache', 'gentleman_mustache', 'button_mustache', 'grandpa_beard']);
+const PXW_MOUTH_IMG = {};
+function pxwStacheMouth(id, skin) {
+  const k = 'assets/wear/' + id + '/mouth_' + (SKINS.includes(skin) ? skin : 'porcelain') + '.png';
+  let im = PXW_MOUTH_IMG[k];
+  if (!im) (im = PXW_MOUTH_IMG[k] = new Image()), (im.src = k);
+  return im.complete && im.naturalWidth ? im : null;
+}
+drawTalk = ((prev) =>
+  function (c, top, sc, dy, ...a) {
+    const id = c && c.equipped && c.equipped.stache;
+    if (id && PXW_STACHE_MOUTH.has(id)) {
+      const im = pxwStacheMouth(id, c.skin),
+        k = sc * Z;
+      if (im) {
+        const sm = g.imageSmoothingEnabled;
+        g.imageSmoothingEnabled = false;
+        g.drawImage(im, (-FR.w / 2 - PXW_PAD) * k, top + (dy || 0) * k, im.width * k, im.height * k);
+        g.imageSmoothingEnabled = sm;
+      }
+    }
+    return prev(c, top, sc, dy, ...a);
+  })(drawTalk);

@@ -1,7 +1,8 @@
 // STARTER WEEK (owner, Nov 28 2026: "starter week login para sa mga bagong player ... 7 days, kapag may nalaktawan na
 // araw makukuha niya parin ... pop up automatic kapag hindi pa niya napindot yung claim ... 1 time lang"; the name and
 // the look were left to Claude).
-// - 7 gifts (`STARTER_GIFTS`): Pickaxe, Worm x10, Gold Lock, Fishing Rod, 5,000 gold, 5,000 gold, 1 Balb Coin. ONE gift per
+// - 7 gifts (`STARTER_GIFTS`): Pickaxe, Worm x10, Gold Lock, Fishing Rod, 5,000 gold, (Dec 1 2026: was a 2nd 5,000 gold)
+//   ONE of Seraph / Leaf / Celestial Wings, the player's pick (stwChoose), 1 Balb Coin. ONE gift per
 //   (Manila) day you come in; a missed day loses nothing, the next gift simply waits for your next day in the game.
 // - The pop-up (`#stwPop`) opens by itself when a gift is ready (after login and on entering a world, while unclaimed);
 //   once claimed it stays shut until the next day. The gift button under the profile (`#stwBtn`, in #hudLeft with the
@@ -17,7 +18,9 @@ const STARTER_GIFTS = [
   { kind: 'item', id: 'world_lock', n: 1 },
   { kind: 'item', id: 'fishing_rod', n: 1 },
   { kind: 'gold', n: 5000 },
-  { kind: 'gold', n: 5000 },
+  // (owner, Dec 1 2026: "yung 2 na coins na makukuha alisin mo yung isa palitan mo ng wing mamimili ng isa sa tatlo
+  // kung seraph wing, leaf wing or celestial wing") day 6: pick ONE of three wings (server: claim_starter p_pick)
+  { kind: 'pick', ids: ['seraph_wings', 'leaf_wings', 'celestial_wings'], n: 1 },
   { kind: 'bc', n: 1 },
 ];
 const STW_KEY = 'balbtopia.starterWeek.';
@@ -28,7 +31,7 @@ let stw = null, // { ok, n (claimed), last (day of the last claim), today }
   stwFor = ''; // the player stw belongs to
 const stwToday = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Manila' });
 const stwGiftName = (r) =>
-  r.kind === 'item' ? (ITEMS[r.id] ? ITEMS[r.id].name : r.id) : r.kind === 'gold' ? r.n.toLocaleString() + ' Gold' : r.n + ' Balb Coin' + (r.n === 1 ? '' : 's');
+  r.kind === 'pick' ? 'Wings of your choice' : r.kind === 'item' ? (ITEMS[r.id] ? ITEMS[r.id].name : r.id) : r.kind === 'gold' ? r.n.toLocaleString() + ' Gold' : r.n + ' Balb Coin' + (r.n === 1 ? '' : 's');
 const stwReady = () => !!(stw && stw.ok && stw.n < STARTER_GIFTS.length && stw.last !== stw.today);
 const stwDone = () => !!(stw && (!stw.ok || stw.n >= STARTER_GIFTS.length));
 async function stwLoad() {
@@ -129,6 +132,12 @@ function stwSaveLocal() {
   #stwPop .stwday.big{grid-column:span 1;flex-direction:column;gap:4px}#stwPop .stwday.big .txt{display:contents}#stwPop .stwday.big .d{order:-1}#stwPop .stwday.big .ic{width:38px;height:38px}
   #stwPop .stwday.big .ic canvas{width:32px;height:32px}#stwPop .stwday.big.locked .lk{top:34px;left:50%;transform:translateX(-50%)}#stwPop .stwday .q{font-size:11px}
   #stwPop .stwday.big .q{text-align:center}#stwPop .stwsub br{display:none}}
+#stwPop .stwpick{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+#stwPop .stwpk{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:110px;padding:8px 10px;border-radius:10px;border:2px solid #ffd23f;
+  background:linear-gradient(#2a4590,#1b2f6b);color:#fff;font:600 11px Rubik,system-ui,sans-serif;cursor:pointer;box-shadow:0 3px 0 #0a1230}
+#stwPop .stwpk:hover{background:linear-gradient(#3a5ab0,#24408a)}
+#stwPop .stwpk .pi canvas{width:48px;height:48px}
+#stwPop .stwback{margin-top:6px;background:none;border:0;color:#9fb4dd;font:500 11px Rubik,system-ui,sans-serif;cursor:pointer;text-decoration:underline}
 #stwBtn{position:relative}
 #stwBtn .dot{position:absolute;top:-3px;right:-3px;width:11px;height:11px;border-radius:50%;background:#ff3b3b;border:2px solid #fff;display:none}
 #stwBtn.ready .dot{display:block}
@@ -162,13 +171,41 @@ STW_BTN.onclick = () => (STW_POP.hidden ? stwOpen() : stwClose());
   else (document.querySelector('.topr') || $('wrap')).appendChild(STW_BTN);
 }
 function stwMark() {
-  const show = !!(stw && !stwDone() && stwFor === playerName);
+  // (owner, Dec 1 2026: "yung starter week alisin mo lang mismo sa gm wag sa ibang player") never for the GM
+  const show = !!(stw && !stwDone() && stwFor === playerName) && !(typeof isGM === 'function' && isGM());
   STW_BTN.hidden = !show;
   STW_BTN.classList.toggle('ready', show && stwReady());
   if (!show && !STW_POP.hidden) stwClose();
 }
 function stwPic(r) {
-  return picCopy(rewardPic(r));
+  if (r.kind !== 'pick') return picCopy(rewardPic(r));
+  // the three wings in turn
+  const pics = r.ids.map((id) => picCopy(rewardPic({ kind: 'item', id, n: 1 })));
+  const box = document.createElement('span');
+  box.style.cssText = 'display:inline-block;line-height:0';
+  let k = 0;
+  box.appendChild(pics[0]);
+  const t = setInterval(() => {
+    if (!box.isConnected) return clearInterval(t);
+    k = (k + 1) % pics.length;
+    box.replaceChildren(pics[k]);
+  }, 1200);
+  return box;
+}
+// day 6: choose the wings (three big buttons in the card's foot); resolves with the id, or null if closed
+function stwChoose(r) {
+  return new Promise((res) => {
+    const foot = STW_POP.querySelector('.stwfoot');
+    if (!foot) return res(null);
+    foot.innerHTML = `<span class="stwnote">Pick ONE pair of wings:</span><div class="stwpick">${r.ids
+      .map((id) => `<button type="button" class="stwpk" data-id="${id}"><span class="pi"></span><span class="pn">${esc(ITEMS[id] ? ITEMS[id].name : id)}</span></button>`)
+      .join('')}</div><button type="button" class="stwback">Back</button>`;
+    foot.querySelectorAll('.stwpk').forEach((b) => {
+      b.querySelector('.pi').appendChild(picCopy(rewardPic({ kind: 'item', id: b.dataset.id, n: 1 })));
+      b.onclick = () => res(b.dataset.id);
+    });
+    foot.querySelector('.stwback').onclick = () => (stwRender(), res(null));
+  });
 }
 function stwRender(justClaimed) {
   const n = stw.n,
@@ -178,8 +215,8 @@ function stwRender(justClaimed) {
     const day = k + 1,
       st = day <= n ? 'done' : day === n + 1 && ready ? 'ready' : 'locked',
       soon = st === 'locked' && day === n + 1 ? '<span class="soon">TOMORROW</span>' : '',
-      q = r.kind === 'item' ? (r.n > 1 ? 'x' + r.n : '') : r.kind === 'gold' ? r.n.toLocaleString() : '+' + r.n,
-      nm = r.kind === 'item' ? stwGiftName(r) : r.kind === 'gold' ? 'Gold' : 'Balb Coin';
+      q = r.kind === 'pick' ? 'PICK 1' : r.kind === 'item' ? (r.n > 1 ? 'x' + r.n : '') : r.kind === 'gold' ? r.n.toLocaleString() : '+' + r.n,
+      nm = r.kind === 'pick' ? 'Wings' : r.kind === 'item' ? stwGiftName(r) : r.kind === 'gold' ? 'Gold' : 'Balb Coin';
     if (day === tot)
       return `<div class="stwday big ${st}${justClaimed === day ? ' claimed-now' : ''}" data-day="${day}"><div class="ic"></div>${st === 'locked' ? '<span class="lk">🔒</span>' : ''}
         <div class="txt"><span class="d">DAY ${day}</span><span class="q">${esc(q)} ${esc(nm)}</span><span class="tag">GRAND GIFT</span>${soon}</div></div>`;
@@ -205,7 +242,7 @@ function stwRender(justClaimed) {
   if (cl) cl.onclick = stwClose;
 }
 function stwOpen() {
-  if (!stw || stwDone()) return;
+  if (!stw || stwDone() || (typeof isGM === 'function' && isGM())) return; // (not for the GM: stwMark)
   stwRender();
   STW_POP.hidden = false;
   for (const k in keys) keys[k] = false;
@@ -224,7 +261,14 @@ addEventListener('keydown', (e) => {
 async function stwClaim(btn) {
   if (stwBusy || !stwReady()) return;
   const day = stw.n + 1,
-    r = STARTER_GIFTS[day - 1];
+    g0 = STARTER_GIFTS[day - 1];
+  let r = g0,
+    pick = null;
+  if (g0.kind === 'pick') {
+    pick = await stwChoose(g0);
+    if (!pick || !g0.ids.includes(pick)) return;
+    r = { kind: 'item', id: pick, n: 1 }; // (from here on: like an item gift)
+  }
   if (r.kind === 'item' && typeof roomFor === 'function' && !roomFor(r.id, r.n)) return toast('Make room in your bag first');
   stwBusy = true;
   if (btn) (btn.disabled = true), (btn.textContent = '...');
@@ -232,7 +276,7 @@ async function stwClaim(btn) {
     shownBC = P.bc | 0;
   try {
     if (Wallet.on()) {
-      const w = await Wallet.rpc('claim_starter', { p_n: day });
+      const w = await Wallet.rpc('claim_starter', pick ? { p_n: day, p_pick: pick } : { p_n: day });
       Wallet.show(w);
       stw.n = w.n | 0;
       stw.last = w.last || stw.today;

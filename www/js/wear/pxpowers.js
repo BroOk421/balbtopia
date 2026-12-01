@@ -13,7 +13,7 @@
 //    holds) goes straight up while you hold break / a punch lasts, and hangs again after.
 // Loaded right after aserides.js.
 // ===== pxpowers =====
-const JET = { id: 'rocket_jetpack', fuel: 2.5, cool: 6, delay: 0.2, up: 300, acc: 2600, back: 0.4 }; // back: fuel s / s on the ground
+const JET = { id: 'rocket_jetpack', fuel: 2.5, cool: 6, delay: 0.2, up: 190, acc: 1500, back: 0.4 }; // back: fuel s / s on the ground (build o, owner: "babaan mo lang yung pag angat ... medyo mabilis": up 300 -> 190, acc 2600 -> 1500)
 let jetFuel = JET.fuel,
   jetCool = 0,
   jetHold = 0;
@@ -46,7 +46,12 @@ step = ((prev) =>
 let jetDrawOn = false;
 drawWearArt = ((prev) =>
   function (id, top, sc, dy, f, art) {
-    if (id === JET.id && f === undefined) f = jetDrawOn ? 1 + (Math.floor(now / 90) % 2) : 0;
+    if (id === JET.id && f === undefined) {
+      // (build p) also from the character drawBehind is drawing (backfit.js BF_CHAR), in case drawCharacter's flag missed it
+      const bc = typeof BF_CHAR !== 'undefined' ? BF_CHAR : null,
+        on = jetDrawOn || (bc && (pxIsMe(bc) ? P.jetOn || (!P.ground && P.vy < 0) : bc.jet || (bc.ground === false && (bc.vy || 0) < 0)));
+      f = on ? 1 + (Math.floor(now / 90) % 2) : 0;
+    }
     return prev(id, top, sc, dy, f, art);
   })(drawWearArt);
 // ---------- Sky Boots: float like a ride ----------
@@ -55,11 +60,17 @@ const skyBootsOn = (c) => {
   const eq = c.equipped || {};
   return eq.feet === SKYB.id && !c.rest && !c.dead && !c._swim && !(typeof rideOf === 'function' && rideOf(c));
 };
-const pxIsMe = (c) => c === P || (c.equipped === equipped && c.name === playerName);
+// (build p) by name too: some drawCharacter wrappers pass a copy with its own `equipped` (then the jetpack never knew it
+// was you and stayed on frame 0); other players are the ones in Net.remotes
+const pxIsMe = (c) =>
+  c === P || c.equipped === equipped || (!!c.name && c.name === playerName && !(c.id && Net.remotes && Net.remotes.has(c.id)) && !c.mann);
 drawCharacter = ((prev) =>
   function (c, ox, oy) {
     const me = pxIsMe(c);
-    jetDrawOn = me ? !!P.jetOn : !!c.jet;
+    // (build o, owner: "hindi lumilitaw yung ibang frame kapag na trigger o jump") the flame frames also play on an
+    // ordinary jump while going up, not only once the jetpack fires (hold Jump 0.2 s)
+    const up = me ? !P.ground && P.vy < 0 : c.ground === false && (c.vy || 0) < 0;
+    jetDrawOn = (me ? !!P.jetOn : !!c.jet) || up;
     let res;
     if (skyBootsOn(c)) {
       const lift = (SKYB.hover + Math.sin((now + (c.blink || 0)) / SKYB.ms) * SKYB.bob) * Z,

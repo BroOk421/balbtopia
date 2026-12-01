@@ -295,3 +295,58 @@ function drawVendItem(v, px, py, T) {
   g.fill();
 }
 SHOP_ICON.vending_machine = () => cells(VEND_ART);
+
+// ---------- the chat head (owner, Dec 1 2026: "yung vend lagyan mo rin ng chathead na yung name ng block or seeds or
+// kung ano binenta dun tapos nakalagay sa baba yung mismong 1 world lock per 10 or 10 each"; then: "wag mo na lagyan ng
+// icon ... yung vend item ... kulay neongreen tapos yung worldlock kulay neon yellow tapos yung bg niyan black tapos
+// border green yung sa vend lang") ----------
+// Standing in front of a machine that has something in it (like a sign's bubble, signs.js): a black bubble with a
+// green border over it, the item's name in neon green and under it the price in neon yellow (priceText: "10 for 1
+// Gold Lock" / "5 Gold Locks each"). Only the Vending Machine's bubble looks like this. A sign / door bubble wins.
+const VEND_HEAD = { bg: '#000000', border: '#39ff14', name: '#39ff14', price: '#ffff33' };
+function vendUnderPlayer() {
+  const tx = Math.floor((P.x + P.w / 2) / TS);
+  for (const py of [P.y + P.h - 2, P.y + P.h / 2]) {
+    const ty = Math.floor(py / TS);
+    if (inW(tx, ty) && isVendT(fg[at(tx, ty)])) return at(tx, ty);
+  }
+  return -1;
+}
+drawSignBubble = ((prev) =>
+  function (ox, oy) {
+    prev(ox, oy);
+    if (P.dead || signUnderPlayer() >= 0 || doorUnderPlayer() >= 0) return;
+    const i = vendUnderPlayer(),
+      v = i >= 0 ? vends.get(i) : null;
+    if (!v || !v.id || !(v.n > 0) || !ITEMS[v.id]) return;
+    const x = i % WW,
+      y = (i / WW) | 0,
+      cx = ox + (x * TS + TS / 2) * Z,
+      tipY = oy + (y * TS - SIGN_LIFT) * Z,
+      U = Math.max(Z, 2.4 * gfxDpr()),
+      name = ITEMS[v.id].name,
+      price = priceText(v);
+    g.save();
+    g.font = BUBBLE_FONT(4.4 * U);
+    const lh = 5.6 * U,
+      w = Math.max(g.measureText(name).width, g.measureText(price).width) + 6 * U,
+      h = 2 * lh + 4.6 * U,
+      bx = Math.round(Math.max(4, Math.min(cv.width - w - 4, cx - w / 2))),
+      by = Math.round(tipY - h - 2 * U),
+      bw = Math.max(1, Math.round(0.7 * U)),
+      r = 1.6 * U;
+    g.fillStyle = VEND_HEAD.bg;
+    g.strokeStyle = VEND_HEAD.border;
+    g.lineWidth = bw;
+    g.beginPath();
+    g.roundRect(bx + bw / 2, by + bw / 2, w - bw, h - bw, r);
+    g.fill();
+    g.stroke();
+    g.textAlign = 'center';
+    g.textBaseline = 'top';
+    g.fillStyle = VEND_HEAD.name;
+    g.fillText(name, bx + w / 2, by + 2.3 * U + U * 0.4);
+    g.fillStyle = VEND_HEAD.price;
+    g.fillText(price, bx + w / 2, by + 2.3 * U + lh + U * 0.4);
+    g.restore();
+  })(drawSignBubble);

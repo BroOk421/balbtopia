@@ -288,6 +288,20 @@ function inVine() {
 }
 step = ((prev) =>
   function (dt) {
+    // (Dec 1 2026, owner's Ladder) S / Down climbs DOWN through the column: every vine / ladder tile is a platform
+    // (you stand on its top), so just before the feet reach the next one's top they are put a hair past it, and that
+    // platform no longer catches them (physics.js collide only catches feet that were above it); standing on the top
+    // one, S starts you down the same way
+    if (!P.dead && !P.rest && (keys.KeyS || keys.ArrowDown)) {
+      const cx = Math.floor((P.x + P.w / 2) / TS),
+        b = P.y + P.h,
+        ty = Math.floor((b + Math.max(2, VINE_DOWN * dt) + 1) / TS);
+      if (vineAt(cx, ty) && b <= platTop(cx, ty) + 0.5 && b >= platTop(cx, ty) - Math.max(2, VINE_DOWN * dt) - 1) {
+        P.y = platTop(cx, ty) - P.h + 0.6;
+        P.ground = false;
+        if (P.vy < 0) P.vy = 0;
+      }
+    }
     const r = prev(dt);
     if (P.dead || P.rest || !inVine()) return r;
     const up = keys.Space || keys.KeyW || keys.ArrowUp,

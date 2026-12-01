@@ -6370,9 +6370,310 @@ pads) shows while the ~130 scripts and the pictures load; landing.js only hides 
     pieces in between get a ring. A lone one is drawn as before.
 - schema.sql: shop_prices + keep list (wrap_shades, 3 skateboards), item_info (+ ladder, ladder_seed). RE-RUN schema.sql.
 - Tested offline (Chrome): all 3 boards idle / walking both ways, the held board, shades worn, a 4-tall ladder climbed,
-  3 stacked streetlamps + a lone one. Not checked yet: climbing DOWN off the top of a ladder with S (stays standing on
-  its top platform, same code as the vines).
-- STILL TO DO (owner asked, Dec 1 2026, continue later): voice chat -> the talking mouth moves while speaking (stops
-  when silent); fish: no S / M / L size marks (Display Box too); Vending Machine chat head (item name + price like
-  "1 World Lock per 10" / "10 each for 1 World Lock"); chat bubble that stacks lines (new line at the bottom, older ones
-  move up, same bubble; spam-safe).
+  3 stacked streetlamps + a lone one.
+
+## 2026-12-01 b: voice-chat mouth, no fish S/M/L, Vending Machine chat head, stacking chat bubble, ladder down
+- Voice chat mouth (owner: "sa mic kapag nag sasalita ... hanggat hindi tapos hindi titigil. titigil lang kapag hindi
+  na nagsalita"): the REAL talking mouth is render/blockybody.js `drawTalk` (the jump face's O, talk_o.png; render.js's
+  own drawTalk is replaced by it). Now `talkChatOpen(c)` (the chat message, as before, goes first) else, while
+  ui/voice.js `vcSpeaking(c)` (ours: mic on and our level over VOICE.vad less than VC_MOUTH_HANG 250 ms ago, vcLoudAt;
+  others: their last voice chunk less than VOICE.chunkMsSb + 150 ms ago, c.vcAt), the O opens / shuts in the
+  TALK_VOICE rhythm (TALK_LETTER s a step) and stops when they go quiet. Muted (vcHush) players still move their mouth.
+- Fish: gameplay/fish.js `fishPic` no longer draws the S / M / L badge (bag, Display Box, everywhere); the names still
+  say Small / Medium / Large.
+- Vending Machine chat head (blocks/vend.js end, wraps signs.js drawSignBubble): standing in front of a machine with
+  stock (`vendUnderPlayer`, like signs) a bubble over it: [item picture] item name, and under it `priceText` ("10 for 1
+  Gold Lock" / "5 Gold Locks each": the game's name for the World Lock). A sign / door bubble there wins.
+- NEW ui/chatstack.js (after render/skinwait.js, right before main.js: the outermost drawCharacter wrapper): every new
+  c.say is remembered in CHAT_STACKS (keyed by c.id || c.name: render.js draws our player from a new object each frame)
+  and while 2+ messages still show they share ONE bubble (drawBubble wrapper): newest at the bottom sliding in
+  (CHAT_STACK_IN 200 ms, the bubble grows up), older ones above, each leaving on its own time; at most CHAT_STACK_MAX 4
+  messages / CHAT_STACK_LINES 8 lines (oldest drop off the top). Spam: social.js CHAT_BURST / CHAT_COOLDOWN as before.
+- Ladder / vines: S / Down now climbs DOWN through the column and off the top (cyberblocks.js step: just before the
+  feet reach the next vine / ladder tile's platform top they are put 0.6 px past it, so collide doesn't catch them).
+- Tested offline (Chrome): 3 chats stacking + slide in, vend bubble both price kinds, a Large fish icon (no badge), the
+  mouth moving while "speaking" and shut after, ladder up then down to the floor.
+
+## 2026-12-01 c: Skateboard is a hand tool, Vend head neon, no Starter Week, no Red Parachute, world save guard
+- Owner: "nawala yung start ko na world parang naging lobby siya" (asked: the START world itself now looks like the
+  lobby). NOT reproduced offline (START with stacked streetlamps, ladders, a vend and a Display Box saves and loads
+  fine), and nothing in builds a / b touches world loading. But found a way it CAN happen: worlds.js enterWorldNow sets
+  `worldName = name` before `applyWorld(w)`; if applyWorld throws part way the screen still holds the old world (the
+  GM's LOBBY) under the new name and the next save writes it OVER that world. Guard: applyWorld is now in a try/catch;
+  a world that failed to load is marked `worldNoSave` (saveWorld refuses it, console warning) with a toast showing the
+  error; cleared by the next world entered. The owner's START itself needs his backup (if any) to come back.
+- Skateboard `ride_skateboard` is now a HAND TOOL (owner: "ilagay mo sa tool pero yung animation nagagamit niya tapos
+  yung speed ng pag lakad tapos ... pang break paikot ... nag ooverlap e kaya dapat sa tools siya"); same id (Shop TOOLS
+  row / bags / schema rows unchanged). items/skaterides.js: TOOLS / ITEMS kind 'tool', out of SKATE_RIDES. drawCharacter
+  wrapper (`skbHeld`: in the hand, or worn in the Hand slot with a bare hand): drawn with `c.hand = 'fist'` and
+  `c.equipped.hand` emptied (render.js falls back to the worn Hand slot's tool), then: on a real ride = board put away;
+  punching / placing (owner, after a first try with a spinning loose board: "wag mo i pa swing o ibahin yung pag break
+  yung idle niya ikot mo lang yung kamay kasama yung skateboard") = NO punch pose / swing: the carrying pose drawn with
+  c.punch / c.place cleared, and `skateHeldDraw(c, ox, oy, spin)` turns the front sleeve AND the held board together
+  round the front shoulder (BLOCKY.front) one turn every SKB.spinMs 420 ms, POSITIVE turns (owner: "baliktad igaya
+  mo sa iba": back, up and over to the front, the way the other tools swing); else drawSkateRider with `SKB_R` (still on
+  the ground = carried at the hip via skateHeldDraw(..., null), walking / in the air = on the board). feetSpeed x SKB.speed 1.3 while shownHand() is it (no ride). Icon = the
+  board alone (`skbIcon`). One still in the Ride slot (build a) moves to the Hand slot (or the bag) by itself.
+- Vending Machine head (vend.js): no item picture; black bubble, green border, item name neon green #39ff14, price
+  neon yellow #ffff33 (`VEND_HEAD`), only the vend's bubble.
+- Starter Week: hidden ONLY for the GM (owner: "alisin mo lang mismo sa gm wag sa ibang player"; a first try took
+  the whole script out): starterweek.js `stwMark` never shows the gift button and `stwOpen` never opens for isGM();
+  everyone else has it as before.
+- Red Parachute removed: its line is out of aserides.js ASE_RIDES; core/gone.js GONE_ITEMS + `ride_parachute` (and
+  RIDES / RIDE_BY_ID cleaned there); schema.sql: in the delete block (bags, shop, etc., class 'none'), out of the
+  Nov 27 item_info insert. RE-RUN schema.sql.
+- Owner then sent a screen recording of what START looked like before (a big built town: shops, Display Boxes, ATM,
+  GM House): the data can only come back from a database backup (Supabase Backups / PITR), not from code.
+- Tested offline (Chrome): skateboard held still / riding when walking (x1.3) / arm + board turning while punching, hand slot
+  only (no other weapon drawn), vend head both price kinds, START saved and reloaded with the new blocks, no errors.
+
+## 2026-12-01 d: fix "drawImage ... not of type (fish.js:465)" with the Skateboard (GAME_BUILD '2026-12-01 d')
+- Owner's error screen on build c. Cause: art/tools.js `toolSprite` returns null for a tool with no drawn picture, and
+  a Mannequin given the Skateboard in its hand draws the held tool through toolSprite (not through skaterides.js's
+  drawCharacter wrapper); drawImage(null) threw every frame (fish.js:465 is only its global drawImage wrapper).
+  Reproduced offline, then fixed: skaterides.js wraps toolSprite so `ride_skateboard` gives `SKB_TOOL_PIC` (the board
+  itself, 32 px, along the 45 deg way held tools point). Tested: held / jump / emotes / a remote holding it / a
+  Mannequin holding it, no errors (without the fix the same test shows the owner's error).
+- Also in this zip (asked the same morning): Starter Week hidden only for the GM; the skateboard's break spin reversed.
+
+## 2026-12-01 e: skateboard carried on rides, stronger Blaze glow + pulsing stroke, Brown Horse removed
+- Owner: "nawawala yung idle niya kapag nag suot na ng ibang ride": skaterides.js `skateWithHeld(c, spin, draw)` (the
+  blockySleeves front hook, now shared) also goes round a whole ride's draw, so the Skateboard stays carried in the front
+  hand on every ride (carpet, leaf, car, hover / blaze boards, and the seated ones: rest.js / aserides hand
+  blockySleeves a COPY of the character, so the hook matches by id + name too); breaking on a ride = the same arm +
+  board turn. (Before: on a ride the board was put away.)
+- Owner: "yung blaze skateboard ang hina ng glow tapos dapat lagyan mo ng stroke medyo kulay din ng glow", then "yung
+  pagkaroon ng stroke dapat isabay sa pagka glow fade to glow": skate_cut.py `FIRE` (fire-skateboard): the 'glow'
+  layer's alpha x2.4 (cap 0.9), and a 1 px stroke round the board ('skating') in the glow's colour (its strongest 20 %
+  pixels' average, 25 % lighter: ~#f07d4a), alpha 0.9 x that frame's glow total / the brightest frame's (his glow
+  goes 63 / 39 / 12 / 39 ... over the 12 frames, so the stroke fades in and out with it). Re-cut.
+- Owner: "alisin mo na yung kabayo na ride": core/gone.js + `ride_horse`; schema.sql delete block + ride_horse(_seed).
+  (rides.js's line is left; gone.js takes it out of RIDES / ITEMS / SHOP at load.) RE-RUN schema.sql.
+
+## 2026-12-01 f: skateboard over the Salbabida, smaller wings (GAME_BUILD '2026-12-01 f')
+- Owner (screenshot: the Salbabida ring over the carried board): "naka overlap yung salbabida sa skateboard e pero
+  kapag ... scythe naka overlap naman ... yung skateboard naka overlap sa short". skaterides.js `skateWithHeld` now
+  hooks `blockySleeve` (the ONE sleeve, name 'sleeve_front') instead of blockySleeves: that is the last step of the
+  front arm, after salbabida.js's ring (drawn in its blockySleeves wrapper), so the board is over the ring, shorts and
+  shirt, and only the front sleeve is over it (like a scythe). Breaking: the board turned round the shoulder `sh` and
+  the sleeve drawn at `ang + spin`.
+- Owner: "yung mga wings nga liitan mo na lang yung size wag lang lalagpas yung ilalim ng wings sa mismong paa ...
+  pwera lang sa maliliit na wing". NEW wear/wingsize.js (right after backfit.js): every strip pair of wings but
+  /^tiny_/ is drawn scaled round its own TOP (body middle, the highest drawn pixel; a first try round the shoulders
+  made them tiny and hidden behind the body), f = min(WING_FIT.min 0.92, (WING_FIT.bottom 200 - top) / (bottom -
+  top)), at least 0.6; top / bottom measured from the strip picture's alpha (`wingLow`, cached) where backfit.js puts
+  it (BACKFIT.drop, bfLift). Spread / glowing copies get the same scale (drawn inside drawWearStrip). Golden Wings
+  (code-drawn, drawWearArt) a fixed 0.84 round frame row 40 (`WING_CODE_FIT`; WING_ART is a render.js name). Scales
+  now ~0.72-0.92 (glowing crystal 0.76). Tested: all 26 wings above the feet, tiny ones unchanged.
+
+## 2026-12-01 g: Silver Blade breaking effects (GAME_BUILD '2026-12-01 g')
+- Owner's slash_light_right (128 px frames, 4 x 2 = 8) and air_shockwave (64 px, 4 x 2 = 8) sheets: "ilagay mo sa silver
+  blade na effect kapag nag brebreak siya alisin mo na yung usok yung sa 2nd image isabay mo yan pero start sa 3 frame
+  hanggang matapos wag mo na sama yung 2 frame tapos i bagay mo sa kulay nung silver blade yung effects".
+- art-source/items/silverfx_cut.py (sources in art-source/items/held/): every pixel keeps its alpha, its brightness
+  (stretched 2-98 %) mapped on a steel ramp #2a2a32 -> #5a5c68 -> #a8acb8 -> #e8e8ec -> #fff -> www/assets/items/
+  silver_blade_slash.png (8 x 128) and silver_blade_wave.png (8 x 64).
+- NEW items/silverfx.js (after vcbreak.js): every punch with the Silver Blade (startPunch wrapper; others:
+  Net.onPunchFx with r.hand, not 'place') adds an effect on the clicked tile's middle (`svbFx`, max 24): the slash's 8
+  frames (SVB_FX.slashMs 45, drawn 64 world px, mirrored by the facing) and AT THE SAME TIME the shockwave from frame 3
+  (`waveFrom` 2) to 8 (waveMs 50, 44 world px), drawn after the break smoke (drawSmoke wrapper; it resets globalAlpha
+  to 1: drawSmoke leaves the last puff's fading alpha). No break smoke at all with it (breakPuffs: your act, their
+  onPunchFx, or rCrack.tool === 'silver_blade' within 800 ms).
+- Owner also asked for the Silver Blade's .aseprite: it is art-source/items/held/sword.aseprite (sent).
+
+## 2026-12-01 h: Silver / Prism Blade poses, Prism Blade effects + white leaves (GAME_BUILD '2026-12-01 h')
+- Owner's silver_blade_sword_idle / silver_blade_sword_break / prism_blade_sword_break .aseprite (50 x 35; the body =
+  the game's standing body 9 columns right, arms down; layers back / sleeve left / shape / (effects) / sword /
+  (another aura) / sleeve right / face). 'back' = the scabbard on the back (idle: the sword in it, hilt over the
+  shoulder; break: empty, behind the body). "kapag nag brebreak ... silver_blade_sword_break ang lalabas same sa
+  prism_blade_sword_break pero kapag idle same silver_blade_sword_idle lang".
+- art-source/items/swordpose_cut.py (+ art-source/items/ase_read.py, a generic reader, straight alpha) ->
+  www/assets/items/sb_sheath_idle.png, sb_sheath_empty.png, sb_break.png, pb_sheath_empty.png, pb_break.png (6 frames:
+  effects 166 + sword + aura 133 opacity).
+- NEW items/swordpose.js (after silverfx.js): for a character holding either blade (hand, or worn Hand slot with a
+  bare hand; `swpOf`): drawn with c.hand 'fist' + the worn Hand slot emptied (pxswords' in-hand sword not drawn), then
+  - not breaking: the sheathed sword behind the body (blockySleeves 'back' hook, before the body), both blades
+  - breaking / placing: c.punch / c.place cleared for the draw (arms down, no swing), the sword level in the front
+    hand under the front sleeve (blockySleeve 'sleeve_front' hook): Silver sb_break, Prism pb_break (100 ms frames),
+    the empty scabbard behind. `swpPic`: his column x -> frame px 6 * (x - 9) - 37, mirrored.
+  Mannequins etc. drawing the held tool themselves still show pxswords' picture.
+- Prism Blade effects (silverfx.js, owner: "same mo na ng effects sa silver pero ibahin mo kulay ... lagyan mo pa ng
+  effects na kunin mo yung autumn leaf ... kulay puti ... mga 5 kada break ... iba iba ng size at area ng pag layo
+  tapos nag fafade pawala wag mo lagyan ng stroke medyo i smoke mo lang"): silverfx_cut.py prism_blade_slash.png /
+  prism_blade_wave.png (3 rows: yellow #f0ec88 / pink #eca8d8 / blue #b0b8ec ramps; the row taken = floor(now/100)%3
+  at the hit, the blade's colour then) and prism_leaf.png (his oval autumn leaf [132,0,63,74] of fall_leaves.png:
+  outline dropped, light grey -> white, a third of its size, alpha blurred = feathered, no stroke). Each Prism hit:
+  slash + shockwave (frames 3-8) in its colour and SVB_LEAF.n 5 leaves out from the tile (each its own angle +/-0.5
+  rad round a circle, 9-17 px, 18-46 px away, 420-700 ms, turning, fading; drawn smooth). No smoke with either blade.
+- Tested offline: both blades idle (sheathed) / breaking (level sword, prism colours + aura), effects + leaves, jump.
+
+## 2026-12-01 i: Silver / Prism Blade break = the old spin again (GAME_BUILD '2026-12-01 i')
+- Owner: "yung sa pag break dapat umiikot parin yung kamay yung gaya ng effects bago yung update na dagdag lang yung pag
+  idle na meron lalagyan sa likod at break". swordpose.js: breaking / placing now leaves the character as pxswords.js
+  draws it (the arm and the sword in it going round, PXS_SPIN) and only adds the EMPTY scabbard behind the body;
+  not breaking = the sword in the scabbard on the back, nothing in the hand (as in h). His level break sword
+  (sb_break / pb_break.png) is kept but off: `SWP_LEVEL_BREAK = false`. The Prism slash / shockwave colours and the
+  white leaves stay.
+
+## 2026-12-01 j: brighter Prism Blade leaves (GAME_BUILD '2026-12-01 j')
+- Owner: "medyo tingkadan mo pa ... yung leaf effect sa blade dapat parang random din rotate sa direksyon nila".
+  silverfx_cut.py prism_leaf.png: near white (236-255) and a little less blur (0.8). silverfx.js: full white while it
+  flies, fading only after 45 % of its life; drawn twice (its soft edge less see-through) over a bigger 'lighter' halo
+  copy (0.35); each leaf starts pointing the way it flies (angle + 90 deg) give or take a random 0.9 rad, then turns
+  its own random way; 10-18 px.
+
+## 2026-12-01 k: Silver leaves, mustache mouths, 4 tools gone, gun hold, crystal wings stroke + jump feathers
+- Silver Blade (silverfx.js): the white leaves too, and NO shockwave ring (the Prism keeps its ring). Owner: "yung sa
+  silver blade yung effects na leaf gawin mo rin gaya sa prism tapos yung slash alisin mo na yung bilog pero wag sa
+  prism". Others see it (Net.onPunchFx; tested with a fake remote). Others also see the Skateboard / scabbards: they
+  use the remote's hand / equipped / walking / ground / punch from net.js.
+- Mustaches (owner: "kung ano itsura ng bibig dun dapat ganon mo itsura ng character kapag naka suot"): his stache files
+  each have their own 'mouth' layer. pixelwear_cut.py (stache branch, `stache_mouth`): when it differs from the bare
+  body's, mouth_<skin>.png = the bare mouth (+1 px) painted in plain skin + his file's mouth (FACT skin tones); meta
+  "mouth": true. Handlebar, Gentleman, Button, Grandpa Beard have one (Silver Walrus / Lumberjack: same mouth as
+  bare). pixelwear.js PXW_STACHE_MOUTH + a drawTalk wrapper draws it on the plain face (render.js calls drawTalk only
+  there), under the talking O and under the mustache. Taken off: back to normal.
+- Removed (owner: "alisin mo na yung lapis at flashlight, sword at shovel gagawa ako na lang ako ng bago"): gone.js +
+  'pencil', 'flashlight', 'sword', 'shovel'; schema.sql delete block (+ their seeds). RE-RUN schema.sql.
+- Water Gun / Tsunami Blaster / Laser Gun hold (owner: "kapag naka idle or kahit mag lakad ... nguso nun nakatapat sa
+  baba tapos kapag inangat ... tumapat"; then "mas ok yung handle ... kapag nag break itaas na lang yung kamay kung
+  pano yung handle"): asteroids.js `gunDown` (no c.punch / c.place, not resting, on the ground) + GUN_DOWN (PI/2 -
+  0.12). blockybody.js blockyTool gun branch: hanging = rotate(GUN_DOWN - ang) (barrel straight down whatever the
+  walk swing); shooting / aiming = rotate(GUN_DOWN - PI/2): the same grip as hanging (barrel along the arm), the arm
+  raised at the spot. (asteroids.js drawArmWithTool, the old non-blocky path, also points it down when hanging.)
+- Crystal Wings stroke (owner: first "alisin mo na yung stroke", then "wag mo na pala tanggalin yung stroke gawin mo na
+  lang kakulay nung katabing kulay pero medyo i dark mo lang"): art-source/items/crystal_wings_nostroke.py (originals
+  in art-source/items/crystal_wings_stroke_backup/): in the 4 px band from the edge, pixels darker than 0.82 x the wing
+  just inside take the inside pixels' average colour x SHADE 0.72 (thin tips: lighter pixels within 8 px). All 5
+  colours, *_clean (folded) and *_open; the glowing ones are made from these at runtime.
+- NEW wear/cwfeathers.js (after swordpose.js; owner: "kapag nag jump may lumalabas na feather sa ilalim ... ganun na
+  lang gawin mo sa mga crystals pero kakulay medyo naka opacity lang"): wearing any Crystal Wings (CW_META), leaving
+  the ground going up or a fresh push up in the air (the extra jump; vy from the position between frames, per id /
+  name) lets CWF.n 6 feathers fall from under the feet: prism_leaf.png tinted CW_SPARK[colour] (multiply), alpha 0.6,
+  8-15 px, drifting 10-34 px sideways and 14-34 px down, turning, fading (550-900 ms). Drawn in drawSmoke.
+
+## 2026-12-01 l: guns aimed like a bow (GAME_BUILD '2026-12-01 l')
+- After several tries the owner settled it ("mag rorotate lang yung kamay kasama yung baril pa diretsyon dun ... parang
+  sa bow", with a screenshot of the hanging hold): the gun is held as when it hangs (barrel GUN_DOWN from the arm,
+  pointing down) and, shooting / aiming, the WHOLE ARM turns round the shoulder so that barrel points right at the
+  spot. blockybody.js blockyTarget gun case: front = clamp(aim - GUN_DOWN, -3.4, 0.4), direct; blockyTool gun branch:
+  hanging = rotate(GUN_DOWN - ang), aiming = rotate(GUN_DOWN). (Rejected on the way: arm raised with the barrel 90 deg
+  off; the arm left hanging with only the gun turning.)
+- Also sent to the owner (not in the game): default_character_skins.zip, the default look (default_look.aseprite,
+  32 x 35, with the sleeves / hands, tank top and shorts) in all 11 skin tones (+ x10 copies): the skin layers (shape,
+  sleeves, mouth, nose, eyebrows; not eyes / clothes) scaled per channel by the game's own sleeve colours
+  (assets/character/<skin>/sleeve_front.png vs porcelain, the nearest sleeve shade's ratio).
+
+## 2026-12-01 m: Starter Week wing pick, rare world names cost gold (GAME_BUILD '2026-12-01 m')
+- Owner: "sa start week yung 2 na coins ... alisin mo yung isa palitan mo ng wing mamimili ng isa sa tatlo kung seraph
+  wing, leaf wing or celestial wing". STARTER_GIFTS day 6 (was a 2nd gold gift) is `{ kind: 'pick', ids: [seraph_wings,
+  leaf_wings, celestial_wings] }`: the card says PICK 1 / Wings and cycles the three pictures; CLAIM opens `stwChoose`
+  (three buttons + Back in .stwfoot), then it's an item gift. Server: `claim_starter(p_n integer, p_pick text default
+  null)` (old one-argument version dropped) checks the pick on day 6 and bag_adds it; day 5 = 5,000 gold. RE-RUN schema.sql.
+- Owner: rare world names must be bought: 1 letter 200k, 2 letters 100k, 3 letters 80k, 4 letters 60k, 5 letters 50k;
+  a name equal to an item / block / seed (name or id, A-Z0-9 only: DIRT, DIRTSEED) or BUY + that name (BUYDIRT) 200k at
+  any length; random names free. New www/js/world/worldprice.js (after economy.js): `worldNamePrice(name)`; wraps
+  `enterWorld`: a priced name (not GM, not the world you're in) asks the server `world_name_info` -> exists / already
+  bought by you / price 0 = go in; taken by someone else = toast; else ask() "Rare world name ... Buy N" ->
+  `buy_world_name` (Wallet.show). Offline: this device's gold, bought names in localStorage `balb_world_names`. The
+  world list's "New world" row shows the price instead (worlds.js + worldgrid.js). Free: LOBBY, START, RECIPES, MOON,
+  MOON1-9, MOONEVENT, SPLASHWARS, SPLASHPRIZE, SPW + 6.
+- schema.sql (end) RARE WORLD NAMES: tables world_name_items (the item names, made by scripts/make-world-names.py
+  from ITEMS: re-run it and paste its insert when items are added) and world_name_buys (name, buyer); functions
+  world_name_price, world_name_info, world_name_ok (GM or free or bought by you), buy_world_name (takes the gold, keeps
+  the name for the buyer; refuses an existing world / a name someone bought). save_world's NEW-world path and
+  transfer_world refuse a priced name you didn't buy ("Buy the world name X first"), so Beach Blast / World Transfer
+  onto a rare name need it bought too. Entering existing worlds is untouched. RE-RUN schema.sql.
+- Economy check asked by the owner ("mag start ka sa walang wala ... hanggang 200k"): simulated in the game page with
+  the real breakDrop / treeGold / treeTime / randFruit / SPLICE (fresh worlds mined for Dirt / Rock / Lava / Cave seeds,
+  400 plots, ~0.3 s a hit). Cheapest Gold Vein chain: Granite (Marble (Rock + White (Bricks + Mushroom)) + Rock) +
+  Yellow (Bricks + Daisy), ~16 base seeds a tree, Rock the bottleneck (~25 worlds mined for it). Gold Vein route:
+  200k on ~day 9 at 3 h/day (~31 h played), ~day 25 at 1 h/day; the gold comes in one burst at the first Gold Vein
+  harvests (72 h trees, 1.5-2.5k each), so ~100k+ of it lands above earn_gold's 30k/hour (held for a GM check).
+  Without Gold Vein (Common grind or Rare blocks like Globe): ~178 days at 3 h/day (~620 h played).
+
+## 2026-12-01 n: Guide gold numbers fixed (GAME_BUILD '2026-12-01 n')
+- Owner: "legit pala yung nasa diary na 1m per 1k block nung vein?" No: gGoldDrop (guide.js) added the average
+  treeGold to EVERY break (1000 x (coin chance x avg drop + avg tree gold)), so Gold Vein showed ~2M per 1,000
+  breaks. Now `gGoldInfo(id)` -> { drop (coins per 1,000 breaks), tree (average gold of one ripe-tree harvest) }; the
+  card shows "Gold drop ~6,000 per 1,000 breaks" and a separate "Tree gold ~2,000 when harvested (every 72 h)".
+  GOLD sort (gGoldDrop): blocks that drop coins first by `drop`, then the rest by `tree`.
+
+## 2026-12-01 o: brighter crystal feathers, jetpack flame on jumps, slower jetpack (GAME_BUILD '2026-12-01 o')
+- Owner: "yung sa effects feather nung mga crystal wing medyo liwangan mo pa yung opacity di na kasi makita".
+  cwfeathers.js: CWF.alpha 0.6 -> 0.92, the tint gets the colour SCREENED over the multiplied leaf (0.55) so it is
+  lighter, and the fade starts at 60% of its life (was 50%).
+- Owner: "yung sa jetpack hindi lumilitaw yung ibang frame kapag na trigger o jump". The flame frames (1-2) only
+  showed while the jetpack fired (Jump held > JET.delay). pxpowers.js drawCharacter wrapper: `jetDrawOn` is also on
+  while going up in the air (c.ground === false and vy < 0; others: their net vy). pixelwear.js PXW_ANIM preloads
+  frame 0 (`idle`) too, not only idle_f1..
+- Owner: "babaan mo lang yung pag angat ng jetpack medyo mabilis": JET.up 300 -> 190, JET.acc 2600 -> 1500.
+- Answer to the owner (no code): 200k without Gold Vein, one block of each rarity as the target (Bricks, Granite,
+  Globe, Bubble Tea / Slide Ice (rich Epic), Art Wall / Spotlight (rich Legendary)): sim2 gave ~120-195 days at 3 h a
+  day (~350-640 h played), ~46-75 days at 8 h a day; most gold is still slow: Common / Uncommon blocks drop no coins.
+
+## 2026-12-01 p: jetpack flame for sure, steady blade scabbard (GAME_BUILD '2026-12-01 p')
+- Owner: "ayaw parin lumabas nung fire sa jetpack ... yung 3 frame ata yon wala". Found: swordpose.js (and other
+  drawCharacter wrappers) pass a COPY of `equipped`, so pxpowers' `pxIsMe` (c.equipped === equipped) said "not you"
+  and the jetpack stayed on frame 0 (no flame). pxIsMe now also matches by name (not a Net.remotes player, not a
+  mannequin), and the jetpack frame is also worked out from backfit.js `BF_CHAR` (the character drawBehind is
+  drawing) inside the drawWearArt wrapper. The zip also carries www/assets/wear/rocket_jetpack/ (idle, idle_f1,
+  idle_f2) in case the owner's copy lacks the flame frames.
+- Owner: "wag mo i vibrate yung idle ng blade at yung silver blade normal lang or naka steady kahit nag lalakad yung
+  nasa likod": swordpose.js the scabbard on the back is drawn with dy 0 (no walking bounce) and on whole screen
+  pixels (swpPic rounds), so it stays still idle and walking.
+
+## 2026-12-01 q: "Balb Diary", fast GM bag (GAME_BUILD '2026-12-01 q')
+- Owner: "palitan mo na nga rin name imbis na guide balb diary na lang". guide.js: header BALB DIARY, aria-label /
+  title on the book button and the window "Balb Diary" (code names guide* unchanged).
+- Owner: the GM's bag (every item, ~1,400 stacks) took seconds to open; other players fine. Measured offline as GM:
+  2.7 s first open, ~1 s after. Two causes:
+  - gmbag.js gmTags called getComputedStyle on every cell right after adding to the DOM: a forced layout per cell.
+    Now it adds class `gmrel` (position:relative) instead.
+  - every cell drew its icon (iconCanvas made + copied) at once. ui.js `bagIcon(id, lazy)`: with more than
+    BAG_LAZY_FROM (120) shown stacks the cell gets an empty 32 px canvas that an IntersectionObserver (rootMargin
+    120 px) fills when it scrolls into view; fewer stacks draw at once as before. renderInvNow disconnects the
+    observer before building the new cells.
+  - After: ~140 ms first open, ~80 ms after. The Balb Diary opened in ~50 ms already.
+
+## 2026-12-01 r: skateboard spin speed, board-only ride icons, no Prism Blade "+" (GAME_BUILD '2026-12-01 r')
+- Owner: "bakit yung pag ikot ng iba ang bilis dapat i same mo ... medyo mabagal pa yung sa skateboard na green".
+  skaterides.js `skbSpin(c)`: breaking = one turn per punch like every tool (c.punch.t / PUNCH_TIME, blockybody.js
+  blockySpin); otherwise SKB.spinMs 220 (was 420, clock-based).
+- Owner: the Hover / Blaze Skateboard icons (bag, hotbar, Shop) = the board alone like the green one. skbBoard(id) /
+  skbIcon(id) take any board id (frame 0 of <id>_board.png, cropped, x2-scaled to 64 px, mirrored);
+  SHOP_ICON[ride id] = skbIcon(id) (was aseRideIcon: the character on it).
+- Owner: "alisin mo na yung mga particles na effects dun sa prism blade na puro +": swordpose.js (end) deletes
+  TOOLS.prism_blade.sparkle, so wear.js toolSparkles makes none (and no sparkle stars on its old icon path).
+
+## 2026-12-01 s: the owner's Flashlight (GAME_BUILD '2026-12-01 s')
+- Owner (flashlight.aseprite, 32 x 35, frame 0 idle, frame 1 lit): "first frame idle lang ... kapag click ng madiin
+  tyaka mag iilaw ... gawa ka using code ng ilaw niya ... parang spotlight ... limit 5 tiles lang ... sumusunod yung
+  ilaw sa mouse kapag nakadiin kapag binitiwan yung diin babalik sa idle".
+- art-source/items/flashlight.aseprite + flashlight_cut.py -> www/assets/items/flashlight_hold.png ('flashlight' +
+  'glow' layers, frame 0 | frame 1, 64 x 35). Lens: his col 13, rows 26-30 -> FL.lens [18, 175] frame px.
+- NEW www/js/items/flashlight.js (after swordpose.js): `hand_flashlight` (the old grown `flashlight` stays removed:
+  gone.js + schema.sql delete it on every run), Shop TOOLS 3,000 gold, Common; icon = his flashlight cropped, 45 deg.
+  Held: c.hand / worn Hand slot emptied for the draw (like the Skateboard); blockySleeve 'sleeve_front' hook draws
+  his picture (skatePic) turned round the front shoulder with the arm's own angle (walking swing). On (your own: the
+  pointer held down on the world with it in the hand, no bag / dialog / start screen open: flMineOn; others: net `lt`
+  = [dx, dy] world px from their middle): frame 1, you face the pointer (step wrapper), the arm angle = aim from the
+  shoulder (clamped +-(PI/2 + 0.15)); the lens position is worked out by math (the sleeves can be drawn on a side
+  canvas: no getTransform) into FL_LENS; drawSmoke wrapper draws each light ('lighter'): a cone (FL.spread 0.26 rad)
+  + a core + the spot + a lens glow, FL.reach 5 tiles, stopped at the first solid block (solidAt ray, 3 px steps).
+  Only on the world canvas (the HUD portrait draws you too). act() does nothing with it in the hand (no breaking /
+  placing). net.js: sendPos `lt` (flNet), remotes `lt`.
+- schema.sql: shop_prices ('hand_flashlight', 3000) + keep list; item_info common. RE-RUN schema.sql.
+
+## 2026-12-01 t: Flashlight end fades, the owner's Red Fist (GAME_BUILD '2026-12-01 t')
+- Owner: "sa dulo ng ilaw na ginawa mong code is naka fade na": flashlight.js cone gradient ends at alpha 0, the
+  bright spot at the end removed.
+- Owner (red_fist.aseprite, 32 x 35, 3 frames x 100 ms): "add mo ito sa tools". art-source/items/red_fist.aseprite +
+  red_fist_cut.py -> assets/items/red_fist_hold.png ('Layer' glow + 'glowing fist', 96 x 35) and red_fist_throw.png
+  ('glowing fist' frame 0 cropped, 8 x 9). NEW www/js/items/redfist.js (after flashlight.js): `red_fist`, Shop TOOLS
+  5,000 gold, Rare; drawn as a bare fist with his 3 frames over the front hand (blockySleeve 'sleeve_front' hook, after
+  the sleeve, turned round the shoulder by the arm's angle, so it goes round when breaking); breaks like the fist.
+- Owner (his fist picture): "yung pang break niya kunin mo to ... bumabato parang sa gloves yan lumalaki pag nag break
+  papunta sa tile": every punch throws red_fist_throw.png from the hand to the spot, tip first, growing RF_FLY.grow
+  1.3 -> 2.6, fading after 55% (drawWater wrapper, like glovepunch.js); others' punches too (stepToolFx).
+- schema.sql: shop_prices ('red_fist', 5000) + keep list; item_info rare. RE-RUN schema.sql.

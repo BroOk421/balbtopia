@@ -823,6 +823,7 @@ const Net = (() => {
       rvbCd: !!p.rc, // (events/rvb.js) still dead, counting down to come back
       emo,
       jet: !!p.jt, // (Nov 28 2026) Rocket Jetpack firing (pxpowers.js)
+      lt: Array.isArray(p.lt) && p.lt.length === 2 ? [+p.lt[0] || 0, +p.lt[1] || 0] : null, // (Dec 1 2026) Flashlight on (flashlight.js)
       vc: !!p.vc, // (Nov 28 2026) voice chat mic on (ui/voice.js draws the chat head)
       fs: Array.isArray(p.fs) ? p.fs : null, // (Nov 28 2026) their line in the water (fish.js, for players who came in late)
       seen: now,
@@ -886,6 +887,7 @@ const Net = (() => {
       bg: P.bub ? (P.bub.inf !== undefined ? 2 : 1) : P.bubPop ? 3 : undefined, // floating on a Bubble Gum bubble, 2 = swelling to pop, 3 = popped, falling (bubblegum.js)
       em: typeof emoToNet === 'function' ? emoToNet() : undefined, // emote (/thumbsup, /love, /omg, /sleep: emotes.js)
       jt: P.jetOn ? 1 : undefined, // the Rocket Jetpack is firing (wear/pxpowers.js)
+      lt: typeof flNet === 'function' ? flNet() : undefined, // (Dec 1 2026) the Flashlight is on: where it points (items/flashlight.js)
       vc: typeof voiceOn === 'function' && voiceOn() ? 1 : undefined, // (Nov 28 2026) voice chat mic on: chat head (ui/voice.js)
       fs: typeof fishNet === 'function' ? fishNet() : undefined, // (Nov 28 2026) our line in the water [x, y, bait, bite] (fish.js)
     };

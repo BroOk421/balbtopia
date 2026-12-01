@@ -78,7 +78,17 @@ function blockyTarget(c, s, top, sc, dy) {
       dxf = (s.ox + pu.x * Z - shX) * c.face,
       dyf = s.oy + pu.y * Z - shY;
     // a gun: the arm turns so the level barrel points right at the spot (the arm hangs when it is level with it)
-    if (blockyIsGun(s.tool)) return { back: 0, front: Math.max(-2.6, Math.min(1.2, Math.atan2(dyf, dxf))), direct: true };
+    // (owner, Dec 1 2026, after two tries: "ganto parin hawak dapat ... kapag bumaril sa taas yung tutok yung nguso ng
+    // baril ... aangat lang pataas" + "dapat kasama yung kamay ... yung sa mga water gun") shooting: as before, the arm
+    // and the gun in it turn up together so the level barrel points at the spot (not hanging: that is gunDown)
+    // (then, with a screenshot of the hanging hold: "mag rorotate lang yung kamay kasama yung baril pa diretsyon dun ...
+    // parang sa bow") the hold stays as it hangs (the barrel along the arm, GUN_DOWN from it) and the whole arm turns
+    // round the shoulder so that barrel points right at the spot, like aiming a bow: arm angle = aim - GUN_DOWN
+    if (blockyIsGun(s.tool)) {
+      const aim = Math.atan2(dyf, dxf),
+        gd = typeof GUN_DOWN !== 'undefined' ? GUN_DOWN : Math.PI / 2;
+      return { back: 0, front: Math.max(-3.4, Math.min(0.4, aim - gd)), direct: true };
+    }
     // breaking (a punch, owner Nov 19 2026 build n: "turn the hand round like swimming"): the front arm goes once
     // all the way round per punch, the same way as the swimming arms (blockySpin), starting and
     // ending hanging down, so holding the button keeps it circling
@@ -234,6 +244,11 @@ function blockyTool(c, id, ang, top, sc, dy, s) {
       sz = 17 * GUN_BIG * (GUN_SIZE[id] || 1) * Z,
       kk = sz / 32;
     g.rotate(Math.PI / 4);
+    // (owner, Dec 1 2026: "kapag naka idle or kahit mag lakad ... dapat yung nguso nun nakatapat sa baba") not shooting /
+    // aiming (asteroids.js gunDown): the barrel turned to point GUN_DOWN on the screen whatever the arm's swing
+    // (shooting / aiming: the arm and the gun turn up together to the spot, blockyTarget; no extra turn here)
+    if (typeof gunDown !== 'undefined' && gunDown && !c.punch && !c.place) g.rotate(GUN_DOWN - ang);
+    else if (typeof GUN_DOWN !== 'undefined' && (c.punch || c.place)) g.rotate(GUN_DOWN); // (aiming: the same hold, the arm turned to the spot)
     if (GUN_GLOW[id]) GUN_GLOW[id]();
     g.drawImage(pic, -GRIP[0] * kk, -GRIP[1] * kk, sz, sz);
     if (typeof gunNoteTip === 'function') gunNoteTip(id, kk);
@@ -292,16 +307,26 @@ drawPunch = function () {};
 const TALK_LETTER = 0.075,
   TALK_VOWEL = /[aeiouyAEIOUY0-9]/,
   TALK_LETTERS = /[a-zA-Z\u00C0-\u024F]/;
-drawTalk = function (c, top, sc, dy) {
+// (owner, Dec 1 2026: "sa mic kapag nag sasalita na yung player or may boses na ... ganun din dapat yung animation ng
+// mouth hanggat hindi tapos hindi titigil. titigil lang kapag hindi na nagsalita") also while their VOICE is heard
+// (ui/voice.js vcSpeaking): the same O mouth opens and shuts in a talking rhythm (TALK_VOICE, TALK_LETTER s a step)
+// for as long as they talk, and stops when they go quiet. A chat message being "said" goes first.
+const TALK_VOICE = [1, 1, 0, 1, 0, 0, 1, 1, 1, 0, 1, 0];
+function talkChatOpen(c) {
   const say = c.say;
-  if (!say || !say.text || c.emo) return;
+  if (!say || !say.text) return null; // (null: not saying a chat message now)
   if (say.T === undefined) say.T = say.t; // when it started (say.t counts down)
   const text = String(say.text),
     el = say.T - say.t,
     i = Math.floor(el / TALK_LETTER);
-  if (el < 0 || i >= text.length || el > say.T - 0.25) return;
-  const ch = text[i],
-    open = TALK_VOWEL.test(ch) || (TALK_LETTERS.test(ch) && i % 3 === 0 && !TALK_VOWEL.test(text[i - 1] || ''));
+  if (el < 0 || i >= text.length || el > say.T - 0.25) return null;
+  const ch = text[i];
+  return TALK_VOWEL.test(ch) || (TALK_LETTERS.test(ch) && i % 3 === 0 && !TALK_VOWEL.test(text[i - 1] || ''));
+}
+drawTalk = function (c, top, sc, dy) {
+  if (c.emo) return;
+  let open = talkChatOpen(c);
+  if (open === null && typeof vcSpeaking === 'function' && vcSpeaking(c)) open = TALK_VOICE[Math.floor(now / (TALK_LETTER * 1000)) % TALK_VOICE.length] === 1;
   if (!open) return;
   const im = blockyImg(c.skin, 'talk_o') || blockyImg('porcelain', 'talk_o');
   if (im) g.drawImage(im, (-FR.w * sc * Z) / 2, top + dy * sc * Z, FR.w * sc * Z, FR.h * sc * Z);

@@ -402,6 +402,16 @@ function vcTalking(c) {
   if (mine) return vcOn;
   return !!c.vc || now - (c.vcAt || 0) < VOICE.showMs;
 }
+// (Dec 1 2026) is sound coming from this character right now (its mouth moves: render.js drawTalk)? Ours: our mic
+// heard us loud a moment ago; others: their last voice chunk is newer than one chunk + a bit (chunks only come while
+// they talk). Muted ones (vcHush) still move their mouth, blocked ones don't (no chunk time kept).
+const VC_MOUTH_HANG = 250, // ms the mouth keeps going after our last loud bit (between words)
+  VC_MOUTH_REMOTE = VOICE.chunkMsSb + 150; // ms after a remote's last chunk
+function vcSpeaking(c) {
+  if (!c || c.dead) return false;
+  if (!c.id && c.name === playerName) return vcOn && performance.now() - vcLoudAt < VC_MOUTH_HANG;
+  return now - (c.vcAt || 0) < VC_MOUTH_REMOTE;
+}
 drawCharacter = ((prev) =>
   function (c, ox, oy) {
     const m = prev(c, ox, oy);

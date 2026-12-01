@@ -18,9 +18,9 @@ const guideEl = document.createElement('section');
 guideEl.id = 'guide';
 guideEl.className = 'guide';
 guideEl.hidden = true;
-guideEl.setAttribute('aria-label', 'Guide');
+guideEl.setAttribute('aria-label', 'Balb Diary');
 guideEl.innerHTML =
-  '<div class="ghead"><b>GUIDE</b><button type="button" class="x" id="guideX" aria-label="Close">X</button></div>' +
+  '<div class="ghead"><b>BALB DIARY</b><button type="button" class="x" id="guideX" aria-label="Close">X</button></div>' +
   '<div class="tabs gtabs" role="tablist">' +
   ['items', 'recipes', 'stove', 'fishing'].map((t) => `<button type="button" role="tab" data-t="${t}">${t.toUpperCase()}</button>`).join('') +
   '</div><div class="gbody" id="guideBody"></div>';
@@ -143,10 +143,14 @@ const gRarN = (id) => gRarity(id).n || 0;
 // (owner, Nov 28 2026: "yung sa gold dapat yung pinaka malakas mag bigay o mag drop ng gold yun yung mapupunta sa
 // taas") the GOLD sort = how much gold breaking it drops: the chance of a coin drop x the average drop (farming.js
 // coinDropChance / goldDropAmount, worked out once with fixed rolls) + what its ripe tree gives (treeGold), per 1,000
+// (Dec 1 2026 n, owner: the Guide said Gold Vein gives ~1M per 1,000 breaks) the tree's harvest gold was counted as if
+// every break paid it. Now two numbers: `drop` = coins from breaking the block, per 1,000 breaks; `tree` = the average
+// gold a ripe tree pays once when harvested (treeGold). The GOLD sort uses `drop`, then `tree` for blocks that drop none.
 const gGoldMemo = new Map();
-function gGoldDrop(id) {
+function gGoldInfo(id) {
   if (gGoldMemo.has(id)) return gGoldMemo.get(id);
-  let v = 0;
+  let drop = 0,
+    tree = 0;
   const it = ITEMS[id];
   if (it && (it.kind === 'block' || it.kind === 'background') && typeof coinDropChance === 'function') {
     const rnd = Math.random,
@@ -159,17 +163,26 @@ function gGoldDrop(id) {
         pc = pb >= 1 ? 0 : Math.max(0, Math.min(coinDropChance(id), 1 - pb - ps));
       let sum = 0;
       if (pc > 0) for (let n = 0; n < N; n++) sum += goldDropAmount(id) || 0;
-      let tree = 0;
-      if (ITEMS[id + '_seed'] && typeof treeGold === 'function') for (let n = 0; n < N; n++) tree += treeGold(id) || 0;
-      v = 1000 * (pc * (sum / N) + tree / N);
+      drop = 1000 * pc * (sum / N);
+      if (ITEMS[id + '_seed'] && typeof treeGold === 'function') {
+        let t = 0;
+        for (let n = 0; n < N; n++) t += treeGold(id) || 0;
+        tree = t / N;
+      }
     } catch (e) {
-      v = 0;
+      drop = tree = 0;
     } finally {
       Math.random = rnd;
     }
   }
+  const v = { drop, tree };
   gGoldMemo.set(id, v);
   return v;
+}
+// the GOLD sort key: coins per 1,000 breaks first; blocks that drop none rank by their tree's gold (always below)
+function gGoldDrop(id) {
+  const g = gGoldInfo(id);
+  return g.drop > 0 ? g.drop + 1e6 : g.tree;
 }
 function gSorted(list) {
   const az = (a, b) => gName(a).localeCompare(gName(b), 'en', { sensitivity: 'base' }),
@@ -315,7 +328,15 @@ function gCard(id) {
   if (used.length) dl += `<dt>Used in</dt><dd>${used.slice(0, 24).map(([[a, c], r]) => gRef(r) + ' <span class="gnote">(' + gEsc(gName(a === id ? c : a)) + ')</span>').join('<br>')}${used.length > 24 ? '<br>…' : ''}</dd>`;
   if (!recs.length && !stove.length && SHOP.some((s) => s.id === id)) dl += `<dt>Get it</dt><dd>In the Shop</dd>`;
   if (gGold(id) > 0) dl += `<dt>Shop</dt><dd>${gGold(id).toLocaleString('en')} gold</dd>`;
-  if (gGoldDrop(id) > 0) dl += `<dt>Gold drop</dt><dd>~${Math.round(gGoldDrop(id)).toLocaleString('en')} per 1,000 breaks</dd>`;
+  {
+    const g = gGoldInfo(id);
+    if (g.drop > 0) dl += `<dt>Gold drop</dt><dd>~${Math.round(g.drop).toLocaleString('en')} per 1,000 breaks</dd>`;
+    if (g.tree >= 1) {
+      const h = typeof treeTime === 'function' ? treeTime(id) / 3600 : 0,
+        when = h >= 1 ? ' (every ' + (h >= 10 ? Math.round(h) : +h.toFixed(1)) + ' h)' : h > 0 ? ' (every ' + Math.max(1, Math.round(h * 60)) + ' min)' : '';
+      dl += `<dt>Tree gold</dt><dd>~${Math.round(g.tree).toLocaleString('en')} when harvested${when}</dd>`;
+    }
+  }
   return `<div class="gtop"><div class="gbig"><i data-big="${gEsc(id)}"></i></div><div><h3>${gEsc(it.name)}</h3><div class="grar r-${gEsc(tier)}">${gEsc(tier)}</div></div></div>
     <p>${gEsc(it.desc || '')}</p><dl>${dl}</dl>`;
 }
@@ -494,7 +515,8 @@ const guideBtn = document.createElement('button');
 guideBtn.id = 'guideBtn';
 guideBtn.className = 'newsbtn guidebtn';
 guideBtn.type = 'button';
-guideBtn.setAttribute('aria-label', 'Guide');
+guideBtn.setAttribute('aria-label', 'Balb Diary');
+guideBtn.title = 'Balb Diary'; // (build q, owner: "palitan mo na nga rin name imbis na guide balb diary na lang")
 guideBtn.innerHTML =
   '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 5.5C4 4.7 4.7 4 5.5 4H11v15H5.5C4.7 19 4 18.3 4 17.5z" fill="#fff"/><path d="M13 4h5.5c.8 0 1.5.7 1.5 1.5v12c0 .8-.7 1.5-1.5 1.5H13z" fill="#dce9ff"/><path d="M6.5 7.5h3M6.5 10h3M15 7.5h3M15 10h3M15 12.5h2" stroke="#1e3560" stroke-width="1.3" stroke-linecap="round"/></svg>';
 guideBtn.onclick = () => (guideEl.hidden ? openGuide() : closeGuide());

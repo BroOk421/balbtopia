@@ -156,14 +156,15 @@ askDrop = ((prev) =>
 {
   const st = document.createElement('style');
   st.textContent =
-    '.gmtag{position:absolute;left:2px;top:1px;z-index:2;font:8px/1 var(--pixel);color:#ffd84a;text-shadow:1px 1px 0 #000,-1px 0 0 #000;pointer-events:none;letter-spacing:.02em}';
+    '.gmrel{position:relative}.gmtag{position:absolute;left:2px;top:1px;z-index:2;font:8px/1 var(--pixel);color:#ffd84a;text-shadow:1px 1px 0 #000,-1px 0 0 #000;pointer-events:none;letter-spacing:.02em}';
   document.head.appendChild(st);
 }
 function gmTags() {
   if (!isGM()) return;
   const tag = (b, s) => {
     if (!b || !s || !s.gm || b.querySelector('.gmtag')) return;
-    if (getComputedStyle(b).position === 'static') b.style.position = 'relative';
+    // (build q: no getComputedStyle here: on a GM's ~1,400 cells it forced a layout per cell and the bag took seconds)
+    b.classList.add('gmrel');
     b.insertAdjacentHTML('beforeend', '<span class="gmtag">GM</span>');
   };
   for (const b of document.querySelectorAll('#grid .cell[id^="slot"]')) tag(b, inv[+b.id.slice(4)]);

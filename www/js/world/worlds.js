@@ -216,8 +216,13 @@ function dropsGone(saved) {
   for (const u of dropSeen) if (!keep.has(u)) out.push(u);
   return out.slice(-DROP_GONE_MAX);
 }
+// (Dec 1 2026, owner: "nawala yung start ko na world parang naging lobby siya") a world whose saved copy failed to
+// load (applyWorld threw part way) is NEVER saved: the tiles on screen may still be the world you came from (the
+// lobby), and saving them would overwrite the real world with them. Cleared by the next world that loads fine.
+let worldNoSave = null;
 function saveWorld(force) {
   if (!inWorld) return;
+  if (worldNoSave && worldName === worldNoSave) return console.warn('not saving ' + worldName + ': it failed to load');
   // every player's own LOBBY is saved with the PLAYER (lobby.js), never as a world; the GM's lobby is a real world
   if (worldName === LOBBY_WORLD && !isGM()) {
     myLobby = lobbyData();
@@ -426,8 +431,18 @@ async function enterWorldNow(name) {
   worldName = name;
   worldOwner = null;
   drops.length = 0; // the world's own drops come back with it (applyWorld)
+  worldNoSave = null;
   if (name === LOBBY_WORLD && !isGM()) buildMyLobby(); // this player's own lobby (lobby.js)
-  else if (w) applyWorld(w);
+  else if (w) {
+    try {
+      applyWorld(w);
+    } catch (e) {
+      // (see worldNoSave) keep its real copy safe, say so, and show the error so it can be fixed
+      worldNoSave = name;
+      console.error('applyWorld ' + name, e);
+      toast("Couldn't load " + name + ' properly (' + (e && e.message ? e.message : e) + '). It will not be saved.');
+    }
+  }
   else if (Net.online || !loadWorld(name)) {
     genWorld(name);
     if (natureOk(name)) natureWorld(name); // (Nov 22 2026 build q: caves, water, trees, grass, flowers: world.js)
@@ -553,7 +568,7 @@ function renderWorldList() {
   ul.innerHTML = '';
   if (q && !list.some((w) => w.name === q) && !(typeof worldHidden === 'function' && worldHidden(q))) { // (the MOON: rocket only)
     const li = document.createElement('li');
-    li.innerHTML = `<button class="wrow new" id="wnew"><span class="wn">${q}</span><span class="wt">New world</span></button>`;
+    li.innerHTML = `<button class="wrow new" id="wnew"><span class="wn">${q}</span><span class="wt">${typeof worldNamePrice === 'function' && worldNamePrice(q) && !isGM() ? worldNamePrice(q).toLocaleString() + ' gold' : 'New world'}</span></button>`;
     li.firstChild.onclick = () => goWorld(q);
     ul.appendChild(li);
   }

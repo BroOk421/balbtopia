@@ -301,7 +301,9 @@ function gunNoteTip(id, k) {
   GUN_BLANK = document.createElement('canvas');
 GUN_BLANK.width = GUN_BLANK.height = 1;
 let gunBlank = false,
-  gunIdle = false;
+  gunIdle = false,
+  gunDown = false;
+const GUN_DOWN = Math.PI / 2 - 0.12; // (Dec 1 2026) the barrel's angle on the screen when hanging: straight down, a hair forward
 toolSprite = ((prev) =>
   function (id) {
     if (gunBlank && GUN_IDS.has(id)) return GUN_BLANK;
@@ -311,14 +313,22 @@ let gunDrawO = null; // { c, ox, oy } of the character being drawn (gunNoteTip)
 drawCharacter = ((prev) =>
   function (c, ox, oy) {
     const was = gunIdle,
-      wasO = gunDrawO;
+      wasO = gunDrawO,
+      wasD = gunDown;
     gunDrawO = { c, ox, oy };
     gunIdle = !!(c && c.ground !== false && !c.walking && !c.punch && !c.place && !c.rest && !c.dead);
+    // (owner, Dec 1 2026: "yung pag hawak kapag naka idle or kahit mag lakad yung gamit is water gun tyaka yung ...
+    // mega water gun dapat yung nguso nun nakatapat sa baba tapos kapag inangat or nakatapat sa pinag breabreakan dapat
+    // yung nguso tumapat tyaka yung kamay parang sa normal na pag hawak") not shooting / aiming (no c.punch / c.place),
+    // standing or walking: the muzzle points DOWN (GUN_DOWN), the arm as usual; shooting / aiming still points it at
+    // the spot (swingTurn / gunAimTurn)
+    gunDown = !!(c && !c.punch && !c.place && !c.rest && !c.dead && c.ground !== false);
     try {
       return prev(c, ox, oy);
     } finally {
       gunIdle = was;
       gunDrawO = wasO;
+      gunDown = wasD;
     }
   })(drawCharacter);
 function drawGunAt(id, hand, turn, toolTurn, lift) {
@@ -345,7 +355,9 @@ function drawGunAt(id, hand, turn, toolTurn, lift) {
 drawArmWithTool = ((prev) =>
   function (id, arm, hand, turn, toolTurn = TOOL_TURN, lift = 0) {
     if (!GUN_IDS.has(id) || gunBlank) return prev(id, arm, hand, turn, toolTurn, lift);
-    const tt = toolTurn === TOOL_TURN && gunIdle ? TOOL_TURN + GUN_IDLE_BEND : toolTurn;
+    // hanging (gunDown): turned so the barrel (at -45 deg in the picture) points GUN_DOWN on the screen, whatever the
+    // arm's own turn (walking swings it); else as before (idle bend)
+    const tt = gunDown && !hand.aim ? GUN_DOWN + Math.PI / 4 - turn : toolTurn === TOOL_TURN && gunIdle ? TOOL_TURN + GUN_IDLE_BEND : toolTurn;
     drawGunAt(id, hand, turn, tt, lift);
     gunBlank = true;
     try {

@@ -18,7 +18,7 @@ const ASE_RIDES = [
   // (owner, Nov 28 2026: "sa nimbus dapat yung hand nasa harap tyaka yung weapon naka overlap sa nimbus") underHand:
   // the broom (front layer) is drawn just before the front sleeve, so the hand and a held weapon are over it
   { id: 'ride_nimbus', name: "Witch's Broom", speed: 1.45, flap: true, underHand: true, hover: 14, bob: 1.2, rarity: 'Legendary', w: 60, h: 50, bx: 9, by: 9, low: 43, high: 16, desc: 'A wooden broom with a bushy straw tail that floats over the ground. Faster, and one more jump in the air.' },
-  { id: 'ride_parachute', name: 'Red Parachute', speed: 1.45, flap: true, chute: true, hover: 14, bob: 1.2, rarity: 'Epic', w: 60, h: 60, bx: 11, by: 24, low: 58, high: 9, desc: 'A red parachute with a little wooden seat that floats you over the ground. Faster, one more jump in the air, and you drift down slowly.' },
+  // (owner, Dec 1 2026: "yung red parachute alisin mo na sa game") the Red Parachute is gone (core/gone.js)
 ];
 const ASE_CHUTE_FALL = 70; // px/s: the fastest you fall under the parachute (a normal fall goes to ~600)
 SEATS.__ase = 0; // the fake seat drawResting is given (its seat line = the seat row we work out)

@@ -428,21 +428,24 @@
   "sk": false,
   "poses": [
    "idle"
-  ]
+  ],
+  "mouth": true
  },
  "gentleman_mustache": {
   "cat": "stache",
   "sk": false,
   "poses": [
    "idle"
-  ]
+  ],
+  "mouth": true
  },
  "button_mustache": {
   "cat": "stache",
   "sk": false,
   "poses": [
    "idle"
-  ]
+  ],
+  "mouth": true
  },
  "silver_walrus_mustache": {
   "cat": "stache",
@@ -456,7 +459,8 @@
   "sk": false,
   "poses": [
    "idle"
-  ]
+  ],
+  "mouth": true
  },
  "lumberjack_beard": {
   "cat": "stache",

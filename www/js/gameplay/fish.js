@@ -259,23 +259,8 @@ function fishPic(id) {
   const x = c.getContext('2d');
   x.translate(48, 48);
   drawFishAt(x, id, 92, 0);
-  // its size in the corner: S / M / L (the three sizes share the picture)
-  const fb = FISH_BY[id];
-  if (fb) {
-    x.setTransform(1, 0, 0, 1, 0, 0);
-    x.fillStyle = ['#4a8a3a', '#d89a1a', '#c8301a'][fb.cls];
-    x.strokeStyle = '#14101c';
-    x.lineWidth = 3;
-    x.beginPath();
-    x.roundRect(64, 64, 30, 30, 7);
-    x.fill();
-    x.stroke();
-    x.fillStyle = '#ffffff';
-    x.font = 'bold 22px monospace';
-    x.textAlign = 'center';
-    x.textBaseline = 'middle';
-    x.fillText('SML'[fb.cls], 79, 80);
-  }
+  // (owner, Dec 1 2026: "alisin mo na yung mga s, m at l sa mga isda lalo na kapag nilagay sa display block") no
+  // S / M / L badge in the corner any more (the name still says Small / Medium / Large)
   if (fishFrame(id, 0)) FISHX_PICS[id] = c;
   return c;
 }
