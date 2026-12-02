@@ -29,7 +29,8 @@ let stw = null, // { ok, n (claimed), last (day of the last claim), today }
   stwBusy = false,
   stwAutoWant = true, // open by itself at the next chance (login, a new world)
   stwFor = ''; // the player stw belongs to
-const stwToday = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Manila' });
+// (Dec 2 2026 u, owner: "start ng pag claim every 8am ng morning") the day turns at 8 AM Manila time (server the same)
+const stwToday = () => new Date(Date.now() - 8 * 3600e3).toLocaleDateString('en-CA', { timeZone: 'Asia/Manila' });
 const stwGiftName = (r) =>
   r.kind === 'pick' ? 'Wings of your choice' : r.kind === 'item' ? (ITEMS[r.id] ? ITEMS[r.id].name : r.id) : r.kind === 'gold' ? r.n.toLocaleString() + ' Gold' : r.n + ' Balb Coin' + (r.n === 1 ? '' : 's');
 const stwReady = () => !!(stw && stw.ok && stw.n < STARTER_GIFTS.length && stw.last !== stw.today);
@@ -232,7 +233,7 @@ function stwRender(justClaimed) {
     <div class="stwgrid">${cards}</div>
     <div class="stwfoot">
       ${all ? '<button class="stwgo" type="button" data-close>ALL CLAIMED!</button>' : ready ? `<button class="stwgo" type="button" data-claim>CLAIM DAY ${n + 1}</button>` : '<button class="stwgo" type="button" disabled>COME BACK TOMORROW</button>'}
-      <span class="stwnote">${all ? 'You got every Starter Week gift. Have fun!' : ready ? stwGiftName(STARTER_GIFTS[n]) + ' is waiting for you' : 'Day ' + (n + 1) + ': ' + stwGiftName(STARTER_GIFTS[n]) + ' unlocks on your next day in the game'}</span>
+      <span class="stwnote">${all ? 'You got every Starter Week gift. Have fun!' : ready ? stwGiftName(STARTER_GIFTS[n]) + ' is waiting for you' : 'Day ' + (n + 1) + ': ' + stwGiftName(STARTER_GIFTS[n]) + ' unlocks at 8 AM'}</span>
     </div></div>`;
   STW_POP.querySelectorAll('.stwday').forEach((el) => el.querySelector('.ic').appendChild(stwPic(STARTER_GIFTS[+el.dataset.day - 1])));
   STW_POP.querySelector('.stwx').onclick = stwClose;
@@ -319,7 +320,7 @@ function stwFly(r, day, shownGold, shownBC) {
       else if (r.kind === 'bc') updateGold(), typeof bcPop === 'function' && bcPop();
       Sfx.play('pickup');
       Native.haptic('heavy');
-      toast('Starter Week day ' + day + ': ' + label.slice(1) + '!');
+      // (Dec 2 2026 u, owner: "wag mo na lagyan ng text") no toast
     };
   if (P.dead || !inWorld) return land();
   flyers.push({
@@ -329,8 +330,14 @@ function stwFly(r, day, shownGold, shownBC) {
     label,
     col: r.kind === 'bc' ? '#4fe3a1' : '#ffd23f',
     spark: r.kind === 'bc' ? ['#e6fff3', '#4fe3a1', '#1d8c55'] : ['#fff6c8', '#ffd23f', '#b8860b'],
-    size: 16,
-    from: () => ({ x: P.x + P.w / 2, y: P.y - 60 }),
+    // (Dec 2 2026 u, owner: "wag mo na lagyan ng text at yung effects na square square medyo liitan mo lang yung animation
+    // ng pag jump ng item") no label, smaller sparks, a lower hop, a smaller picture
+    noLabel: true,
+    sparkS: 1,
+    sparkK: 0.55,
+    liftK: 0.35,
+    size: 12,
+    from: () => ({ x: P.x + P.w / 2, y: P.y - 34 }),
     to: posOf('me'),
     t0: now + 120,
     dur: 1000,

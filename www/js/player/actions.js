@@ -37,7 +37,21 @@ function startPunch(wx, wy) {
   // Red Visor / Laser Eyes: every punch is a laser (owner's laser sound); a tool swing sounds like breaking
   // (build x played the break sound on every hit; build zf, owner: "put the old break sound back": the punch / tool
   // sound on each hit again, the break sound when it breaks)
-  Sfx.play(laserFace(equipped) ? 'laser' : heldTool(hand) ? 'break' : 'punch');
+  Sfx.play(punchSfx(hand, equipped));
+}
+// the sound of one hit (Dec 2 2026 x, owner: "scythe sound like laser ganon din sa nocturn scythe ... yung mga blade na
+// sword gawing sound lang blade kapag nag break ganon din sa warrior glaive"): every scythe = the laser sound, the
+// blades and the Warrior Glaive = a blade slash (slash.mp3), the Laser Visor = laser, other tools = break, a fist = punch
+const SFX_SLASH_TOOLS = new Set(['silver_blade', 'prism_blade', 'warrior_glaive']);
+// (build y2, owner: "yung ibang scythe nag iba yung tunog dapat yung laser lang yung mismong autumn scythe nocturn tyaka
+// yung red ... yung may laser na effects") only the scythes with a beam: Autumn, Nocturn, Furious (its dark red beam)
+const SFX_LASER_TOOLS = new Set(['autumn_scythe', 'reaper_scythe', 'furious_scythe']);
+function punchSfx(h, eq) {
+  const held = h === 'fist' || !h ? (eq && eq.hand) || h : h;
+  if (laserFace(eq)) return 'laser';
+  if (SFX_LASER_TOOLS.has(held)) return 'laser';
+  if (SFX_SLASH_TOOLS.has(held)) return 'slash';
+  return heldTool(h) ? 'break' : 'punch';
 }
 // placing (classic style): the arm is out at once, the hand gives a little shake,
 // and the pose stays for PLACE_POSE seconds (or until you walk)

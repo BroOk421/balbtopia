@@ -2,12 +2,22 @@
 // file is easy to spot. Any script error, or a game file that fails to load, shows in a small red box at the bottom
 // of the screen (tap it to close) so problems on a phone can be read and reported.
 // ===== errors =====
-const GAME_BUILD = '2026-12-01 t';
+const GAME_BUILD = '2026-12-02 aa';
 console.info('Balbtopia build ' + GAME_BUILD);
 (() => {
   let box = null;
   const seen = new Set();
+  // (Dec 2 2026 u, owner: "gusto ko sana na walang ganyan na nakikita mismo sa screen ng mobile") players never see the
+  // red box: errors go to the console and window.BALB_ERRORS; only a GM (signed in as one) still gets the box
+  window.BALB_ERRORS = [];
   function show(text) {
+    if (window.BALB_ERRORS.length < 50) window.BALB_ERRORS.push(text);
+    console.warn('[Balbtopia] ' + text);
+    let gm = false;
+    try {
+      gm = typeof isGM === 'function' && isGM();
+    } catch (e) {}
+    if (!gm) return;
     if (seen.has(text) || seen.size > 6) return;
     seen.add(text);
     if (!box) {

@@ -62,13 +62,7 @@ async function wnpCheck(name, price) {
     toast('Someone already bought the world name ' + name);
     return false;
   }
-  const yes = await ask(
-    'Rare world name',
-    name + ' is a rare world name. Buy it for ' + price.toLocaleString() + ' gold and make it your world? You have ' + Math.floor(P.gold).toLocaleString() + ' gold.',
-    'Buy ' + price.toLocaleString(),
-    'Cancel',
-    30,
-  );
+  const yes = await wnpAsk(name, price);
   if (!yes) return false;
   if (P.gold < price) {
     toast('Not enough gold: ' + name + ' costs ' + price.toLocaleString());
@@ -95,6 +89,56 @@ async function wnpCheck(name, price) {
   Native.haptic('medium');
   toast('You bought the world name ' + name + '!');
   return true;
+}
+// (Dec 2 2026 u, owner: "bago mag numbers lagyan mo ng gold coins icon") the game's gold coin before every price
+let WNP_COIN_URL = '';
+function wnpCoin() {
+  if (!WNP_COIN_URL)
+    try {
+      const c = document.createElement('canvas');
+      c.width = c.height = 32;
+      drawCoin(c.getContext('2d'));
+      WNP_COIN_URL = c.toDataURL();
+    } catch (e) {
+      return '';
+    }
+  return '<img class="wnpcoin" src="' + WNP_COIN_URL + '" alt="gold" draggable="false">';
+}
+// "<coin> 200,000"
+const wnpGold = (n) => wnpCoin() + n.toLocaleString();
+{
+  const st = document.createElement('style');
+  st.textContent =
+    '.wnpcoin{width:1.15em;height:1.15em;vertical-align:-0.22em;margin-right:3px;image-rendering:pixelated}' ;
+  document.head.appendChild(st);
+}
+// the buy question, with the coin (ask() takes plain text only)
+function wnpAsk(name, price) {
+  return new Promise((done) => {
+    let t = 0;
+    const fin = (v) => {
+      clearTimeout(t);
+      dlgDone = null;
+      done(v);
+    };
+    dialog(
+      'Rare world name',
+      `<p class="dtext">${esc(name)} is a rare world name. Buy it for ${wnpGold(price)} gold and make it your world?</p>` +
+        `<p class="dtext">You have ${wnpGold(Math.floor(P.gold))} gold.</p>`,
+      [
+        { label: 'Cancel', cls: 'ghost', run: () => fin(false) },
+        { label: 'Buy ' + price.toLocaleString(), run: () => fin(true) },
+      ],
+    );
+    dlgDone = done;
+    // the coin on the Buy button too
+    const buy = $('dlgBtns') && $('dlgBtns').lastElementChild;
+    if (buy) buy.innerHTML = 'Buy ' + wnpGold(price);
+    t = setTimeout(() => {
+      closeDialog();
+      fin(false);
+    }, 30000);
+  });
 }
 let wnpBusy = false;
 enterWorld = ((prev) =>

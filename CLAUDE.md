@@ -6677,3 +6677,131 @@ pads) shows while the ~130 scripts and the pictures load; landing.js only hides 
   papunta sa tile": every punch throws red_fist_throw.png from the hand to the spot, tip first, growing RF_FLY.grow
   1.3 -> 2.6, fading after 55% (drawWater wrapper, like glovepunch.js); others' punches too (stepToolFx).
 - schema.sql: shop_prices ('red_fist', 5000) + keep list; item_info rare. RE-RUN schema.sql.
+
+## 2026-12-02 u: mobile error, no error box for players, plain login page, 8 AM starter days, coin on world prices, Red Fist throw (GAME_BUILD '2026-12-02 u')
+- Owner's phone: "Uncaught ReferenceError: resize is not defined (js/core/input.js:156)": the first touchstart came
+  while the scripts were still loading (before render.js). input.js calls resize only when it exists.
+- Owner: "walang ganyan na nakikita mismo sa screen ng mobile": errors.js keeps every error in window.BALB_ERRORS and
+  console.warn; the red box shows only for a signed-in GM.
+- Owner: "alisin mo na yang mga character at dirt sa login screen ok na yung balbtopia na lang": index.html #boot has no
+  #bootWalk / #bootFly (bfSceneStart returns early: no boxes), #boot::after (the grass strip) display:none.
+- Login slow on phones ("ilang minutes"): NOT changed. Measured: the loading waits for 341 pictures (~11 MB: 224 game
+  pictures + 4 skins x 39) plus ~240 scripts (4.6 MB of JS) before the log in page shows. Ideas told to the owner:
+  load wear / aura / wing / background pictures after the log in page (needs checking every cache built from IMG at
+  ready()), or let the log in page show while the rest loads.
+- Owner: Starter Week "start ng pag claim every 8am ng morning": a day runs 8 AM to 8 AM Manila. Client stwToday =
+  Manila date of (now - 8 h); schema.sql starter_status / claim_starter d = ((now() at time zone 'Asia/Manila') -
+  interval '8 hours')::date; "unlocks at 8 AM" / "Your next gift is ready at 8 AM". RE-RUN schema.sql. The gift button
+  is already under the news button top left (#hudLeft: guide, news, gift) for players; hidden for the GM as he asked
+  on Dec 1.
+- Owner: "sa pag buy ng world bago mag numbers lagyan mo ng gold coins icon": worldprice.js wnpCoin (drawCoin to a data
+  URL, cached) / wnpGold(n); the buy question is its own dialog (wnpAsk) with the coin in the text and on the Buy
+  button; the world list's price row (worlds.js / worldgrid.js) too.
+- Owner (Red Fist): "pabaliktad yung effects ... dapat kung pano yung pa turo nung red fist ganun din papunta sa block
+  ... lagyan mo ng medyo glow tapos random part papunta ... pero sa isang tile lang": the thrown fist is turned
+  knuckles first (rotate(ang - PI/2), mirrored with the thrower's facing), a soft red 'lighter' glow behind it, and it
+  flies to a random spot inside the punched tile (+-35% of a tile from its middle).
+
+## 2026-12-02 v: quieter Starter Week claim, level-up blinks + stars, Balb Pass (coming soon) (GAME_BUILD '2026-12-02 v')
+- Owner: "kapag nag claim ... start week wag mo na lagyan ng text at yung effects na square square medyo liitan mo lang
+  yung animation ng pag jump ng item": the flyer has noLabel, sparkS 1 / sparkK 0.55 (small, short sparks), liftK 0.35
+  (a low hop), size 12, from 34 px above you; no toast. social.js drawFlyers reads noLabel / liftK / sparkS / sparkK.
+- Owner: level up = "yung sa screen ng landing page ... mag black n white muna ... tapos may lalabas na stars galing sa
+  character". NEW www/js/player/levelfx.js (after redfist.js): addXP wrapper -> levelFx(): lvBlink (a white overlay with
+  bootflow.js BF_FLASH's quick-quick-slow blinks) + lvBurst (22 pixel stars, plus shapes, from your middle in random
+  directions, 35-105 px/s, 0.9-1.5 s, twinkling, fading), drawn BEFORE your character (drawCharacter wrapper, world
+  canvas only) so they are behind it.
+- Owner: BALB PASS: a monthly paid pass (Google Play later), different rewards each month, quests give pass XP; "i appear
+  mo na coming soon lang". NEW www/js/ui/balbpass.js (after starterweek.js): ONLY THE LOOK, nothing buys / earns / claims.
+  #bpBtn (pixel ticket, "SOON" tag) in #hudLeft under the Starter Week gift; #bpPop: header (BALB PASS, season, COMING
+  SOON), pass level + XP bar (moving green stripes), a sideways-scrolling rectangle of the 30 levels (rewards in circles,
+  milestones bigger with gold rims, locks, a green striped line behind the circles' middles), GET BALB PASS (disabled),
+  and on the side the QUESTS list (vertical: name, +XP, bar, count, CLAIM on the right, disabled). Season 1 (BP_SEASON):
+  10 Frost Spikes (hair), 15 Cloud Sole Sneakers (boots), 20 Gold Trim Jacket ("armor": none in the game), 25 Fairy Wings
+  (Epic: no Rare wings), 30 Hero Cape; Balb Coin x1 on 10 levels (10 a month); 5,000 gold on levels 5/12/18/27; 20 common
+  seeds on the rest. BP_QUESTS: 14 quests. Classes all bp-prefixed (the game has global .x / .gold / .lv styles).
+
+## 2026-12-02 w: Balb Pass season 1 = warrior set, login calendar, OUTFIT tab; Warrior Glaive (GAME_BUILD '2026-12-02 w')
+- Owner: "5 - warrior loincloth, 10 - warrior helmet, 15 - warrior sandals, 20 - 6-pax abs, 25 - ikaw na magpangalan
+  haha 30 - red hero cape ... alisin mo na yung fairy wings ... bawasan mo yung seeds gawin mo yung iba gold na ...
+  rare na seeds". balbpass.js BP_SEASON.big {5 warrior_loincloth, 10 warrior_helmet, 15 warrior_sandals, 20
+  six_pack_abs, 25 warrior_glaive, 30 hero_cape}; gold 5,000 on 3/8/12/14/18/21/26/29; Balb Coin on 10 levels; 6
+  levels of 20 Rare seeds (bpRareSeeds: every non-gone *_seed whose plant is Rare, 6 spread out). BP_REWARDS is made
+  on first open (bpRewards()).
+- "yung 7 days na login wag lang 7 days sa loob ng calendar yon": the login quest is this month's calendar (from
+  menu.js playDays): "Log in every day of <month>", days played green, today ringed, n / days.
+- "sa taas ng tabs para sa quest at ma claclaim na itsura na nag aanimate random like lakad, or emotion suot yung set":
+  tabs QUESTS | OUTFIT on the side; OUTFIT = a canvas where you (your skin, or peach while yours loads) wear BP_SET and
+  walk about / do emotes (love, omg, angry, cry, nice; no sleep) at random (bpStageStep: drawCharacter on its own
+  canvas, swapping g / Z like ui.js portraits), plus chips of the set's items with their levels.
+- His glaive ("ikawnamagpangalan.aseprite", sent twice, the 2nd with a grey metal shaft): art-source/items/
+  warrior_glaive.aseprite + warrior_glaive_cut.py -> assets/items/warrior_glaive_hold.png (the 'spear' layer, 40 x 40;
+  his body sits +8 cols / +3 rows from the usual 32 x 35). NEW www/js/items/glaive.js (after redfist.js):
+  `warrior_glaive` "Warrior Glaive" (named by Claude), Rare hand tool, not sold (the pass's level 25); drawn over the
+  front hand under the front sleeve, turning with the arm (glvPic draws his 40 x 40 at -144k / top - 14k). schema.sql
+  item_info rare.
+
+## 2026-12-02 x: hit sounds, beds face your way, Laser Visor over any item, Red Car (GAME_BUILD '2026-12-02 x')
+- Owner: "scythe sound like laser ganon din sa nocturn scythe ... yung mga blade na sword gawing sound lang blade kapag
+  nag break ganon din sa warrior glaive". actions.js `punchSfx(hand, equipped)`: Laser Visor -> laser; any *scythe*
+  (Iron, Golden, Flame, Garden, Dark, Furious, Nocturn, Autumn) -> laser; Silver Blade / Prism Blade / Warrior Glaive
+  -> 'slash'; other tools break; fist punch. NEW sound slash.mp3 made in code (art-source/sfx/slash_make.py: a swept
+  noise swoosh + a short metal "shing"), Sfx NAMES / VOL slash 0.55. net.js: others' scythe / blade hits nearby play it.
+- Owner: "yung bed kung san din nakaharap ... parang function ng couch": beds.js (end) adds Bed / Hospital Bed to
+  furniture.js FACING (bit FACE_LEFT of vari, set when placed facing left); drawNewBlock draws BED_PIC mirrored for a
+  left one; sleeping in a left bed: drawResting mirrored round the tile's middle (name tag / bubble drawn unmirrored).
+- Owner: Laser Gun + Laser Visor: the visor's beam stayed long after letting go (asteroids.js keeps an `aim` punch for
+  GUN_AIM_HOLD after a shot). "Kahit anong gamit na item yung sa mismong function ng laser eye na yung lilitaw hindi na
+  sa weapon". NEW www/js/wear/visorfx.js (LAST script before main.js): with the visor on and a TOOLS item in hand, act /
+  startPunch run with hand = 'fist' and the Hand slot empty for the call (a plain break with the visor's beam + laser
+  sound; no gun shots / Laser Gun beam / slashes / thrown fists; NOTE: so the tool's break power isn't used either);
+  aim punches dropped every step; drawLaser skips aim punches; others' hits reach Net.onPunchFx bare-handed.
+- Owner asked for the unicorn pet PNG: sent from pets_art.js (23 x 23 + x16); nothing changed.
+- Owner (red-car.aseprite, 70 x 50, 3 frames): "frame 1 kapag naka idle kapag umandar na Kahit naka jump tuloy tuloy yung
+  frame 1-3 lagay mo sa rides". art-source/rides/red-car.aseprite + red_car_cut.py (ase_read, every frame; the sit-body
+  fit like aseride_cut.py: bx 22, by 9, low 46, high 16) -> assets/rides/ride_red_car_front.png ('car' + 'tires' +
+  'light' where they show; his 'sleeve right' over the car left out), _back.png (empty), _icon.png. aserides.js
+  ASE_RIDES `ride_red_car` "Red Car", speed 1.5, Legendary, frames 3 / ms 100 (r._fx: frame 0 standing, cycling while
+  c.walking or in the air; aseRideLayer draws frame r._fx of the sheet); `shop` 120,000 -> SHOP rides (other ase rides
+  stay noShop). schema.sql shop_prices + keep + item_info legendary. RE-RUN schema.sql.
+- BUG FIXED (aserides.js): `frontDone = !r.underHand || !oS` meant a ride WITHOUT underHand never drew its front layer
+  (the Wheelchair's parts over the body were missing); now only underHand rides use the sleeve hook, the rest draw the
+  front layer after the rider.
+
+## 2026-12-02 y: Red Car under the hand, visor keeps a back sword up, no tool effects with the visor (GAME_BUILD '2026-12-02 y')
+- Owner (screenshot, Void Cleaver in the Red Car): "dapat i overlap mo yung weapon kasama nung right hand" (both
+  facings). Red Car `underHand: true` (aserides.js: the car is drawn just before the front sleeve, so the front hand
+  and what it holds are over it); red_car_cut.py re-cut leaving his 'sleeve right' out of what-shows (the car is whole
+  under the hand). Back-held swords (cleavers) are still drawn with the back arm, behind the body / car.
+- Owner: with the Laser Visor "kahit anong weapon ... laser visor ang gagana lang yung mga effects ng mga weapon or
+  tools hindi gagana": visorfx.js also runs stepToolFx bare-handed (no tool sparkles etc. while the visor is on).
+- Owner: "kapag gamit naman yung void cleaver bumababa yung kamay e dapat dun parin": pxpowers.js visor blockyTarget:
+  with a pxswords `back` weapon (Void / Obsidian Cleaver, Pamalo) the back arm stays up (PXS_UP) holding it and the
+  front (empty) arm is raised for the beam; other weapons as before.
+
+## 2026-12-02 z: Red Car headlight, only beam scythes laser (GAME_BUILD '2026-12-02 z')
+- Owner: "sira yung nasa harap ng kotse nawala yung sa ilaw" (his picture: the yellow lamp under a soft glow).
+  red_car_cut.py put each pixel of the TOP ride layer over the others (the see-through 'light' glow replaced the lamp);
+  now the front sheet = ase_read flat of 'car' + 'tires' + 'light' blended in his order.
+- Owner: "yung ibang scythe nag iba yung tunog dapat yung laser lang yung mismong autumn scythe nocturn tyaka yung red":
+  actions.js SFX_LASER_TOOLS = autumn_scythe, reaper_scythe (Nocturn), furious_scythe (its dark red beam); the other
+  scythes break-sound again.
+
+## 2026-12-02 aa: Dinosaur Set, Astronaut Set wearables back, Black Car, red car re-cut (GAME_BUILD '2026-12-02 aa')
+- Owner (dinosaur.aseprite 35 x 50, astronaut.aseprite 35 x 35, red-car + black-car.aseprite): "add mo yung iba full set
+  yan check mo yung layer pano inilagay apply mo sa game pero yung may weapon laging unahan parin"; "yang astronaut
+  ginagamit yan na set para sa moonevent meron na yan jan apply mo na lang din".
+- pixelwear_cut.py: art-source/wear/pixel/set/dinosaur.aseprite + astronaut.aseprite; new parts SUITS (body layer + its
+  sleeve layers over the arm layers, like the aloha shirts) / LEGS / FEET, '#helmet' = the last layer (head piece).
+  Items (pixelwear.js PXW_LIST, noShop): dino_hood (hideHair, PXW_TOP 90), dino_suit, dino_pants ("Dino Legs"),
+  dino_feet; astronaut_helmet ("Space Helmet", hideHair), astronaut_suit, astronaut_pants, astronaut_boots. (A
+  `dinotail` part was tried and dropped: the tail lies inside the body's 32 columns but its last one.)
+- NEW www/js/wear/costumesets.js (after pixelwear.js): ASTRO_SET.eq = the 4 space pieces (+ Laser Gun extra), its icon =
+  the character wearing it; astroFull(eq) = all 4 worn -> on a Moon the old space jump again (moon.js gravK / unlimited
+  air jumps). Dinosaur Set `set_dinosaur` (SETS tab, SET_GOLD 20,000). The dino tail: the clothes are painted into the
+  118 px body frame, so the tail (in the pictures' 40 px side room) was cut off: drawBehind wrapper draws the Dino
+  Suit + Dino Legs idle pictures' columns OUTSIDE the frame behind the body. Held weapons stay in front (drawn after).
+- Cars: red_car_cut.py now cuts CARS {red-car: ride_red_car (his updated file), black-car: ride_black_car}; aserides.js
+  `ride_black_car` "Black Car" (same numbers, underHand, frames 3, Shop 120,000).
+- schema.sql: set_dinosaur shop_prices + keep + item_info none; ride_black_car shop + keep + legendary; the 8 pieces'
+  item_info. RE-RUN schema.sql.

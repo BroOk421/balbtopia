@@ -102,7 +102,11 @@ const RF_FLY = { ms: 380, grow: [1.3, 2.6], fadeFrom: 0.55, max: 20 };
 const rfThrows = [];
 function rfThrow(c, x1, y1) {
   if (rfThrows.length >= RF_FLY.max) rfThrows.shift();
-  rfThrows.push({ x0: c.x + c.w / 2 + (c.face || 1) * 5, y0: c.y + c.h * 0.75, x1, y1, t0: now });
+  // (Dec 2 2026 u, owner: "random part papunta ... pero sa isang tile lang") a random spot inside the punched tile
+  const tx = Math.floor(x1 / TS),
+    ty = Math.floor(y1 / TS),
+    j = () => (Math.random() - 0.5) * TS * 0.7;
+  rfThrows.push({ x0: c.x + c.w / 2 + (c.face || 1) * 5, y0: c.y + c.h * 0.75, x1: (tx + 0.5) * TS + j(), y1: (ty + 0.5) * TS + j(), face: c.face || 1, t0: now });
 }
 const rfHolds = (h, eq) => h === RF_ID || ((!h || h === 'fist' || h === 'wrench') && !!eq && eq.hand === RF_ID);
 startPunch = ((prev) =>
@@ -143,10 +147,23 @@ drawWater = ((prev) =>
         y = t.y0 + (t.y1 - t.y0) * e,
         sz = RF_FLY.grow[0] + (RF_FLY.grow[1] - RF_FLY.grow[0]) * Math.min(1, u / 0.75),
         ang = Math.atan2(t.y1 - t.y0, t.x1 - t.x0);
-      g.globalAlpha = u < RF_FLY.fadeFrom ? 1 : 1 - (u - RF_FLY.fadeFrom) / (1 - RF_FLY.fadeFrom);
+      const al = u < RF_FLY.fadeFrom ? 1 : 1 - (u - RF_FLY.fadeFrom) / (1 - RF_FLY.fadeFrom);
       g.setTransform(1, 0, 0, 1, Math.round(ox + x * Z), Math.round(oy + y * Z));
-      g.rotate(ang + Math.PI / 2); // (his fist's tip is at its top: turned to lead the throw)
-      g.scale(k * sz, k * sz);
+      // (Dec 2 2026 u, owner: "medyo glow") a soft red glow round it
+      const gr = im.height * k * sz * 0.95,
+        gg = g.createRadialGradient(0, 0, 0, 0, 0, gr);
+      gg.addColorStop(0, 'rgba(255,60,40,0.55)');
+      gg.addColorStop(0.5, 'rgba(255,40,30,0.22)');
+      gg.addColorStop(1, 'rgba(255,30,20,0)');
+      g.globalCompositeOperation = 'lighter';
+      g.globalAlpha = al;
+      g.fillStyle = gg;
+      g.fillRect(-gr, -gr, gr * 2, gr * 2);
+      g.globalCompositeOperation = 'source-over';
+      // (Dec 2 2026 u, owner: "pabaliktad yung effects ... dapat kung pano yung pa turo nung red fist") turned like the fist
+      // on the hand when it punches: the knuckles (his picture's bottom) lead, the flame trails; mirrored with the facing
+      g.rotate(ang - Math.PI / 2);
+      g.scale(-t.face * k * sz, k * sz);
       g.drawImage(im, -im.width / 2, -im.height / 2);
     }
     g.restore();

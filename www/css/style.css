@@ -883,7 +883,9 @@ body.booting > *:not(#boot) {
   image-rendering: pixelated;
   background-repeat: no-repeat;
 }
+/* (Dec 2 2026 u) no grass strip any more */
 #boot::after {
+  display: none;
   content: '';
   position: absolute;
   left: 0;

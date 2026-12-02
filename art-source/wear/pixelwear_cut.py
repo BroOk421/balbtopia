@@ -141,7 +141,20 @@ ITEMS.update({
     'shoes/flyingboots.aseprite#flyboots': 'sky_boots',
     # jetpack: a BACK piece (behind the body), 3 frames (the flame), the whole layer every frame
     'back/jetpack.aseprite#jet': 'rocket_jetpack',
+    # (owner, Dec 2 2026: dinosaur.aseprite / astronaut.aseprite, "full set ... check mo yung layer pano inilagay") each
+    # layer its piece: the suit = body layer + its two sleeve layers over the arms (like the aloha shirts), legs = pants,
+    # foot / shoes = shoes, the last layer = the head piece (hides the hair). The dinosaur's tail is in its body / legs
+    # layers and lies inside the body's 32 columns (but its last column), so it comes with the suit and the pants
+    'set/dinosaur.aseprite#dinosuit': 'dino_suit', 'set/dinosaur.aseprite#dinolegs': 'dino_pants',
+    'set/dinosaur.aseprite#dinofeet': 'dino_feet', 'set/dinosaur.aseprite#helmet': 'dino_hood',
+    'set/astronaut.aseprite#astrosuit': 'astronaut_suit', 'set/astronaut.aseprite#astropants': 'astronaut_pants',
+    'set/astronaut.aseprite#astroshoes': 'astronaut_boots', 'set/astronaut.aseprite#helmet': 'astronaut_helmet',
 })
+# suit parts: (body layer, left sleeve layer, right sleeve layer); pants / shoes parts: their layer
+SUITS = {'dinosuit': ('dinasour_body', 'dinasour_sleeve_left', 'dinasour_sleeve_right'),
+         'astrosuit': ('astronaut_shirt', 'astronaut_sleeveleft', 'astronaut_sleeveright')}
+LEGS = {'dinolegs': 'dinasour_legs', 'astropants': 'astronaut_pants'}
+FEET = {'dinofeet': 'dinasour_foot', 'astroshoes': 'astronaut_shoes'}
 BODY_LAYERS = {'sleeve left', 'shape', 'short', 'sando', 'sleeve right', 'mouth', 'nose', 'eyes', 'eyebrows'}
 
 
@@ -543,6 +556,30 @@ for f, iid in ITEMS.items():
         cels['shades'] = blend([cels[n] for n in ('laser', 'Layer') if n in cels])
     elif part == 'jet':
         cat = 'back'
+    elif part in SUITS:  # (Dec 2 2026) a suit: its body layer + its sleeve layers over the arm layers
+        cat = 'tshirt'
+        bl, sl, sr = SUITS[part]
+        cels['tshirt'] = cels[bl]
+        for nm, ov in (('sleeve left', sl), ('sleeve right', sr)):
+            t = cels[nm].copy()
+            m = cels[ov][..., 3] > 0
+            t[m] = cels[ov][m]
+            cels[nm] = t
+    elif part in LEGS:
+        cat = 'pants'
+        cels['pants'] = cels[LEGS[part]]
+    elif part in FEET:
+        cat = 'shoes'
+        cels['shoes'] = cels[FEET[part]]
+    elif part == 'dinotail':  # the tail: what of the body / legs layers lies past the body's 32 columns (WIDE)
+        cat = 'back'
+        t = WIDE['dinasour_legs'].copy()
+        m = WIDE['dinasour_body'][..., 3] > 0
+        t[m] = WIDE['dinasour_body'][m]
+        Lx = WIDE['_side'][0]
+        t[:, Lx:Lx + 32] = 0
+        WIDE['tail'] = t
+        cels['tail'] = t[:, Lx:Lx + 32]
     elif part == 'hood':  # the hood: the mask layer above the shoulders, drawn like a hat
         cat = 'hat'
         m = cels['mask'].copy()
@@ -668,7 +705,7 @@ for f, iid in ITEMS.items():
         icon[brow_m & (icon[..., 3] > 0), :3] = mouth_col
     else:  # shades / hair / hood: drawn by WEAR_ART over the head in every pose (the head is in the same place in all)
         # (hair: the visible layer whose name starts with 'hair': girl-hair uses 'hair2', goodboy-hair 'hair2 Copy')
-        lname = ('jetpack' if cat == 'back' else 'shades' if cat == 'shades' else 'eyes' if cat == 'eye'
+        lname = ('tail' if part == 'dinotail' else 'jetpack' if cat == 'back' else 'shades' if cat == 'shades' else 'eyes' if cat == 'eye'
                  else next(n for n, v in L if v and n not in BODY_LAYERS and n in cels) if cat == 'stache'
                  else 'hood' if cat == 'hat' and 'hood' in cels
                  else next(n for n, v in reversed(L) if v and n not in BODY_LAYERS and n in cels) if cat == 'hat' else 'Scarf' if cat == 'scarf'
@@ -713,7 +750,7 @@ for f, iid in ITEMS.items():
                 stache_mouth = mp  # (saved per skin tone after the poses as mouth_<skin>.png; the mustache itself stays one picture)
         # (Nov 26 2026) a head piece reaching past the body's 32 columns (a helmet's plume, a jester hat): the wider
         # layer (WIDE), with the bare body under it padded by those columns
-        if (cat == 'hat' or iid in COMBINE) and lname in WIDE and WIDE['_side'] != (0, 0):
+        if (cat == 'hat' or iid in COMBINE or part == 'dinotail') and lname in WIDE and WIDE['_side'] != (0, 0):
             Lx, Rx = WIDE['_side']
             wl = WIDE[lname]
             if wl[:, :Lx, 3].any() or wl[:, wl.shape[1] - Rx:, 3].any():

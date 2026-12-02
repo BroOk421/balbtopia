@@ -568,7 +568,7 @@ function renderWorldList() {
   ul.innerHTML = '';
   if (q && !list.some((w) => w.name === q) && !(typeof worldHidden === 'function' && worldHidden(q))) { // (the MOON: rocket only)
     const li = document.createElement('li');
-    li.innerHTML = `<button class="wrow new" id="wnew"><span class="wn">${q}</span><span class="wt">${typeof worldNamePrice === 'function' && worldNamePrice(q) && !isGM() ? worldNamePrice(q).toLocaleString() + ' gold' : 'New world'}</span></button>`;
+    li.innerHTML = `<button class="wrow new" id="wnew"><span class="wn">${q}</span><span class="wt">${typeof worldNamePrice === 'function' && worldNamePrice(q) && !isGM() ? (typeof wnpGold === 'function' ? wnpGold(worldNamePrice(q)) : worldNamePrice(q).toLocaleString()) + ' gold' : 'New world'}</span></button>`;
     li.firstChild.onclick = () => goWorld(q);
     ul.appendChild(li);
   }
