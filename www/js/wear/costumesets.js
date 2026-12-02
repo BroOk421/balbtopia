@@ -6,6 +6,7 @@
 //   (asteroids.js `extra`). Wearing the WHOLE suit on a Moon gives the moon jump again (moon.js: low gravity, jumps in
 //   the air without end): astroFull.
 // - Dinosaur Set (set_dinosaur): Dino Hood, Dino Suit, Dino Legs, Dino Feet.
+// - Teal / Red Aloha Set (Dec 3 2026): Aloha Shirt, Board Shorts, Beach Sandals, Beach Specs.
 // Held weapons stay in front of the suits (blockybody draws the held tool after the sleeves).
 // Loaded after pixelwear.js (the pieces) and spacesuit.js / sets.js.
 // ===== costume sets =====
@@ -21,6 +22,17 @@ astroFull = function (eq) {
   OUTFIT_SETS.push(st);
   SET_BY_ID[st.id] = st;
   ITEMS[st.id] = { name: st.name, kind: 'set', desc: 'You get: ' + setPieces(st.id).map((p) => ITEMS[p].name).join(', ') + '. They go in your bag.', rarity: 'Rare', retired: true };
+  SHOP_ICON[st.id] = () => setIcon(st.id);
+  SHOP.push({ id: st.id, gold: SET_GOLD, cat: 'sets' });
+}
+// (owner, Dec 3 2026: "yung mga aloha at board short at teal beach i set mo, meron aseprite yan") the two Hawaiian
+// outfits (his Aloha .aseprite files, pixelwear.js: shirt, board shorts, beach sandals, beach specs; the pieces are
+// noShop now) as SETS in the Shop SETS tab; they are not seedable (set pieces have no recipes)
+for (const [id, name, c] of [['set_teal_aloha', 'Teal Aloha Set', 'teal'], ['set_red_aloha', 'Red Aloha Set', 'red']]) {
+  const st = { id, name, skin: 'peach', eq: { shirt: c + '_aloha_shirt', pants: c + '_board_shorts', feet: c + '_beach_sandals', face: c + '_beach_specs' } };
+  OUTFIT_SETS.push(st);
+  SET_BY_ID[st.id] = st;
+  ITEMS[st.id] = { name: st.name, kind: 'set', desc: 'You get: ' + setPieces(st.id).map((p) => ITEMS[p].name).join(', ') + '. They go in your bag.', rarity: 'Uncommon', retired: true };
   SHOP_ICON[st.id] = () => setIcon(st.id);
   SHOP.push({ id: st.id, gold: SET_GOLD, cat: 'sets' });
 }

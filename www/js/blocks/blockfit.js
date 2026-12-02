@@ -16,7 +16,7 @@ const FIT_BAR = 0.7, // share of the tile's width a row must cover to count as a
   FIT_DOWN_MAX = 0.25, // share of the tile a decoration may be moved down
   FIT_N = 64; // measuring size (picture px per tile)
 // platforms that are not a bar on top (whole-tile ones, bouncers, the climbable vines) and things that hang / float
-const FIT_KEEP = new Set(['staircase', 'bookcase', 'chain', 'zigzag_stairs', 'iron_lantern', 'spring', 'bounce_mushroom', 'hanging_vines', 'steel_bridge', 'stage_block', 'hanging_guytrap', 'baby_mobile', 'disco_ball', 'clouds', 'air_conditioner', 'tank_lid', 'piano_note', 'bass_note', 'drum_note', 'bell_note', 'flute_note', 'big_old_sideways_arrow']);
+const FIT_KEEP = new Set(['staircase', 'bookcase', 'chain', 'zigzag_stairs', 'iron_lantern', 'spring', 'bounce_mushroom', 'hanging_vines', 'steel_bridge', 'stage_block', 'hanging_guytrap', 'baby_mobile', 'disco_ball', 'clouds', 'air_conditioner', 'tank_lid', 'piano_note', 'bass_note', 'drum_note', 'bell_note', 'flute_note', 'big_old_sideways_arrow', 'hanging_grass', 'ice_spikes']);
 const FIT = new Map(); // block id -> picture px (of FIT_N) to move: < 0 up, > 0 down
 let fitCv = null;
 function fitMeasure(prev, b, x, y) {

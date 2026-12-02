@@ -30,7 +30,8 @@ function treeTime(seed) {
 // Classic block-world rule: the four things you dig up are the base (Dirt 1, Cave 2, Rock 3, Lava 5) and a spliced item is as
 // rare as its two seeds added up (the cheapest recipe if it has more than one). Items that don't grow from a seed
 // (Shop items, locks...) have no rarity number.
-const RARITY_BASE = { dirt: 1, cave: 2, rock: 3, lava: 5 };
+// Sand and the recipe-less seed blocks (Moon Sand, Drum Note; Piano and Rocket Ship are shop-only: no rarity, they always come back whole) get a base rarity, so everything spliced from them (Sponge, Seashell, Drum Set...) drops seeds like the rest
+const RARITY_BASE = { dirt: 1, cave: 2, rock: 3, lava: 5, sand: 2, moon_sand: 3, drum_note: 3 };
 const RARITY = {};
 function rarityOf(id) {
   if (id && id.endsWith('_seed')) id = id.slice(0, -5);

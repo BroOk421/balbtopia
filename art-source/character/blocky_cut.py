@@ -65,7 +65,7 @@ def read_ase(path):
     return layers, frames
 
 
-layers, (look,) = read_ase(HERE + 'default_look.aseprite')
+layers, (look,) = read_ase(HERE + 'default_look_dressed.aseprite')
 _, walk = read_ase(HERE + 'walkleft.aseprite')
 H0, W0 = look['shape'].shape[:2]
 

@@ -1458,6 +1458,192 @@
     },
     "laser_visor": {
       "growSeconds": 360
+    },
+    "midnight_tee": {
+      "growSeconds": 150
+    },
+    "brown_tee": {
+      "growSeconds": 150
+    },
+    "gray_tee": {
+      "growSeconds": 150
+    },
+    "green_tee": {
+      "growSeconds": 150
+    },
+    "orange_tee": {
+      "growSeconds": 150
+    },
+    "pink_tee": {
+      "growSeconds": 150
+    },
+    "red_tee": {
+      "growSeconds": 150
+    },
+    "smiley_tee": {
+      "growSeconds": 240
+    },
+    "black_button_polo": {
+      "growSeconds": 240
+    },
+    "white_button_polo": {
+      "growSeconds": 240
+    },
+    "charcoal_open_shirt": {
+      "growSeconds": 240
+    },
+    "white_open_shirt": {
+      "growSeconds": 240
+    },
+    "red_open_shirt": {
+      "growSeconds": 240
+    },
+    "gray_hoodie": {
+      "growSeconds": 240
+    },
+    "caveman_fur": {
+      "growSeconds": 240
+    },
+    "black_shorts": {
+      "growSeconds": 150
+    },
+    "blue_shorts": {
+      "growSeconds": 150
+    },
+    "lime_shorts": {
+      "growSeconds": 150
+    },
+    "orange_shorts": {
+      "growSeconds": 150
+    },
+    "red_shorts": {
+      "growSeconds": 150
+    },
+    "white_shorts": {
+      "growSeconds": 150
+    },
+    "warrior_loincloth": {
+      "growSeconds": 240
+    },
+    "black_sneakers": {
+      "growSeconds": 240
+    },
+    "charcoal_sneakers": {
+      "growSeconds": 240
+    },
+    "black_flip_flops": {
+      "growSeconds": 150
+    },
+    "gray_flip_flops": {
+      "growSeconds": 150
+    },
+    "green_flip_flops": {
+      "growSeconds": 150
+    },
+    "orange_flip_flops": {
+      "growSeconds": 150
+    },
+    "red_flip_flops": {
+      "growSeconds": 150
+    },
+    "warrior_sandals": {
+      "growSeconds": 240
+    },
+    "black_shades": {
+      "growSeconds": 240
+    },
+    "green_shades": {
+      "growSeconds": 240
+    },
+    "yellow_shades": {
+      "growSeconds": 240
+    },
+    "onyx_shades": {
+      "growSeconds": 240
+    },
+    "wrap_shades": {
+      "growSeconds": 240
+    },
+    "blackout_shades": {
+      "growSeconds": 240
+    },
+    "crimson_shades": {
+      "growSeconds": 240
+    },
+    "bold_eyeliner": {
+      "growSeconds": 240
+    },
+    "bob_cut": {
+      "growSeconds": 240
+    },
+    "good_boy_cut": {
+      "growSeconds": 240
+    },
+    "golden_bob_cut": {
+      "growSeconds": 240
+    },
+    "brown_neat_cut": {
+      "growSeconds": 240
+    },
+    "black_neat_cut": {
+      "growSeconds": 240
+    },
+    "red_neat_cut": {
+      "growSeconds": 240
+    },
+    "hime_cut": {
+      "growSeconds": 240
+    },
+    "flipped_bob": {
+      "growSeconds": 240
+    },
+    "professor_tufts": {
+      "growSeconds": 150
+    },
+    "rocker_mohawk": {
+      "growSeconds": 240
+    },
+    "messy_mop": {
+      "growSeconds": 360
+    },
+    "messy_wolf_cut": {
+      "growSeconds": 360
+    },
+    "fluffy_afro": {
+      "growSeconds": 360
+    },
+    "black_silk_scarf": {
+      "growSeconds": 240
+    },
+    "crimson_silk_scarf": {
+      "growSeconds": 240
+    },
+    "trucker_cap": {
+      "growSeconds": 240
+    },
+    "rocket_jetpack": {
+      "growSeconds": 480
+    },
+    "frog_hood": {
+      "growSeconds": 360
+    },
+    "handlebar_mustache": {
+      "growSeconds": 240
+    },
+    "gentleman_mustache": {
+      "growSeconds": 240
+    },
+    "button_mustache": {
+      "growSeconds": 150
+    },
+    "hanging_grass": {
+      "growSeconds": 240
+    },
+    "ice_spikes": {
+      "growSeconds": 300
+    },
+    "flower_grass": {
+      "growSeconds": 150
     }
   },
   "splices": [
@@ -6293,6 +6479,564 @@
       "result": "laser_visor",
       "source": "balbtopia",
       "note": "Laser Visor = Red Laser Gate + Steel Block (Balbtopia recipe, Nov 28 2026; owner: the laser items + steel)"
+    },
+    {
+      "seeds": [
+        "wool_block",
+        "dark_blue_block"
+      ],
+      "result": "midnight_tee",
+      "source": "balbtopia",
+      "note": "Midnight Tee = wool_block + dark_blue_block (Dec 3 2026, owner: Common / Uncommon wear + Messy Mop / Messy Wolf Cut / Afro seedable, pixelwear.js PXW_SEED)"
+    },
+    {
+      "seeds": [
+        "wool_block",
+        "brown_block"
+      ],
+      "result": "brown_tee",
+      "source": "balbtopia",
+      "note": "Brown Tee = wool_block + brown_block (Dec 3 2026, owner: Common / Uncommon wear + Messy Mop / Messy Wolf Cut / Afro seedable, pixelwear.js PXW_SEED)"
+    },
+    {
+      "seeds": [
+        "wool_block",
+        "grey_block"
+      ],
+      "result": "gray_tee",
+      "source": "balbtopia",
+      "note": "Gray Tee = wool_block + grey_block (Dec 3 2026, owner: Common / Uncommon wear + Messy Mop / Messy Wolf Cut / Afro seedable, pixelwear.js PXW_SEED)"
+    },
+    {
+      "seeds": [
+        "wool_block",
+        "green_block"
+      ],
+      "result": "green_tee",
+      "source": "balbtopia",
+      "note": "Green Tee = wool_block + green_block (Dec 3 2026, owner: Common / Uncommon wear + Messy Mop / Messy Wolf Cut / Afro seedable, pixelwear.js PXW_SEED)"
+    },
+    {
+      "seeds": [
+        "wool_block",
+        "orange_block"
+      ],
+      "result": "orange_tee",
+      "source": "balbtopia",
+      "note": "Orange Tee = wool_block + orange_block (Dec 3 2026, owner: Common / Uncommon wear + Messy Mop / Messy Wolf Cut / Afro seedable, pixelwear.js PXW_SEED)"
+    },
+    {
+      "seeds": [
+        "wool_block",
+        "pastel_pink_bg"
+      ],
+      "result": "pink_tee",
+      "source": "balbtopia",
+      "note": "Pink Tee = wool_block + pastel_pink_bg (Dec 3 2026, owner: Common / Uncommon wear + Messy Mop / Messy Wolf Cut / Afro seedable, pixelwear.js PXW_SEED)"
+    },
+    {
+      "seeds": [
+        "wool_block",
+        "red_block"
+      ],
+      "result": "red_tee",
+      "source": "balbtopia",
+      "note": "Red Tee = wool_block + red_block (Dec 3 2026, owner: Common / Uncommon wear + Messy Mop / Messy Wolf Cut / Afro seedable, pixelwear.js PXW_SEED)"
+    },
+    {
+      "seeds": [
+        "dark_blue_block",
+        "happy_joy_plaque"
+      ],
+      "result": "smiley_tee",
+      "source": "balbtopia",
+      "note": "Smiley Tee = dark_blue_block + happy_joy_plaque (Dec 3 2026, owner: Common / Uncommon wear + Messy Mop / Messy Wolf Cut / Afro seedable, pixelwear.js PXW_SEED)"
+    },
+    {
+      "seeds": [
+        "quilt_block",
+        "black_block"
+      ],
+      "result": "black_button_polo",
+      "source": "balbtopia",
+      "note": "Black Button Polo = quilt_block + black_block (Dec 3 2026, owner: Common / Uncommon wear + Messy Mop / Messy Wolf Cut / Afro seedable, pixelwear.js PXW_SEED)"
+    },
+    {
+      "seeds": [
+        "quilt_block",
+        "white_block"
+      ],
+      "result": "white_button_polo",
+      "source": "balbtopia",
+      "note": "White Button Polo = quilt_block + white_block (Dec 3 2026, owner: Common / Uncommon wear + Messy Mop / Messy Wolf Cut / Afro seedable, pixelwear.js PXW_SEED)"
+    },
+    {
+      "seeds": [
+        "quilt_block",
+        "dark_grey_block"
+      ],
+      "result": "charcoal_open_shirt",
+      "source": "balbtopia",
+      "note": "Charcoal Open Shirt = quilt_block + dark_grey_block (Dec 3 2026, owner: Common / Uncommon wear + Messy Mop / Messy Wolf Cut / Afro seedable, pixelwear.js PXW_SEED)"
+    },
+    {
+      "seeds": [
+        "carpet_block",
+        "white_block"
+      ],
+      "result": "white_open_shirt",
+      "source": "balbtopia",
+      "note": "White Open Shirt = carpet_block + white_block (Dec 3 2026, owner: Common / Uncommon wear + Messy Mop / Messy Wolf Cut / Afro seedable, pixelwear.js PXW_SEED)"
+    },
+    {
+      "seeds": [
+        "carpet_block",
+        "red_block"
+      ],
+      "result": "red_open_shirt",
+      "source": "balbtopia",
+      "note": "Red Open Shirt = carpet_block + red_block (Dec 3 2026, owner: Common / Uncommon wear + Messy Mop / Messy Wolf Cut / Afro seedable, pixelwear.js PXW_SEED)"
+    },
+    {
+      "seeds": [
+        "wool_block",
+        "grey_wallpaper"
+      ],
+      "result": "gray_hoodie",
+      "source": "balbtopia",
+      "note": "Gray Hoodie = wool_block + grey_wallpaper (Dec 3 2026, owner: Common / Uncommon wear + Messy Mop / Messy Wolf Cut / Afro seedable, pixelwear.js PXW_SEED)"
+    },
+    {
+      "seeds": [
+        "wool_block",
+        "dark_brown_block"
+      ],
+      "result": "caveman_fur",
+      "source": "balbtopia",
+      "note": "Caveman Fur = wool_block + dark_brown_block (Dec 3 2026, owner: Common / Uncommon wear + Messy Mop / Messy Wolf Cut / Afro seedable, pixelwear.js PXW_SEED)"
+    },
+    {
+      "seeds": [
+        "carpet_block",
+        "black_block"
+      ],
+      "result": "black_shorts",
+      "source": "balbtopia",
+      "note": "Black Shorts = carpet_block + black_block (Dec 3 2026, owner: Common / Uncommon wear + Messy Mop / Messy Wolf Cut / Afro seedable, pixelwear.js PXW_SEED)"
+    },
+    {
+      "seeds": [
+        "carpet_block",
+        "blue_block"
+      ],
+      "result": "blue_shorts",
+      "source": "balbtopia",
+      "note": "Blue Shorts = carpet_block + blue_block (Dec 3 2026, owner: Common / Uncommon wear + Messy Mop / Messy Wolf Cut / Afro seedable, pixelwear.js PXW_SEED)"
+    },
+    {
+      "seeds": [
+        "carpet_block",
+        "green_block"
+      ],
+      "result": "lime_shorts",
+      "source": "balbtopia",
+      "note": "Lime Shorts = carpet_block + green_block (Dec 3 2026, owner: Common / Uncommon wear + Messy Mop / Messy Wolf Cut / Afro seedable, pixelwear.js PXW_SEED)"
+    },
+    {
+      "seeds": [
+        "carpet_block",
+        "orange_block"
+      ],
+      "result": "orange_shorts",
+      "source": "balbtopia",
+      "note": "Orange Shorts = carpet_block + orange_block (Dec 3 2026, owner: Common / Uncommon wear + Messy Mop / Messy Wolf Cut / Afro seedable, pixelwear.js PXW_SEED)"
+    },
+    {
+      "seeds": [
+        "carpet_block",
+        "red_wallpaper"
+      ],
+      "result": "red_shorts",
+      "source": "balbtopia",
+      "note": "Red Shorts = carpet_block + red_wallpaper (Dec 3 2026, owner: Common / Uncommon wear + Messy Mop / Messy Wolf Cut / Afro seedable, pixelwear.js PXW_SEED)"
+    },
+    {
+      "seeds": [
+        "carpet_block",
+        "white_wallpaper"
+      ],
+      "result": "white_shorts",
+      "source": "balbtopia",
+      "note": "White Shorts = carpet_block + white_wallpaper (Dec 3 2026, owner: Common / Uncommon wear + Messy Mop / Messy Wolf Cut / Afro seedable, pixelwear.js PXW_SEED)"
+    },
+    {
+      "seeds": [
+        "hay_bale",
+        "red_block"
+      ],
+      "result": "warrior_loincloth",
+      "source": "balbtopia",
+      "note": "Warrior Loincloth = hay_bale + red_block (Dec 3 2026, owner: Common / Uncommon wear + Messy Mop / Messy Wolf Cut / Afro seedable, pixelwear.js PXW_SEED)"
+    },
+    {
+      "seeds": [
+        "spring",
+        "black_block"
+      ],
+      "result": "black_sneakers",
+      "source": "balbtopia",
+      "note": "Black Sneakers = spring + black_block (Dec 3 2026, owner: Common / Uncommon wear + Messy Mop / Messy Wolf Cut / Afro seedable, pixelwear.js PXW_SEED)"
+    },
+    {
+      "seeds": [
+        "spring",
+        "dark_grey_block"
+      ],
+      "result": "charcoal_sneakers",
+      "source": "balbtopia",
+      "note": "Charcoal Sneakers = spring + dark_grey_block (Dec 3 2026, owner: Common / Uncommon wear + Messy Mop / Messy Wolf Cut / Afro seedable, pixelwear.js PXW_SEED)"
+    },
+    {
+      "seeds": [
+        "seashell",
+        "black_block"
+      ],
+      "result": "black_flip_flops",
+      "source": "balbtopia",
+      "note": "Black Flip-Flops = seashell + black_block (Dec 3 2026, owner: Common / Uncommon wear + Messy Mop / Messy Wolf Cut / Afro seedable, pixelwear.js PXW_SEED)"
+    },
+    {
+      "seeds": [
+        "seashell",
+        "grey_block"
+      ],
+      "result": "gray_flip_flops",
+      "source": "balbtopia",
+      "note": "Gray Flip-Flops = seashell + grey_block (Dec 3 2026, owner: Common / Uncommon wear + Messy Mop / Messy Wolf Cut / Afro seedable, pixelwear.js PXW_SEED)"
+    },
+    {
+      "seeds": [
+        "seashell",
+        "green_block"
+      ],
+      "result": "green_flip_flops",
+      "source": "balbtopia",
+      "note": "Green Flip-Flops = seashell + green_block (Dec 3 2026, owner: Common / Uncommon wear + Messy Mop / Messy Wolf Cut / Afro seedable, pixelwear.js PXW_SEED)"
+    },
+    {
+      "seeds": [
+        "seashell",
+        "orange_block"
+      ],
+      "result": "orange_flip_flops",
+      "source": "balbtopia",
+      "note": "Orange Flip-Flops = seashell + orange_block (Dec 3 2026, owner: Common / Uncommon wear + Messy Mop / Messy Wolf Cut / Afro seedable, pixelwear.js PXW_SEED)"
+    },
+    {
+      "seeds": [
+        "seashell",
+        "red_block"
+      ],
+      "result": "red_flip_flops",
+      "source": "balbtopia",
+      "note": "Red Flip-Flops = seashell + red_block (Dec 3 2026, owner: Common / Uncommon wear + Messy Mop / Messy Wolf Cut / Afro seedable, pixelwear.js PXW_SEED)"
+    },
+    {
+      "seeds": [
+        "banig_mat",
+        "brown_block"
+      ],
+      "result": "warrior_sandals",
+      "source": "balbtopia",
+      "note": "Warrior Sandals = banig_mat + brown_block (Dec 3 2026, owner: Common / Uncommon wear + Messy Mop / Messy Wolf Cut / Afro seedable, pixelwear.js PXW_SEED)"
+    },
+    {
+      "seeds": [
+        "glass_pane",
+        "black_block"
+      ],
+      "result": "black_shades",
+      "source": "balbtopia",
+      "note": "Black Shades = glass_pane + black_block (Dec 3 2026, owner: Common / Uncommon wear + Messy Mop / Messy Wolf Cut / Afro seedable, pixelwear.js PXW_SEED)"
+    },
+    {
+      "seeds": [
+        "glass_pane",
+        "green_block"
+      ],
+      "result": "green_shades",
+      "source": "balbtopia",
+      "note": "Green Shades = glass_pane + green_block (Dec 3 2026, owner: Common / Uncommon wear + Messy Mop / Messy Wolf Cut / Afro seedable, pixelwear.js PXW_SEED)"
+    },
+    {
+      "seeds": [
+        "glass_pane",
+        "dark_yellow_block"
+      ],
+      "result": "yellow_shades",
+      "source": "balbtopia",
+      "note": "Yellow Shades = glass_pane + dark_yellow_block (Dec 3 2026, owner: Common / Uncommon wear + Messy Mop / Messy Wolf Cut / Afro seedable, pixelwear.js PXW_SEED)"
+    },
+    {
+      "seeds": [
+        "glass_pane",
+        "onyx_block"
+      ],
+      "result": "onyx_shades",
+      "source": "balbtopia",
+      "note": "Onyx Shades = glass_pane + onyx_block (Dec 3 2026, owner: Common / Uncommon wear + Messy Mop / Messy Wolf Cut / Afro seedable, pixelwear.js PXW_SEED)"
+    },
+    {
+      "seeds": [
+        "glass_block",
+        "black_block"
+      ],
+      "result": "wrap_shades",
+      "source": "balbtopia",
+      "note": "Wraparound Shades = glass_block + black_block (Dec 3 2026, owner: Common / Uncommon wear + Messy Mop / Messy Wolf Cut / Afro seedable, pixelwear.js PXW_SEED)"
+    },
+    {
+      "seeds": [
+        "glass_block",
+        "dark_grey_block"
+      ],
+      "result": "blackout_shades",
+      "source": "balbtopia",
+      "note": "Blackout Shades = glass_block + dark_grey_block (Dec 3 2026, owner: Common / Uncommon wear + Messy Mop / Messy Wolf Cut / Afro seedable, pixelwear.js PXW_SEED)"
+    },
+    {
+      "seeds": [
+        "glass_block",
+        "dark_red_block"
+      ],
+      "result": "crimson_shades",
+      "source": "balbtopia",
+      "note": "Crimson Shades = glass_block + dark_red_block (Dec 3 2026, owner: Common / Uncommon wear + Messy Mop / Messy Wolf Cut / Afro seedable, pixelwear.js PXW_SEED)"
+    },
+    {
+      "seeds": [
+        "mannequin",
+        "black_block"
+      ],
+      "result": "bold_eyeliner",
+      "source": "balbtopia",
+      "note": "Bold Eyeliner = mannequin + black_block (Dec 3 2026, owner: Common / Uncommon wear + Messy Mop / Messy Wolf Cut / Afro seedable, pixelwear.js PXW_SEED)"
+    },
+    {
+      "seeds": [
+        "hay_bale",
+        "black_block"
+      ],
+      "result": "bob_cut",
+      "source": "balbtopia",
+      "note": "Bob Cut = hay_bale + black_block (Dec 3 2026, owner: Common / Uncommon wear + Messy Mop / Messy Wolf Cut / Afro seedable, pixelwear.js PXW_SEED)"
+    },
+    {
+      "seeds": [
+        "hay_bale",
+        "dark_brown_block"
+      ],
+      "result": "good_boy_cut",
+      "source": "balbtopia",
+      "note": "Good Boy Cut = hay_bale + dark_brown_block (Dec 3 2026, owner: Common / Uncommon wear + Messy Mop / Messy Wolf Cut / Afro seedable, pixelwear.js PXW_SEED)"
+    },
+    {
+      "seeds": [
+        "hay_bale",
+        "golden_block"
+      ],
+      "result": "golden_bob_cut",
+      "source": "balbtopia",
+      "note": "Golden Bob Cut = hay_bale + golden_block (Dec 3 2026, owner: Common / Uncommon wear + Messy Mop / Messy Wolf Cut / Afro seedable, pixelwear.js PXW_SEED)"
+    },
+    {
+      "seeds": [
+        "hay_bale",
+        "brown_block"
+      ],
+      "result": "brown_neat_cut",
+      "source": "balbtopia",
+      "note": "Brown Neat Cut = hay_bale + brown_block (Dec 3 2026, owner: Common / Uncommon wear + Messy Mop / Messy Wolf Cut / Afro seedable, pixelwear.js PXW_SEED)"
+    },
+    {
+      "seeds": [
+        "wooden_chair",
+        "black_block"
+      ],
+      "result": "black_neat_cut",
+      "source": "balbtopia",
+      "note": "Black Neat Cut = wooden_chair + black_block (Dec 3 2026, owner: Common / Uncommon wear + Messy Mop / Messy Wolf Cut / Afro seedable, pixelwear.js PXW_SEED)"
+    },
+    {
+      "seeds": [
+        "hay_bale",
+        "dark_red_block"
+      ],
+      "result": "red_neat_cut",
+      "source": "balbtopia",
+      "note": "Red Neat Cut = hay_bale + dark_red_block (Dec 3 2026, owner: Common / Uncommon wear + Messy Mop / Messy Wolf Cut / Afro seedable, pixelwear.js PXW_SEED)"
+    },
+    {
+      "seeds": [
+        "cherry",
+        "black_block"
+      ],
+      "result": "hime_cut",
+      "source": "balbtopia",
+      "note": "Hime Cut = cherry + black_block (Dec 3 2026, owner: Common / Uncommon wear + Messy Mop / Messy Wolf Cut / Afro seedable, pixelwear.js PXW_SEED)"
+    },
+    {
+      "seeds": [
+        "cherry",
+        "dark_grey_block"
+      ],
+      "result": "flipped_bob",
+      "source": "balbtopia",
+      "note": "Flipped Bob = cherry + dark_grey_block (Dec 3 2026, owner: Common / Uncommon wear + Messy Mop / Messy Wolf Cut / Afro seedable, pixelwear.js PXW_SEED)"
+    },
+    {
+      "seeds": [
+        "hay_bale",
+        "white_block"
+      ],
+      "result": "professor_tufts",
+      "source": "balbtopia",
+      "note": "Professor Tufts = hay_bale + white_block (Dec 3 2026, owner: Common / Uncommon wear + Messy Mop / Messy Wolf Cut / Afro seedable, pixelwear.js PXW_SEED)"
+    },
+    {
+      "seeds": [
+        "guitar",
+        "black_block"
+      ],
+      "result": "rocker_mohawk",
+      "source": "balbtopia",
+      "note": "Rocker Mohawk = guitar + black_block (Dec 3 2026, owner: Common / Uncommon wear + Messy Mop / Messy Wolf Cut / Afro seedable, pixelwear.js PXW_SEED)"
+    },
+    {
+      "seeds": [
+        "hay_bale",
+        "mud_glob"
+      ],
+      "result": "messy_mop",
+      "source": "balbtopia",
+      "note": "Messy Mop = hay_bale + mud_glob (Dec 3 2026, owner: Common / Uncommon wear + Messy Mop / Messy Wolf Cut / Afro seedable, pixelwear.js PXW_SEED)"
+    },
+    {
+      "seeds": [
+        "hay_bale",
+        "dark_purple_block"
+      ],
+      "result": "messy_wolf_cut",
+      "source": "balbtopia",
+      "note": "Messy Wolf Cut = hay_bale + dark_purple_block (Dec 3 2026, owner: Common / Uncommon wear + Messy Mop / Messy Wolf Cut / Afro seedable, pixelwear.js PXW_SEED)"
+    },
+    {
+      "seeds": [
+        "cloud_block",
+        "black_block"
+      ],
+      "result": "fluffy_afro",
+      "source": "balbtopia",
+      "note": "Fluffy Afro = cloud_block + black_block (Dec 3 2026, owner: Common / Uncommon wear + Messy Mop / Messy Wolf Cut / Afro seedable, pixelwear.js PXW_SEED)"
+    },
+    {
+      "seeds": [
+        "wool_block",
+        "black_block"
+      ],
+      "result": "black_silk_scarf",
+      "source": "balbtopia",
+      "note": "Black Silk Scarf = wool_block + black_block (Dec 3 2026, owner: Common / Uncommon wear + Messy Mop / Messy Wolf Cut / Afro seedable, pixelwear.js PXW_SEED)"
+    },
+    {
+      "seeds": [
+        "wool_block",
+        "dark_red_block"
+      ],
+      "result": "crimson_silk_scarf",
+      "source": "balbtopia",
+      "note": "Crimson Silk Scarf = wool_block + dark_red_block (Dec 3 2026, owner: Common / Uncommon wear + Messy Mop / Messy Wolf Cut / Afro seedable, pixelwear.js PXW_SEED)"
+    },
+    {
+      "seeds": [
+        "dark_blue_block",
+        "white_block"
+      ],
+      "result": "trucker_cap",
+      "source": "balbtopia",
+      "note": "Trucker Cap = dark_blue_block + white_block (Dec 3 2026, owner: Common / Uncommon wear + Messy Mop / Messy Wolf Cut / Afro seedable, pixelwear.js PXW_SEED)"
+    },
+    {
+      "seeds": [
+        "rocket_ship",
+        "fuel_can"
+      ],
+      "result": "rocket_jetpack",
+      "source": "balbtopia",
+      "note": "Rocket Jetpack = rocket_ship + fuel_can (Dec 3 2026, owner: Common / Uncommon wear + Messy Mop / Messy Wolf Cut / Afro seedable, pixelwear.js PXW_SEED)"
+    },
+    {
+      "seeds": [
+        "green_block",
+        "water_bucket"
+      ],
+      "result": "frog_hood",
+      "source": "balbtopia",
+      "note": "Frog Hood = green_block + water_bucket (Dec 3 2026, owner: Common / Uncommon wear + Messy Mop / Messy Wolf Cut / Afro seedable, pixelwear.js PXW_SEED)"
+    },
+    {
+      "seeds": [
+        "hanging_vines",
+        "brown_block"
+      ],
+      "result": "handlebar_mustache",
+      "source": "balbtopia",
+      "note": "Handlebar Mustache = hanging_vines + brown_block (Dec 3 2026, owner: Common / Uncommon wear + Messy Mop / Messy Wolf Cut / Afro seedable, pixelwear.js PXW_SEED)"
+    },
+    {
+      "seeds": [
+        "hanging_vines",
+        "dark_brown_block"
+      ],
+      "result": "gentleman_mustache",
+      "source": "balbtopia",
+      "note": "Gentleman Mustache = hanging_vines + dark_brown_block (Dec 3 2026, owner: Common / Uncommon wear + Messy Mop / Messy Wolf Cut / Afro seedable, pixelwear.js PXW_SEED)"
+    },
+    {
+      "seeds": [
+        "hanging_vines",
+        "dark_orange_block"
+      ],
+      "result": "button_mustache",
+      "source": "balbtopia",
+      "note": "Button Mustache = hanging_vines + dark_orange_block (Dec 3 2026, owner: Common / Uncommon wear + Messy Mop / Messy Wolf Cut / Afro seedable, pixelwear.js PXW_SEED)"
+    },
+    {
+      "seeds": [
+        "grass",
+        "hanging_vines"
+      ],
+      "result": "hanging_grass",
+      "source": "balbtopia",
+      "note": "Hanging Grass = grass + hanging_vines (Balbtopia recipe, Dec 3 2026, hangspikes.js)"
+    },
+    {
+      "seeds": [
+        "death_spikes",
+        "ice"
+      ],
+      "result": "ice_spikes",
+      "source": "balbtopia",
+      "note": "Ice Spikes = death_spikes + ice (Balbtopia recipe, Dec 3 2026, hangspikes.js)"
+    },
+    {
+      "seeds": [
+        "daisy",
+        "grass"
+      ],
+      "result": "flower_grass",
+      "source": "balbtopia",
+      "note": "Flower Grass = Grass + Daisy (Balbtopia recipe, Dec 3 2026, hangspikes.js)"
     }
   ],
   "notInGameYet": [

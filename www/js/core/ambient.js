@@ -23,8 +23,8 @@ const AMB = {
 // night: the day/night cycle is dark (daynight.js), or the Night Machine is on
 function ambIsNight() {
   const w = typeof currentWeather === 'function' ? currentWeather() : null;
-  if (w === 'night') return true;
-  if (w !== null) return false;
+  // (Dec 3 2026) the Sun and Night Machines follow the cycle too (daynight.js), so their nights chirp crickets, their days birds
+  if (w !== null && w !== 'night' && w !== 'sunny') return false;
   return typeof dnKey === 'function' && typeof dnTime === 'function' && dnKey(DN_NIGHT, dnTime()) > 0.5;
 }
 const ambRnd = (a) => a[0] + Math.random() * (a[1] - a[0]);

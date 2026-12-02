@@ -96,6 +96,12 @@ ITEMS = {
     'tshirt/shirt-1.aseprite': 'gold_trim_jacket', 'tshirt/shirt-2.aseprite': 'crimson_trim_jacket',
     'tshirt/shirt-3.aseprite': 'silver_trim_jacket', 'tshirt/shirt-4.aseprite': 'caveman_fur',
     'hair/messy-hair.aseprite': 'messy_mop',
+    # (owner, Dec 3 2026: "the short and shoes of these were not added") the jackets' own 'short' and 'shoes' layers as
+    # pants / shoes pieces (shirt-4 has none: its hidden 'short' is just the default blue shorts)
+    'tshirt/shirt-1.aseprite#shorts': 'gold_trim_shorts', 'tshirt/shirt-2.aseprite#shorts': 'crimson_trim_shorts',
+    'tshirt/shirt-3.aseprite#shorts': 'silver_trim_shorts',
+    'tshirt/shirt-1.aseprite#trimshoes': 'gold_trim_boots', 'tshirt/shirt-2.aseprite#trimshoes': 'crimson_trim_boots',
+    'tshirt/shirt-3.aseprite#trimshoes': 'silver_trim_boots',
     # (owner, Nov 27 2026: horn-1.aseprite, 10 frames of 100 ms) two blue horns; Nov 28 his new file has no hair
     # ("tinanggal ko yung buhok, yung horn dapat sa hat"): a HAT. Its 'horn', 'fx' (a soft glow, frames 7-9) and
     # 'line' (the shine running up the horns) layers together are ONE picture (COMBINE), every frame its own
@@ -250,7 +256,7 @@ def fitm(m, side=(0, 0)):
 
 
 # ---- the bare body (porcelain) the pieces are drawn on ----
-lf, lL = read_frames(CHS + 'default_look.aseprite')
+lf, lL = read_frames(CHS + 'default_look_dressed.aseprite')
 look = lf[0]
 body = flat(look, lL)  # visible = no sleeves
 SKIN_COLS = set()
@@ -508,6 +514,8 @@ for f, iid in ITEMS.items():
     elif part == 'shorts':
         cat = 'pants'
         cels['pants'] = cels['short']
+    elif part == 'trimshoes':  # (Dec 3 2026) the jacket file's own 'shoes' layer
+        cat = 'shoes'
     elif part == 'bareshorts':  # the bare body where the default shorts were
         cat = 'pants'
         t = cels['shape'].copy()

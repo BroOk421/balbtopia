@@ -89,7 +89,7 @@ def recolor(img, f):
     return o
 
 
-look = read_frames(HERE + 'default_look.aseprite')[0]
+look = read_frames(HERE + 'default_look_dressed.aseprite')[0]
 idle = fit(look)
 Y_OFF = 214 - look.shape[0] * S
 new_face = (slice(Y_OFF + 9 * S, Y_OFF + 21 * S), slice(20, 100))

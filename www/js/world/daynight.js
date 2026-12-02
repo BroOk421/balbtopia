@@ -63,6 +63,9 @@ const DN_DARK = 0.66, // the world's darkness at full night (0..1)
   // light circle small") every light block: the character's light (same strength, no colour), only a smaller circle
   DN_BLOCK_R = 2.2, // a light block's circle, in tiles
   DN_BLOCK_R_SMALL = 1.4; // lava / magma (a lava lake stays a soft glow, not one big bright patch)
+// (owner, Dec 3 2026) the Rain and Snow Machines follow the day / night cycle on the SAME clock as the default weather
+// (their weather stays, the sky and the world darken at night and brighten in the morning). The Sun Machine stays
+// always day and the Night Machine always night (owner: "sunny only light, night only night, no change").
 function dnTime() {
   if (DN_TEST_T !== null) return ((DN_TEST_T % 1) + 1) % 1;
   return (Date.now() % DN_CYCLE_MS) / DN_CYCLE_MS;
@@ -99,6 +102,10 @@ function dnMix(a, b, u) {
 }
 // on: in a world with no Weather Machine running
 const dnOn = () => !!inWorld && currentWeather() === null;
+// (Dec 3 2026) the weathers that follow the day / night cycle: no machine, Rain, Snow
+const dnCycleWx = (w) => w === null || w === 'rain' || w === 'snow' || w === 'night'; // (the Night Machine: always full night, no cycle)
+const dnLightOn = () => !!inWorld && dnCycleWx(currentWeather()); // the world's darkness / warm light
+const dnBgOn = () => dnOn(); // the day / night backdrop itself (no machine only)
 
 // ---------- the backdrop ----------
 let DN_LAYER = null,
@@ -373,9 +380,25 @@ function drawDayNightBg() {
   dim();
   g.imageSmoothingEnabled = false;
 }
+// the Rain / Snow Machines keep their own backdrop and rain / snow, the sky just darkens at night and brightens at
+// dawn (a dark blue veil over the backdrop; the rain and snow are drawn after it)
+function dnVeil(wx) {
+  DN_MOON_AT = null;
+  const night = dnKey(DN_NIGHT, dnTime());
+  if (night > 0.01) {
+    g.fillStyle = `rgba(8,14,44,${night * (wx === 'snow' ? 0.55 : 0.68)})`;
+    g.fillRect(0, 0, cv.width, cv.height);
+  }
+}
 drawBg = ((prev) =>
   function () {
-    if (!dnOn()) return prev();
+    const wx = currentWeather();
+    if (inWorld && (wx === 'rain' || wx === 'snow')) {
+      prev();
+      dnVeil(wx);
+      return;
+    }
+    if (!dnBgOn()) return prev();
     drawDayNightBg();
   })(drawBg);
 
@@ -466,11 +489,14 @@ function dnCanvas(k) {
   return [c, x];
 }
 function drawDayNightLight(ox, oy) {
-  if (!dnOn()) return;
-  const t = dnTime(),
-    nightK = dnKey(DN_NIGHT, t),
+  if (!dnLightOn()) return;
+  const wx = currentWeather(),
+    t = dnTime(),
+    isNight = wx === 'night', // (owner, Dec 3 2026: "the Night Machine dark around too, like the default night, I like its blue") its own blue backdrop, plus the default night's darkness and character / block lights, all the time
+    nightK = isNight ? 1 : dnKey(DN_NIGHT, t),
     dark = nightK * DN_DARK,
-    warm = dnKey(DN_WARM, t);
+    warm = isNight ? 0 : dnKey(DN_WARM, t) * (wx === 'rain' || wx === 'snow' ? 0.5 : 1);
+  if (isNight) DN_MOON_AT = null;
   if (warm > 0.005) {
     g.fillStyle = `rgba(255,120,50,${warm})`;
     g.fillRect(0, 0, cv.width, cv.height);

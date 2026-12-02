@@ -17,6 +17,7 @@ const NATURE_IDS = new Set([
   'grass', 'daisy', 'rose', 'poppy', 'bush', 'romantic_bushes', 'sunflower', 'viney_block', 'mossy_cobblestone',
   'bonsai_tree', 'leaf_block', 'mossy_bricks', 'potted_fern', 'potted_tulips', 'coconut_tree', 'vine_wall', 'banana_tree',
   'leaf_platform', 'hanging_vines', 'flower_pot', 'mushroom', 'magic_mushroom', 'cactus_pot', 'bamboo_block',
+  'hanging_grass', 'flower_grass', // (Dec 3 2026: the new grass blocks, hangspikes.js, follow the season too)
 ]);
 let NATURE_T = null; // tile numbers (made once BLOCK is complete)
 function natTypes() {

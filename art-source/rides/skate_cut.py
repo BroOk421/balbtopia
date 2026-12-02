@@ -92,7 +92,7 @@ def icon(img, name):
     Image.fromarray(img[yy.min():yy.max() + 1, xx.min():xx.max() + 1][:, ::-1]).save(OUT + name + '_icon.png')
 
 
-_, _, dL, dF, _ = read(ROOT + '/art-source/character/default_look.aseprite')
+_, _, dL, dF, _ = read(ROOT + '/art-source/character/default_look_dressed.aseprite')
 dm = np.zeros(dF[0]['shape'].shape[:2], bool)
 for nm, v, _ in dL:
     if v and nm in dF[0]:

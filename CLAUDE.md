@@ -6805,3 +6805,78 @@ pads) shows while the ~130 scripts and the pictures load; landing.js only hides 
   `ride_black_car` "Black Car" (same numbers, underHand, frames 3, Shop 120,000).
 - schema.sql: set_dinosaur shop_prices + keep + item_info none; ride_black_car shop + keep + legendary; the 8 pieces'
   item_info. RE-RUN schema.sql.
+
+## 2026-12-03: Weather Machines have morning and night; Common / Uncommon wear is seedable (recipes)
+- Owner: "gawin mo sa sunny, rainy, snow at night weather machine nag uumaga at gabi rin", then "ok na yung iba, pero sunny
+  puro liwanag at night puro night, hindi na nagbabago". daynight.js: the cycle (same clock as the default weather) also
+  runs under the RAIN and SNOW Machines only. `dnLightOn()` (night darkness, lights, warm sunrise / sunset light in
+  drawDayNightLight; Rain / Snow warm x0.5), `dnCycleWx`; `dnVeil` lays a dark blue veil over their own backdrop at
+  night / dawn (rain and snow drawn after it). Sun Machine = always day, Night Machine = always night (as before, they
+  are untouched; a first version made them cycle and was removed). `dnOn()` / `dnBgOn()` = no machine only.
+- pixelwear.js `PXW_SEED` now has 68 more pieces: every Common / Uncommon pixel wear (tees, polos, open / aloha shirts,
+  hoodie, caveman fur, white sando, all shorts + board shorts + loincloth, sneakers, flip-flops, sandals, shades, specs,
+  eyeliner, hairs, scarves, beanie, cap, mustaches) + Messy Mop, Messy Wolf Cut, Fluffy Afro (Rare). `t` = grow seconds
+  (Common 150, Uncommon 240, Rare 360); seed colours cut from each piece's picture. Still sold in the Shop. farming.json
+  has the same 68 trees + splices (it REPLACES the built-in SPLICE when it loads, so both must list them). Generator
+  record: `art-source/wear/pxw_seed_gen.py` (already run; don't run again). Recipes use colour blocks + a theme seed
+  (wool_block tees, carpet_block shorts, seashell flip-flops, glass_pane shades, hay_bale hair ...). `pencil` is a skipped
+  tree (pre-existing), don't use it as an ingredient.
+- (Dec 3 2026, later) Owner: Rocket Jetpack and Frog Hood seedable too (`rocket_jetpack` = Rocket Ship + Fuel Can, Epic, 480 s;
+  `frog_hood` = Green Block + Water Bucket, Rare, 360 s); the Black Beanie stays Shop-only (its seed was removed). The eight
+  Aloha / Board Shorts / Beach Sandals / Beach Specs pieces (teal + red) are `noShop` and NOT seedable now: they are SETS
+  (costumesets.js: `set_teal_aloha`, `set_red_aloha`, Shop SETS tab, SET_GOLD 20,000, rarity Uncommon). schema.sql: the 8
+  pieces' shop_prices rows + keep entries removed, the two set rows added (shop_prices, keep list, item_info 'none'):
+  RE-RUN schema.sql. PXW_SEED has 61 pieces + laser_visor now.
+
+## 2026-12-03 b: spikes stick to a side wall, Hanging Grass, Ice Spikes
+- Owner: "sa spike kapag meron sa gilid na block at wala sa top / bottom / kabila, didikit siya dun, parang pag may spike
+  sa taas bababa yung tulis, ganun din sa left at right". blocks/spikeflip.js `spikeWall(x, y)`: a Death Spikes / Needle
+  Trap (`SPIKE_SIDE`; the saw and caltrops stay ceiling-only) with a solid block on ONE side and nothing solid above, below
+  or on the other side is turned 90 degrees round the tile's middle (wall on the left: points right; wall on the right:
+  points left). The ceiling rule (point down) still comes first; a block under it keeps it pointing up. Picture only,
+  the whole tile still kills.
+- NEW blocks/hangspikes.js (after ladder.js; `index.html` has the tag; NEXT FREE BLOCK 518):
+  - Hanging Grass, block 516 (`hanging_grass`, walk-through, Uncommon, Grass + Hanging Vines, 240 s): a turf band along
+    the top and grass strands hanging down; JOINS like the Cloud Block (`hangGrassPic(k, v)`, k = same above / right /
+    below / left, v = strand pattern by tile x % 3): the band runs on sideways, a block above carries the strands from the
+    top edge, a block below runs them to the bottom edge, so a stack is one curtain.
+  - Ice Spikes, block 517 (`ice_spikes`, Uncommon, Ice + Death Spikes, 300 s): frosty band + 4 icicles (big, small, medium,
+    medium-small, `ICE_SPIKES`) pointing DOWN only; `kill: true` = instant death on touch like the Death Spikes.
+  - Both in blockfit.js `FIT_KEEP` (no "stand on the ground" shift); farming.json trees + splices; schema.sql item_info
+    rows (RE-RUN schema.sql). Tested offline in Chrome: wall left / right, floor, ceiling, floor + wall spikes; a row, a
+    stack and a lone Hanging Grass; two Ice Spikes.
+- (Dec 3 2026, later) Owner (his pictures): "pangit nung vine" -> Hanging Grass redrawn as chunky pixel vines (16 x 16 grid
+  of 2 px cells, dark / mid / light leaves, yellow buds, pink flowers on the shorter strand ends; `hangGrassPic`, seeded
+  random, same joining). Ice Spikes: no white at all (no frosty band; light blue highlights), icicles start at the tile's
+  top edge.
+- NEW Flower Grass, block 518 (`flower_grass`, hangspikes.js; NEXT FREE BLOCK 519): his grass-strip reference. One
+  walk-through tile of blade grass with 4 flowers (blue, pink, yellow, red) + a small white one, swaying in the wind (6
+  frames x 150 ms, tops move most) and a butterfly flitting over it; each tile starts at its own moment. Common, Grass +
+  Daisy (150 s; farming.json too; schema.sql item_info rows: RE-RUN it).
+
+- (Dec 3 2026 c) Owner asked for the best block to give ~8,000 coins per 1,000 breaks (it was ~6,000, Gold Vein), tried a
+  x1.334 scale on every coin drop, then said "balik mo na sa dati": REVERTED, nothing changed (Gold Vein ~6,000, money
+  blocks ~4,700, Legendary ~3,000 per 1,000 breaks).
+- (Dec 3 2026 d) Owner: "night weather machine, madilim din paligid kapag naka on, same sa default na gabi, goods ako sa kulay
+  na blue". daynight.js: `dnCycleWx` takes 'night' again, drawDayNightLight with the Night Machine = full night (nightK 1,
+  no warm light, no moon spot): the same darkness (`DN_DARK`) with the soft light round every character and light block as
+  the default night, over the Night Machine's own blue backdrop (unchanged). Sun Machine still always day.
+- (Dec 3 2026 e) Owner: "yung bago na grass i apply mo rin sa season yung itsura". render/seasonnature.js `NATURE_IDS` + `hanging_grass`,
+  `flower_grass`; hangspikes.js adds each picture it draws (Hanging Grass joins, each Flower Grass frame) to
+  softstroke.js `SS_STILL` (only still pictures are recoloured), so in autumn (Fall Machine / calendar) their greens turn
+  red / orange / gold (flowers, buds, butterfly keep their colours) and in winter they get snow flecks, like the other
+  nature blocks. Checked in Chrome with `bushSeason` forced to 'fall' / 'snow'.
+
+### Sponge / Sand-recipe drops fix
+- Cause: `rarityOf` returned null for Sand (no recipe, not in `RARITY_BASE`), so every recipe using Sand had no rarity and `blockDropChance` was 1 (always the block, never a seed / coins).
+- Fix (`gameplay/farming.js`): `RARITY_BASE` += sand 2, moon_sand 3, piano 4, rocket_ship 6, drum_note 3. Now Sponge (10), Seashell, Starfish, Sand Castle, Terracotta, Cookie, Gingerbread, Donut, Coconut Tree, Bent Danger Sign, Drum Set, Moon Sand Wall all drop block / seed / coins like other blocks.
+- Still always-return-whole by design (65 blocks, no seed): locks, weather machines, jammers, vending / ATM / genie teapot, stage blocks, spotlights, christmas lights, autumn chest, crystals, vacuums, holograms, old shoe, shipwrecks, ship flag, corals, fuel jar, rvb_console.
+
+### Trim shorts / boots + new default look (Dec 3 2026)
+- Owner: the jackets' own `short` and `shoes` layers were missing. `pixelwear_cut.py` += parts `shorts` / `trimshoes` for shirt-1..3 -> `gold|crimson|silver_trim_shorts` (pants, Rare 3000) and `..._trim_boots` (feet, Rare 3500); cut into `www/assets/wear/<id>/`, listed in `pixelwear.js` PXW_LIST + schema (shop_prices / item_info). Not seedable (Rare). shirt-4 (Caveman Fur) has no shorts / shoes: its hidden `short` is just the default blue shorts.
+- Owner's new `default_look.aseprite` (no sando, no shorts) is now `art-source/character/default_look.aseprite`; the old dressed one is kept as `default_look_dressed.aseprite`, and blocky_cut / look_cut / expr_cry_omg_cut / pixelwear_cut / skate_cut read that (so re-runs give the same frames). The shipped body frames still have the sando / shorts baked in; the bare skin is painted over them (`PXW_BARE`), so the default already looks bare in game.
+- `white_sando` and `navy_shorts` (the old default look as items) are retired: `noShop`, `ITEMS.*.retired = true` (ui.js removes retired items from bags), removed from PXW_SEED, farming.json (trees + splices) and schema `shop_prices` (insert rows + keep list). Re-run schema.sql.
+
+### Shop: clothes / hair off sale, Caveman Fur icon (Dec 3 2026)
+- Owner: some clothes / hair are for the Balb Pass and sets. `pixelwear.js`: `PXW_SHOP_OFF` (slots shirt, pants, feet, hair) are no longer pushed to SHOP; `PXW_SHOP_KEEP` (empty Set) lists ids that stay on sale. Hats, shades, face, neck, mustaches, jetpack are still sold. Common / Uncommon pieces still come from seeds. schema.sql `shop_prices` rows are untouched on purpose (tracking), only the client Shop list changed.
+- Caveman Fur's bag icon was a blank grey torso (its fur is skin-coloured, so the grey Mannequin recoloured it): added to `PXW_OWN_ICON`, so it uses its own icon.png (brown fur).

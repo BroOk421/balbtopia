@@ -91,7 +91,7 @@ def recolor(img, f, keep=None):
     return o
 
 
-look = read_ase(HERE + 'default_look.aseprite')  # (its sleeves are hidden layers: the body alone)
+look = read_ase(HERE + 'default_look_dressed.aseprite')  # (its sleeves are hidden layers: the body alone)
 swim = read_ase(HERE + 'swim_look.aseprite')
 sit = read_ase(HERE + 'sit_look.aseprite')
 idle = fit(look)
