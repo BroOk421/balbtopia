@@ -568,7 +568,11 @@ const Net = (() => {
           r.place = null;
           r.angry = ANGRY_TIME;
           // a Red Visor / Laser Eyes punch nearby: hear the laser (quieter than your own)
-          if (laserFace(r.equipped) && Math.hypot(r.tx - P.x, r.ty - P.y) < TS * 12) Sfx.play('laser', 0.55);
+          // (Dec 2 2026 x) scythes laser, blades / glaive slash too (actions.js punchSfx)
+          if (Math.hypot(r.tx - P.x, r.ty - P.y) < TS * 12 && typeof punchSfx === 'function') {
+            const sn = punchSfx(r.hand, r.equipped);
+            if (sn === 'laser' || sn === 'slash') Sfx.play(sn, 0.55);
+          }
           // the hit's effects on the block, tool sparks, the Laser Gun's beam... like your own (remotefx.js)
           if (N.onPunchFx) N.onPunchFx(r, payload);
         }

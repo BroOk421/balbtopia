@@ -161,6 +161,17 @@ const PXW_LIST = [
   ['laser_visor', 'Laser Visor', 'face', 'Uncommon', 0, 'A gray visor with a red laser beam glowing across the eyes.', { noShop: true }],
   // (owner, Dec 1 2026: shades.aseprite, "add mo yan sa game"; name / price by Claude) sold in the Shop
   ['wrap_shades', 'Wraparound Shades', 'face', 'Uncommon', 2500, 'Wide black wraparound shades with a shine on the lenses.'],
+  // (owner, Dec 2 2026: dinosaur.aseprite / astronaut.aseprite, "full set ... check mo yung layer pano inilagay") each
+  // layer its piece; sold as SETS only (costumesets.js): the Dinosaur Set, and the Astronaut Set that was already in
+  // the Shop for the Moons ("yang astronaut ginagamit yan na set para sa moonevent")
+  ['dino_hood', 'Dino Hood', 'hat', 'Rare', 0, 'A green dinosaur head with big white teeth. Your face peeks out of its mouth.', { hideHair: true, noShop: true }],
+  ['dino_suit', 'Dino Suit', 'shirt', 'Rare', 0, 'A green dinosaur body suit with a long tail.', { noShop: true }],
+  ['dino_pants', 'Dino Legs', 'pants', 'Rare', 0, 'Chunky green dinosaur legs.', { noShop: true }],
+  ['dino_feet', 'Dino Feet', 'feet', 'Rare', 0, 'Green dinosaur feet with white claws.', { noShop: true }],
+  ['astronaut_helmet', 'Space Helmet', 'hat', 'Epic', 0, 'A round white space helmet with a dark visor.', { hideHair: true, noShop: true }],
+  ['astronaut_suit', 'Space Suit', 'shirt', 'Epic', 0, 'A white space suit with a control panel on the chest.', { noShop: true }],
+  ['astronaut_pants', 'Space Pants', 'pants', 'Epic', 0, 'White space suit pants.', { noShop: true }],
+  ['astronaut_boots', 'Space Boots', 'feet', 'Epic', 0, 'Chunky white space boots.', { noShop: true }],
 ];
 // ---------- the bare default character (owner, Nov 25 2026: "the default character has no sando and no pants: make
 // the blue shorts and the white sando wearables") ----------
@@ -187,7 +198,7 @@ function pxwBareFor(key, eq) {
 const PXW_PANTS_OVER = new Set(['warrior_loincloth']);
 const PXW_BARE_UNDER = { warrior_abs: 'shirt', six_pack_abs: 'shirt', caveman_fur: 'shirt', warrior_loincloth: 'pants' };
 // pictures taller than the frame at the top (pixelwear_meta.json "top": the afro's file has 5 more rows over the head)
-const PXW_TOP = { fluffy_afro: 30, banana_suit: 30, orange_suit: 30, jester_hat: 90, spartan_helmet: 90, golden_spartan_helmet: 90, warrior_helmet: 90, frost_horns: 90, devil_horns: 90, azure_horns: 90, blackout_shades: 90, crimson_shades: 90, laser_visor: 90, emo_bangs: 90, scene_shag: 90, teal_beach_specs: 90, red_beach_specs: 90, rocket_jetpack: 48 };
+const PXW_TOP = { dino_hood: 90, fluffy_afro: 30, banana_suit: 30, orange_suit: 30, jester_hat: 90, spartan_helmet: 90, golden_spartan_helmet: 90, warrior_helmet: 90, frost_horns: 90, devil_horns: 90, azure_horns: 90, blackout_shades: 90, crimson_shades: 90, laser_visor: 90, emo_bangs: 90, scene_shag: 90, teal_beach_specs: 90, red_beach_specs: 90, rocket_jetpack: 48 };
 // (Nov 26 2026) pictures wider than the usual 40 px each side (pixelwear_meta.json "side": a plume, a jester hat)
 const PXW_SIDE = { jester_hat: 18, golden_spartan_helmet: 42, spartan_helmet: 42 };
 const PXW = {}; // id -> { slot, sk }

@@ -19,12 +19,19 @@ const ASE_RIDES = [
   // the broom (front layer) is drawn just before the front sleeve, so the hand and a held weapon are over it
   { id: 'ride_nimbus', name: "Witch's Broom", speed: 1.45, flap: true, underHand: true, hover: 14, bob: 1.2, rarity: 'Legendary', w: 60, h: 50, bx: 9, by: 9, low: 43, high: 16, desc: 'A wooden broom with a bushy straw tail that floats over the ground. Faster, and one more jump in the air.' },
   // (owner, Dec 1 2026: "yung red parachute alisin mo na sa game") the Red Parachute is gone (core/gone.js)
+  // (owner, Dec 2 2026: red-car.aseprite, "frame 1 kapag naka idle kapag umandar na Kahit naka jump tuloy tuloy yung
+  // frame 1-3 lagay mo sa rides") his 3 frames: frame 1 standing still, 1-2-3 over and over while it moves or is in the
+  // air (art-source/rides/red_car_cut.py). In the Shop's rides.
+  { id: 'ride_red_car', name: 'Red Car', underHand: true, speed: 1.5, hover: 0, bob: 0, rarity: 'Legendary', shop: 120000, frames: 3, ms: 100, w: 70, h: 50, bx: 22, by: 9, low: 46, high: 16, desc: 'A shiny red convertible with glowing headlights. Faster on the road.' },
+  // (owner, Dec 2 2026 aa: black-car.aseprite, the same layers as the red one) the same car in black
+  { id: 'ride_black_car', name: 'Black Car', underHand: true, speed: 1.5, hover: 0, bob: 0, rarity: 'Legendary', shop: 120000, frames: 3, ms: 100, w: 70, h: 50, bx: 22, by: 9, low: 46, high: 16, desc: 'A sleek black convertible with glowing headlights. Faster on the road.' },
 ];
 const ASE_CHUTE_FALL = 70; // px/s: the fastest you fall under the parachute (a normal fall goes to ~600)
 SEATS.__ase = 0; // the fake seat drawResting is given (its seat line = the seat row we work out)
 RIDE_PAINT.ase = () => ({ back: new Map(), front: new Map(), bob: 0 }); // (nothing paints these: pictures)
 for (const r of ASE_RIDES) {
-  Object.assign(r, { kind: 'ase', noShop: true, cell: 1, res: 1, lift: 0, seat: 0, gold: 0, ol: null });
+  Object.assign(r, { kind: 'ase', noShop: !r.shop, cell: 1, res: 1, lift: 0, seat: 0, gold: r.shop || 0, ol: null });
+  if (r.shop) SHOP.push({ id: r.id, gold: r.shop, cat: 'rides' });
   RIDES.push(r);
   RIDE_BY_ID[r.id] = r;
   ITEMS[r.id] = { name: r.name, kind: 'clothing', slot: 'ride', desc: r.desc + ' Wear it (Ride slot) to ride it.', rarity: r.rarity };
@@ -57,7 +64,7 @@ function aseRideLayer(r, which, top, k) {
   const L0 = -FR.w / 2 - SIT_PAD + 3 + 31 * 6;
   g.save();
   g.scale(-1, 1);
-  g.drawImage(im, (-L0 - 6 - 6 * r.bx) * k, top + (4 - 6 * r.by) * k, r.w * 6 * k, r.h * 6 * k);
+  g.drawImage(im, (r._fx || 0) * r.w, 0, r.w, r.h, (-L0 - 6 - 6 * r.bx) * k, top + (4 - 6 * r.by) * k, r.w * 6 * k, r.h * 6 * k);
   g.restore();
 }
 function drawAseRider(c, ox, oy, r) {
@@ -85,6 +92,8 @@ function drawAseRider(c, ox, oy, r) {
     g.fill();
     g.restore();
   }
+  // (a ride with frames: frame 0 standing still; all of them over and over while moving or in the air)
+  r._fx = r.frames > 1 && (c.walking || c.ground === false) ? Math.floor(now / (r.ms || 100)) % r.frames : 0;
   const layer = (which) => {
     g.save();
     g.imageSmoothingEnabled = false;
@@ -109,8 +118,9 @@ function drawAseRider(c, ox, oy, r) {
   drawBubble = (...a) => tags.push(['b', a]);
   // (underHand) the front layer goes on when drawResting reaches the front sleeve, before it
   const oS = typeof blockySleeves === 'function' ? blockySleeves : null;
-  let frontDone = !r.underHand || !oS;
-  if (!frontDone)
+  // (Dec 2 2026 x: this was `!r.underHand || !oS`, so a ride without underHand never drew its front layer at all)
+  let frontDone = false;
+  if (r.underHand && oS)
     blockySleeves = function (pc, side, ...rest) {
       if (side === 'front' && !frontDone) {
         // (drawResting has g at the rider's middle turned his way here, maybe on its own canvas: drawn as it is)

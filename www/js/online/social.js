@@ -73,7 +73,7 @@ const needOnline = () => {
 
 // ---------- flying items (gifts and trades) ----------
 // the item's icon and "3 Dirt" fly in an arc from the giver to whoever gets it, following them if they move
-const flyers = []; // { id, qty, from: () => {x,y}, to: () => {x,y}, t0, dur } (+ optional pic, label, col, spark, size, land)
+const flyers = []; // { id, qty, from: () => {x,y}, to: () => {x,y}, t0, dur } (+ optional pic, label, col, spark, size, land, noLabel, liftK, sparkS, sparkK)
 const posOf = (who) => () =>
   who === 'me'
     ? { x: P.x + P.w / 2, y: P.y + P.h * 0.35 }
@@ -158,7 +158,7 @@ function drawFlyers(ox, oy) {
         const sp = f.spark || (f.trade ? ['#fff6c8', '#bfe8ff'] : ['#fff6c8', '#ffd23f']),
           many = f.spark ? 16 : f.trade ? 5 : 8;
         for (let n = 0; n < many; n++)
-          parts.push({ x: b.x, y: b.y, vx: (Math.random() - 0.5) * 140, vy: -60 - Math.random() * 120, life: 0.4, c: sp[n % sp.length], s: 2 });
+          parts.push({ x: b.x, y: b.y, vx: (Math.random() - 0.5) * 140 * (f.sparkK || 1), vy: (-60 - Math.random() * 120) * (f.sparkK || 1), life: 0.4, c: sp[n % sp.length], s: f.sparkS || 2 });
         if (f.land) f.land();
       }
       flyers.splice(k, 1);
@@ -169,7 +169,7 @@ function drawFlyers(ox, oy) {
       continue;
     }
     const e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2, // ease in-out
-      lift = Math.sin(Math.PI * u) * (28 + Math.hypot(b.x - a.x, b.y - a.y) * 0.25),
+      lift = Math.sin(Math.PI * u) * (28 + Math.hypot(b.x - a.x, b.y - a.y) * 0.25) * (f.liftK == null ? 1 : f.liftK), // (liftK: a lower hop)
       x = a.x + (b.x - a.x) * e,
       y = a.y + (b.y - a.y) * e - lift,
       s = (f.size || 13) * (1 + Math.sin(Math.PI * u) * 0.25);
@@ -178,6 +178,10 @@ function drawFlyers(ox, oy) {
     g.imageSmoothingEnabled = false;
     g.imageSmoothingEnabled = !!f.pic; // (the Balb Coin is drawn at 64 px: smooth when shrunk)
     g.drawImage(f.pic || iconCanvas(f.id), ox + (x - s / 2) * Z, oy + (y - s / 2) * Z, s * Z, s * Z);
+    if (f.noLabel) {
+      g.restore();
+      continue;
+    } // (f.noLabel: just the picture, Dec 2 2026 u)
     g.font = `${5 * Z}px "Press Start 2P", monospace`;
     g.textAlign = 'center';
     g.lineWidth = 2 * Z;

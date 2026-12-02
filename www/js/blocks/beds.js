@@ -161,3 +161,68 @@ drawResting = ((prev) =>
     if (c.say) drawBubble(c.say.text, tagX, tagY - 11 * Z, Math.min(1, c.say.t * 2));
     return { cx: tagX, headTop: tagY, tagW };
   })(drawResting);
+
+// ---------- which way a bed faces (Dec 2 2026 x, owner: "yung bed kung san din nakaharap sa left pa left din yung bed
+// kapag right pa right din yung bed parang function ng couch") ----------
+// Like the couch / chair (furniture.js FACING, bit FACE_LEFT of vari, set when placed): placed while you face right it
+// is his picture as drawn (headboard on the left, the foot end to the right); placed facing left it is mirrored. When
+// you sleep in a left-facing bed, the sleeping picture is mirrored too.
+const BED_FACING_IDS = ['bed', 'hospital_bed'];
+for (const id of BED_FACING_IDS) if (ITEMS[id] && ITEMS[id].block != null) FACING.add(ITEMS[id].block);
+const BED_PIC_L = {};
+function bedPicLeft(id) {
+  if (BED_PIC_L[id]) return BED_PIC_L[id];
+  const c = document.createElement('canvas');
+  c.width = c.height = 32;
+  const x = c.getContext('2d');
+  x.translate(32, 0);
+  x.scale(-1, 1);
+  x.drawImage(BED_PIC[id], 0, 0);
+  return (BED_PIC_L[id] = c);
+}
+drawNewBlock = ((prev) =>
+  function (b, x, y, px, py, T) {
+    if (BED_PIC[b.id] && faceLeftAt(at(x, y))) {
+      g.imageSmoothingEnabled = false;
+      return g.drawImage(bedPicLeft(b.id), px, py, T, T);
+    }
+    return prev(b, x, y, px, py, T);
+  })(drawNewBlock);
+drawResting = ((prev) =>
+  function (c, ox, oy) {
+    const r = c.rest;
+    if (!r || r.k !== 'sleep' || !BED_FRONT[r.id] || !inW(r.tx, r.ty) || !faceLeftAt(at(r.tx, r.ty))) return prev(c, ox, oy);
+    // mirrored round the tile's middle: the bed and the sleeper in it (the name tag drawn mirrored back by its own code
+    // is not touched: drawn after, outside)
+    const mx = Math.round(ox + (r.tx + 0.5) * TS * Z);
+    g.save();
+    g.translate(mx, 0);
+    g.scale(-1, 1);
+    g.translate(-mx, 0);
+    const nt = drawNameTag,
+      bb = drawBubble;
+    let tag = null,
+      bub = null;
+    // hold the name tag / bubble until the mirror is off (their text would read backwards)
+    drawNameTag = (...a) => ((tag = a), 0);
+    drawBubble = (...a) => (bub = a);
+    let out;
+    try {
+      out = prev(c, ox, oy);
+    } finally {
+      drawNameTag = nt;
+      drawBubble = bb;
+      g.restore();
+    }
+    if (tag) {
+      tag[1] = 2 * mx - tag[1];
+      const w = nt(...tag);
+      if (out) out.tagW = w;
+    }
+    if (bub) {
+      bub[1] = 2 * mx - bub[1];
+      bb(...bub);
+    }
+    if (out && typeof out.cx === 'number') out.cx = 2 * mx - out.cx;
+    return out;
+  })(drawResting);

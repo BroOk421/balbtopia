@@ -153,7 +153,7 @@ addEventListener(
   'touchstart',
   () => {
     document.body.classList.add('touch');
-    resize(); // closer camera on phones
+    if (typeof resize === 'function') resize(); // closer camera on phones ((Dec 2 2026 u) a touch while the page still loads came before render.js: "resize is not defined")
   },
   { once: true, passive: true },
 );

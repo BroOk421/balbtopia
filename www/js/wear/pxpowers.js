@@ -153,6 +153,10 @@ addEventListener('DOMContentLoaded', () => {
     function (c, s, top, sc, dy) {
       if (!laserFace(c.equipped) || c._swim || c._dance || c.place || (s && s.tool === 'hunter_bow')) return prev(c, s, top, sc, dy);
       const on = c.punch || (pxIsMe(c) && typeof ptr !== 'undefined' && ptr.down && hand !== 'wrench');
+      // (Dec 2 2026 x2, owner: "kapag gamit naman yung void cleaver bumababa yung kamay e dapat dun parin") a weapon held
+      // up in the BACK hand (the cleavers, the Pamalo: pxswords.js `back`) stays up there; only the front arm is raised
+      const backHeld = s && s.tool && typeof PXS !== 'undefined' && PXS[s.tool] && PXS[s.tool].back;
+      if (on && backHeld) return { back: typeof PXS_UP !== 'undefined' ? PXS_UP : LASER_ARM, front: LASER_ARM, direct: true };
       return on ? { back: 0, front: LASER_ARM, direct: true } : prev(c, s, top, sc, dy);
     })(blockyTarget);
 });
