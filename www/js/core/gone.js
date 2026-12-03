@@ -30,6 +30,8 @@ const GONE_ITEMS = new Set([
   'ride_parachute',
   // (owner, Dec 1 2026: "alisin mo na yung kabayo na ride") the Brown Horse
   'ride_horse',
+  // (owner, Dec 3 2026: "tira mo na lang yung unicorn at husky") the Fox, Panda and T-Rex rides
+  'ride_fox', 'ride_panda', 'ride_trex',
   // (owner, Dec 1 2026: "alisin mo na yung lapis at flashlight, sword at shovel gagawa ako na lang ako ng bago")
   'pencil', 'flashlight', 'sword', 'shovel',
   // code-drawn weapons (the Water Gun and Laser Gun stay: Splash Wars / asteroids)

@@ -3,7 +3,7 @@
 // Rules: anyone with access (or everyone, when open) can place and break blocks;
 // the lock itself can only be broken by the owner.
 // ===== lock =====
-let lockCfg = { desc: '', open: false, access: [] }; // access: lower-case usernames
+let lockCfg = { desc: '', open: false, use: false, access: [] }; // access: lower-case usernames
 
 const lc = (s) => String(s || '').toLowerCase();
 function setLockCfg(c) {
@@ -11,6 +11,7 @@ function setLockCfg(c) {
   lockCfg = {
     desc: String(c.desc || '').slice(0, 120),
     open: !!c.open,
+    use: !!c.use, // "Everyone can access" (owner, Dec 3 2026): anyone may use on / off blocks and take items, not build or break
     access: [...new Set((Array.isArray(c.access) ? c.access : []).map(lc).filter((n) => /^[a-z0-9_]{1,16}$/.test(n)))].slice(0, 30),
   };
 }
@@ -76,6 +77,7 @@ function renderLockWin() {
     el.innerHTML = `
       <p class="ldesc">${lockCfg.desc ? esc(lockCfg.desc) : '<i>No description</i>'}</p>
       <p class="lstate ${me ? 'ok' : ''}">${lockCfg.open ? 'Everyone can build here' : me ? 'You can build here' : "You can't build here"}</p>
+      ${lockCfg.use && !lockCfg.open ? '<p class="lstate ok">Everyone can use blocks and take items here</p>' : ''}
       ${!lockCfg.open && lockCfg.access.length ? `<p class="mlabel">Can build <span>${lockCfg.access.length}</span></p><ul class="lacc">${lockCfg.access.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}
       ${isCoOwner() ? `<p class="lstate ok">You have access: you can use the owner's tools here</p>${kickHtml()}<div id="lBans"></div>` : ''}`;
     $('lockSave').hidden = true;
@@ -92,6 +94,7 @@ function renderLockWin() {
       <textarea id="lDesc" maxlength="120" rows="2" placeholder="Tell visitors about your world">${esc(lockCfg.desc)}</textarea>
     </label>
     <label class="lcheck"><input type="checkbox" id="lOpen" ${lockCfg.open ? 'checked' : ''}/> Everyone can build (access to everyone)</label>
+    <label class="lcheck sm ${lockCfg.open ? 'dim' : ''}"><input type="checkbox" id="lUse" ${lockCfg.use || lockCfg.open ? 'checked' : ''} ${lockCfg.open ? 'disabled' : ''}/> Everyone can access <small>(use blocks that switch on / off, take items; can't build or break)</small></label>
     <div id="lAccessBox" ${lockCfg.open ? 'class="dim"' : ''}>
       <p class="mlabel">Players who can build <span>${lockCfg.access.length}</span></p>
       <ul class="lacc">${lockCfg.access.map((n) => `<li>${esc(n)}<button data-rm="${esc(n)}" aria-label="Remove ${esc(n)}">✕</button></li>`).join('') || '<li class="none">Only you</li>'}</ul>
@@ -105,6 +108,7 @@ function renderLockWin() {
   const keep = () => {
     lockCfg.desc = $('lDesc').value.slice(0, 120);
     lockCfg.open = $('lOpen').checked;
+    lockCfg.use = $('lUse').checked && !lockCfg.open;
   };
   $('lOpen').onchange = () => {
     keep();

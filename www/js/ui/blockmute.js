@@ -68,7 +68,10 @@ vcTalking = ((prev) =>
     'padding:6px 8px;border-radius:8px;background:rgba(10,21,48,.55);border:1px solid #2c4a96}.bmrow b{font:500 13px Rubik,system-ui,sans-serif;color:#fff}' +
     '.bmrow button{font:8px var(--pixel,monospace);padding:7px 9px;border-radius:6px;border:2px solid #10285c;background:linear-gradient(#4a8fe8,#2559c2);color:#fff;cursor:pointer}' +
     '.bmnone{font:500 12px Rubik,system-ui,sans-serif;color:#9fb4dd;margin:4px 0 0}' +
-    '.bmset{padding:10px 4px 4px}.bmset h3{font:8px var(--pixel,monospace);color:#ffd23f;margin:0;letter-spacing:1px}';
+    '.bmset{padding:10px 4px 4px}.bmset h3{font:8px var(--pixel,monospace);color:#ffd23f;margin:0;letter-spacing:1px}' +
+    // (Dec 3 2026) Friends tab sub-buttons: Friends / Blocked / Muted
+    '.bmsub{display:flex;gap:6px;margin:0 0 10px}.bmsub button{flex:1;font:8px var(--pixel,monospace);padding:8px 6px;border-radius:6px;border:2px solid #10285c;background:#1b3a7a;color:#9fb4dd;cursor:pointer}' +
+    '.bmsub button.on{background:linear-gradient(#4a8fe8,#2559c2);color:#fff}';
   document.head.appendChild(st);
   const mk = (id, txt, cls) => {
     const b = document.createElement('button');
@@ -128,28 +131,44 @@ gPlayer = ((prev) =>
     ]);
   })(gPlayer);
 
-// ---------- Menu -> Settings: who is blocked / muted ----------
-settingsTab = ((prev) =>
+// ---------- Menu -> Friends: Friends / Blocked / Muted buttons (owner, Dec 3 2026: "etong block at mute dun mo lagay sa friends",
+// it used to sit at the bottom of Settings) ----------
+let bmSub = 'friends';
+friendsTab = ((prev) =>
   function (el) {
-    prev(el);
-    const box = el.querySelector('.setscroll') || el,
-      sec = document.createElement('div');
-    sec.className = 'bmset';
-    const rows = (k, btn) =>
-      bmList(k).length
-        ? '<div class="bmlist">' + bmList(k).map((x, j) => `<div class="bmrow"><b>${esc(x.n || 'Player')}</b><button type="button" data-k="${k}" data-j="${j}">${btn}</button></div>`).join('') + '</div>'
-        : '<p class="bmnone">Nobody</p>';
-    sec.innerHTML = `<h3>Blocked players</h3>${rows('blocked', 'UNBLOCK')}<h3 style="margin-top:10px">Muted voices</h3>${rows('vmute', 'UNMUTE')}`;
-    box.appendChild(sec);
-    sec.querySelectorAll('[data-k]').forEach((b) => {
+    const bar = document.createElement('div');
+    bar.className = 'bmsub';
+    for (const [k, t] of [['friends', 'FRIENDS'], ['blocked', 'BLOCKED'], ['vmute', 'MUTED']]) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = t;
+      b.className = bmSub === k ? 'on' : '';
       b.onclick = () => {
-        const x = bmList(b.dataset.k)[+b.dataset.j];
+        bmSub = k;
+        renderMenu();
+      };
+      bar.appendChild(b);
+    }
+    if (bmSub === 'friends') {
+      prev(el);
+      el.insertBefore(bar, el.firstChild);
+      return;
+    }
+    const k = bmSub,
+      list = bmList(k);
+    el.innerHTML = `<p class="mlabel">${k === 'blocked' ? 'Blocked players' : 'Muted voices'} <span>${list.length}</span></p>${
+      list.length
+        ? '<div class="bmlist">' + list.map((x, j) => `<div class="bmrow"><b>${esc(x.n || 'Player')}</b><button type="button" data-j="${j}">${k === 'blocked' ? 'UNBLOCK' : 'UNMUTE'}</button></div>`).join('') + '</div>'
+        : '<p class="bmnone">Nobody</p>'
+    }`;
+    el.insertBefore(bar, el.firstChild);
+    el.querySelectorAll('[data-j]').forEach((b) => {
+      b.onclick = () => {
+        const x = bmList(k)[+b.dataset.j];
         if (!x) return;
-        if (b.dataset.k === 'blocked') blockPlayer(x.id, x.n, false);
+        if (k === 'blocked') blockPlayer(x.id, x.n, false);
         else muteVoice(x.id, x.n, false);
-        const top = box.scrollTop;
-        settingsTab(el);
-        (el.querySelector('.setscroll') || el).scrollTop = top;
+        renderMenu();
       };
     });
-  })(settingsTab);
+  })(friendsTab);

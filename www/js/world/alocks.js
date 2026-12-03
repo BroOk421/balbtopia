@@ -251,10 +251,19 @@ function alockOthers() {
 }
 
 // ---------- placing and breaking ----------
+// a tile inside ANOTHER player's Red / Blue area (owner, Dec 3 2026)
+function alockForeign(i) {
+  const a = alockAt(i);
+  return !!a && lc(a.o) !== lc(playerName);
+}
 function alockCanPlace(i, t) {
   const name = BLOCK[t].name;
   if (worldName === LOBBY_WORLD || worldName === RECIPES_WORLD)
     return (toast("You can't use a " + name + " here"), false);
+  // (owner, Dec 3 2026: "kapag binigyan ng access (everyone can build) kahit ano pwede ilagay dun, kahit blue at red block")
+  // a player the area lets build (listed, or Everyone can build) may put anything in it, a Red / Blue Lock too: there it is
+  // a plain block (no area of its own, actions.js skips alockPlace), so the owner's area stays as it is
+  if (alockForeign(i) && alockAllows(i, playerName)) return true;
   if (worldOwner && !isOwner())
     return (
       toast(

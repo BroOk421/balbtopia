@@ -10,8 +10,14 @@
 // so it stays (a visitor's own save never changes tiles: schema.sql save_world).
 // actions.js act calls publicUse(i) right before its canEdit check. Loaded after blocks/gameblocks.js.
 // ===== public use =====
-const PUBLIC_USE_IDS = new Set(['dice_block', 'roulette_block', 'colour_roll_block', 'torch']);
-const isPublicUseT = (t) => !!(t && BLOCK[t] && PUBLIC_USE_IDS.has(BLOCK[t].id));
+// (owner, Dec 3 2026: "yung stove function niya rin parang sa torch") the Stove too: anyone clicks it open / shut (toggleStore,
+// blocks64c.js; its shut bit is in the low byte, so it travels like the others). The Chest stays for players with access.
+const PUBLIC_USE_IDS = new Set(['dice_block', 'roulette_block', 'colour_roll_block', 'torch', 'stove']);
+// "Everyone can access" (owner, Dec 3 2026, World Lock window): then every block that switches on / off or open / shut
+// (lamps, Disco Ball, Boombox, Campfire, Bathtub, Drum Set, Spike Gate...) works for everyone too; building, breaking and
+// the Chest / Weather Machines stay for players with access (a Weather Machine switching off the others can't travel as one tile)
+const isPublicUseT = (t) =>
+  !!(t && BLOCK[t] && (PUBLIC_USE_IDS.has(BLOCK[t].id) || (typeof lockCfg !== 'undefined' && lockCfg.use && !!worldOwner && (canStopAnim(t) || t === SPIKE_GATE_T))));
 const PU_WATER = 8; // (gates.js WATER: the tile's water bit is never touched)
 let puLastT = 0;
 // true = the click was used here (act stops)
@@ -21,7 +27,9 @@ function publicUse(i) {
   if (now - puLastT < 250) return true; // (one click, not a held-down stream)
   puLastT = now;
   const before = vari[i];
-  toggleAnim(i); // roll / spin / torch on-off (its own sound, smoke and toast)
+  if (BLOCK[t].id === 'stove') toggleStore(i); // a Stove opens / shuts (its own sound and toast)
+  else if (t === SPIKE_GATE_T) toggleSpikeGate(i);
+  else toggleAnim(i); // roll / spin / torch on-off (its own sound, smoke and toast)
   shake = Math.max(shake, 1);
   Native.haptic('light');
   if (vari[i] !== before && typeof Net !== 'undefined' && Net.sendUse) {

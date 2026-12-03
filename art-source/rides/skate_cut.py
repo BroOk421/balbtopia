@@ -146,6 +146,9 @@ for f, (iid, board) in FILES.items():
 W, H, L, frames, _ = read(SRC + HELD_FILE + '.aseprite')
 names = [nm for nm, v, _ in L if v]
 lift = body_lift(frames[0], [HELD_LAYER, 'skating'], names)
+# (owner, Dec 3 2026: "gawin mo sa skateboard na tools yung idle gawing icon sa inventory") the Skateboard's bag icon is the
+# whole idle picture (the board carried at the hip, the frame with its wheels showing) instead of the standing-on-it one
+icon(blend([frames[HELD_FRAME][nm] for nm in names if nm in frames[HELD_FRAME]], H, W), 'ride_skateboard')
 held = blend([frames[HELD_FRAME][HELD_LAYER]], H, W)
 held = np.roll(held, lift, 0)  # (the body back down where default_look has it)
 Image.fromarray(held).save(OUT + 'ride_skateboard_held.png')

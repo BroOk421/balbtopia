@@ -792,6 +792,7 @@ for (const n of ['shirt', 'pants']) {
   im.onload = () => typeof MANN_BODY !== 'undefined' && MANN_BODY.clear();
   im.src = 'assets/character/mannequin/mask_' + n + '.png';
 }
+const PXW_MANN_KEEP = new Set(['caveman_fur']);
 function pxwWornMask(eq, W, H) {
   const slots = ['pants', 'feet', 'shirt'].filter((s) => eq && PXW[eq[s]]);
   if (!slots.length) return null;
@@ -813,6 +814,13 @@ function pxwWornMask(eq, W, H) {
   for (let i = 0, j = 0; i < d.length; i += 4, j++) {
     if (area && area[i + 3] >= 60) m[j] = 1;
     if (d[i + 3] >= 60) m[j] = PXW_SKIN_LIKE(d[i], d[i + 1], d[i + 2]) ? 2 : 1;
+  }
+  // (owner, Dec 3 2026: wearables must work on the Mannequin) a piece whose own colours look like skin (the Caveman Fur is
+  // brown) was turned into the gray dummy; its pixels are all its own, so they all stay
+  const keep = slots.filter((s) => PXW_MANN_KEEP.has(eq[s]));
+  if (keep.length) {
+    const kd = read(keep.map((s) => pxwImg(eq[s], 'idle', MANN_SKIN)));
+    for (let i = 0, j = 0; i < kd.length; i += 4, j++) if (kd[i + 3] >= 60) m[j] = 1;
   }
   return m;
 }

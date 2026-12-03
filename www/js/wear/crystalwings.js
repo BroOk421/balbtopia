@@ -103,7 +103,7 @@ if (ITEMS.stove) ITEMS.stove.desc += ' Crystal Wings: 20 crystals of one colour 
 //   Glowing Crystal Wings. Not enough = nothing changes.
 const CW_GLOW = { blue: '#3a9cff', red: '#ff2a3a', green: '#2aff5a', white: '#dfe9ff', black: '#9a5aff' },
   CW_PAD = 38,
-  CW_BIG = 1.3, // (build u) glowing wings are drawn this much bigger, round the wings' root
+  CW_BIG = 1, // (owner, Dec 3 2026: "ka size nung normal na crystal wings": was 1.3) glowing wings are drawn this much bigger, round the wings' root
   CW_GLOW_NEED = { glowing_stone: 20, legendary_stone: 1 };
 const cwGlowId = (c) => 'glowing_' + cwId(c);
 function cwGlow(im, frames, col) {

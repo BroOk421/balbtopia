@@ -25,7 +25,13 @@ const ASE_RIDES = [
   { id: 'ride_red_car', name: 'Red Car', underHand: true, speed: 1.5, hover: 0, bob: 0, rarity: 'Legendary', shop: 120000, frames: 3, ms: 100, w: 70, h: 50, bx: 22, by: 9, low: 46, high: 16, desc: 'A shiny red convertible with glowing headlights. Faster on the road.' },
   // (owner, Dec 2 2026 aa: black-car.aseprite, the same layers as the red one) the same car in black
   { id: 'ride_black_car', name: 'Black Car', underHand: true, speed: 1.5, hover: 0, bob: 0, rarity: 'Legendary', shop: 120000, frames: 3, ms: 100, w: 70, h: 50, bx: 22, by: 9, low: 46, high: 16, desc: 'A sleek black convertible with glowing headlights. Faster on the road.' },
+  // (owner, Dec 3 2026: unicorn / t-rex / panda / husky / fox .aseprite, "gawin mo na lang rides, animation ilagay mo") animal
+  // rides, the rider seated on them. One frame each: frames: stand, lift one pair of feet, stand, lift the other (the walk
+  // the small pets have, cut by aseride_cut.py WALK; plays while moving or in the air, like the cars). In the Shop's rides.
+  { id: 'ride_husky', underHand: true, name: 'Husky', speed: 1.5, hover: 0, bob: 0, frames: 4, stride: 3.2, rarity: 'Epic', shop: 40000, w: 60, h: 50, bx: 13, by: 9, low: 49, high: 16, desc: 'A grey husky who bounds ahead with you on its back.' },
+  { id: 'ride_unicorn', underHand: true, name: 'Unicorn', speed: 1.45, hover: 0, bob: 0, frames: 4, stride: 3.2, rarity: 'Legendary', shop: 100000, w: 60, h: 50, bx: 13, by: 9, low: 47, high: 16, desc: 'A white unicorn with a golden horn that canters with you on its back.' },
 ];
+const ASE_WALK = new Map(); // rider name -> { x, ph, t }: the animal rides' walk by distance
 const ASE_CHUTE_FALL = 70; // px/s: the fastest you fall under the parachute (a normal fall goes to ~600)
 SEATS.__ase = 0; // the fake seat drawResting is given (its seat line = the seat row we work out)
 RIDE_PAINT.ase = () => ({ back: new Map(), front: new Map(), bob: 0 }); // (nothing paints these: pictures)
@@ -93,6 +99,18 @@ function drawAseRider(c, ox, oy, r) {
     g.restore();
   }
   // (a ride with frames: frame 0 standing still; all of them over and over while moving or in the air)
+  if (r.stride) {
+    // (animal rides: like the pets' legs, a frame every `stride` px walked, so the feet go as fast as you do; frame 0 still)
+    // (c is a copy made for each draw: the walk state is kept by the rider's name)
+    const key = c.name || c.id || 'me',
+      st = ASE_WALK.get(key) || { x: c.x, ph: 0, t: 0 },
+      dx = Math.abs(c.x - st.x);
+    ASE_WALK.set(key, st);
+    st.x = c.x;
+    if (dx > 0.05) st.t = now; // (a draw between two physics steps sees no move: stay walking a moment)
+    if (dx < 64) st.ph += dx / r.stride;
+    r._fx = now - st.t < 150 ? Math.floor(st.ph) % r.frames : 0;
+  } else
   r._fx = r.frames > 1 && (c.walking || c.ground === false) ? Math.floor(now / (r.ms || 100)) % r.frames : 0;
   const layer = (which) => {
     g.save();

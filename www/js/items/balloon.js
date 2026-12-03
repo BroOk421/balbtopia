@@ -146,3 +146,17 @@ drawCharacter = ((prev) =>
     balHandNow = null;
     return r;
   })(drawCharacter);
+
+// (owner, Dec 3 2026: wearables must work on the Mannequin) the balloon in a Mannequin's hand: a still one (balKey -> null),
+// drawn from the hand's spot that the blockyTool wrapper above notes while drawMannequinAt holds the tool
+drawMannequinAt = ((prev) =>
+  function (cx, top, eq, tx, ty, face = 1) {
+    balHandNow = null;
+    const r = prev(cx, top, eq, tx, ty, face);
+    if (eq && eq.hand === BALLOON_ID && balHandNow) {
+      const hand = { x: balHandNow.x / Z, y: balHandNow.y / Z };
+      balDraw(hand, -face * BAL.rest, 0, face, 0, 0, true);
+    }
+    balHandNow = null;
+    return r;
+  })(drawMannequinAt);

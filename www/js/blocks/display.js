@@ -290,7 +290,8 @@ function mannBody(eq) {
   const base = IMG['skin_' + MANN_SKIN + '_open'],
     gray = mannPic('idle_open');
   if (!base || !gray) return null;
-  const k = ['shirt', 'pants', 'feet'].map((s) => eq[s] || '').join('|');
+  const bf = eq.face === 'blank_face' ? 'bf' : '', // (Blank Face: the dummy's face with nothing on it)
+    k = ['shirt', 'pants', 'feet'].map((s) => eq[s] || '').join('|') + bf;
   if (MANN_BODY.has(k)) return MANN_BODY.get(k);
   const dressed = outfitBody(base, 'mann_' + MANN_SKIN, eq);
   const c = document.createElement('canvas');
@@ -333,10 +334,34 @@ function mannBody(eq) {
     x.clearRect(0, 0, c.width, c.height);
     x.drawImage(gray, 0, 0);
   }
+  // (owner, Dec 3 2026) Blank Face on the dummy: the piece's own picture (skin colours) turned into the dummy's grays
+  let bfLoading = false;
+  if (bf) {
+    const im = typeof pxwImg === 'function' ? pxwImg('blank_face', 'idle', MANN_SKIN) : null;
+    if (!im) bfLoading = true;
+    else {
+      const o = document.createElement('canvas');
+      o.width = c.width;
+      o.height = c.height;
+      const ox = o.getContext('2d', { willReadFrequently: true });
+      ox.imageSmoothingEnabled = false;
+      ox.drawImage(im, -(typeof PXW_PAD === 'number' ? PXW_PAD : 0), 0);
+      const bd = ox.getImageData(0, 0, o.width, o.height),
+        q = bd.data;
+      for (let i = 0; i < q.length; i += 4) {
+        if (q[i + 3] < 60) continue;
+        const L = 0.299 * q[i] + 0.587 * q[i + 1] + 0.114 * q[i + 2],
+          v = L > 200 ? 187 : L > 165 ? 166 : 136; // the dummy's light / mid / dark gray
+        q[i] = q[i + 1] = q[i + 2] = v;
+      }
+      ox.putImageData(bd, 0, 0);
+      x.drawImage(o, 0, 0);
+    }
+  }
   // a pixel shirt / shorts / shoes picture still loading (pixelwear.js gave the bare body): not kept, made again next
   // frame (it was kept for good, so a dressed Mannequin could stay bare)
   const loading = typeof PXW !== 'undefined' && typeof pxwImg === 'function' && ['shirt', 'pants', 'feet'].some((s) => PXW[eq[s]] && !pxwImg(eq[s], 'idle', MANN_SKIN));
-  if (loading || maskMissing) return c;
+  if (loading || maskMissing || bfLoading) return c;
   if (MANN_BODY.size > 200) MANN_BODY.clear();
   MANN_BODY.set(k, c);
   return c;
@@ -345,7 +370,7 @@ function mannBody(eq) {
 const mannIconBody = () => mannPic('idle_full');
 // one of its sleeves, hanging straight down from the player's shoulder (blockybody.js BLOCKY), a worn pixel shirt's
 // sleeve over it (pxwSleeve, like on a player)
-function mannSleeve(c, name, top, sc) {
+function mannSleeve(c, name, top, sc, ang = 0) {
   const im = mannPic(name);
   if (!im || typeof BLOCKY === 'undefined') return;
   const sh = name === 'sleeve_back' ? BLOCKY.back : BLOCKY.front,
@@ -353,6 +378,7 @@ function mannSleeve(c, name, top, sc) {
     p = BLOCKY.px * k;
   g.save();
   g.translate((sh[0] - FR.w / 2) * k, top + sh[1] * k);
+  if (ang) g.rotate(ang);
   g.imageSmoothingEnabled = false;
   g.drawImage(im, (-im.width / 2) * p, -0.5 * p, im.width * p, im.height * p);
   const ov = typeof pxwSleeve === 'function' ? pxwSleeve(c, name) : null;
@@ -390,7 +416,10 @@ function drawMannequinAt(cx, top, eq, tx = 0, ty = 0, face = 1) {
   g.scale(face, 1);
   g.imageSmoothingEnabled = true;
   drawBehind(c, top, sc, 0);
-  mannSleeve(c, 'sleeve_back', top, sc); // (owner, Nov 21 2026: with hands, like the character)
+  // (owner, Dec 3 2026) the Cleavers / Pamalo are held up in the back arm, like the character does (pxswords.js)
+  const up = eq.hand && typeof isPxs === 'function' && isPxs(eq.hand) && PXS[eq.hand].back;
+  mannSleeve(c, 'sleeve_back', top, sc, up ? PXS_UP : 0); // (owner, Nov 21 2026: with hands, like the character)
+  if (up) pxsDraw(eq.hand, BLOCKY.back, 0, top, sc, 0, -BLOCKY_HAND[1]);
   g.drawImage(body, (-FR.w * sc * Z) / 2, top, FR.w * sc * Z, FR.h * sc * Z);
   drawWorn(c, top, sc, 0);
   drawAuraFront(c, top, sc, 0);
@@ -399,6 +428,7 @@ function drawMannequinAt(cx, top, eq, tx = 0, ty = 0, face = 1) {
   const own = eq.hand && heldTool(eq.hand) && typeof blockyOwnsTool === 'function' && blockyOwnsTool(eq.hand);
   if (own) blockyTool(c, eq.hand, 0, top, sc, 0, { tool: eq.hand });
   mannSleeve(c, 'sleeve_front', top, sc);
+  if (eq.hand === 'just_one_boxing_glove' && typeof gloveOnHand === 'function') gloveOnHand(0, top, sc, 0); // (owner, Dec 3 2026: the glove on its fist)
   if (eq.hand && heldTool(eq.hand) && !own)
     drawHeldTool(eq.hand, top, sc, 0, MANN_SKIN, body, 'mannarm_' + ['shirt', 'pants', 'feet'].map((s) => eq[s] || '').join('|'));
   g.restore();
@@ -408,7 +438,9 @@ function drawMannequinAt(cx, top, eq, tx = 0, ty = 0, face = 1) {
 // off into the bag. Returns true when the click was used. Only players with access (like the wrench menu).
 // (owner, Nov 24 2026) the only way to dress a Mannequin now (no wrench pop-up): click it holding a wearable selected
 // on the hotbar (or a tool / weapon in the Hand slot); what it wore in that slot (the same item or another) comes back
-// to the bag. A click with the fist takes everything off.
+// to the bag. A click with the fist takes ONE item off, from the top down (Dec 3 2026).
+// the order a click with the bare hand takes things off: from the head down to the feet (owner, Dec 3 2026)
+const MANN_TOP_DOWN = ['hat', 'hair', 'mask', 'face', 'ear', 'mouth', 'stache', 'neck', 'aura', 'back', 'shirt', 'bracelet', 'ring', 'hand', 'pants', 'float', 'feet', 'pet', 'ride'];
 function useMannequin(x, y) {
   const i = at(x, y);
   if (!isMannT(fg[i]) || !hasAccess(playerName, i)) return false;
@@ -440,20 +472,16 @@ function useMannequin(x, y) {
     return true;
   }
   if (hand === 'fist' && !mannEmpty(m)) {
-    // everything back into the bag, as long as there is room
-    const left = { ...m };
-    let n = 0;
-    for (const s of EQ_SLOTS)
-      if (left[s]) {
-        if (!addItem(left[s], 1)) break;
-        left[s] = null;
-        n++;
-      }
-    if (!n) return toast('Bag is full'), true;
-    setMann(i, left);
+    // (owner, Dec 3 2026: "isa isa kada click, una sa taas pababa") ONE item per click, from the top down
+    const sl0 = MANN_TOP_DOWN.find((s) => m[s]) || EQ_SLOTS.find((s) => m[s]);
+    if (!sl0) return false;
+    const id = m[sl0];
+    if (!addItem(id, 1)) return toast('Bag is full'), true;
+    setMann(i, { ...m, [sl0]: null });
     showChanged(i, 'm');
     renderBars();
-    toast(mannEmpty(manns.get(i)) ? 'Took everything off the Mannequin' : 'Bag is full: took off ' + n);
+    Sfx.play('pickup');
+    toast('Took ' + ITEMS[id].name + ' off the Mannequin' + (mannEmpty(manns.get(i)) ? '' : ' (click again for the next one)'));
     return true;
   }
   return false;

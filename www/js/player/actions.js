@@ -409,7 +409,7 @@ function act() {
     vari[i] = Math.floor(Math.random() * 3) | (vari[i] & WATER);
     // chairs and couches face the way you face (furniture.js)
     if (typeof FACING !== 'undefined' && FACING.has(it.block) && P.face < 0) vari[i] |= FACE_LEFT;
-    if (isALockT(it.block)) alockPlace(i, it.block); // Red / Blue Lock: claims its area now (alocks.js)
+    if (isALockT(it.block) && !(typeof alockForeign === 'function' && alockForeign(i))) alockPlace(i, it.block); // Red / Blue Lock: claims its area now, unless it went into someone else's area as a plain block (alocks.js)
     if (typeof isATMT === 'function' && isATMT(it.block)) atmPlaced(i); // a new ATM starts empty (atm.js)
     if (isWeatherT(it.block)) weatherSolo(i); // the new machine's weather takes over
     if (isDoorT(it.block)) {
@@ -630,6 +630,8 @@ function canTakeDrop(d) {
   if (worldName === LOBBY_WORLD) return canEdit(true);
   // on a Guard Glass (blocks64h.js): nobody without access to that tile takes it, not even the one who dropped it
   if (dropGuarded(d) && !isOwner() && !hasAccess(playerName, at(Math.floor(d.x / TS), Math.floor(d.y / TS)))) return false;
+  // "Everyone can access" (owner, Dec 3 2026): everyone takes the drops at once
+  if (worldOwner && lockCfg.use) return true;
   // (co-owners on the access list take drops at once like the owner: lock.js isAdmin, owner Nov 8 2026)
   return !worldOwner || isAdmin() || (!!d.by && lc(d.by) === lc(playerName)) || Date.now() - d.born >= DROP_LOCK_MS;
 }

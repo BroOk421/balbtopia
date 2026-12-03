@@ -1622,6 +1622,17 @@ button:focus-visible {
   cursor: pointer;
   padding: 4px 0;
 }
+.lcheck.sm {
+  margin-top: 6px;
+  font-size: 12px;
+}
+.lcheck.sm small {
+  color: var(--muted);
+  font-size: 10px;
+}
+.lcheck.dim {
+  opacity: 0.5;
+}
 .lcheck input {
   width: 18px;
   height: 18px;
@@ -3109,6 +3120,10 @@ button:focus-visible {
   margin-top: 10px;
   padding-top: 8px;
   border-top: 1px solid #1e3560;
+}
+.lkey .btn {
+  font-size: 9px; /* (owner, Dec 3 2026: smaller text) */
+  padding: 8px 10px;
 }
 .lkey small {
   color: var(--muted);

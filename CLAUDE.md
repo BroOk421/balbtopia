@@ -6880,3 +6880,55 @@ pads) shows while the ~130 scripts and the pictures load; landing.js only hides 
 ### Shop: clothes / hair off sale, Caveman Fur icon (Dec 3 2026)
 - Owner: some clothes / hair are for the Balb Pass and sets. `pixelwear.js`: `PXW_SHOP_OFF` (slots shirt, pants, feet, hair) are no longer pushed to SHOP; `PXW_SHOP_KEEP` (empty Set) lists ids that stay on sale. Hats, shades, face, neck, mustaches, jetpack are still sold. Common / Uncommon pieces still come from seeds. schema.sql `shop_prices` rows are untouched on purpose (tracking), only the client Shop list changed.
 - Caveman Fur's bag icon was a blank grey torso (its fur is skin-coloured, so the grey Mannequin recoloured it): added to `PXW_OWN_ICON`, so it uses its own icon.png (brown fur).
+
+### Red / Blue Lock inside an open area + public Stove (Dec 3 2026)
+- Owner: a player the area lets build (Everyone can build, or on the list) may place anything in it, Red / Blue Lock blocks too. `alocks.js`: `alockForeign(i)` (tile in another player's area) + `alockCanPlace` returns true first when `alockAllows`; `actions.js` skips `alockPlace` for it, so the lock there is a plain block (no area, no data: `alockMine` = true, anyone who can build may break it) and the owner's area is unchanged. Closed areas / non-listed players still can't; outside any area in a locked world only the world's owner can place a lock.
+- Stove: added to `PUBLIC_USE_IDS` (`publicuse.js`), so anyone, owner or not, clicks it open / shut like the Torch (`publicUse` calls `toggleStore` for it; shut bit 64 is in the low byte so it syncs through the `use` message). The Storage Chest still needs access.
+
+### Everyone can access, Friends sub-tabs, smaller key button (Dec 3 2026)
+- World Lock window (`lock.js`): new checkbox under "Everyone can build": **Everyone can access** (`lockCfg.use`, saved with the world's `lock` JSON, synced with `lk`; the server only reads `open` / `access`, so no schema change; a transferred world resets it). With it on, players without access: (1) use every block that switches on / off or open / shut (`publicuse.js isPublicUseT`: `canStopAnim` blocks = lamps, Disco Ball, Boombox, Campfire, Bathtub, Drum Set, Torch, Dice..., Spike Gate; the Stove, Dice, Roulette, Lucky Color and Torch always work for everyone), without cracking or breaking them; (2) take drops at once (`actions.js canTakeDrop`). They still can't place or break. Not included: Storage Chest, Weather Machines (solo switching can't travel as one tile), Jammers, ATM. Disabled / dimmed while "Everyone can build" is on (it already covers it). Non-owner lock window shows "Everyone can use blocks and take items here".
+- Friends tab (`blockmute.js`): buttons FRIENDS / BLOCKED / MUTED; Blocked players and Muted voices moved out of Settings into them (`bmSub`).
+- `.lkey .btn` (GET THE KEY / USE THE KEY) font 9px.
+
+### Mannequin: more wearables show, one item off per click (Dec 3 2026)
+- Checked every wearable on the Mannequin (draw with and without it, count changed pixels). Fixed the ones that stayed invisible: **Caveman Fur** (its brown fur was read as skin and turned into the gray dummy: `PXW_MANN_KEEP` in `pxwWornMask`), **Blank Face** (`mannBody` paints the piece's picture in the dummy's three grays, cache key `…bf`), **Just One Boxing Glove** (`gloveOnHand` after the front sleeve), **Pamalo / Obsidian Cleaver / Void Cleaver** (back arm held up: `mannSleeve(…, ang)` + `pxsDraw`), **Red Balloon** (`balloon.js` wraps `drawMannequinAt`, a still balloon from the hand's spot).
+- Still nothing to see by design (no picture on a body): Phantom Ring (effect only), Bubble Gum (blown when you use it), Pets, Rides, Swim Floats (they stay put-on-able and come off again).
+- A click with the bare hand now takes off ONE item, from the top down (`MANN_TOP_DOWN`: hat, hair, mask, face, ear, mouth, stache, neck, aura, back, shirt, bracelet, ring, hand, pants, float, feet, pet, ride), "click again for the next one"; it used to take everything at once. The wrench pop-up's slots were already one by one.
+
+### Dec 3 2026 — animal rides (unicorn, t-rex, panda, husky, fox)
+- Owner's `unicorn/t-rex/panda/husky/fox.aseprite` (character already seated on the animal) are now rides, copied to `art-source/rides/ride-<name>.aseprite` and cut by `art-source/rides/aseride_cut.py` (new optional 2nd arg = only those files). Their `ride` layer is after the head, so it is the front layer (under his right leg / sleeve). T-rex file has the body above row 0, so its `by` is set by hand to -5 in `ASE_RIDES`.
+- `js/items/aserides.js`: 5 new ASE_RIDES rows (Shop > Rides: fox 40k, husky 40k, panda 60k Epic; unicorn 100k, t-rex 150k Legendary). Animation = a WALK like the small pets (owner: "naglalakad yung animation hindi tumatalon", the first version bounced): `aseride_cut.py` `WALK` cuts 4 frames (stand, lift the even feet, stand, lift the odd feet; feet = runs of the lowest row, as pets.js feetOf) into `_front.png` (W*4 wide); `frames: 4, ms` play while moving or in the air, frame 0 standing.
+- schema.sql: shop_prices rows, keep-list entries, item_info rows added (re-run it).
+
+### Dec 3 2026 b — animal rides: feet as fast as the pets, new T-Rex
+- Walk speed is by distance like the pets (pets.js `s.ph += |dx| / 3.2`): ASE_RIDES `stride` = px walked per frame (3.2 for fox/husky/panda/unicorn, 7.7 for the t-rex = its pet's 6 frames x 5.1 px / 4 frames); `c._rph` accumulates it in `drawAseRider`; standing = frame 0. Red/black car keep their time-based `ms`.
+- The owner's updated `t-rex.aseprite` (100 x 60) replaces the old one: `BODY_AT` in aseride_cut.py sets the sit body place by hand (33, -4) because its head is above row 0; WALK trex = (10 rows, lift 2).
+- (owner, Dec 3 2026: "laging una yung kamay na may weapon laging overlap") the animal rides are `underHand` (aserides.js) and in `UNDER_HAND` of aseride_cut.py: the ride goes in just before the rider's front sleeve, so the front hand and a held weapon are always over it; the rest of the layer order is as in his file.
+- (owner, Dec 3 2026: right_leg must overlap the ride) `NEAR_LEG` in aseride_cut.py paints his right_leg layer onto the animal rides' front picture (the game's own sit leg is hidden under the ride otherwise); it is his default-skin colour.
+
+### Dec 3 2026 c — only the Unicorn and Husky rides stay
+- (owner: "tira mo na lang yung unicorn at husky") the Fox, Panda and T-Rex rides are removed: their ASE_RIDES lines, art, source files, cutter entries; ids in core/gone.js and in the schema.sql delete list (shop_prices / item_info rows dropped). Re-run schema.sql.
+
+### Dec 3 2026 d — Gold Wing (owner's gold_wing.aseprite + feather.aseprite), not in the Shop
+- NEW `js/wear/goldwingfx.js` (index.html, after cwfeathers.js): wear item `gold_wing` (back, Legendary, `shop:false`, no seed / tree; pushed into WEAR + its own ITEMS entry like crystalwings.js). Walking / standing: no wing. `c.ground === false` starts the 6 frames (GWX.ms each, held on the 6th); landing fades it (GWX.fade). No `ground` flag (Mannequin / preview) = the spread frame. The wrapper on `drawWearStrip` picks one of `assets/items/wings_gold_ase_<0-5>.png`; per-rider state in `gwxState`.
+- On the 4th frame (GWX.fireFrame) `gwxBurst` throws 3-5 feathers a side (`gold_wing_feather.png`) from random spots over the wing, straight out in WORLD space (they don't follow), random start rotation + spin, fade (drawSmoke wrapper).
+- Placement: 1 ase px = 5.9 body px, body at (30,30) of his 80x80 picture; box x14..70, y15..51 -> strip x -94.4, y -88.5, w 330.4, h 212.4. Art by `art-source/wear/gold_wing_cut.py` (needs `ase_parse.py` next to it). schema.sql: item_info `gold_wing` legendary (no shop_prices row).
+- (owner: "gamit double jump din parang sa ibang wing") `gold_wing` has `airJump: true` (physics.js gives one more jump in the air); the wing's 6 frames and the feather burst play again on that jump (push detected from the position, like cwfeathers.js).
+- (owner: wing "naging blurry", new gold_wing.aseprite) the wing is drawn with `imageSmoothingEnabled = false` (pixel art scaled 5.9x was smoothed); updated art box x14..70, y17..53 -> strip y -76.7.
+- (owner: "gawa ka naman ng dark niya yung pang fallen angel") NEW `fallen_wing` (Fallen Wing, Legendary, not in the Shop): the Gold Wing recoloured dark by `dark()` in gold_wing_cut.py (wings_fallen_ase_<0-5>.png, fallen_wing_icon.png, fallen_wing_feather.png). goldwingfx.js now has `GWX_SETS` (both wings share the same behaviour: hidden until a jump, 6 frames, fade on landing, feathers, air jump). schema.sql item_info row added.
+- Bag icons (owner, Dec 3 2026): `gold_wing_icon.png` is now the owner's own single-wing picture (art-source/wear/gold_wing_icon.png, 60x60); `fallen_wing_icon.png` is the same picture recoloured dark by `dark()`.
+
+### Dec 3 2026 e — single-wing bag icons for all wings; Skateboard icon = idle picture
+- (owner: "gawin mo rin sa ibang mga wing yung left side kunin lahat din") NEW `js/wear/wingicons.js` (index.html after goldwingfx.js): `wearIcon` wrapper — every wing (`w.wings`, strip or art) gets a bag icon of ONE wing: the left half of its picture (body centre = 59 - strip.x body px), in the strip frame that shows most of it, cut to what is drawn and fitted into 32x32. Gold / Fallen keep their own `iconImg`. Glowing crystal wings: `cwEnsure` first (picture baked on demand); a picture not loaded yet gives an empty icon that is not cached.
+- (owner: "gawin mo sa skateboard na tools yung idle gawing icon sa inventory") `art-source/rides/skate_cut.py`: `ride_skateboard_icon.png` is now the whole `skateboard-idle` picture (frame HELD_FRAME, wheels showing, mirrored, cut to what is drawn); the fire / flying boards keep theirs. All other skate assets are byte-identical after the run.
+
+## Dec 3 2026 f — glowing crystal wings: single-wing icon + normal size
+- `CW_BIG` in www/js/wear/crystalwings.js is now 1 (glowing wings worn at the same size as the normal crystal wings).
+- The glowing crystal wings' bag/GM icon came from `SHOP_ICON[gid] = cwIcon` (whole pair). wingicons.js now re-points `SHOP_ICON` of every `glowSrc` wing to the single left-wing icon (null until the baked picture is ready).
+
+## Dec 3 2026 g — no outline on some wing bag icons
+- wingicons.js: `WING_NO_STROKE` {tiny_devil_wings, vampire_wings, tiny_vampire_wings, autumn_wings}: dark outline pixels (colour sum under the listed limit, within 9 px of the picture's edge) of the bag icon take the colour of the nearest inner pixel (`wingNoStroke`). Worn wings are unchanged.
+
+## Dec 3 2026 h — worn wings without outline, vampires higher
+- wingicons.js: the worn pictures of `WING_NO_STROKE` wings are swapped in `IMG` for an outline-free copy (poll every 500 ms once loaded); icon cache redone.
+- wear.js: vampire_wings and tiny_vampire_wings `strip.y` -19 -> -27 (8 body px higher, nearer the shoulders).
