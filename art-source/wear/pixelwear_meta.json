@@ -1015,5 +1015,62 @@
    "idle"
   ],
   "top": 90
+ },
+ "gold_trim_shorts": {
+  "cat": "pants",
+  "sk": false,
+  "poses": [
+   "idle",
+   "sit"
+  ]
+ },
+ "crimson_trim_shorts": {
+  "cat": "pants",
+  "sk": false,
+  "poses": [
+   "idle",
+   "sit"
+  ]
+ },
+ "silver_trim_shorts": {
+  "cat": "pants",
+  "sk": false,
+  "poses": [
+   "idle",
+   "sit"
+  ]
+ },
+ "gold_trim_boots": {
+  "cat": "shoes",
+  "sk": false,
+  "poses": [
+   "idle",
+   "sit",
+   "up",
+   "walk0",
+   "walk1"
+  ]
+ },
+ "crimson_trim_boots": {
+  "cat": "shoes",
+  "sk": false,
+  "poses": [
+   "idle",
+   "sit",
+   "up",
+   "walk0",
+   "walk1"
+  ]
+ },
+ "silver_trim_boots": {
+  "cat": "shoes",
+  "sk": false,
+  "poses": [
+   "idle",
+   "sit",
+   "up",
+   "walk0",
+   "walk1"
+  ]
  }
 }

@@ -113,11 +113,18 @@ const PXW_LIST = [
   ['crimson_trim_jacket', 'Crimson Trim Jacket', 'shirt', 'Rare', 6000, 'A black jacket with a wide flared collar, a red zip and red trim.'],
   ['silver_trim_jacket', 'Silver Trim Jacket', 'shirt', 'Rare', 6000, 'A black jacket with a wide flared collar, a silver zip and silver trim.'],
   ['caveman_fur', 'Caveman Fur', 'shirt', 'Uncommon', 3000, 'A shaggy brown animal fur, tied on like a caveman. Ooga booga.'],
+  // (owner, Dec 3 2026: the jackets' own shorts and shoes, from the same shirt-1..3 files)
+  ['gold_trim_shorts', 'Gold Trim Shorts', 'pants', 'Rare', 3000, 'Dark shorts with gold trim, to match the Gold Trim Jacket.'],
+  ['gold_trim_boots', 'Gold Trim Boots', 'feet', 'Rare', 3500, 'Dark boots with gold trim, to match the Gold Trim Jacket.'],
+  ['crimson_trim_shorts', 'Crimson Trim Shorts', 'pants', 'Rare', 3000, 'Dark shorts with crimson trim, to match the Crimson Trim Jacket.'],
+  ['crimson_trim_boots', 'Crimson Trim Boots', 'feet', 'Rare', 3500, 'Dark boots with crimson trim, to match the Crimson Trim Jacket.'],
+  ['silver_trim_shorts', 'Silver Trim Shorts', 'pants', 'Rare', 3000, 'Dark shorts with silver trim, to match the Silver Trim Jacket.'],
+  ['silver_trim_boots', 'Silver Trim Boots', 'feet', 'Rare', 3500, 'Dark boots with silver trim, to match the Silver Trim Jacket.'],
   ['messy_mop', 'Messy Mop', 'hair', 'Rare', 5000, 'A big messy mop of brown hair that goes everywhere.'],
   // (owner, Nov 25 2026: the default character has no sando and no shorts any more) the old default look as items:
   // their pictures are empty (the body frames still have them), wearing one just stops the bare skin being painted there
-  ['white_sando', 'White Sando', 'shirt', 'Common', 200, 'A plain white sando, the classic.'],
-  ['navy_shorts', 'Navy Shorts', 'pants', 'Common', 200, 'Plain navy blue shorts, the classic.'],
+  ['white_sando', 'White Sando', 'shirt', 'Common', 200, 'A plain white sando, the classic.', { noShop: true }],
+  ['navy_shorts', 'Navy Shorts', 'pants', 'Common', 200, 'Plain navy blue shorts, the classic.', { noShop: true }],
   // (owner, Nov 26 2026: banana / orange / clown / spartan / gold-spartan / mask / warrior .aseprite; names, prices by
   // Claude) two fruit suits round the head, a jester hat, two spartan helmets with a red plume, a smiling mask, and the
   // warrior's four pieces (helmet, abs armour = bare chest, loincloth, sandals)
@@ -140,20 +147,21 @@ const PXW_LIST = [
   // onto the hair; names by Claude
   ['devil_horns', 'Devil Horns', 'hat', 'Epic', 0, 'Two dark curled devil horns with a shine and a purple glow.', { noShop: true, noLift: true }],
   ['azure_horns', 'Azure Devil Horns', 'hat', 'Epic', 0, 'Two blue curled devil horns that shimmer and glow.', { noShop: true, noLift: true }],
+  // (Dec 3 2026: the eight Aloha / Board / Beach pieces are sold as the Teal / Red Aloha SETS now: noShop, costumesets.js)
   // (owner, Nov 28 2026: "eto add mo lahat, isipan mo na ng mga name"; names / prices by Claude) eye1 / eye2,
   // girlhair / hair2, the two Hawaiian outfits (4 pieces each), flying boots, jetpack: sold in the Shop
   ['blackout_shades', 'Blackout Shades', 'face', 'Uncommon', 2500, 'Thick black shades with a wide bridge.'],
   ['crimson_shades', 'Crimson Shades', 'face', 'Uncommon', 2500, 'Thick red-tinted shades with a wide bridge.'],
   ['emo_bangs', 'Emo Bangs', 'hair', 'Rare', 5000, 'Long black hair swept over one eye.'],
   ['scene_shag', 'Scene Shag', 'hair', 'Rare', 5000, 'A choppy black shag with spiky bangs.'],
-  ['teal_aloha_shirt', 'Teal Aloha Shirt', 'shirt', 'Uncommon', 3000, 'An open teal Hawaiian shirt with yellow flowers over a white tee.'],
-  ['teal_board_shorts', 'Teal Board Shorts', 'pants', 'Uncommon', 2000, 'Teal beach shorts.'],
-  ['teal_beach_sandals', 'Teal Beach Sandals', 'feet', 'Common', 1500, 'Teal strap sandals for the beach.'],
-  ['teal_beach_specs', 'Teal Beach Specs', 'face', 'Uncommon', 2500, 'Teal-framed glasses with light lenses.'],
-  ['red_aloha_shirt', 'Red Aloha Shirt', 'shirt', 'Uncommon', 3000, 'An open dark red Hawaiian shirt with yellow flowers over a white tee.'],
-  ['red_board_shorts', 'Red Board Shorts', 'pants', 'Uncommon', 2000, 'Dark red beach shorts.'],
-  ['red_beach_sandals', 'Red Beach Sandals', 'feet', 'Common', 1500, 'Dark red strap sandals for the beach.'],
-  ['red_beach_specs', 'Red Beach Specs', 'face', 'Uncommon', 2500, 'Dark red-framed glasses with tinted lenses.'],
+  ['teal_aloha_shirt', 'Teal Aloha Shirt', 'shirt', 'Uncommon', 3000, 'An open teal Hawaiian shirt with yellow flowers over a white tee.', { noShop: true }],
+  ['teal_board_shorts', 'Teal Board Shorts', 'pants', 'Uncommon', 2000, 'Teal beach shorts.', { noShop: true }],
+  ['teal_beach_sandals', 'Teal Beach Sandals', 'feet', 'Common', 1500, 'Teal strap sandals for the beach.', { noShop: true }],
+  ['teal_beach_specs', 'Teal Beach Specs', 'face', 'Uncommon', 2500, 'Teal-framed glasses with light lenses.', { noShop: true }],
+  ['red_aloha_shirt', 'Red Aloha Shirt', 'shirt', 'Uncommon', 3000, 'An open dark red Hawaiian shirt with yellow flowers over a white tee.', { noShop: true }],
+  ['red_board_shorts', 'Red Board Shorts', 'pants', 'Uncommon', 2000, 'Dark red beach shorts.', { noShop: true }],
+  ['red_beach_sandals', 'Red Beach Sandals', 'feet', 'Common', 1500, 'Dark red strap sandals for the beach.', { noShop: true }],
+  ['red_beach_specs', 'Red Beach Specs', 'face', 'Uncommon', 2500, 'Dark red-framed glasses with tinted lenses.', { noShop: true }],
   ['sky_boots', 'Sky Boots', 'feet', 'Epic', 15000, 'Dark boots with a blue glow that pulses round your feet. You float high over the ground, bobbing, and can jump once more in the air.', { airJump: true }],
   ['rocket_jetpack', 'Rocket Jetpack', 'back', 'Epic', 20000, 'A green jetpack. Hold Jump to fly up on its flame until the fuel runs out; it refills after a while.', { art: 'rocket_jetpack' }],
   // (owner, same day: "yung sa laser ... gawin mo yan na yung recipe, tapos steel, medyo uncommon, wag mo lagay sa
@@ -231,12 +239,18 @@ const PXW_ART_SLOTS = ['face', 'hair', 'hat', 'neck', 'stache']; // drawn over t
 const PXW_BODY_FACE = new Set(['blank_face']);
 // (owner, Nov 27 2026: "ilagay mo yung mismong icon nila na buo") pieces whose bag icon is his own whole picture
 // (icon.png: the character wearing it, as in his file), not the Mannequin's head
-const PXW_OWN_ICON = new Set(['frost_horns', 'devil_horns', 'azure_horns']);
+// (Dec 3 2026: Caveman Fur too: its fur is skin-coloured, so on the grey Mannequin it came out blank)
+const PXW_OWN_ICON = new Set(['frost_horns', 'devil_horns', 'azure_horns', 'caveman_fur']);
+const PXW_SHOP_OFF = new Set(['shirt', 'pants', 'feet', 'hair']);
+const PXW_SHOP_KEEP = new Set();
 for (const [id, name, slot, rarity, gold, desc, extra] of PXW_LIST) {
   PXW[id] = { slot, sk: PXW_SKINNED.has(id) };
   const isArt = PXW_ART_SLOTS.includes(slot) && !PXW_BODY_FACE.has(id);
   addWear({ id, name, slot, shop: true, px: true, rarity, desc, ...(isArt ? { art: id } : PXW_BODY_FACE.has(id) ? { blank: true } : {}), ...(extra || {}) });
-  if (!(extra && extra.noShop)) SHOP.push({ id, gold, cat: 'wear' }); // (noShop: an item that isn't sold)
+  // (owner, Dec 3 2026: \"alisin mo na yung mga wearable na damit or hair sa shop, gagamitin pang Balb Pass at set\") clothes and hair
+  // are not sold any more: PXW_SHOP_OFF lists the slots, PXW_SHOP_KEEP the ids that stay on sale anyway (Common / Uncommon ones
+  // still come from seeds, PXW_SEED)
+  if (!(extra && extra.noShop) && !(PXW_SHOP_OFF.has(slot) && !PXW_SHOP_KEEP.has(id))) SHOP.push({ id, gold, cat: 'wear' }); // (noShop: an item that isn't sold)
   // the bag / Shop icon: the piece alone (icon.png, 1 px art), fitted in whole pixels
   const ic = new Image();
   let icon = null;
@@ -276,18 +290,88 @@ for (const [id, name, slot, rarity, gold, desc, extra] of PXW_LIST) {
     };
 }
 // (Nov 28 2026) pieces grown from a tree (like pxswords.js): the seed, its tree, the recipe (also in farming.json)
-const PXW_SEED = { laser_visor: { rec: ['red_laser_gate', 'steel_block'], col: ['#8a8f98', '#4a4f58', '#ff4a2a'] } };
-for (const [id, { rec, col }] of Object.entries(PXW_SEED)) {
+// (owner, Dec 3 2026: "the common and uncommon should be seedable / recipes too; add Messy Mop, Messy Wolf Cut, the
+// shades, the afro, the flip-flops, the clothes and the shorts") every Common / Uncommon piece above (+ Messy Mop,
+// Messy Wolf Cut and Fluffy Afro, Rare) can be grown from a tree too: two seeds, `t` = seconds to grow (Common 150,
+// Uncommon 240, Rare 360, Epic 480), seed colours cut from the piece's own picture (art-source/wear/pxw_seed_gen.py). They are
+// still sold in the Shop. farming.json has the same trees + recipes (it replaces the built-in ones when it loads).
+const PXW_SEED = {
+  laser_visor: { rec: ['red_laser_gate', 'steel_block'], col: ['#8a8f98', '#4a4f58', '#ff4a2a'] },
+  midnight_tee: { rec: ['wool_block', 'dark_blue_block'], col: ['#24243c', '#171725', '#888895'], t: 150 },
+  brown_tee: { rec: ['wool_block', 'brown_block'], col: ['#8c543c', '#553425', '#c1a295'], t: 150 },
+  gray_tee: { rec: ['wool_block', 'grey_block'], col: ['#74848c', '#475055', '#b4bdc1'], t: 150 },
+  green_tee: { rec: ['wool_block', 'green_block'], col: ['#6cbc34', '#427220', '#afdb91'], t: 150 },
+  orange_tee: { rec: ['wool_block', 'orange_block'], col: ['#dc7424', '#854717', '#edb488'], t: 150 },
+  pink_tee: { rec: ['wool_block', 'pastel_pink_bg'], col: ['#d47cbc', '#804c72', '#e9b8db'], t: 150 },
+  red_tee: { rec: ['wool_block', 'red_block'], col: ['#e41c1c', '#8a1212', '#f18383'], t: 150 },
+  smiley_tee: { rec: ['dark_blue_block', 'happy_joy_plaque'], col: ['#24243c', '#171725', '#888895'], t: 240 },
+  black_button_polo: { rec: ['quilt_block', 'black_block'], col: ['#040404', '#040404', '#fcccac'], t: 240 },
+  white_button_polo: { rec: ['quilt_block', 'white_block'], col: ['#fcfcfc', '#747474', '#ffffff'], t: 240 },
+  charcoal_open_shirt: { rec: ['quilt_block', 'dark_grey_block'], col: ['#3c3c3c', '#252525', '#fcccac'], t: 240 },
+  white_open_shirt: { rec: ['carpet_block', 'white_block'], col: ['#fcfcfc', '#fcccac', '#ffffff'], t: 240 },
+  red_open_shirt: { rec: ['carpet_block', 'red_block'], col: ['#dc0404', '#850404', '#fcccac'], t: 240 },
+  black_shorts: { rec: ['carpet_block', 'black_block'], col: ['#2c2c2c', '#040404', '#8c8c8c'], t: 150 },
+  blue_shorts: { rec: ['carpet_block', 'blue_block'], col: ['#44449c', '#2a2a5f', '#9999ca'], t: 150 },
+  lime_shorts: { rec: ['carpet_block', 'green_block'], col: ['#6cd41c', '#428012', '#afe983'], t: 150 },
+  orange_shorts: { rec: ['carpet_block', 'orange_block'], col: ['#fc7414', '#98470d', '#ffb47f'], t: 150 },
+  red_shorts: { rec: ['carpet_block', 'red_wallpaper'], col: ['#fc1c1c', '#bc0404', '#ff8383'], t: 150 },
+  white_shorts: { rec: ['carpet_block', 'white_wallpaper'], col: ['#fcfcfc', '#989898', '#ffffff'], t: 150 },
+  black_sneakers: { rec: ['spring', 'black_block'], col: ['#040404', '#040404', '#ececec'], t: 240 },
+  charcoal_sneakers: { rec: ['spring', 'dark_grey_block'], col: ['#3c3c3c', '#252525', '#ececec'], t: 240 },
+  black_flip_flops: { rec: ['seashell', 'black_block'], col: ['#3c3c3c', '#252525', '#959595'], t: 150 },
+  gray_flip_flops: { rec: ['seashell', 'grey_block'], col: ['#bcbcbc', '#727272', '#dbdbdb'], t: 150 },
+  green_flip_flops: { rec: ['seashell', 'green_block'], col: ['#54a41c', '#346412', '#a2ce83'], t: 150 },
+  orange_flip_flops: { rec: ['seashell', 'orange_block'], col: ['#dc7424', '#854717', '#edb488'], t: 150 },
+  red_flip_flops: { rec: ['seashell', 'red_block'], col: ['#a41c1c', '#641212', '#ce8383'], t: 150 },
+  black_shades: { rec: ['glass_pane', 'black_block'], col: ['#1c1c1c', '#121212', '#838383'], t: 240 },
+  green_shades: { rec: ['glass_pane', 'green_block'], col: ['#34946c', '#205a42', '#91c5af'], t: 240 },
+  yellow_shades: { rec: ['glass_pane', 'dark_yellow_block'], col: ['#ece40c', '#ccc40c', '#f6f17b'], t: 240 },
+  bob_cut: { rec: ['hay_bale', 'black_block'], col: ['#646464', '#343434', '#ababab'], t: 240 },
+  good_boy_cut: { rec: ['hay_bale', 'dark_brown_block'], col: ['#646464', '#1c1c1c', '#ababab'], t: 240 },
+  golden_bob_cut: { rec: ['hay_bale', 'golden_block'], col: ['#fcf434', '#84841c', '#fffa91'], t: 240 },
+  black_silk_scarf: { rec: ['wool_block', 'black_block'], col: ['#040404', '#040404', '#fcfcfc'], t: 240 },
+  crimson_silk_scarf: { rec: ['wool_block', 'dark_red_block'], col: ['#ac3434', '#040404', '#fcfcfc'], t: 240 },
+  trucker_cap: { rec: ['dark_blue_block', 'white_block'], col: ['#2c345c', '#1c2038', '#f4f4fc'], t: 240 },
+  gray_hoodie: { rec: ['wool_block', 'grey_wallpaper'], col: ['#848484', '#505050', '#bcbcbc'], t: 240 },
+  frog_hood: { rec: ['green_block', 'water_bucket'], col: ['#547c1c', '#14344c', '#dcdcdc'], t: 360 },
+  handlebar_mustache: { rec: ['hanging_vines', 'brown_block'], col: ['#8c543c', '#553425', '#c1a295'], t: 240 },
+  gentleman_mustache: { rec: ['hanging_vines', 'dark_brown_block'], col: ['#8c543c', '#553425', '#c1a295'], t: 240 },
+  button_mustache: { rec: ['hanging_vines', 'dark_orange_block'], col: ['#643c34', '#3d2520', '#ab9591'], t: 150 },
+  bold_eyeliner: { rec: ['mannequin', 'black_block'], col: ['#343434', '#202020', '#919191'], t: 240 },
+  brown_neat_cut: { rec: ['hay_bale', 'brown_block'], col: ['#8c543c', '#553425', '#c1a295'], t: 240 },
+  black_neat_cut: { rec: ['wooden_chair', 'black_block'], col: ['#2c2c2c', '#1c1c1c', '#8c8c8c'], t: 240 },
+  red_neat_cut: { rec: ['hay_bale', 'dark_red_block'], col: ['#84444c', '#502a2f', '#bd999e'], t: 240 },
+  messy_wolf_cut: { rec: ['hay_bale', 'dark_purple_block'], col: ['#2c2c2c', '#1c1c1c', '#4c4c4c'], t: 360 },
+  hime_cut: { rec: ['cherry', 'black_block'], col: ['#2c2c2c', '#1c1c1c', '#8c8c8c'], t: 240 },
+  flipped_bob: { rec: ['cherry', 'dark_grey_block'], col: ['#2c2c2c', '#1c1c1c', '#8c8c8c'], t: 240 },
+  professor_tufts: { rec: ['hay_bale', 'white_block'], col: ['#2c2c2c', '#1c1c1c', '#4c4c4c'], t: 150 },
+  onyx_shades: { rec: ['glass_pane', 'onyx_block'], col: ['#1c1c1c', '#121212', '#ececec'], t: 240 },
+  rocker_mohawk: { rec: ['guitar', 'black_block'], col: ['#343c3c', '#202525', '#919595'], t: 240 },
+  fluffy_afro: { rec: ['cloud_block', 'black_block'], col: ['#343c3c', '#202525', '#919595'], t: 360 },
+  caveman_fur: { rec: ['wool_block', 'dark_brown_block'], col: ['#9c7464', '#5f473d', '#fcccac'], t: 240 },
+  messy_mop: { rec: ['hay_bale', 'mud_glob'], col: ['#946c54', '#5a4234', '#c5afa2'], t: 360 },
+  warrior_loincloth: { rec: ['hay_bale', 'red_block'], col: ['#8c543c', '#553425', '#fcccac'], t: 240 },
+  warrior_sandals: { rec: ['banig_mat', 'brown_block'], col: ['#8c543c', '#553425', '#c1a295'], t: 240 },
+  blackout_shades: { rec: ['glass_block', 'dark_grey_block'], col: ['#1c1c1c', '#121212', '#838383'], t: 240 },
+  crimson_shades: { rec: ['glass_block', 'dark_red_block'], col: ['#ac3c3c', '#682525', '#d39595'], t: 240 },
+  rocket_jetpack: { rec: ['rocket_ship', 'fuel_can'], col: ['#2c540c', '#1c3408', '#fcfcfc'], t: 480 },
+  wrap_shades: { rec: ['glass_block', 'black_block'], col: ['#2c2c2c', '#1c1c1c', '#bcbcbc'], t: 240 },
+};
+for (const [id, { rec, col, t }] of Object.entries(PXW_SEED)) {
   const w = ITEMS[id];
   w.desc += ' ' + w.name + ' = ' + rec.map((r) => (ITEMS[r] ? ITEMS[r].name : r)).join(' + ') + '.';
   ITEMS[id + '_seed'] = { name: w.name + ' Seed', kind: 'seed', from: id, desc: 'Plant it on top of a block to grow a ' + w.name + ' Tree.', rarity: w.rarity };
   SEED_COLOR[id] = col;
-  TREE_TIME[id] = 360;
+  TREE_TIME[id] = t || 360;
   SEED_CHANCE[id] = 0.3;
   const key = [...rec].sort().join('+');
   if (SPLICE[key] && SPLICE[key] !== id) console.error('pixelwear.js: recipe already used: ' + key);
   SPLICE[key] = id;
 }
+// (owner, Dec 3 2026: the new default_look has no sando and no shorts, "alisin mo na sa game") the old default look pieces are
+// retired: not sold, no recipe, and taken out of the bag (ui.js drops retired items); art kept so a worn one still draws
+ITEMS.white_sando.retired = true;
+ITEMS.navy_shorts.retired = true;
 // (Nov 25 2026) animated eye pieces: frame f of ANIM_N (wear.js wearArt) = idle.png (0) or idle_f<f>.png
 const PXW_ANIM = { shifty_eyes: [100, 7], frost_horns: [100, 10], devil_horns: [100, 9], azure_horns: [100, 11], rocket_jetpack: [100, 3] }; // (rocket_jetpack: a back piece, drawn behind the body by wear.js drawBehind) // (frost_horns: Nov 27 2026, a hat since Nov 28)
 for (const [id, [ms, n]] of Object.entries(PXW_ANIM)) {
