@@ -493,13 +493,22 @@ function renderInv() {
 // scrolls into view (IntersectionObserver); its iconCanvas is made then too. Small bags draw at once as before.
 let bagIconObs = null;
 const BAG_LAZY_FROM = 120; // cells
+// (owner, Dec 4 2026: "kapag nag click ako sa slot nag bliblink yung mga item", then "yung 120 na need lang muna mag render
+// nawala, medyo lag") a big bag (GM) is drawn again on every click: the cells' canvases that already show their icon are
+// kept (`BAG_OLD`, filled by renderInvNow before it clears the grid) and put straight into the new cells, so nothing is
+// drawn again and nothing blinks; a cell never shown still waits until it scrolls into view (BAG_LAZY_FROM)
+let BAG_OLD = null;
 function bagIcon(id, lazy) {
+  const old = BAG_OLD && BAG_OLD.get(id);
+  if (old && old.length) return old.pop();
   const src = !lazy && iconCanvas(id);
   const c = document.createElement('canvas');
   if (src) {
     c.width = src.width;
     c.height = src.height;
     c.getContext('2d').drawImage(src, 0, 0);
+    c.dataset.icon = id;
+    c.dataset.done = '1';
     return c;
   }
   c.width = c.height = 32;
@@ -516,6 +525,7 @@ function bagIcon(id, lazy) {
           el.width = im.width;
           el.height = im.height;
           el.getContext('2d').drawImage(im, 0, 0);
+          el.dataset.done = '1';
         }
       },
       { rootMargin: '120px' },
@@ -526,6 +536,12 @@ function bagIcon(id, lazy) {
 }
 function renderInvNow() {
   const gr = $('grid');
+  BAG_OLD = new Map();
+  for (const cv of gr.querySelectorAll('canvas[data-done]')) {
+    const id = cv.dataset.icon;
+    if (!BAG_OLD.has(id)) BAG_OLD.set(id, []);
+    BAG_OLD.get(id).push(cv);
+  }
   gr.innerHTML = '';
   const gm = isGM();
   renderGmTabs();
@@ -634,6 +650,7 @@ function renderInvNow() {
     }
     gr.appendChild(b);
   }
+  BAG_OLD = null;
   $('count').textContent = bagCount() + ' / ' + bagSize();
   $('grid').classList.toggle('trashing', trashMode);
   $('trashBtn').classList.toggle('on', trashMode);

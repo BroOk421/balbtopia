@@ -155,7 +155,34 @@ ITEMS.update({
     'set/dinosaur.aseprite#dinofeet': 'dino_feet', 'set/dinosaur.aseprite#helmet': 'dino_hood',
     'set/astronaut.aseprite#astrosuit': 'astronaut_suit', 'set/astronaut.aseprite#astropants': 'astronaut_pants',
     'set/astronaut.aseprite#astroshoes': 'astronaut_boots', 'set/astronaut.aseprite#helmet': 'astronaut_helmet',
+    # (owner, Dec 4 2026: crown.aseprite / dress.aseprite, "ikaw na mag name"; names by Claude) the crown = a hat (its 'crown'
+    # layer has a cel only in frame 2, ONE_FRAME); the dress = a shirt ('dress' layer over the bare body) and its own
+    # 'slippers' layer = shoes
+    'hat/crown.aseprite': 'golden_crown',
+    'tshirt/dress.aseprite#dress': 'goddess_dress', 'tshirt/dress.aseprite#dressslippers': 'goddess_sandals',
+    # (owner, Dec 4 2026: "yung dress gawin mo din na ibang kulay ... dark, green, pink, red") the dress layer recoloured
+    # by luminance (as the Ivory Wings twins; the gold clasp stays gold)
+    'tshirt/dress.aseprite#dressdark': 'dark_goddess_dress', 'tshirt/dress.aseprite#dressgreen': 'green_goddess_dress',
+    'tshirt/dress.aseprite#dresspink': 'pink_goddess_dress', 'tshirt/dress.aseprite#dressred': 'red_goddess_dress',
+    # (owner: "sa slippers wala pa yung ibang color") the sandals in the same four colours
+    'tshirt/dress.aseprite#dressslippersdark': 'dark_goddess_sandals', 'tshirt/dress.aseprite#dressslippersgreen': 'green_goddess_sandals',
+    'tshirt/dress.aseprite#dressslipperspink': 'pink_goddess_sandals', 'tshirt/dress.aseprite#dressslippersred': 'red_goddess_sandals',
 })
+def dress_split(a, cels):
+    """(owner, Dec 4 2026: "check mo yung mismong aseprite") as the file's layer order: sleeve left (the game's BACK sleeve, drawn
+    behind the body) < dress < sleeve right (the game's FRONT sleeve, drawn over the body). So the dress covers the back arm by
+    itself, and the pixels under the front arm are left out (that arm hides them). Nothing of the dress goes on a sleeve (the
+    hands carry no dress)."""
+    body = a.copy()
+    body[cels['sleeve right'][..., 3] > 0] = 0
+    return body
+DRESS_TWINS = {
+    'dark': [(0, (6, 5, 10)), (0.45, (26, 20, 40)), (0.8, (66, 52, 92)), (1, (112, 96, 148))],
+    'green': [(0, (16, 46, 24)), (0.45, (52, 124, 66)), (0.8, (128, 200, 108)), (1, (222, 250, 190))],
+    'red': [(0, (56, 8, 14)), (0.45, (158, 22, 34)), (0.8, (228, 68, 68)), (1, (255, 202, 190))],
+    'pink': [(0, (104, 34, 70)), (0.45, (220, 96, 146)), (0.8, (250, 170, 200)), (1, (255, 232, 240))],
+}
+ONE_FRAME = {'hat/crown.aseprite': 1}  # file -> the one frame its piece is in
 # suit parts: (body layer, left sleeve layer, right sleeve layer); pants / shoes parts: their layer
 SUITS = {'dinosuit': ('dinasour_body', 'dinasour_sleeve_left', 'dinasour_sleeve_right'),
          'astrosuit': ('astronaut_shirt', 'astronaut_sleeveleft', 'astronaut_sleeveright')}
@@ -470,6 +497,8 @@ for f, iid in ITEMS.items():
         cels['hair'] = hp
     else:
         frames, L = read_frames(SRC + f)
+        if f in ONE_FRAME:
+            frames = [frames[ONE_FRAME[f]]]
         cels = align(dict(frames[0]), f)
         if iid in COMBINE:
             combine(iid, cels)
@@ -532,6 +561,32 @@ for f, iid in ITEMS.items():
     elif part == 'boots':  # (warrior.aseprite: sandals)
         cat = 'shoes'
         cels['shoes'] = cels['boots']
+    elif part == 'dress':  # (Dec 4 2026) the dress layer as a shirt (the part over the arms goes on the sleeves)
+        cat = 'tshirt'
+        cels['tshirt'] = dress_split(cels['dress'], cels)
+    elif part and part.startswith('dress') and part[5:] in DRESS_TWINS:
+        cat = 'tshirt'
+        a = cels['dress'].copy()
+        Lm = (0.3 * a[..., 0] + 0.59 * a[..., 1] + 0.11 * a[..., 2]) / 255
+        tt = np.clip((Lm - 0.85) / 0.14, 0, 1)
+        stops = DRESS_TWINS[part[5:]]
+        clasp = (a[..., 0] > 240) & (a[..., 1] > 190) & (a[..., 1] < 235) & (a[..., 2] < 120)
+        for ci in range(3):
+            v = np.interp(tt, [q[0] for q in stops], [q[1][ci] for q in stops])
+            a[..., ci] = np.where(clasp, a[..., ci], v).astype(np.uint8)
+        cels['tshirt'] = dress_split(a, cels)
+    elif part and part.startswith('dressslippers') and part[13:] in DRESS_TWINS:
+        cat = 'shoes'
+        a = cels['slippers'].copy()
+        Lm = (0.3 * a[..., 0] + 0.59 * a[..., 1] + 0.11 * a[..., 2]) / 255
+        tt = np.clip((Lm - 0.85) / 0.14, 0, 1)
+        stops = DRESS_TWINS[part[13:]]
+        for ci in range(3):
+            a[..., ci] = np.interp(tt, [q[0] for q in stops], [q[1][ci] for q in stops]).astype(np.uint8)
+        cels['shoes'] = a
+    elif part == 'dressslippers':
+        cat = 'shoes'
+        cels['shoes'] = cels['slippers']
     elif part == 'pants':
         cat = 'pants'
     elif part == 'helmet':

@@ -63,9 +63,12 @@ drawCharacter = ((prev) =>
       tr = typeof shadowToolReach === 'function' ? shadowToolReach(c) : 0,
       sx = c.x + c.w / 2,
       sy = c.y + c.h - CHAR_H * 0.38,
-      bl = Math.min(c.x - side, pb ? pb.l : Infinity, pu ? pu.x - fistR : Infinity, c.x + c.w / 2 - auraX, tr ? sx - tr : Infinity),
-      br = Math.max(c.x + c.w + side, pb ? pb.r : -Infinity, pu ? pu.x + fistR : -Infinity, c.x + c.w / 2 + auraX, tr ? sx + tr : -Infinity),
-      bt = Math.min(c.y - SHADOW_BOX.t, pb ? pb.t : Infinity, pu ? pu.y - fistR : Infinity, tr ? sy - tr : Infinity),
+      // (owner's video, Dec 4 2026) the Giant Ring's giant (giant.js), its big wings and raised / spinning arms went past
+      // the box and were cut off flat: a giant's box is much bigger
+      gi = typeof giantOn === 'function' && giantOn(c) ? GIANT.box : null,
+      bl = Math.min(c.x - side, gi ? sx - gi.side : Infinity, pb ? pb.l : Infinity, pu ? pu.x - fistR : Infinity, c.x + c.w / 2 - auraX, tr ? sx - tr : Infinity),
+      br = Math.max(c.x + c.w + side, gi ? sx + gi.side : -Infinity, pb ? pb.r : -Infinity, pu ? pu.x + fistR : -Infinity, c.x + c.w / 2 + auraX, tr ? sx + tr : -Infinity),
+      bt = Math.min(c.y - SHADOW_BOX.t, gi ? c.y - gi.top : Infinity, pb ? pb.t : Infinity, pu ? pu.y - fistR : Infinity, tr ? sy - tr : Infinity),
       bb = Math.max(c.y + c.h + SHADOW_BOX.b, pb ? pb.b : -Infinity, pu ? pu.y + fistR : -Infinity, tr ? sy + tr : -Infinity),
       m = main.getTransform(),
       p0 = m.transformPoint(new DOMPoint(ox + bl * Z, oy + bt * Z)),

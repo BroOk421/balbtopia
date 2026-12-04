@@ -6932,3 +6932,55 @@ pads) shows while the ~130 scripts and the pictures load; landing.js only hides 
 ## Dec 3 2026 h — worn wings without outline, vampires higher
 - wingicons.js: the worn pictures of `WING_NO_STROKE` wings are swapped in `IMG` for an outline-free copy (poll every 500 ms once loaded); icon cache redone.
 - wear.js: vampire_wings and tiny_vampire_wings `strip.y` -19 -> -27 (8 body px higher, nearer the shoulders).
+
+## Dec 4 2026 — Ivory Wings (owner's sheet of 8 cream wings)
+- art-source/wear/ivory_wings_sheet.png + ivory_wing_cut.py (`<root> [scale]`, now run with 0.66): top row = right wing, bottom row = left wing (runs the other way), pair per frame, strip of 6 (1 2 3 4 3 2) -> www/assets/items/wings_ivory.png (2 px per body px, frame 460 x 340 body px).
+- wear.js `ivory_wings` (Legendary, `shop: false`, `flaps: true`, strip x -171, y -80, w 460, h 340, ms 120); assets.js `wings_ivory`. Wing root at the shoulder-back, owner-approved height. Bag icon = the left wing (wingicons.js). Not in the Shop and no supabase item_info row yet (owner did not ask).
+- Also this round: vampire/tiny vampire wings 8 px higher (wear.js).
+
+## Dec 4 2026 b — Ivory Wings by the jump + cream feathers
+- www/js/wear/ivorywingfx.js (index.html after goldwingfx.js): idle/walk = frame 1 (folded); leaving the ground opens 1 -> 4 (IVX.ms 65 a frame), held on 4 in the air; landing closes 4 -> 1; Mannequin/preview (no `ground`) = frame 4. Frame 4 (and an air jump) throws cream feathers with `gwxBurst` (goldwingfx.js). The 4 frames are cut from the wings_ivory strip into IMG.wings_ivory_f0..3 (polled).
+- www/assets/items/ivory_wing_feather.png = the gold feather recoloured cream (ivory_wing_cut.py). wear.js ivory_wings desc updated.
+
+## Dec 4 2026 c — Ivory Wings colour twins
+- ivory_wing_cut.py also writes wings_ivory_{dark,green,red,pink}.png and ivory_wing_feather_{...}.png (luminance gradient maps; the cream is nearly all 0.85-0.97 so the map stretches that range).
+- ivorywingfx.js: `IVX_SETS` {ivory_wings, ivory_wings_dark/green/red/pink}; the 4 twins are cloned from `WEAR_BY_ID.ivory_wings` (names "Dark Ivory Wings" ...), `shop: false`, same behaviour and their own feather colour. ITEMS entries added there; no supabase item_info rows yet.
+
+## Golden Crown, Goddess Dress, Goddess Sandals (Dec 4 2026)
+- Owner's crown.aseprite (hat/) and dress.aseprite (tshirt/) in art-source/wear/pixel/; `pixelwear_cut.py` += ITEMS `golden_crown`, `goddess_dress` (part `dress`), `goddess_sandals` (part `dressslippers`, the file's 'slippers' layer), `ONE_FRAME` (the crown layer has a cel only in frame 2, so frame 2 is its one picture), cut with `pixelwear_cut.py . golden_crown goddess_dress goddess_sandals` -> www/assets/wear/<id>/ + pixelwear_meta.json.
+- pixelwear.js PXW_LIST: Golden Crown (hat, Epic 12000, Shop), Goddess Dress (shirt, Rare 4000) and Goddess Sandals (feet, Rare 2500) (shirt / feet are off sale, PXW_SHOP_OFF); PXW_TOP golden_crown 90, PXW_SKINNED goddess_dress. schema.sql: shop_prices rows + keep list + item_info (re-run schema.sql).
+
+### Goddess Dress colours (Dec 4 2026)
+- `pixelwear_cut.py` += `DRESS_TWINS` and parts `dressdark/green/pink/red` -> `dark|green|pink|red_goddess_dress` (dress layer recoloured by luminance, gold clasp kept); pixelwear.js PXW_LIST + PXW_SKINNED, schema.sql shop_prices / keep list / item_info (re-run schema.sql). Wings: the red Ivory Wings already existed (`ivory_wings_red`).
+
+### Goddess Sandals colours (Dec 4 2026)
+- `pixelwear_cut.py`: parts `dressslippersdark/green/pink/red` -> `dark|green|pink|red_goddess_sandals` (the 'slippers' layer recoloured with DRESS_TWINS); pixelwear.js PXW_LIST (feet, Rare 2500), schema.sql shop_prices / keep list / item_info (re-run schema.sql).
+
+### Default body flashing the old sando / shorts (Dec 4 2026)
+- Owner's screenshot: now and then a character showed the old dressed look (white sando, blue shorts) instead of the bare body. Cause: `outfitBody` (pixelwear.js) returned the plain body frame while any worn picture was still loading, and the bare chest / legs pictures were only requested when the first character was drawn. Fix: every skin's `bare_chest` / `bare_legs` pictures (idle, sit, sleeves) are requested at script load, and while another worn piece is still loading the ones that are here (the bare body) are painted anyway (not cached).
+
+### Goddess Dress: gold clasp + white under the arm (Dec 4 2026)
+- Owner: the gold clasp on the shoulder was gone and a bit of white showed under the left arm when walking. Cause: the file draws the dress OVER the arm layers; the cut kept those pixels in the body piece, so the game's arm covered the shoulder clasp and the pixels stayed behind when the arm swung. `pixelwear_cut.py` `dress_split()`: dress pixels over 'sleeve left' / 'sleeve right' now go onto the sleeve pictures (swing with the arm), the body piece keeps the rest. Re-cut goddess_dress + the 4 colours.
+- (Dec 4 2026, again) `dress_split`: matches the file's layer order exactly (the dress is OVER 'sleeve left', UNDER 'sleeve right'): pixels over the left arm go on that sleeve, pixels under the right arm are dropped (the arm hides them, so the hip clasp no longer shows). Checked against a composite of dress.aseprite in headless Chrome.
+- (Dec 4 2026, final) owner: the dress must look like dress.aseprite with only the 'dress' layer shown. `dress_split` now keeps the WHOLE dress layer in the body piece (shoulder gold + hip clasp over the arms) and also copies the over-arm pixels onto both sleeve pictures; pixelwear.js `PXW_BARE_UNDER` += the 5 goddess dresses ('shirt'), so the bare chest is painted under them and the baked sando never shows round the arm.
+- (Dec 4 2026, fixed for real) the owner's screenshot of dress.aseprite = the file composited in its layer order (checked pixel for pixel: sleeve left < shape < dress < sleeve right). In game 'sleeve left' is the BACK sleeve (blockybody.js draws it behind the body) and 'sleeve right' the FRONT one (over the body). `dress_split` now: body piece = the dress minus what lies under the front sleeve; nothing goes on the sleeves (the hands carry no dress). Bare chest still painted under the dresses (PXW_BARE_UNDER).
+
+### Check of the Dec 4 work against the owner's last good zip (Dec 4 2026)
+- Owner sent back the Dec 3 h zip (crystalwings.js, wear.js, wingicons.js, CLAUDE.md): those files match the project except the Ivory Wings entry added after. Smoke test: all 188 WEAR icons build, all 171 wearables in back/shirt/pants/feet/hat/face/hair/neck equip with no page errors; re-cutting gold_trim_jacket / black_beanie / frost_horns / red_aloha_shirt with pixelwear_cut.py gives byte-identical pictures and meta.
+- Fixed: pixelwear_cut.py's dress-colour branches called `part.startswith` and would crash on an item without a `#part` (a full re-run or a plain-file item): now `part and part.startswith(...)`.
+
+### Bag icons blinking on a click (Dec 4 2026)
+- Owner: clicking a bag cell made every item in the bag blink. Cause: a click (openPop -> renderBars -> renderInv) rebuilds the grid, and a bag of more than `BAG_LAZY_FROM` (120) shown stacks (a GM's bag) made every cell an EMPTY canvas filled later by the IntersectionObserver. `bagIcon` (ui.js) now draws an icon already in the `ICON` cache at once; only never-made icons wait for the observer. Checked: 74 blank cells right after a click before, 0 after.
+
+## Giant Ring (Dec 4 2026)
+- Owner's giant.aseprite (70 x 50, 6 frames 100 ms; layers left_sleeve, katawan, shadow, air, head, mouth, nose, eyes, eyebrows, right_sleeve) in art-source/character/giant/; `giant_cut.py <root>` writes per skin assets/character/<skin>/giant_body_0..5.png (katawan + shadow + air, no head), giant_arm_back.png (left_sleeve), giant_arm_front.png (right_sleeve), mirrored, skin pixels scaled by (skin colour / 255,180,159), and prints the shoulders.
+- www/js/wear/giant.js (index.html right BEFORE jump.js, so jump.js's wrapper sets c._bj first): `giant_ring` (slot ring, Legendary, not in the Shop; own 32 px icon). drawCharacter wrapper: with the ring (not dead / resting / swimming / portrait / riding) `drawGiant` draws back arm, body frame, then the NORMAL head (outfitBody rows above the neck, only GIANT.headSlots worn: hat hair face mask mouth stache ear) lifted GIANT.headDy (-79 frame px; the giant's head matches the normal head pixel for pixel at canvas offset -152,+4), the face overlays (angry / air face / talk / emote), drawWorn of the head items, then the front arm; name tag over the lifted head. Arms: rising (y going up while off the ground; jump.js calls most of a jump 'down') = raised GIANT.up, falling / standing = hanging, walking = swing, breaking = the front arm once round per punch (blockySpin), placing = forward.
+- schema.sql item_info: giant_ring + the Ivory Wings (all legendary).
+
+### Giant Ring b + bag lag (Dec 4 2026)
+- giant.js: floats up and down all the time (GIANT.floatPx / floatMs, like a ride); the arms stay raised from take-off for at least GIANT.upHold ms and until the top of the jump; breaking spins the front arm round continuously (GIANT.spinMs a turn, `giantSpin`) and finishes its turn when the punches stop (was: one turn per punch, cut short); the Back item (wings, capes) is drawn too, scaled GIANT.wingScale (1.9) with its point wingFrom put on wingTo (only the back slot: `drawBehind` on a view of the character wearing just that).
+- ui.js bag: the click fix above drew every cached icon of a big (GM) bag again on each rebuild (lag). Now `renderInvNow` keeps the cells' canvases that already show their icon (`BAG_OLD`, data-done) and moves them into the new cells; never-shown cells stay lazy (BAG_LAZY_FROM 120). Click on a 74-cell bag: 4 ms, 0 blank cells.
+
+### Slow APK start + giant cut off (Dec 4 2026)
+- Owner: the APK took long to show the login page. Measured (headless, CPU x6): the boot list (A) held the five Ivory Wings strips, 5.7 MB at 2 px per body px (each 5520 x 680, ~15 MB decoded), the five biggest files loaded before the login page. Fix: `ivory_wing_cut.py` Z = 1 (strips 2760 x 340, ~0.35 MB each); the strips are no longer in A (assets.js / ivorywingfx.js): `ivxNeed` loads one the first time it is drawn or its icon is asked for, and all of them 8 s after window load; when one arrives its cached bag icons (ICON, WEAR_ICON, the bag's reused canvases) are dropped and the bag is drawn again. giant.js no longer preloads every skin's giant pictures. Before login: 28.0 MB / 29.3 s -> 22.2 MB / 22.7 s in that test.
+- Owner's video: the giant's wings and raised / spinning arms were cut off flat. Cause: shadow.js draws each character on a box-sized canvas (SHADOW_BOX); a giant's box now uses GIANT.box (140 world px each side, 120 above).

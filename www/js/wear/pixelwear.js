@@ -11,7 +11,7 @@
 // - Names, prices and rarity picked by Claude. Shop WEAR tab; schema.sql shop_prices + keep list + item_info rows.
 // Loaded after oldman.js.
 // ===== pixel wear =====
-const PXW_SKINNED = new Set(['bare_chest', 'bare_legs', 'black_button_polo', 'white_button_polo', 'charcoal_open_shirt', 'white_open_shirt', 'red_open_shirt', 'black_kung_fu_shirt', 'white_kung_fu_shirt', 'six_pack_abs', 'blank_face', 'gold_trim_jacket', 'crimson_trim_jacket', 'silver_trim_jacket', 'caveman_fur', 'warrior_abs', 'warrior_loincloth', 'teal_aloha_shirt', 'red_aloha_shirt', 'teal_board_shorts', 'red_board_shorts']);
+const PXW_SKINNED = new Set(['goddess_dress', 'dark_goddess_dress', 'green_goddess_dress', 'pink_goddess_dress', 'red_goddess_dress', 'bare_chest', 'bare_legs', 'black_button_polo', 'white_button_polo', 'charcoal_open_shirt', 'white_open_shirt', 'red_open_shirt', 'black_kung_fu_shirt', 'white_kung_fu_shirt', 'six_pack_abs', 'blank_face', 'gold_trim_jacket', 'crimson_trim_jacket', 'silver_trim_jacket', 'caveman_fur', 'warrior_abs', 'warrior_loincloth', 'teal_aloha_shirt', 'red_aloha_shirt', 'teal_board_shorts', 'red_board_shorts']);
 const PXW_LIST = [
   // t-shirts
   ['midnight_tee', 'Midnight Tee', 'shirt', 'Common', 800, 'A plain dark navy t-shirt.'],
@@ -116,6 +116,18 @@ const PXW_LIST = [
   // (owner, Dec 3 2026: the jackets' own shorts and shoes, from the same shirt-1..3 files)
   ['gold_trim_shorts', 'Gold Trim Shorts', 'pants', 'Rare', 3000, 'Dark shorts with gold trim, to match the Gold Trim Jacket.'],
   ['gold_trim_boots', 'Gold Trim Boots', 'feet', 'Rare', 3500, 'Dark boots with gold trim, to match the Gold Trim Jacket.'],
+  // (owner, Dec 4 2026: crown.aseprite / dress.aseprite; names by Claude)
+  ['golden_crown', 'Golden Crown', 'hat', 'Epic', 12000, 'A tall gold crown set with little red, blue and green jewels.'],
+  ['goddess_dress', 'Goddess Dress', 'shirt', 'Rare', 4000, 'A flowing cream dress that ties over one shoulder with a gold clasp.'],
+  ['goddess_sandals', 'Goddess Sandals', 'feet', 'Rare', 2500, 'Soft cream sandals, to match the Goddess Dress.'],
+  ['dark_goddess_dress', 'Dark Goddess Dress', 'shirt', 'Rare', 4000, 'A flowing dark dress that ties over one shoulder with a gold clasp.'],
+  ['green_goddess_dress', 'Green Goddess Dress', 'shirt', 'Rare', 4000, 'A flowing green dress that ties over one shoulder with a gold clasp.'],
+  ['pink_goddess_dress', 'Pink Goddess Dress', 'shirt', 'Rare', 4000, 'A flowing pink dress that ties over one shoulder with a gold clasp.'],
+  ['red_goddess_dress', 'Red Goddess Dress', 'shirt', 'Rare', 4000, 'A flowing red dress that ties over one shoulder with a gold clasp.'],
+  ['dark_goddess_sandals', 'Dark Goddess Sandals', 'feet', 'Rare', 2500, 'Soft dark sandals, to match the Dark Goddess Dress.'],
+  ['green_goddess_sandals', 'Green Goddess Sandals', 'feet', 'Rare', 2500, 'Soft green sandals, to match the Green Goddess Dress.'],
+  ['pink_goddess_sandals', 'Pink Goddess Sandals', 'feet', 'Rare', 2500, 'Soft pink sandals, to match the Pink Goddess Dress.'],
+  ['red_goddess_sandals', 'Red Goddess Sandals', 'feet', 'Rare', 2500, 'Soft red sandals, to match the Red Goddess Dress.'],
   ['crimson_trim_shorts', 'Crimson Trim Shorts', 'pants', 'Rare', 3000, 'Dark shorts with crimson trim, to match the Crimson Trim Jacket.'],
   ['crimson_trim_boots', 'Crimson Trim Boots', 'feet', 'Rare', 3500, 'Dark boots with crimson trim, to match the Crimson Trim Jacket.'],
   ['silver_trim_shorts', 'Silver Trim Shorts', 'pants', 'Rare', 3000, 'Dark shorts with silver trim, to match the Silver Trim Jacket.'],
@@ -204,9 +216,10 @@ function pxwBareFor(key, eq) {
 // skin: the bare body is painted under them too (so the old white sando / navy shorts of the body frames can't peek
 // out in any pose), then the piece over it
 const PXW_PANTS_OVER = new Set(['warrior_loincloth']);
-const PXW_BARE_UNDER = { warrior_abs: 'shirt', six_pack_abs: 'shirt', caveman_fur: 'shirt', warrior_loincloth: 'pants' };
+// (Dec 4 2026: the Goddess Dresses leave the shoulder / side bare: the bare chest under them, so the baked sando never peeks out)
+const PXW_BARE_UNDER = { goddess_dress: 'shirt', dark_goddess_dress: 'shirt', green_goddess_dress: 'shirt', pink_goddess_dress: 'shirt', red_goddess_dress: 'shirt', warrior_abs: 'shirt', six_pack_abs: 'shirt', caveman_fur: 'shirt', warrior_loincloth: 'pants' };
 // pictures taller than the frame at the top (pixelwear_meta.json "top": the afro's file has 5 more rows over the head)
-const PXW_TOP = { dino_hood: 90, fluffy_afro: 30, banana_suit: 30, orange_suit: 30, jester_hat: 90, spartan_helmet: 90, golden_spartan_helmet: 90, warrior_helmet: 90, frost_horns: 90, devil_horns: 90, azure_horns: 90, blackout_shades: 90, crimson_shades: 90, laser_visor: 90, emo_bangs: 90, scene_shag: 90, teal_beach_specs: 90, red_beach_specs: 90, rocket_jetpack: 48 };
+const PXW_TOP = { dino_hood: 90, fluffy_afro: 30, banana_suit: 30, orange_suit: 30, jester_hat: 90, spartan_helmet: 90, golden_spartan_helmet: 90, golden_crown: 90, warrior_helmet: 90, frost_horns: 90, devil_horns: 90, azure_horns: 90, blackout_shades: 90, crimson_shades: 90, laser_visor: 90, emo_bangs: 90, scene_shag: 90, teal_beach_specs: 90, red_beach_specs: 90, rocket_jetpack: 48 };
 // (Nov 26 2026) pictures wider than the usual 40 px each side (pixelwear_meta.json "side": a plume, a jester hat)
 const PXW_SIDE = { jester_hat: 18, golden_spartan_helmet: 42, spartan_helmet: 42 };
 const PXW = {}; // id -> { slot, sk }
@@ -230,6 +243,11 @@ function pxwImg(id, pose, skin) {
   }
   return im.complete && im.naturalWidth ? im : null;
 }
+// (owner, Dec 4 2026: "lumalabas parin yung dating default na itsura, minsan nalitaw") the bare body is only painted over the
+// baked sando / shorts once its pictures have loaded (outfitBody: "still loading" shows the plain frame), so a character drawn in
+// that moment showed the old dressed look: load every skin's bare pictures at start, not when the first character is drawn
+for (const sk of SKINS)
+  for (const id of ['bare_chest', 'bare_legs']) for (const pose of ['idle', 'sit', 'sleeve_back', 'sleeve_front']) if (id === 'bare_chest' || pose === 'idle' || pose === 'sit') pxwImg(id, pose, sk);
 const PXW_ART_SLOTS = ['face', 'hair', 'hat', 'neck', 'stache']; // drawn over the head as WEAR_ART (the rest change the body frame)
 // face pieces that are a "blank face" instead (owner, Nov 23 2026, Blank Face: "just hide the eyes and the mouth";
 // "when jumping too, and with the emotes the mouth and eyes stay hidden"): render.js's blank-face drawing (blankFaceOn
@@ -582,7 +600,29 @@ outfitBody = ((prev) =>
     if (PXW_DONE.has(k)) return PXW_DONE.get(k);
     const pics = ids.map((id) => pxwImg(id, PXW[id].slot === 'feet' || pose === 'sit' ? pose : 'idle', skin));
     // the bare legs: the shoes' rows are under them, so they go first; order is pants-bare, shirt-bare, then the rest
-    if (pics.some((p) => !p)) return base; // still loading
+    if (pics.some((p) => !p)) {
+      // still loading: the pieces that are here are drawn anyway (not kept), the bare body first, so the baked sando / shorts
+      // never show while a worn piece's picture is on its way
+      const part = ids.map((id, i) => (pics[i] && PXW[id].bare ? [id, pics[i]] : null)).filter(Boolean);
+      if (!part.length) return base;
+      const pc = document.createElement('canvas');
+      pc.width = base.width;
+      pc.height = base.height;
+      const px = pc.getContext('2d');
+      px.imageSmoothingEnabled = false;
+      px.drawImage(base, 0, 0);
+      const pdx = base.width > FR.w + 20 ? 0 : -PXW_PAD;
+      for (const [id, pic] of part) {
+        const er = PXW_ERASE[id + ':' + (pose === 'sit' ? 'sit' : 'idle')];
+        if (er && er.complete && er.naturalWidth) {
+          px.globalCompositeOperation = 'destination-out';
+          px.drawImage(er, pdx, 0);
+          px.globalCompositeOperation = 'source-over';
+        }
+        px.drawImage(pic, pdx, 0);
+      }
+      return pc;
+    }
     const c = document.createElement('canvas');
     c.width = base.width;
     c.height = base.height;
