@@ -126,6 +126,9 @@ self.addEventListener('fetch', (e) => {
   if (url.origin !== scope.origin || !url.pathname.startsWith(scope.pathname)) return;
   const rel = decodeURIComponent(url.pathname.slice(scope.pathname.length));
   if (req.mode === 'navigate' || rel === '' || rel === 'index.html') return e.respondWith(swPage(req));
-  if (rel.startsWith('ota/') || rel === 'sw.js' || url.search) return; // (the manifest, this file, and any file asked for with its own ?query)
+  // (the deployed index.html asks for every script / stylesheet with ?v=<build> (scripts/stamp-build.js): that is the
+  // same file the manifest hashes, so it is kept too; any other ?query goes to the network)
+  const plainV = /^\?v=[^&]*$/.test(url.search);
+  if (rel.startsWith('ota/') || rel === 'sw.js' || (url.search && !plainV)) return; // (the manifest, this file, other ?queries)
   e.respondWith(swFile(req, rel));
 });

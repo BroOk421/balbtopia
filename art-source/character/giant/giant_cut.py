@@ -52,6 +52,19 @@ for s in SKINS:
         save(comp(f, BODY), s, 'giant_body_%d' % f)
     save(comp(0, ['left_sleeve']), s, 'giant_arm_back')
     save(comp(0, ['right_sleeve']), s, 'giant_arm_front')
+# (Dec 6 2026) giant-sit.aseprite: the same body with 'short' (shorts and legs) instead of the floating air ->
+# giant_sit.png per skin (same canvas, same arms)
+ws, hs, _, _, ls, cs, _ = P.parse(ROOT + '/art-source/character/giant/giant-sit.aseprite')
+sit = Image.new('RGBA', (ws, hs))
+for nm in [l[0] for l in ls]:
+    for f, li, x, y, cw, ch, raw in cs:
+        if f == 0 and ls[li][0] == nm and nm in ('katawan', 'short'):
+            sit.alpha_composite(Image.frombytes('RGBA', (cw, ch), raw), (x, y))
+sit = np.asarray(sit)[:, ::-1].copy()
+for s in SKINS:
+    save(sit, s, 'giant_sit')
+ys = np.nonzero(sit[..., 3] > 0)[0]
+print('giant_sit bottom row', ys.max())
 for nm in ('left_sleeve', 'right_sleeve'):
     a = comp(0, [nm])
     ys, xs = np.nonzero(a[..., 3] > 0)

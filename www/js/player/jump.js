@@ -268,7 +268,8 @@ drawCharacter = ((prev) =>
       g.translate(-fx, -fy);
       const sq = DANCE_SQUAT[Math.floor((now - (st.danceT || 0)) / DANCE_SQUAT_MS) % DANCE_SQUAT.length];
       try {
-        if (!sq) res = prev(c, ox, oy + d.y * Z);
+        // (the Giant Ring's giant has no legs: no squat passes, they cut it in two)
+        if (!sq || (typeof giantOn === 'function' && giantOn(c))) res = prev(c, ox, oy + d.y * Z);
         else {
           // two passes: the legs where they are (below the hips line), then the rest drawn lower by sq of his pixels
           // (cut at the hips line moved down with it). Screen numbers before the breathing scale (the clip goes

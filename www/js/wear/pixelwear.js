@@ -246,8 +246,42 @@ function pxwImg(id, pose, skin) {
 // (owner, Dec 4 2026: "lumalabas parin yung dating default na itsura, minsan nalitaw") the bare body is only painted over the
 // baked sando / shorts once its pictures have loaded (outfitBody: "still loading" shows the plain frame), so a character drawn in
 // that moment showed the old dressed look: load every skin's bare pictures at start, not when the first character is drawn
-for (const sk of SKINS)
-  for (const id of ['bare_chest', 'bare_legs']) for (const pose of ['idle', 'sit', 'sleeve_back', 'sleeve_front']) if (id === 'bare_chest' || pose === 'idle' || pose === 'sit') pxwImg(id, pose, sk);
+const PXW_BARE_PICS = [['bare_chest', 'idle'], ['bare_chest', 'sit'], ['bare_chest', 'sleeve_back'], ['bare_chest', 'sleeve_front'], ['bare_legs', 'idle'], ['bare_legs', 'sit']];
+for (const sk of SKINS) for (const [id, pose] of PXW_BARE_PICS) pxwImg(id, pose, sk);
+// (owner, Dec 6 2026: "lumalabas parin yung dating default looks minsan after login, delete mo na") a skin whose bare
+// pictures are not all in yet is not drawn as itself (skinwait.js draws its stand-in), and the loading screen waits for
+// the bare pictures of the skins it waits for (SKIN_KEEP + your last skin), so the old sando / shorts body never shows
+function pxwBareReady(skin) {
+  const sk = SKINS.includes(skin) ? skin : 'porcelain';
+  return PXW_BARE_PICS.every(([id, pose]) => !!pxwImg(id, pose, sk));
+}
+loadAssets = ((prev) =>
+  function (...a) {
+    const r = prev.apply(this, a);
+    let last = '';
+    try {
+      last = localStorage.getItem(SKIN_LAST_KEY) || '';
+    } catch (e) {}
+    for (const sk of SKINS) {
+      if (!(SKIN_KEEP.includes(sk) || sk === last)) continue;
+      for (const [id, pose] of PXW_BARE_PICS) {
+        pxwImg(id, pose, sk);
+        const im = PXW_IMG['assets/wear/' + id + '/' + pose + (PXW[id].sk ? '_' + sk : '') + '.png'];
+        if (!im || (im.complete && im.naturalWidth)) continue;
+        pending++;
+        bootTotal++;
+        let done = false;
+        const one = () => {
+          if (done) return;
+          done = true;
+          boot();
+        };
+        im.addEventListener('load', one);
+        im.addEventListener('error', one);
+      }
+    }
+    return r;
+  })(loadAssets);
 const PXW_ART_SLOTS = ['face', 'hair', 'hat', 'neck', 'stache']; // drawn over the head as WEAR_ART (the rest change the body frame)
 // face pieces that are a "blank face" instead (owner, Nov 23 2026, Blank Face: "just hide the eyes and the mouth";
 // "when jumping too, and with the emotes the mouth and eyes stay hidden"): render.js's blank-face drawing (blankFaceOn

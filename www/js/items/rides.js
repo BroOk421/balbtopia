@@ -1336,6 +1336,8 @@ function rideOf(c) {
   const id = c && rideIdOf(c.equipped),
     r = id && RIDE_BY_ID[id];
   if (!r || c.portrait || c.dead || c.rest) return null;
+  // (owner, Dec 6 2026) wearing the Giant Ring the giant is drawn, whatever ride is worn (giant.js)
+  if (typeof giantOn === 'function' && giantOn(c)) return null;
   if (typeof swimPose === 'function' && inWater(c)) return null;
   return r;
 }

@@ -233,7 +233,7 @@ for (const r of SKATE_RIDES) SHOP_ICON[r.id] = () => skbIcon(r.id);
 const skbHeld = (c) => !!c && !c.dead && (c.hand === SKB_ID || ((!c.hand || c.hand === 'fist') && !!c.equipped && c.equipped.hand === SKB_ID));
 drawCharacter = ((prev) =>
   function (c, ox, oy) {
-    if (!skbHeld(c)) return prev(c, ox, oy);
+    if (!skbHeld(c) || (typeof giantOn === 'function' && giantOn(c))) return prev(c, ox, oy); // (the Giant Ring: the giant is drawn, giant.js)
     // drawn as a bare fist (the board is ours to draw: no tool picture in the hand, no overlap with a weapon)
     // (render.js falls back to the worn Hand slot's tool, so that is emptied for the draw too)
     const hand = c.hand,
@@ -243,7 +243,7 @@ drawCharacter = ((prev) =>
     try {
       // on another ride: that ride as usual, with the board still carried in the front hand (spinning while breaking)
       if (rideOf(c)) {
-        if (!(c.punch || c.place)) return skateWithHeld(c, null, () => prev(c, ox, oy));
+        if (!c.punch) return skateWithHeld(c, null, () => prev(c, ox, oy));
         const pu = c.punch,
           pl = c.place;
         c.punch = c.place = null;
@@ -259,10 +259,13 @@ drawCharacter = ((prev) =>
         // with the board in its hand (owner: "baliktad igaya mo sa iba": the same way round as the other tools' swing,
         // positive turns, mirrored by the facing)
         const pu = c.punch,
-          pl = c.place;
+          pl = c.place,
+          // (owner, Dec 6 2026: placing a block "dapat yung normal lang na idle niya") placing keeps the carrying pose;
+          // only breaking turns the arm with the board
+          sp = pu ? skbSpin(c) : null;
         c.punch = c.place = null;
         try {
-          return skateHeldDraw(c, ox, oy, skbSpin(c));
+          return skateHeldDraw(c, ox, oy, sp);
         } finally {
           c.punch = pu;
           c.place = pl;

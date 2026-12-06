@@ -6,18 +6,21 @@
 // waits for it. Loaded last before main.js (outside every other drawCharacter wrapper).
 // ===== skin wait =====
 const SKIN_STANDIN = { tan: 'honey', brown: 'honey', deep: 'honey', red: 'porcelain', white: 'porcelain', green: 'porcelain', violet: 'porcelain', orange: 'porcelain' };
-drawCharacter = ((prev) =>
+drawCharacter = ((prev0) =>
   function (c, ...a) {
-    if (c && c.skin && typeof skinReady === 'function' && !skinReady(c.skin)) {
+    // (giant.js) a giant's hand is empty for the whole draw: no weapon effects
+    const prev = typeof giantNoTool === 'function' ? (cc, ...b) => giantNoTool(cc, () => prev0.call(this, cc, ...b)) : prev0;
+    const bare = typeof pxwBareReady === 'function' ? pxwBareReady : () => true; // (pixelwear.js: the bare body's pictures)
+    if (c && c.skin && ((typeof skinReady === 'function' && !skinReady(c.skin)) || !bare(c.skin))) {
       const real = c.skin;
-      c.skin = SKIN_STANDIN[real] || 'porcelain';
+      c.skin = SKIN_STANDIN[real] && bare(SKIN_STANDIN[real]) ? SKIN_STANDIN[real] : 'porcelain';
       try {
-        return prev.call(this, c, ...a);
+        return prev(c, ...a);
       } finally {
         c.skin = real;
       }
     }
-    return prev.call(this, c, ...a);
+    return prev(c, ...a);
   })(drawCharacter);
 // a skin's pictures are all in: forget anything kept for it (made with nothing, before it was in)
 function skinLoaded(s) {
@@ -48,3 +51,6 @@ setInterval(() => {
     }
   } catch (e) {}
 }, 2000);
+
+// (giant.js) no weapon effects in the world for giants, hooked after every tool's own
+if (typeof giantLateHooks === 'function') giantLateHooks();
