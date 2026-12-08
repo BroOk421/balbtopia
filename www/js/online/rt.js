@@ -1,5 +1,6 @@
 // The owner's own realtime server (owner, Nov 26 2026: "run the realtime on my own PC"; rt-server/), with Supabase
 // Realtime as the fallback. net.js makes its busy channels (world:NAME, build:NAME:LOCKV, lobby) with RT.channel
+// (Dec 8 2026: and chat:NAME, global, inbox:UID too: the database hands those to the server through rt_outbox)
 // instead of sb.channel. RT.channel hands back a stand-in with the parts of a Supabase channel net.js uses (on,
 // subscribe, send, track, presenceState, unsubscribe); when it subscribes it picks where it really goes:
 // - the own server if one is up: the address is RT_URL in online-config.js, or else the one the server wrote into
@@ -14,7 +15,7 @@
 // Supabase a player stayed there for the whole session. Now a lost server gets 2 minutes (a restart fits), and
 // whoever is on Supabase (gave up, or the server was down at login) checks every backMs whether the own server is up
 // again and moves back onto it by itself.
-const RT_CFG = { connectMs: 5000, retryMs: [1000, 2000, 4000, 8000, 15000], giveUpMs: 120000, backMs: 60000 };
+const RT_CFG = { joinMs: 8000, connectMs: 5000, retryMs: [1000, 2000, 4000, 8000, 15000], giveUpMs: 120000, backMs: 60000 };
 const RT = (() => {
   let sb = null,
     mode = '', // '' not decided, 'rt' own server, 'sb' Supabase
@@ -219,8 +220,12 @@ const RT = (() => {
         say({ t: 'auth', token: t });
       }
       this.st = {};
-      this.ref = ++refN;
-      say({ t: 'join', topic: this.topic, ref: this.ref });
+      const ref = (this.ref = ++refN);
+      this.okRef = 0;
+      say({ t: 'join', topic: this.topic, ref });
+      // (Dec 8 2026) an older server.js ignores topics it doesn't carry (chat:, inbox:, global): no answer in
+      // RT_CFG.joinMs -> Supabase for this one
+      setTimeout(() => this.on_ === 'rt' && this.ref === ref && this.okRef !== ref && this.toSupabase(), RT_CFG.joinMs);
     }
     toSupabase() {
       if (this.on_ === 'off' || this.on_ === 'sb') return;
@@ -245,6 +250,7 @@ const RT = (() => {
       if (m.t === 'joined') {
         if (m.ref !== this.ref) return;
         if (!m.ok) return this.toSupabase(); // refused here: let Supabase's own rules decide
+        this.okRef = m.ref;
         // back after a lost connection: our presence again (net.js also tracks on SUBSCRIBED; that one replaces it)
         const had = this.mine;
         if (had) say({ t: 'track', topic: this.topic, s: had });

@@ -30,8 +30,11 @@ applyPlayer = ((prev) =>
 // Nothing is drawn on the hand; while it is worn you ride the Cloud Ride (rides.js rideIdOf -> ringRide), unless
 // something is in the Ride slot. (The other rings of build t were removed; ruby / gold / ... in old bags are dropped
 // by cleanInv as unknown items.)
+// (owner, Dec 8 2026: "maglagay ka ng cloud ring ... yung ride niya is yung hover skateboard tapos may cloud na smoke
+// na nasa paa niya") the Cloud Ring is back (it was in gone.js since the Cloud Ride was removed): it now puts you on the
+// Hover Skateboard, and `cloudFeet` = the break smoke swirling round the feet (cloudring.js).
 const RINGS = [
-  { id: 'cloud_ring', name: 'Cloud Ring', gold: 100000, rarity: 'Legendary', ride: 'ride_cloud', metal: ['#ffffff', '#c8d4f0', '#7d89c4'], gem: ['#ffffff', '#e8f0ff', '#a8b8e8'], desc: 'A ring with a little cloud in it. Wear it and you ride a cloud: faster, and one more jump in the air.' },
+  { id: 'cloud_ring', name: 'Cloud Ring', gold: 100000, rarity: 'Legendary', ride: 'ride_flying_skateboard', cloudFeet: true, metal: ['#ffffff', '#c8d4f0', '#7d89c4'], gem: ['#ffffff', '#e8f0ff', '#a8b8e8'], desc: 'A ring with a little cloud in it. Wear it and you ride the Hover Skateboard with clouds of smoke swirling round your feet: faster, and one more jump in the air.' },
   // (owner, Nov 8 2026) dark after-images of you while you move: prismtrail.js (id kept from its first, rainbow version)
   { id: 'prism_ring', name: 'Phantom Ring', gold: 85000, rarity: 'Legendary', trail: 'phantom', metal: ['#ffffff', '#c8ccd8', '#5a6070'], gem: ['#b8a0ff', '#5a3ab8', '#22104a'], desc: 'A silver ring with a dark violet stone. Wear it and dark copies of yourself follow close behind you as you move, up to five at a time.' },
 ];

@@ -1,6 +1,9 @@
 // Balbtopia's own realtime server (owner, Nov 26 2026: "to save money, run the realtime on my own PC").
 // It does what Supabase Realtime did for the busy channels: world:NAME (positions, punches, drops, vend, die...),
-// build:NAME:LOCKV (tiles, signs, sync...) and lobby (who is online). chat:NAME and inbox:UID stay on Supabase.
+// build:NAME:LOCKV (tiles, signs, sync...) and lobby (who is online).
+// (Dec 8 2026) And the listen-only ones the DATABASE sends on: chat:NAME (world chat), global (GM pings) and inbox:UID
+// (messages, trades, gifts, shouts): schema.sql rt_emit puts them in rt_outbox while this server is up, and the
+// server takes them out with rt_pull (with the secret) every PULL_MS and hands them to whoever listens there.
 // The game (www/js/online/rt.js) connects here when it can and falls back to Supabase Realtime when it can't.
 //
 // Who may do what is still decided by the database: on connecting the player's Supabase login is checked
@@ -84,7 +87,7 @@ const rtCheck = (token, topic) => cached('c:' + token + ':' + topic, CACHE_MS.ch
 const topics = new Map(); // topic -> Map(conn -> { send })
 const pres = new Map(); // topic -> Map(connNo -> { k, s })
 let connNo = 0;
-const okTopic = (t) => typeof t === 'string' && t.length <= 80 && (/^(world|build):/.test(t) || t === 'lobby');
+const okTopic = (t) => typeof t === 'string' && t.length <= 80 && (/^(world|build|chat|inbox):/.test(t) || t === 'lobby' || t === 'global');
 
 function out(ws, msg) {
   if (ws.readyState === 1) ws.send(typeof msg === 'string' ? msg : JSON.stringify(msg));
@@ -151,7 +154,7 @@ wss.on('connection', (ws) => {
       }
       if (!ws.id) return out(ws, { t: 'auth', ok: false });
       const topic = m.topic;
-      if (!okTopic(topic)) return;
+      if (!okTopic(topic)) return m.t === 'join' ? out(ws, { t: 'joined', ref: m.ref, topic, ok: false, err: 'not carried here' }) : undefined;
       const here = topics.get(topic);
       switch (m.t) {
         case 'join': {
@@ -208,6 +211,30 @@ setInterval(() => {
   }
 }, 25000);
 
+// ---------- the database's messages (rt_outbox) ----------
+const PULL_MS = 300;
+let pullLast = null, // null: not started (the first pull only gives the newest id)
+  pullBusy = false,
+  pullWarned = false;
+async function pull() {
+  if (pullBusy || !CFG.secret || !publicUrl) return;
+  pullBusy = true;
+  try {
+    const r = await sbFetch('/rest/v1/rpc/rt_pull', null, { p_secret: CFG.secret, p_after: pullLast });
+    if (r && Array.isArray(r.list)) {
+      for (const [, topic, e, p] of r.list) if (okTopic(topic)) toTopic(topic, { t: 'b', topic, e, p });
+      if (Number.isFinite(+r.last)) pullLast = +r.last;
+    }
+    pullWarned = false;
+  } catch (e) {
+    if (!pullWarned) console.warn('! Could not read chat / inbox messages from Supabase: ' + e.message + ' (run the new schema.sql)');
+    pullWarned = true;
+  } finally {
+    pullBusy = false;
+  }
+}
+setInterval(pull, PULL_MS);
+
 // ---------- the address in Supabase ----------
 let publicUrl = String(CFG.publicUrl || '').replace(/^http/, 'ws').replace(/\/$/, '');
 async function checkIn(url) {
@@ -220,7 +247,8 @@ async function checkIn(url) {
     return false;
   }
 }
-setInterval(() => publicUrl && checkIn(publicUrl), 60000);
+// (Dec 8 2026) every 30 s (was 60): the database sends chat / inboxes here only while it heard from us in the last 75 s
+setInterval(() => publicUrl && checkIn(publicUrl), 30000);
 function startQuickTunnel() {
   console.log('Starting the Cloudflare quick tunnel...');
   let cf;

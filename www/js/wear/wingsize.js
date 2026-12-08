@@ -12,7 +12,7 @@
 const WING_FIT = {
   bottom: 200, // frame px: the folded wings' lowest pixel at most here (feet: BACKFIT.feet 213)
   min: 0.92, // never bigger than this (owner: "liitan mo")
-  skip: /^tiny_/, // the tiny wings stay as they are
+  skip: /^(tiny_|ivory_wings)/, // the tiny wings stay as they are; the Ivory Wings (Dec 4 2026) were sized by the owner without this file
 };
 const WING_LOW = {}; // strip img -> [highest, lowest] drawn rows as shares of the picture's height (0-1)
 function wingLow(s) {

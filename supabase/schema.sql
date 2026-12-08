@@ -473,7 +473,7 @@ declare
   mine boolean;
 begin
   -- floating drops, as for any visitor
-  if jsonb_typeof(p_new -> 'drops') = 'array' and jsonb_array_length(p_new -> 'drops') <= 2000 then -- MAX_DROPS 1200 + room (Nov 6 2026)
+  if jsonb_typeof(p_new -> 'drops') = 'array' and jsonb_array_length(p_new -> 'drops') <= 4000 then -- MAX_DROPS 3000 + room (Dec 8 2026; was 2000 / 1200)
     outd := jsonb_set(outd, '{drops}', p_new -> 'drops');
   end if;
   if jsonb_typeof(p_old -> 'al') <> 'array' then return outd; end if;
@@ -556,7 +556,7 @@ declare
 begin
   if jsonb_typeof(p_new) is distinct from 'array' then p_new := '[]'::jsonb; end if;
   if jsonb_typeof(p_gone) is distinct from 'array' or jsonb_typeof(p_old) is distinct from 'array' then return p_new; end if;
-  room := 2000 - jsonb_array_length(p_new);
+  room := 4000 - jsonb_array_length(p_new); -- (Dec 8 2026: was 2000)
   if room <= 0 then return p_new; end if;
   select coalesce(jsonb_object_agg(x ->> 0, true), '{}'::jsonb) into have
     from jsonb_array_elements(p_new) x where jsonb_typeof(x) = 'array' and (x ->> 0) is not null;
@@ -1033,7 +1033,7 @@ begin
   if n >= 5 then raise exception 'Too fast! Wait a few seconds' using errcode = 'P0001'; end if;
   delete from public.chat_sent where created_at < now() - interval '1 minute';
   insert into public.chat_sent (from_id) values (auth.uid());
-  perform realtime.send(jsonb_build_object('id', auth.uid(), 'n', me, 'text', t), 'chat', 'chat:' || p_world, true);
+  perform public.rt_emit(jsonb_build_object('id', auth.uid(), 'n', me, 'text', t), 'chat', 'chat:' || p_world, true);
   return 'ok';
 end $$;
 
@@ -1130,6 +1130,12 @@ insert into public.shop_prices (item, qty, gold, tracked, bc) values
   -- t-shirts and polos with sleeves (tees.js, Nov 5 2026)
   -- the Cloud Ring (wrist.js, Nov 5 2026): wearing it = the Cloud Ride, which is no longer sold
   ('prism_ring', 1, 85000, true, 0), -- Phantom Ring (prismtrail.js, Nov 8 2026): dark after-images
+  ('cloud_ring', 1, 100000, true, 0), -- (Dec 8 2026) Cloud Ring back: the Hover Skateboard + smoke at the feet (cloudring.js)
+  ('tiny_ring', 1, 75000, true, 0), -- (Dec 8 2026) ringfx.js / morerings.js
+  ('water_ring', 1, 100000, true, 0),
+  ('coin_ring', 1, 90000, true, 0),
+  ('twin_ring', 1, 120000, true, 0),
+  ('green_cash', 1, 0, true, 150), -- (Dec 8 2026) Green Cash (Ring slot): paper bills fly round you (ringfx.js); 150 Balb Coins
   ('ride_horse', 1, 60000, true, 0), -- rides.js (Oct 31 2026)
   ('ride_truck', 1, 80000, true, 0),
   ('ride_car', 1, 70000, true, 0),
@@ -1358,7 +1364,7 @@ insert into public.shop_prices (item, qty, gold, tracked, bc) values
   ('pet_jade_dragon', 1, 100000, true, 0)
 on conflict (item, qty) do update set gold = excluded.gold, tracked = excluded.tracked, bc = excluded.bc;
 -- anything no longer in the game's Shop list stops being sold
-delete from public.shop_prices where (item, qty) not in (values ('name_changer', 1), ('world_transfer', 1), ('beach_blast', 1), ('world_lock', 1), ('red_lock', 1), ('blue_lock', 1), ('atm_machine', 1), ('door_mover', 1), ('signal_jammer', 1), ('punch_jammer', 1), ('snow_weather_machine', 1), ('sunny_weather_machine', 1), ('rain_weather_machine', 1), ('desert_weather_machine', 1), ('blackout_weather_machine', 1), ('disco_weather_machine', 1), ('halloween_weather_machine', 1), ('night_weather_machine', 1), ('clear_world', 1), ('vending_machine', 1), ('item_vacuum', 1), ('coin_vacuum', 1), ('hologram_board', 1), ('hologram_sign', 1), ('shovel', 1), ('diamond_pickaxe', 1), ('black_diamond_pickaxe', 1), ('royal_silk_scarf', 1), ('prism_ring', 1), ('ride_horse', 1), ('ride_truck', 1), ('ride_car', 1), ('ride_harvester', 1), ('ride_carpet', 1), ('autumn_chest', 1), ('midnight_tee', 1), ('brown_tee', 1), ('gray_tee', 1), ('green_tee', 1), ('orange_tee', 1), ('pink_tee', 1), ('red_tee', 1), ('smiley_tee', 1), ('black_button_polo', 1), ('white_button_polo', 1), ('charcoal_open_shirt', 1), ('white_open_shirt', 1), ('red_open_shirt', 1), ('black_kung_fu_shirt', 1), ('white_kung_fu_shirt', 1), ('black_shorts', 1), ('blue_shorts', 1), ('lime_shorts', 1), ('orange_shorts', 1), ('red_shorts', 1), ('white_shorts', 1), ('black_sneakers', 1), ('charcoal_sneakers', 1), ('retro_sneakers', 1), ('black_flip_flops', 1), ('gray_flip_flops', 1), ('green_flip_flops', 1), ('orange_flip_flops', 1), ('red_flip_flops', 1), ('black_shades', 1), ('green_shades', 1), ('yellow_shades', 1), ('burst_fade', 1), ('wild_fade', 1), ('wild_side_part', 1), ('red_wild_fade', 1), ('red_side_part', 1), ('bob_cut', 1), ('good_boy_cut', 1), ('silver_wild_fade', 1), ('golden_bob_cut', 1), ('cloud_sole_sneakers', 1), ('shadow_hood', 1), ('shadow_robe', 1), ('gray_hoodie', 1), ('black_silk_scarf', 1), ('crimson_silk_scarf', 1), ('trucker_cap', 1), ('black_beanie', 1), ('frog_hood', 1), ('six_pack_abs', 1), ('golden_aura', 1), ('red_aura', 1), ('dark_diamond_aura', 1), ('diamond_aura', 1), ('white_aura', 1), ('handlebar_mustache', 1), ('gentleman_mustache', 1), ('button_mustache', 1), ('silver_walrus_mustache', 1), ('grandpa_beard', 1), ('lumberjack_beard', 1), ('bold_eyeliner', 1), ('shifty_eyes', 1), ('brown_neat_cut', 1), ('black_neat_cut', 1), ('red_neat_cut', 1), ('black_wolf_cut', 1), ('messy_wolf_cut', 1), ('red_wolf_cut', 1), ('emo_fringe', 1), ('hime_cut', 1), ('flipped_bob', 1), ('cherry_space_buns', 1), ('professor_tufts', 1), ('frost_spikes', 1), ('onyx_shades', 1), ('blank_face', 1), ('rocker_mohawk', 1), ('fluffy_afro', 1), ('gold_trim_jacket', 1), ('crimson_trim_jacket', 1), ('silver_trim_jacket', 1), ('caveman_fur', 1), ('messy_mop', 1), ('banana_suit', 1), ('orange_suit', 1), ('jester_hat', 1), ('golden_crown', 1), ('goddess_dress', 1), ('goddess_sandals', 1), ('dark_goddess_dress', 1), ('green_goddess_dress', 1), ('pink_goddess_dress', 1), ('red_goddess_dress', 1), ('dark_goddess_sandals', 1), ('green_goddess_sandals', 1), ('pink_goddess_sandals', 1), ('red_goddess_sandals', 1), ('spartan_helmet', 1), ('golden_spartan_helmet', 1), ('smiling_mask', 1), ('warrior_helmet', 1), ('warrior_abs', 1), ('warrior_loincloth', 1), ('warrior_sandals', 1), ('blackout_shades', 1), ('crimson_shades', 1), ('wrap_shades', 1), ('ride_skateboard', 1), ('ride_flying_skateboard', 1), ('ride_fire_skateboard', 1), ('hand_flashlight', 1), ('red_fist', 1), ('ride_red_car', 1), ('ride_black_car', 1), ('ride_husky', 1), ('ride_unicorn', 1), ('emo_bangs', 1), ('scene_shag', 1), ('sky_boots', 1), ('rocket_jetpack', 1), ('silver_blade', 1), ('prism_blade', 1), ('void_cleaver', 1), ('obsidian_cleaver', 1), ('red_balloon', 1), ('piano', 1), ('genie_teapot', 1), ('microphone', 1), ('set_astronaut', 1), ('starter_pack', 1), ('set_music', 1), ('set_dinosaur', 1), ('set_teal_aloha', 1), ('set_red_aloha', 1), ('angel_wings', 1), ('tiny_angel_wings', 1), ('tiny_devil_wings', 1), ('vampire_wings', 1), ('tiny_vampire_wings', 1), ('golden_wings', 1), ('seraph_wings', 1), ('demon_wings', 1), ('phoenix_wings', 1), ('crystal_wings', 1), ('fairy_wings', 1), ('shadow_wings', 1), ('celestial_wings', 1), ('dragon_wings', 1), ('leaf_wings', 1), ('galaxy_wings', 1), ('hero_cape', 1), ('blue_hero_cape', 1), ('forest_cape', 1), ('vampire_cape', 1), ('royal_cape', 1), ('galaxy_cape', 1), ('golden_cape', 1), ('garden_scythe', 1), ('golden_scythe', 1), ('flame_scythe', 1), ('death_scythe', 1), ('furious_scythe', 1), ('reaper_scythe', 1), ('set_fishing', 1), ('set_stage', 1), ('set_factory', 1), ('pet_puppy', 1), ('pet_kitten', 1), ('pet_bunny', 1), ('pet_chick', 1), ('pet_piglet', 1), ('pet_turtle', 1), ('pet_bee', 1), ('pet_sprout_slime', 1), ('pet_penguin', 1), ('pet_parrot', 1), ('pet_panda', 1), ('pet_fox', 1), ('pet_husky', 1), ('pet_arctic_fox', 1), ('pet_bat', 1), ('pet_jellyfish', 1), ('pet_shark', 1), ('pet_snow_owl', 1), ('pet_farmer_cat', 1), ('pet_lion', 1), ('pet_green_dragon', 1), ('pet_ice_dragon', 1), ('pet_unicorn', 1), ('pet_phoenix', 1), ('pet_trex', 1), ('pet_cyborg', 1), ('pet_shadow_dragon', 1), ('pet_bone_dragon', 1), ('pet_glacier_dragon', 1), ('pet_pearl_dragon', 1), ('pet_jade_dragon', 1));
+delete from public.shop_prices where (item, qty) not in (values ('name_changer', 1), ('world_transfer', 1), ('beach_blast', 1), ('world_lock', 1), ('red_lock', 1), ('blue_lock', 1), ('atm_machine', 1), ('door_mover', 1), ('signal_jammer', 1), ('punch_jammer', 1), ('snow_weather_machine', 1), ('sunny_weather_machine', 1), ('rain_weather_machine', 1), ('desert_weather_machine', 1), ('blackout_weather_machine', 1), ('disco_weather_machine', 1), ('halloween_weather_machine', 1), ('night_weather_machine', 1), ('clear_world', 1), ('vending_machine', 1), ('item_vacuum', 1), ('coin_vacuum', 1), ('hologram_board', 1), ('hologram_sign', 1), ('shovel', 1), ('diamond_pickaxe', 1), ('black_diamond_pickaxe', 1), ('royal_silk_scarf', 1), ('prism_ring', 1), ('cloud_ring', 1), ('tiny_ring', 1), ('water_ring', 1), ('coin_ring', 1), ('twin_ring', 1), ('green_cash', 1), ('ride_horse', 1), ('ride_truck', 1), ('ride_car', 1), ('ride_harvester', 1), ('ride_carpet', 1), ('autumn_chest', 1), ('midnight_tee', 1), ('brown_tee', 1), ('gray_tee', 1), ('green_tee', 1), ('orange_tee', 1), ('pink_tee', 1), ('red_tee', 1), ('smiley_tee', 1), ('black_button_polo', 1), ('white_button_polo', 1), ('charcoal_open_shirt', 1), ('white_open_shirt', 1), ('red_open_shirt', 1), ('black_kung_fu_shirt', 1), ('white_kung_fu_shirt', 1), ('black_shorts', 1), ('blue_shorts', 1), ('lime_shorts', 1), ('orange_shorts', 1), ('red_shorts', 1), ('white_shorts', 1), ('black_sneakers', 1), ('charcoal_sneakers', 1), ('retro_sneakers', 1), ('black_flip_flops', 1), ('gray_flip_flops', 1), ('green_flip_flops', 1), ('orange_flip_flops', 1), ('red_flip_flops', 1), ('black_shades', 1), ('green_shades', 1), ('yellow_shades', 1), ('burst_fade', 1), ('wild_fade', 1), ('wild_side_part', 1), ('red_wild_fade', 1), ('red_side_part', 1), ('bob_cut', 1), ('good_boy_cut', 1), ('silver_wild_fade', 1), ('golden_bob_cut', 1), ('cloud_sole_sneakers', 1), ('shadow_hood', 1), ('shadow_robe', 1), ('gray_hoodie', 1), ('black_silk_scarf', 1), ('crimson_silk_scarf', 1), ('trucker_cap', 1), ('black_beanie', 1), ('frog_hood', 1), ('six_pack_abs', 1), ('golden_aura', 1), ('red_aura', 1), ('dark_diamond_aura', 1), ('diamond_aura', 1), ('white_aura', 1), ('handlebar_mustache', 1), ('gentleman_mustache', 1), ('button_mustache', 1), ('silver_walrus_mustache', 1), ('grandpa_beard', 1), ('lumberjack_beard', 1), ('bold_eyeliner', 1), ('shifty_eyes', 1), ('brown_neat_cut', 1), ('black_neat_cut', 1), ('red_neat_cut', 1), ('black_wolf_cut', 1), ('messy_wolf_cut', 1), ('red_wolf_cut', 1), ('emo_fringe', 1), ('hime_cut', 1), ('flipped_bob', 1), ('cherry_space_buns', 1), ('professor_tufts', 1), ('frost_spikes', 1), ('onyx_shades', 1), ('blank_face', 1), ('rocker_mohawk', 1), ('fluffy_afro', 1), ('gold_trim_jacket', 1), ('crimson_trim_jacket', 1), ('silver_trim_jacket', 1), ('caveman_fur', 1), ('messy_mop', 1), ('banana_suit', 1), ('orange_suit', 1), ('jester_hat', 1), ('golden_crown', 1), ('goddess_dress', 1), ('goddess_sandals', 1), ('dark_goddess_dress', 1), ('green_goddess_dress', 1), ('pink_goddess_dress', 1), ('red_goddess_dress', 1), ('dark_goddess_sandals', 1), ('green_goddess_sandals', 1), ('pink_goddess_sandals', 1), ('red_goddess_sandals', 1), ('spartan_helmet', 1), ('golden_spartan_helmet', 1), ('smiling_mask', 1), ('warrior_helmet', 1), ('warrior_abs', 1), ('warrior_loincloth', 1), ('warrior_sandals', 1), ('blackout_shades', 1), ('crimson_shades', 1), ('wrap_shades', 1), ('ride_skateboard', 1), ('ride_flying_skateboard', 1), ('ride_fire_skateboard', 1), ('hand_flashlight', 1), ('red_fist', 1), ('ride_red_car', 1), ('ride_black_car', 1), ('ride_husky', 1), ('ride_unicorn', 1), ('emo_bangs', 1), ('scene_shag', 1), ('sky_boots', 1), ('rocket_jetpack', 1), ('silver_blade', 1), ('prism_blade', 1), ('void_cleaver', 1), ('obsidian_cleaver', 1), ('red_balloon', 1), ('piano', 1), ('genie_teapot', 1), ('microphone', 1), ('set_astronaut', 1), ('starter_pack', 1), ('set_music', 1), ('set_dinosaur', 1), ('set_teal_aloha', 1), ('set_red_aloha', 1), ('angel_wings', 1), ('tiny_angel_wings', 1), ('tiny_devil_wings', 1), ('vampire_wings', 1), ('tiny_vampire_wings', 1), ('golden_wings', 1), ('seraph_wings', 1), ('demon_wings', 1), ('phoenix_wings', 1), ('crystal_wings', 1), ('fairy_wings', 1), ('shadow_wings', 1), ('celestial_wings', 1), ('dragon_wings', 1), ('leaf_wings', 1), ('galaxy_wings', 1), ('hero_cape', 1), ('blue_hero_cape', 1), ('forest_cape', 1), ('vampire_cape', 1), ('royal_cape', 1), ('galaxy_cape', 1), ('golden_cape', 1), ('garden_scythe', 1), ('golden_scythe', 1), ('flame_scythe', 1), ('death_scythe', 1), ('furious_scythe', 1), ('reaper_scythe', 1), ('set_fishing', 1), ('set_stage', 1), ('set_factory', 1), ('pet_puppy', 1), ('pet_kitten', 1), ('pet_bunny', 1), ('pet_chick', 1), ('pet_piglet', 1), ('pet_turtle', 1), ('pet_bee', 1), ('pet_sprout_slime', 1), ('pet_penguin', 1), ('pet_parrot', 1), ('pet_panda', 1), ('pet_fox', 1), ('pet_husky', 1), ('pet_arctic_fox', 1), ('pet_bat', 1), ('pet_jellyfish', 1), ('pet_shark', 1), ('pet_snow_owl', 1), ('pet_farmer_cat', 1), ('pet_lion', 1), ('pet_green_dragon', 1), ('pet_ice_dragon', 1), ('pet_unicorn', 1), ('pet_phoenix', 1), ('pet_trex', 1), ('pet_cyborg', 1), ('pet_shadow_dragon', 1), ('pet_bone_dragon', 1), ('pet_glacier_dragon', 1), ('pet_pearl_dragon', 1), ('pet_jade_dragon', 1));
 
 create table if not exists public.owned_items (
   player_id uuid not null references auth.users (id) on delete cascade,
@@ -2343,7 +2349,7 @@ begin
   pl := jsonb_build_object('id', nid, 'u', auth.uid(), 'n', me, 'w', w, 't', t);
   begin
     foreach r in array (ids || auth.uid()) loop
-      perform realtime.send(pl, 'g', 'inbox:' || r::text, true);
+      perform public.rt_emit(pl, 'g', 'inbox:' || r::text, true);
     end loop;
   exception when others then null; -- (the game also reads the table now and then)
   end;
@@ -2486,7 +2492,7 @@ begin
   insert into public.lobby_sent (from_id) values (auth.uid());
   delete from public.lobby_sent where created_at < now() - interval '1 minute';
   d := (d - 'to' - 'from' - 'fn') || jsonb_build_object('to', p_to, 'from', auth.uid(), 'fn', me);
-  perform realtime.send(d, p_event, 'inbox:' || p_to::text, true);
+  perform public.rt_emit(d, p_event, 'inbox:' || p_to::text, true);
 end $$;
 revoke all on function public.lobby_send(text, uuid, jsonb) from public, anon;
 grant execute on function public.lobby_send(text, uuid, jsonb) to authenticated;
@@ -2514,7 +2520,7 @@ $$;
 --   * a saved drop that is still there keeps its SAVED item, amount and place (a visitor can't change it),
 --     except the visitor's own drops (more fell on their pile)
 --   * a new drop is always marked as the visitor's own (by = their name) and can't be dated in the past
---   * at most 2000 in all (Nov 6 2026: was 400 = MAX_DROPS, now 1200 + room), anything malformed is skipped
+--   * at most 4000 in all (Nov 6 2026: was 400 = MAX_DROPS, then 1200 + room 2000; Dec 8 2026: 3000 + room 4000), anything malformed is skipped
 --   (lookups go through jsonb objects and the list is built as an array, so a big list stays quick)
 create or replace function public.visitor_drops(p_old jsonb, p_new jsonb, p_me text)
 returns jsonb language plpgsql stable as $$
@@ -2544,7 +2550,7 @@ begin
     end if;
   end loop;
   for n in select x from jsonb_array_elements(p_new) with ordinality t(x, ord) order by t.ord loop
-    if coalesce(array_length(outa, 1), 0) >= 2000 then exit; end if;
+    if coalesce(array_length(outa, 1), 0) >= 4000 then exit; end if; -- (Dec 8 2026: was 2000)
     if not public.drop_ok(n) or oldm ? (n ->> 0) then continue; end if;
     oldm := oldm || jsonb_build_object(n ->> 0, true); -- (a uid twice in the new list counts once)
     n := jsonb_set(n, '{6}', to_jsonb(p_me));
@@ -3716,7 +3722,7 @@ insert into public.item_info (item, cls) values
   ('cloud_block_seed', 'uncommon'),
   ('cloud_platform', 'uncommon'),
   ('cloud_platform_seed', 'uncommon'),
-  ('cloud_ring', 'none'), -- (Nov 23 2026: deleted)
+  ('cloud_ring', 'legendary'), -- (Dec 8 2026: back, on the Hover Skateboard)
   ('clouds', 'uncommon'),
   ('clouds_seed', 'uncommon'),
   ('cloudstone_block', 'uncommon'),
@@ -5501,7 +5507,7 @@ begin
     delete from public.friend_asks where from_id = p_to and to_id = auth.uid();
   end if;
   d := (d - 'to' - 'from' - 'fn') || jsonb_build_object('to', p_to, 'from', auth.uid(), 'fn', me);
-  perform realtime.send(d, p_event, 'inbox:' || p_to::text, true);
+  perform public.rt_emit(d, p_event, 'inbox:' || p_to::text, true);
 end $$;
 revoke all on function public.lobby_send(text, uuid, jsonb) from public, anon;
 grant execute on function public.lobby_send(text, uuid, jsonb) to authenticated;
@@ -5640,7 +5646,8 @@ declare gone text[] := array[
     'fire_wand_seed', 'ice_wand_seed', 'chainsaw_seed', 'dragon_hand_seed', 'thunder_hammer_seed',
     'paper_umbrella_seed', 'autumn_cape_seed',
     -- (Nov 23 2026) the Cloud Ride and the Cloud Ring
-    'ride_cloud', 'cloud_ring', 'ride_cloud_seed', 'cloud_ring_seed',
+    -- (Dec 8 2026: the Cloud Ring came back, on the Hover Skateboard: out of this list)
+    'ride_cloud', 'ride_cloud_seed',
     -- (Dec 1 2026, owner: "yung red parachute alisin mo na sa game")
     'ride_parachute', 'ride_parachute_seed',
     -- (Dec 1 2026, owner: "alisin mo na yung kabayo na ride")
@@ -5785,7 +5792,9 @@ begin
   if auth.uid() is null or public.is_banned() or coalesce(p_topic, '') = '' then
     return jsonb_build_object('recv', false, 'send', false);
   end if;
-  recv := (p_topic like 'world:%' or p_topic like 'build:%' or p_topic = 'lobby')
+  recv := (p_topic like 'world:%' or p_topic like 'build:%' or p_topic = 'lobby'
+            -- (Dec 8 2026) listen-only topics the database sends on (rt_emit): world chat, GM pings, your own inbox
+            or p_topic like 'chat:%' or p_topic = 'global' or p_topic = 'inbox:' || auth.uid()::text)
     and not public.world_banned(split_part(p_topic, ':', 2));
   snd := recv and (p_topic like 'world:%' or p_topic = 'lobby' or (p_topic like 'build:%' and public.can_send_build(p_topic)));
   return jsonb_build_object('recv', recv, 'send', snd, 'id', auth.uid());
@@ -5961,7 +5970,7 @@ grant execute on function public.post_gm_event(text[], jsonb, text, integer) to 
 create or replace function public.gm_ping()
 returns void language plpgsql security definer set search_path = public as $$
 begin
-  perform realtime.send(jsonb_build_object('t', extract(epoch from now())), 'gmping', 'global', true);
+  perform public.rt_emit(jsonb_build_object('t', extract(epoch from now())), 'gmping', 'global', true);
 exception when others then null;
 end $$;
 revoke execute on function public.gm_ping() from public, anon, authenticated;
@@ -6163,7 +6172,7 @@ on conflict (item) do update set cls = excluded.cls;
 -- =====================================================================================================
 -- (Dec 1 2026 m, owner) RARE WORLD NAMES cost gold (www/js/world/worldprice.js). Making a NEW world with a short name
 -- or the name of an item / block / seed must be bought first; any other name stays free, and entering a world that
--- already exists is always free. Prices (world_name_price):
+-- already exists and has a lock is free (one WITHOUT a lock whose name nobody bought must be bought: Dec 8 2026). Prices (world_name_price):
 --   1 letter 200,000 · 2 letters 100,000 · 3 letters 80,000 · 4 letters 60,000 · 5 letters 50,000
 --   an item / block / seed name (Dirt -> DIRT, Dirt Seed -> DIRTSEED, also its id) or BUY + that name (BUYDIRT): 200,000
 -- The game's own worlds (LOBBY, START, RECIPES, MOON1-9, event worlds) are free. GMs pay nothing.
@@ -6364,7 +6373,9 @@ begin
 end $$;
 
 -- what a name costs for you now: price 0 = free; bought = you already paid; taken = someone else bought it;
--- exists = it's already a world (entering is free)
+-- exists = it's already a world; locked = that world has an owner (World Lock): entering it is free.
+-- (Dec 8 2026, owner: "kahit yung mga recent na na search at wala pang lock dapat may price") a rare-name world that
+-- exists but has NO lock and whose name nobody bought must be bought too (buy_world_name allows it)
 create or replace function public.world_name_info(p_name text)
 returns jsonb language plpgsql stable security definer set search_path = public as $$
 declare n text := upper(trim(coalesce(p_name, ''))); b public.world_name_buys;
@@ -6372,14 +6383,17 @@ begin
   select * into b from public.world_name_buys where name = n;
   return jsonb_build_object('price', public.world_name_price(n),
     'exists', exists (select 1 from public.worlds where name = n),
+    'locked', exists (select 1 from public.worlds where name = n and owner is not null),
     'bought', b.buyer is not null and b.buyer = auth.uid(),
     'taken', b.buyer is not null and b.buyer is distinct from auth.uid());
 end $$;
 
+-- (Dec 8 2026, owner: "basta nabili na yung world or nabayaran, kahit kailan hindi na siya magkakaroon ng value") a
+-- name paid for once is free for EVERYONE from then on, whoever bought it, lock or no lock, whoever owns the world
 create or replace function public.world_name_ok(p_name text)
 returns boolean language sql stable security definer set search_path = public as $$
   select public.is_gm() or public.world_name_price(p_name) = 0
-    or exists (select 1 from public.world_name_buys where name = upper(p_name) and buyer = auth.uid())
+    or exists (select 1 from public.world_name_buys where name = upper(p_name))
 $$;
 
 create or replace function public.buy_world_name(p_name text)
@@ -6391,17 +6405,16 @@ begin
   if public.is_banned() then raise exception 'This account is banned' using errcode = '42501'; end if;
   if n !~ '^[A-Z0-9]{1,16}$' then raise exception 'Use 1 to 16 letters or numbers' using errcode = 'P0001'; end if;
   perform pg_advisory_xact_lock(hashtext('world:' || n));
-  if exists (select 1 from public.worlds where name = n) then
-    raise exception 'A world called % already exists', n using errcode = 'P0001';
+  -- (Dec 8 2026) an existing world can be bought only while it has no lock
+  if exists (select 1 from public.worlds where name = n and owner is not null) then
+    raise exception 'The world % already has an owner', n using errcode = 'P0001';
   end if;
   price := public.world_name_price(n);
   perform public.my_wallet();
   select * into w from public.wallets where id = auth.uid() for update;
   select * into b from public.world_name_buys where name = n for update;
-  if b.buyer is not null then
-    if b.buyer = auth.uid() then return jsonb_build_object('gold', w.gold, 'held', w.held, 'bc', w.bc, 'name', n, 'paid', 0); end if;
-    raise exception 'Someone already bought the name %', n using errcode = 'P0001';
-  end if;
+  -- paid for once (by anyone): free from then on (Dec 8 2026)
+  if b.buyer is not null then return jsonb_build_object('gold', w.gold, 'held', w.held, 'bc', w.bc, 'name', n, 'paid', 0); end if;
   if price <= 0 then raise exception 'That name is free' using errcode = 'P0001'; end if;
   if not gm then
     if w.gold < price then raise exception 'Not enough gold (% needed)', to_char(price, 'FM999,999,999') using errcode = 'P0001'; end if;
@@ -6410,12 +6423,29 @@ begin
   insert into public.world_name_buys (name, buyer, buyer_name, gold) values (n, auth.uid(), me, case when gm then 0 else price end);
   return jsonb_build_object('gold', w.gold, 'held', w.held, 'bc', w.bc, 'name', n, 'paid', case when gm then 0 else price end);
 end $$;
+-- (Dec 8 2026, owner: "kapag nabili, binigay sa ibang player or sinoman mag lock non dapat mapapasa kanya") a bought
+-- name goes with its world: whenever the world gets an owner (a World Lock placed, World Transfer, a rename), that
+-- owner becomes the name's buyer, so it is theirs from then on, lock or no lock
+create or replace function public.on_world_owner_name()
+returns trigger language plpgsql security definer set search_path = public as $$
+declare uid uuid;
+begin
+  if new.owner is null or (tg_op = 'UPDATE' and old.owner is not distinct from new.owner) then return new; end if;
+  if not exists (select 1 from public.world_name_buys where name = new.name) then return new; end if;
+  select id into uid from public.usernames where lower(name) = lower(new.owner);
+  if uid is null then return new; end if;
+  update public.world_name_buys set buyer = uid, buyer_name = new.owner where name = new.name and buyer is distinct from uid;
+  return new;
+end $$;
+drop trigger if exists balbtopia_world_name_owner on public.worlds;
+create trigger balbtopia_world_name_owner after insert or update of owner on public.worlds
+  for each row execute function public.on_world_owner_name();
 revoke execute on function public.world_name_price(text), public.world_name_ok(text) from public, anon, authenticated;
 revoke execute on function public.world_name_info(text), public.buy_world_name(text) from public, anon;
 grant execute on function public.world_name_info(text), public.buy_world_name(text) to authenticated;
 
 -- (Dec 1 2026 s) the owner's new Flashlight: Shop tool, 3,000 gold (sold above). Safe to re-run.
-insert into public.item_info (item, cls) values ('hand_flashlight', 'common'), ('red_fist', 'rare'), ('warrior_glaive', 'rare'), ('ride_red_car', 'legendary'), ('ride_black_car', 'legendary'), ('ride_husky', 'epic'), ('ride_unicorn', 'legendary'), ('gold_wing', 'legendary'), ('fallen_wing', 'legendary'), ('giant_ring', 'legendary'), ('ivory_wings', 'legendary'), ('ivory_wings_dark', 'legendary'), ('ivory_wings_green', 'legendary'), ('ivory_wings_red', 'legendary'), ('ivory_wings_pink', 'legendary')
+insert into public.item_info (item, cls) values ('hand_flashlight', 'common'), ('red_fist', 'rare'), ('warrior_glaive', 'rare'), ('ride_red_car', 'legendary'), ('ride_black_car', 'legendary'), ('ride_husky', 'epic'), ('ride_unicorn', 'legendary'), ('gold_wing', 'legendary'), ('fallen_wing', 'legendary'), ('giant_ring', 'legendary'), ('tiny_ring', 'epic'), ('water_ring', 'legendary'), ('coin_ring', 'legendary'), ('twin_ring', 'legendary'), ('green_cash', 'legendary'), ('balb_coin_ring', 'none'), ('ride_water_orb', 'none'), ('ivory_wings', 'legendary'), ('ivory_wings_dark', 'legendary'), ('ivory_wings_green', 'legendary'), ('ivory_wings_red', 'legendary'), ('ivory_wings_pink', 'legendary')
 on conflict (item) do update set cls = excluded.cls;
 
 -- (Dec 2 2026 aa) the Dinosaur and Astronaut set pieces (pixelwear.js; costumesets.js): what class each is. Safe to re-run.
@@ -6427,3 +6457,82 @@ on conflict (item) do update set cls = excluded.cls;
 -- the Teal / Red Aloha sets are above. Safe to re-run.
 insert into public.item_info (item, cls) values ('hanging_grass', 'uncommon'), ('hanging_grass_seed', 'uncommon'), ('ice_spikes', 'uncommon'), ('ice_spikes_seed', 'uncommon'), ('flower_grass', 'common'), ('flower_grass_seed', 'common')
 on conflict (item) do update set cls = excluded.cls;
+
+-- ---------- One login at a time (owner, Dec 8 2026: "kapag nag login ng sabay yung isang account, dapat mag log out yung
+-- naunang nag log in") ----------
+-- Each page load of the game has its own random session id (www/js/online/onesession.js). Signing in claims the
+-- account for it (claim_session); every ~12 s the game asks session_ok: false = a newer login took the account, so
+-- that game logs out (this device only, without saving).
+create table if not exists public.play_sessions (
+  id uuid primary key references auth.users (id) on delete cascade,
+  sess text not null,
+  at timestamptz not null default now()
+);
+alter table public.play_sessions enable row level security;
+revoke all on public.play_sessions from anon, authenticated;
+create or replace function public.claim_session(p_sess text)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is null or p_sess is null or length(p_sess) < 8 or length(p_sess) > 64 then return; end if;
+  insert into public.play_sessions (id, sess, at) values (auth.uid(), p_sess, now())
+  on conflict (id) do update set sess = excluded.sess, at = now();
+end $$;
+create or replace function public.session_ok(p_sess text)
+returns boolean language sql stable security definer set search_path = public as $$
+  select coalesce((select s.sess = p_sess from public.play_sessions s where s.id = auth.uid()), true)
+$$;
+revoke execute on function public.claim_session(text), public.session_ok(text) from public, anon;
+grant execute on function public.claim_session(text), public.session_ok(text) to authenticated;
+
+-- ---------- (Dec 8 2026) chat, GM pings and inboxes through the own realtime server too ----------
+-- (owner: "realtime sa sariling server lang", step A) the database used to send world chat (chat:NAME), the GM's
+-- pings (global) and every inbox message / shout (inbox:UID) with Supabase's realtime.send. Now they go through
+-- rt_emit: while the own server is up (checked in during the last RT_ALIVE seconds) the message is put in rt_outbox
+-- and the server (rt-server/server.js) takes it out with rt_pull every few hundred ms and hands it to the players
+-- listening there (who may listen: rt_check). With no server up, rt_emit uses realtime.send as before (the games are
+-- on Supabase then too). rt_outbox keeps a message 2 minutes. Safe to run more than once.
+create table if not exists public.rt_outbox (
+  id bigint generated always as identity primary key,
+  topic text not null,
+  event text not null,
+  payload jsonb not null,
+  at timestamptz not null default now()
+);
+create index if not exists rt_outbox_at on public.rt_outbox (at);
+alter table public.rt_outbox enable row level security;
+revoke all on public.rt_outbox from anon, authenticated;
+create or replace function public.rt_alive()
+returns boolean language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.rt_server where id = 1 and url is not null and updated_at > now() - interval '75 seconds')
+$$;
+create or replace function public.rt_emit(p_payload jsonb, p_event text, p_topic text, p_private boolean default true)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  if public.rt_alive() then
+    insert into public.rt_outbox (topic, event, payload) values (p_topic, p_event, coalesce(p_payload, '{}'::jsonb));
+  elsif to_regprocedure('realtime.send(jsonb, text, text, boolean)') is not null then
+    perform realtime.send(p_payload, p_event, p_topic, p_private);
+  end if;
+end $$;
+revoke execute on function public.rt_emit(jsonb, text, text, boolean) from public, anon, authenticated;
+-- the server's pull (with its secret): the messages after p_after (oldest first, at most 500). p_after null = just
+-- the newest id, to start from (nothing old is replayed after a restart). Old ones are cleared here too.
+create or replace function public.rt_pull(p_secret text, p_after bigint)
+returns jsonb language plpgsql security definer set search_path = public, extensions as $$
+declare h text; top bigint; r jsonb;
+begin
+  select secret_hash into h from public.rt_server where id = 1;
+  if h is null or h = '' or h <> encode(extensions.digest(coalesce(p_secret, ''), 'sha256'), 'hex') then
+    raise exception 'wrong secret' using errcode = '42501';
+  end if;
+  delete from public.rt_outbox where at < now() - interval '2 minutes';
+  if p_after is null then
+    select coalesce(max(id), 0) into top from public.rt_outbox;
+    return jsonb_build_object('last', top, 'list', '[]'::jsonb);
+  end if;
+  select coalesce(jsonb_agg(jsonb_build_array(o.id, o.topic, o.event, o.payload) order by o.id), '[]'::jsonb), coalesce(max(o.id), p_after)
+    into r, top
+    from (select * from public.rt_outbox where id > p_after order by id limit 500) o;
+  return jsonb_build_object('last', top, 'list', r);
+end $$;
+grant execute on function public.rt_pull(text, bigint) to anon, authenticated;

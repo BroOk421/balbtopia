@@ -154,6 +154,8 @@ function drawWater(ox, oy, T) {
 // off") an end of the water is rounded: the surface corner on a side with no water next to it, and the bottom corner
 // too when the water floats (no water and no solid block under it). WATER_ROUND px of the 32 px tile.
 const WATER_ROUND = 5;
+// (owner, Dec 8 2026: "medyo mas malaki ang corner sa ilalim ... tyaka water") the bottom corners of floating water are bigger
+const WATER_ROUND_BOT = 8;
 const wetAt = (x, y) => x >= 0 && y >= 0 && x < WW && y < WH && !!(vari[at(x, y)] & WATER);
 function drawWaterTile(x, y, ox, oy, T) {
   const px = ox + x * T,
@@ -162,10 +164,11 @@ function drawWaterTile(x, y, ox, oy, T) {
   let sy = py;
   if (top) sy += T * 0.12; // the surface sits a little below the tile top
   const r = (WATER_ROUND * T) / 32,
+    rb = (WATER_ROUND_BOT * T) / 32,
     left = wetAt(x - 1, y),
     right = wetAt(x + 1, y),
     floating = !wetAt(x, y + 1) && !(y + 1 < WH && fg[at(x, y + 1)] !== EMPTY && BLOCK[fg[at(x, y + 1)]] && BLOCK[fg[at(x, y + 1)]].solid !== false),
-    radii = [top && !left ? r : 0, top && !right ? r : 0, floating && !right ? r : 0, floating && !left ? r : 0],
+    radii = [top && !left ? r : 0, top && !right ? r : 0, floating && !right ? rb : 0, floating && !left ? rb : 0],
     round = radii.some((v) => v) && typeof g.roundRect === 'function';
   g.save();
   // (owner, Nov 23 2026: "the line goes past its own tile, it should animate only inside the tile") everything is

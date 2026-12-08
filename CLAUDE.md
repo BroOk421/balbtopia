@@ -7009,3 +7009,147 @@ pads) shows while the ~130 scripts and the pictures load; landing.js only hides 
 - Owner: the old default body (white sando, shorts) still showed sometimes after login. pixelwear.js `PXW_BARE_PICS` / `pxwBareReady(skin)`: skinwait.js draws a character with its stand-in skin until that skin's bare pictures are in (a stand-in only if its own are in, else porcelain); a `loadAssets` wrapper makes the loading screen wait (pending / boot) for the bare pictures of SKIN_KEEP + your last skin; swreg.js releases assets/wear/bare_* with the loading screen's own pictures (not held till later).
 - swreg.js loading line: no "from phone / internet" part any more (owner).
 - Giant Ring: no weapon effects. giant.js `giantNoTool` (run by skinwait.js, the outermost drawCharacter wrapper) empties c.hand / equipped.hand for a giant's whole draw and puts them back; `giantLateHooks` (called at the end of skinwait.js, after every tool's own wrapper): toolSparkles skipped for a giant's hits (fxWho, null = you), stepToolFx runs with giants' hands (hand / equipped.hand / r.hand / r.equipped.hand) emptied, noctShoot (Nocturn beams) and autumnHops (Autumn Scythe hops) skipped for giants. Breaking power is unchanged (the real hand is kept for actions).
+
+### Rare world names stopped working (Dec 8 2026)
+- Owner: "hindi na gumana yung sa world letters". The index.html sent in the zips since Dec 4 (Ivory Wings, giant, swreg, defer) came from a copy that lacked two script tags: js/world/worldprice.js (rare world names cost gold, Dec 1 m) and js/wear/wingsize.js (smaller wings, Dec 1 f), so both were off on the live game. Put back: worldprice.js right after online/economy.js, wingsize.js right after wear/backfit.js. wingsize skips the Ivory Wings too (`WING_FIT.skip` /^(tiny_|ivory_wings)/: the owner sized them while wingsize was off). Every js file not in index.html is now one the notes say was removed (hairstyles, afro, wear_hats, wear_pixel_hats, weapons, chatbar, baby, diaper, floaties, oldman, pirate, topless, vampire_face, fire_eyes; keepalive-worker is a Worker, online-config is the template).
+- (Dec 8 2026, owner: "kahit yung mga recent na na search at wala pang lock dapat may price" / "kapag nabili na ... kahit mawala yung lock ok lang") a rare-name world that EXISTS but has no World Lock and whose name nobody bought must be bought too. schema.sql: world_name_info returns `locked` (worlds.owner not null); buy_world_name refuses only a world that has an owner (was: any existing world). worldprice.js wnpCheck: bought -> go in (forever, lock or not); exists and (locked or taken by someone else) -> go in; else ask to buy. Offline: locked = store().worlds[name].owner. An older server without `locked`: existing worlds stay free. RE-RUN schema.sql.
+- (Dec 8 2026) a bought world name goes with its world: trigger `balbtopia_world_name_owner` (after insert / update of owner on worlds, `on_world_owner_name`) makes the world's new owner (World Lock placed, World Transfer, rename) the name's buyer in world_name_buys. Names nobody bought are untouched. RE-RUN schema.sql.
+- (Dec 8 2026, owner: "basta nabili na yung world or nabayaran, kahit kailan hindi na siya magkakaroon ng value, mawala man yung lock or iba na ang owner") a name in world_name_buys (paid once, by anyone) is free for everyone forever: world_name_ok = GM or price 0 or bought by anyone; buy_world_name returns paid 0 for a bought name (no error); worldprice.js wnpCheck: bought or taken -> go in. Still priced: a rare name nobody ever paid for, new or an existing world without a lock. RE-RUN schema.sql.
+
+### Cloud Ring back on the Hover Skateboard; planting smoke; Fall Machine night (Dec 8 2026)
+- Owner: "kapag nag lalagay ng seeds sa tile ibang smoke yung nalabas dapat isame na lang din sa pag break". farming.js
+  `plant`: `breakPuffs(x, y)` (the break smoke) instead of the old grey `smoke(x, y, 4, 0.6)`. (Splice / uproot keep smoke.)
+- Owner: "maglagay ka ng cloud ring tapos yung smoke ng break ... umiikot fade sa mismong paa, dapat natatakpan yung paa;
+  yung ride niya is yung hover skateboard tapos may cloud na smoke na nasa paa niya". The Cloud Ring was removed with the
+  Cloud Ride (Nov 23). Now: gone.js keeps only 'ride_cloud'; wrist.js cloud_ring `ride: 'ride_flying_skateboard'`,
+  `cloudFeet: true`, new desc. NEW js/wear/cloudring.js (right after skaterides.js in index.html) wraps drawSkateRider:
+  ring on + nothing in the Ride slot + on the board -> `CLOUDRING.n` 7 break-smoke puffs (IMG.break_puff) circling the
+  soles on a flat ellipse (rx 9, ry 2.2 world px, `spin` 2.6 rad/s), each turning round its middle, fading in / out and
+  coming back at a new place; far half behind the rider, near half over the feet and the board. The old Cloud Ring trail
+  (rides.js cloudPuffs, puffs left every 26 px when moving) is kept, its own 5 feet puffs are not drawn.
+  schema.sql: cloud_ring / cloud_ring_seed out of the delete list, item_info cloud_ring 'legendary' (RE-RUN schema.sql).
+  Shop: back (wrist.js `shop: true`, 100,000). Preview sent to the owner first.
+- Owner: "yung sa autumn weather machine dapat nag gagabi rin". daynight.js: `dnCycleWx` + 'fall'; drawBg puts the night
+  veil over the Fall Machine's backdrop too (`dnVeil`, 0.62); warm sunrise / sunset light x0.5 like Rain / Snow.
+  Tested offline (DN_TEST_T 0.3 / 0.62 / 0.8). GAME_BUILD '2026-12-08 a'.
+
+### Tiny / Water / Coin / Twin Rings (Dec 8 2026 b)
+- Owner: "ring na kasing laki lang ng half tile yung character ... yung water sa bucket water na circle nakapalibot sa
+  character, nalipad rin gaya sa ride ... coin na umiikot sa character, marami, nag fafade parang cloud, iba ibang
+  direksyon ... twin ring na may kamuka sa tabi niya, gagayahin kung ano ginagawa niya at itsura niya".
+- Two files: js/wear/morerings.js (after cloudring.js: the hidden ride `ride_water_orb`, kind 'waterorb', noShop, speed
+  1.45, flap; its drawCharacter + rideRiseOf wrappers; inside skinwait like the other rides) and js/wear/ringfx.js
+  (after skinwait.js = the OUTERMOST drawCharacter wrapper: MORE_RINGS registration with wristIcon icons, the coins,
+  the Tiny Ring, the twin). (`ringOf` is salbabida.js's name: ringfx uses `rfxRing`.)
+  - Tiny Ring `tiny_ring` (75,000, Epic): drawn TINY.h = TS/2 world px tall, scaled round the middle of the feet; the
+    name tag is drawn at normal size (`tinyTag` maps its point back). Picture only: the hitbox is unchanged.
+  - Water Ring `water_ring` (100,000, Legendary): ring.ride = 'ride_water_orb' (unless the Ride slot is used). WATERORB:
+    hover 7 + bob 1.6, ball radius 25 world px with a wobbling edge, painted per pixel at world size (`waterOrbPic`):
+    back layer = the water tile's blue rgba(40,130,220,.38) + rim; front = light tint, crest rim, shine, 2 drifting
+    streaks, rising bubbles. Ground shadow. The rider stands (rideStanding), jumps with it.
+  - Coin Ring `coin_ring` (90,000, Legendary): COINRING n 16 coins (coinCanvas gold_s / gold_b, spinning like drops),
+    each on its own tilted circle (r 18-27, squash 0.25-0.6, either way 2-3.6 rad/s) round his middle, fading in / out
+    over 1.1-1.8 s then a new circle; behind (z < 0) drawn before him.
+  - Twin Ring `twin_ring` (120,000, Legendary): a copy (Object.assign of c, no name, ring / pet null) drawn TWIN.gap 30
+    world px on his back's side, before him; same pose / look / actions. Name tag and bubble stubbed for it.
+- schema.sql: shop_prices rows + keep list for cloud_ring (it had none since its delete) and the four; item_info rows
+  (ride_water_orb 'none'). RE-RUN schema.sql. GAME_BUILD '2026-12-08 b'. Tested offline (standing, walking).
+
+### Coin Ring fewer coins; the twin follows like a pet (Dec 8 2026 c)
+- Owner: "yung sa coins bawasan mo lang" -> ringfx.js COINRING.n 16 -> 8.
+- Owner: "yung sa twin dapat sumusunod sa kanya parang pet yung moves niya ... ok na yung iba, yung pag sunod na lang na
+  parang pet". ringfx.js `twinStep(c)` (TWIN_FX per character): his path is kept (`keep` 900 ms); the twin goes after
+  the spot `gap` 30 world px behind his back as he was `delay` 240 ms ago (height / ground from then, so it jumps after
+  him), closing in at `ease` 7 / s, at most `speed` 260 world px / s; walking while it moves (> 18 px/s), facing its way,
+  standing it faces his way. A jump of > 220 px (door / respawn) puts it straight back by him. Breaking / placing /
+  emotes / held tool are copied at the same moment (unchanged). GAME_BUILD '2026-12-08 c'. Tested offline.
+
+### Water Ball higher + swimming; taller bag drawer (Dec 8 2026 d)
+- Owner: "yung sa water taasan mo pa yung pag lipad kasing taas sa mga rides, tapos kung pano siya lumangoy sa tubig
+  dapat ganun din siya yung animation niya". morerings.js WATERORB.hover 7 -> 17 (the ball's bottom is ~4.5 world px
+  under the soles, so the ball floats ~12 px over the ground like the Hover Skateboard / carpet); a swimPose wrapper
+  sets `c._swim` for a Water Ball rider (blockybody.js: upright, arms circling half a turn apart, no jump pose), the
+  same as in real water; the name tag is lifted `tagUp` 7 world px over the ball.
+- Owner: "yung inventory medyo taasan mo pa yung limit max ng height, dagdag ka pa nga 30px". ui/dock.js `DOCK_MORE` 30:
+  DOCK_MAX_H = min(innerHeight x 0.52 + 30, (PC 380 / touch 300) + 30). GAME_BUILD '2026-12-08 d'.
+
+### Balb Coin Ring (Dec 8 2026 e); block corners: list sent first
+- Owner: "gawa ka balb coin na effect same sa coin na umiikot sa character". ringfx.js `balb_coin_ring` (Balb Coin
+  Ring, Legendary, 150 Balb Coins: `bc`, MORE_RINGS SHOP push takes bc): the Coin Ring's 8 coins, drawn with
+  economy.js `balbCoin()` (64 px picture, x1.15 of the coin size). Switching between the two rings starts new coins
+  (`S.ring`). schema.sql: shop_prices row (gold 0, bc 150) + keep list + item_info. RE-RUN schema.sql.
+  GAME_BUILD '2026-12-08 e'.
+- Owner (his picture of a lone grass block with rounded corners, bigger at the bottom): "yung mga block lagyan mo ng
+  corner, medyo mas malaki sa ilalim, tyaka water o anoman; i list mo muna". NOT DONE YET: sent block_corner_list.png
+  (tools/blk_list.py + blk_sheet.py: every solid, non-platform block drawn alone, opaque ones listed): A = 135 terrain /
+  building blocks with a preview (corner 3 px top, 6 px bottom, only where no neighbour), B = 41 machines / special
+  (bedrock, crates, jammers, neon, arrows, blowers, pushers, factory, plumbing, gift box, solar panel), C = 36 letters /
+  numbers. Waiting for his OK.
+
+### Rounded block corners (Dec 8 2026 f)
+- Owner, after block_corner_list.png: "go pero dapat curve parin kapag may katabi na yung mga block". NEW
+  js/blocks/blockcorners.js (after blockfit.js): the 136 group-A blocks (CORNER.ids, the list's A; dirt, bricks, the
+  colour blocks, gems, crystals, planks, tiles, sand, snow, leaves ...) have EVERY tile's corners cut round, also next
+  to other blocks: CORNER.top 3 / CORNER.bot 6 art px of 32. drawTileBlock wrapper (innermost of the softstroke /
+  seasonnature / ground wrappers): only when drawing on the block layer (g === BLOCK_LAYERS.g, so not the place
+  preview), a cached stamp (`cornerStamp(T)`: the corner pixels as a staircase) is drawn with destination-out on the
+  tile; the block shadow follows the layer. Group B (machines / special, bedrock, crates, neon, arrows, blowers, pushers,
+  factory, plumbing, gift box, solar panel) and C (letters / numbers) keep square corners.
+- Water: gates.js `WATER_ROUND_BOT` 8 (was 5) for the bottom corners of floating water ends; inside a lake the tiles
+  stay joined (rounding every water tile would open holes). Lava keeps its own rounded corners (ground.js).
+- GAME_BUILD '2026-12-08 f'. Tested offline (lone blocks, a stack, a row on the floor).
+
+### Balb Coin Ring -> Green Cash (Dec 8 2026 g)
+- Owner: "yung balb coin na umiikot wag mo na gawing ring, imbis na balb coin kulay green na paper money na lang", then
+  (his picture of a pixel green bill) "hindi na ring, gawin mo na icon yung paper ganyan itsura pero i dark mo pa yung
+  green". ringfx.js: `balb_coin_ring` replaced by `green_cash` (Green Cash, Legendary, 150 Balb Coins, still worn in
+  the Ring slot = where the effect lives): its bag / Shop icon is `cashPic()` (32 x 32 tilted dark green bill drawn in
+  code: dark outline, light rim, dark body, lighter oval with a dark mark; `cash: true` skips wristIcon) and the 8
+  flying things are that bill (x1.5 of the coin size), spinning like the coins. schema.sql: shop_prices / keep list
+  rows renamed, item_info green_cash 'legendary', balb_coin_ring 'none'. RE-RUN schema.sql. GAME_BUILD '2026-12-08 g'.
+- (Dec 8 2026 h) Owner: "dapat nag aanimate din, nag straight din yung curve ng pera". ringfx.js `cashPic(f)`: CASH_FRAMES 8
+  pictures, the paper's wave amp = 1.1 x cos(f / 8 turn): curved -> straight -> curved the other way -> straight
+  (flapping); each flying bill shows frame floor((now + ph x 300) / CASH_MS 90), out of step. The icon is frame 0.
+  GAME_BUILD '2026-12-08 h'.
+- (Dec 8 2026 i) Owner: "kapag may kadikit siya mag combine yung block, walang separation gaya ng dati ... naka curve kapag
+  solo, pero kapag may katabi na block na same mag combine pero naka curve parin yung magkabilang sulok".
+  blockcorners.js: a corner is cut only when both tiles beside it (up / down and left / right) are NOT the same block
+  number; mask m (1 TL, 2 TR, 4 BR, 8 BL) -> `cornerStamp(T, m)` (cached per size + mask). A row / column / wall of one
+  block = one piece with round outer corners; different blocks side by side each keep theirs. GAME_BUILD '2026-12-08 i'.
+
+### Floating drop limit 3000 (Dec 8 2026 j)
+- Owner: "ilang floating item ang limit?" (1200) -> chose 3000 in the game, 4000 on the server. config.js MAX_DROPS
+  1200 -> 3000 (worlds.js savedDrops still packs past it, never cuts). schema.sql: the save's drop list check
+  (<= 4000), keep_unseen_drops `room` 4000, the merge loop's cap 4000 (all were 2000). RE-RUN schema.sql.
+  A save is ~70-90 bytes per drop (3000 = ~250 KB); every frame still walks every drop (render / pickup / coins /
+  vacuums): if it ever goes past ~5000, skip off-screen drops first. GAME_BUILD '2026-12-08 j'.
+
+### Floating item warning; one login at a time (Dec 8 2026 k)
+- Owner: "dapat may warning sa system kung malapit na ma reach yung limit". NEW js/world/droplimit.js (before gone.js):
+  every 1.5 s in a world, drops.length >= 90% of MAX_DROPS -> a SYSTEM chat line (chatSys; toast if the chat is
+  hidden) "This world is almost full of floating items (n / 3,000)"; >= MAX_DROPS -> "limit reached ... packed into
+  piles". Once each; again after going under 85% or in another world. Tested offline (2,750 / 3,050 drops).
+- Owner: "kapag nag login ng sabay yung isang account, dapat mag log out yung naunang nag log in". NEW
+  js/online/onesession.js (after auth.js): SESS_ID random per page load; signInOnline wrapper -> claim_session; every
+  12 s + on visibilitychange -> session_ok; false = a newer login: saveWorld / savePlayer / Net.saveWorld /
+  Net.savePlayer become no-ops (no older progress written over the new login), alert, Net.signOutLocal (NEW in net.js:
+  sb.auth.signOut({ scope: 'local' }), so the newer login's session isn't revoked), reload. net.js also NEW `N.rpc`.
+  schema.sql (end): table play_sessions (id = auth user, sess, at), claim_session(text), session_ok(text) (true when
+  no row). Old server without them: nothing happens. RE-RUN schema.sql. Not testable offline (needs two logins).
+  GAME_BUILD '2026-12-08 k'.
+
+### Chat, GM pings and inboxes through the own realtime server (Dec 8 2026 l)
+- Owner: "realtime sa sariling server lang" -> step A now (B = no Supabase fallback, later). schema.sql: every
+  `realtime.send` (send_chat chat:NAME, send_broadcast shouts inbox:UID 'g', lobby_send x2 inbox:UID, gm_ping global)
+  is now `public.rt_emit(payload, event, topic, private)`: while the own server checked in during the last 75 s
+  (`rt_alive()`) the message goes into NEW table rt_outbox; else realtime.send as before. NEW `rt_pull(secret, after)`
+  (after null = only the newest id; then up to 500 newer rows; clears rows older than 2 min). rt_check: recv also for
+  chat:%, global, inbox:<own uid> (send false). RE-RUN schema.sql.
+- rt-server/server.js: okTopic + chat: / inbox: / global; unknown topics now answer joined ok:false; `pull()` every
+  PULL_MS 300 (rt_pull with the secret) -> toTopic as {t:'b'}; check-in every 30 s (was 60). RESTART start.bat.
+- net.js: chat:NAME, global and inbox:UID made with RT.channel (were sb.channel). rt.js: `RT_CFG.joinMs` 8 s: a join
+  with no answer (older server.js) -> Supabase for that topic.
+- Tested: schema.sql on local Postgres 16 (rt_emit alive / not alive, rt_pull, wrong secret, rt_check per topic) and
+  server.js with a fake Supabase + 2 ws clients (chat to both, inbox only to its owner, other's inbox refused, a
+  player's own send on chat: dropped). rt-server/README.md: Tagalog VPS section (pm2, Caddy / named tunnel, CSP).
+  GAME_BUILD '2026-12-08 l'.

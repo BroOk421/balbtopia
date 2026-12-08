@@ -124,7 +124,7 @@ function plant(x, y, seedItem) {
   questTick('plant', from); // daily quest (quests.js)
   Sfx.play('pickup'); // planting sound
   startPlace(x * TS + 16, y * TS + 24);
-  smoke(x, y, 4, 0.6);
+  breakPuffs(x, y); // (owner, Dec 8 2026: "kapag nag lalagay ng seeds ... isame na lang din sa pag break") the break smoke
   // (no XP: only breaking blocks levels you up, owner Oct 24 2026)
 }
 const randFruit = () => TREE_FRUIT[0] + Math.floor(Math.random() * (TREE_FRUIT[1] - TREE_FRUIT[0] + 1));

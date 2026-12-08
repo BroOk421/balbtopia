@@ -24,8 +24,9 @@ const GONE_ITEMS = new Set([
   'diamond_diaper', 'golden_diaper',
   // pets
   'pet_raptor',
-  // (owner, Nov 23 2026: "remove the cloud rides") the Cloud Ride and the Cloud Ring that put you on it
-  'ride_cloud', 'cloud_ring',
+  // (owner, Nov 23 2026: "remove the cloud rides") the Cloud Ride (the Cloud Ring came back Dec 8 2026 on the Hover
+  // Skateboard: wrist.js / cloudring.js)
+  'ride_cloud',
   // (owner, Dec 1 2026: "yung red parachute alisin mo na sa game") its line in aserides.js is gone too
   'ride_parachute',
   // (owner, Dec 1 2026: "alisin mo na yung kabayo na ride") the Brown Horse

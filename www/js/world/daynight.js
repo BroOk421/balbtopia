@@ -103,7 +103,8 @@ function dnMix(a, b, u) {
 // on: in a world with no Weather Machine running
 const dnOn = () => !!inWorld && currentWeather() === null;
 // (Dec 3 2026) the weathers that follow the day / night cycle: no machine, Rain, Snow
-const dnCycleWx = (w) => w === null || w === 'rain' || w === 'snow' || w === 'night'; // (the Night Machine: always full night, no cycle)
+// (owner, Dec 8 2026: "yung sa autumn weather machine dapat nag gagabi rin") the Fall Machine cycles too, like Rain / Snow
+const dnCycleWx = (w) => w === null || w === 'rain' || w === 'snow' || w === 'fall' || w === 'night'; // (the Night Machine: always full night, no cycle)
 const dnLightOn = () => !!inWorld && dnCycleWx(currentWeather()); // the world's darkness / warm light
 const dnBgOn = () => dnOn(); // the day / night backdrop itself (no machine only)
 
@@ -386,14 +387,14 @@ function dnVeil(wx) {
   DN_MOON_AT = null;
   const night = dnKey(DN_NIGHT, dnTime());
   if (night > 0.01) {
-    g.fillStyle = `rgba(8,14,44,${night * (wx === 'snow' ? 0.55 : 0.68)})`;
+    g.fillStyle = `rgba(8,14,44,${night * (wx === 'snow' ? 0.55 : wx === 'fall' ? 0.62 : 0.68)})`;
     g.fillRect(0, 0, cv.width, cv.height);
   }
 }
 drawBg = ((prev) =>
   function () {
     const wx = currentWeather();
-    if (inWorld && (wx === 'rain' || wx === 'snow')) {
+    if (inWorld && (wx === 'rain' || wx === 'snow' || wx === 'fall')) {
       prev();
       dnVeil(wx);
       return;
@@ -495,7 +496,7 @@ function drawDayNightLight(ox, oy) {
     isNight = wx === 'night', // (owner, Dec 3 2026: "the Night Machine dark around too, like the default night, I like its blue") its own blue backdrop, plus the default night's darkness and character / block lights, all the time
     nightK = isNight ? 1 : dnKey(DN_NIGHT, t),
     dark = nightK * DN_DARK,
-    warm = isNight ? 0 : dnKey(DN_WARM, t) * (wx === 'rain' || wx === 'snow' ? 0.5 : 1);
+    warm = isNight ? 0 : dnKey(DN_WARM, t) * (wx === 'rain' || wx === 'snow' || wx === 'fall' ? 0.5 : 1);
   if (isNight) DN_MOON_AT = null;
   if (warm > 0.005) {
     g.fillStyle = `rgba(255,120,50,${warm})`;

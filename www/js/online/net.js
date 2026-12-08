@@ -215,6 +215,19 @@ const Net = (() => {
     }
     return "Couldn't reach the server. Check your connection and try again.";
   };
+  // (Dec 8 2026) a plain server call for the files outside this one (onesession.js)
+  N.rpc = async (fn, args) => (sb ? sb.rpc(fn, args) : { data: null, error: { message: 'offline' } });
+  // sign out THIS device only (the account's other, newer login keeps its session: onesession.js)
+  N.signOutLocal = async () => {
+    try {
+      await dropChannel(ch);
+      await dropChannel(bch);
+      ch = bch = null;
+      await N.dropGmPing();
+      if (typeof RT !== 'undefined') RT.reset();
+      await sb.auth.signOut({ scope: 'local' });
+    } catch (e) {}
+  };
   N.signOut = async () => {
     try {
       await dropChannel(ch);
@@ -1066,7 +1079,7 @@ const Net = (() => {
     cJoined = false;
     await dropChannel(old);
     if (seq !== chatSeq || !name || !privRT || !N.secure || !serverChat || !sb || !N.me || name !== joinedName) return;
-    const c = sb.channel('chat:' + name, chOpts(false));
+    const c = RT.channel('chat:' + name, chOpts(false)); // (Dec 8 2026: own server first, rt-server rt_outbox)
     cch = c;
     c.on('broadcast', { event: 'chat' }, ({ payload }) => {
       // our own message comes back too: it is already in our chat
@@ -1573,7 +1586,7 @@ const Net = (() => {
   let gping = null;
   function joinGmPing() {
     if (gping || !N.me || !privRT || !N.secure) return;
-    const c = sb.channel('global', chOpts(false));
+    const c = RT.channel('global', chOpts(false)); // (Dec 8 2026: own server first)
     gping = c;
     c.on('broadcast', { event: 'gmping' }, () => N.onGmPing && N.onGmPing());
     c.subscribe((status) => {
@@ -1591,7 +1604,7 @@ const Net = (() => {
   function joinInbox() {
     joinGmPing();
     if (inbox || !useInbox() || !N.me) return;
-    const c = sb.channel('inbox:' + N.me.id, chOpts(false));
+    const c = RT.channel('inbox:' + N.me.id, chOpts(false)); // (Dec 8 2026: own server first)
     inbox = c;
     for (const ev of LOBBY_EVENTS)
       c.on('broadcast', { event: ev }, ({ payload }) => {

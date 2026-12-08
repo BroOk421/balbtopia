@@ -8,7 +8,9 @@
 // ===== dock =====
 // the open drawer's height (px); (build zd) a little taller on a PC, where the slots are bigger (css/dock.css)
 const DOCK_PC = () => matchMedia('(hover: hover) and (pointer: fine) and (min-width: 900px)').matches && !document.body.classList.contains('touch');
-const DOCK_MAX_H = () => Math.round(Math.min(window.innerHeight * 0.52, DOCK_PC() ? 380 : 300));
+// (owner, Dec 8 2026: "yung inventory medyo taasan mo pa yung limit max ng height, dagdag ka pa nga 30px") + DOCK_MORE
+const DOCK_MORE = 30;
+const DOCK_MAX_H = () => Math.round(Math.min(window.innerHeight * 0.52 + DOCK_MORE, (DOCK_PC() ? 380 : 300) + DOCK_MORE));
 (function dockSetup() {
   const wrap = $('wrap') || document.body,
     hotbar = $('hotbar'),

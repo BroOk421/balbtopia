@@ -2,7 +2,8 @@
 //   1 letter 200,000 · 2 letters 100,000 · 3 letters 80,000 · 4 letters 60,000 · 5 letters 50,000
 //   the name of an item / block / seed (Dirt -> DIRT, Dirt Seed -> DIRTSEED, or its id), or BUY + that name
 //   (BUYDIRT): 200,000, whatever its length
-// Every other name is free, entering a world that already exists is free, the game's own worlds are free, GMs pay
+// Every other name is free, entering a world that already exists and has a lock is free (Dec 8 2026: an UNLOCKED one
+// whose rare name nobody bought must be bought), the game's own worlds are free, GMs pay
 // nothing. Online the server decides (schema.sql RARE WORLD NAMES: world_name_info / buy_world_name; save_world
 // refuses to make a priced world for anyone who didn't buy it). Offline: this device's gold, and the names bought
 // are kept on this device (WNP_LOCAL).
@@ -55,13 +56,17 @@ async function wnpCheck(name, price) {
     price = info.price | 0;
   } else {
     if (Net.online) return true; // online but not signed in to the wallet: the server still decides on save
-    info = { exists: !!store().worlds[name], bought: wnpLocal().includes(name), taken: false };
+    const w = store().worlds[name];
+    // (worldData: owner = the World Lock's owner)
+    info = { exists: !!w, locked: !!(w && w.owner), bought: wnpLocal().includes(name), taken: false };
   }
-  if (info.exists || info.bought || price <= 0) return true;
-  if (info.taken) {
-    toast('Someone already bought the world name ' + name);
-    return false;
-  }
+  // (Dec 8 2026, owner: "kahit yung mga recent na na search at wala pang lock dapat may price") a world that exists is
+  // free to enter only when it has a lock or someone bought its name; an unlocked one with an unbought rare name must
+  // be bought (an older server without `locked`: as before, free)
+  // (Dec 8 2026, owner: "basta nabili na ... kahit kailan hindi na siya magkakaroon ng value") paid for once, by
+  // anyone: free for everyone from then on
+  if (info.bought || info.taken || price <= 0) return true;
+  if (info.exists && info.locked !== false) return true;
   const yes = await wnpAsk(name, price);
   if (!yes) return false;
   if (P.gold < price) {

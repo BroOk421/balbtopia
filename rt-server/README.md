@@ -1,7 +1,7 @@
 # Balbtopia realtime server (sa sariling PC)
 
 Ito ang sariling server para sa realtime ng laro: galaw ng player, suntok, tiles, drop, vend, die, sync, at kung sino ang online (lobby).
-Ang world chat at inbox (messages, trades, gifts) ay nasa Supabase pa rin.
+Mula Dec 8 2026, dito na rin dumadaan ang world chat, ang GM pings, at ang inbox (messages, trades, gifts, shouts). Inilalagay ng database ang mga ito sa `rt_outbox`, at kinukuha ng server bawat 0.3 segundo. Habang naka-on ang server, wala nang realtime na dumadaan sa Supabase.
 
 **Kapag patay ang PC o ang server, babalik ang laro sa Supabase Realtime gaya ng dati.** Hindi mawawala ang multiplayer.
 
@@ -60,3 +60,17 @@ Ang world chat at inbox (messages, trades, gifts) ay nasa Supabase pa rin.
 - **Bilis:** ang PC mo at internet mo na ang dinadaanan ng lahat ng galaw. Kapag mabagal o putol-putol ang net mo, ramdam iyon ng lahat ng player.
 - **Ang quick tunnel ay walang garantiya ng Cloudflare** (pang-test ito). Kapag nag-down ito, babalik ang lahat sa Supabase.
 - **Sino ang puwede:** sinusuri pa rin ng Supabase ang login, ban, world ban, at kung sino ang puwedeng mag-build. Ang server mismo ang nagtatanong sa database (`rt_check`) gamit ang login ng player.
+
+## Sa VPS (mas maganda kaysa PC)
+
+Puwedeng-puwede, at mas maganda pa: laging bukas, mabilis ang internet, at hindi nagbabago ang address.
+
+1. Kahit maliit na Linux VPS ay sapat (1 vCPU, 1 GB RAM), halimbawa sa DigitalOcean, Vultr, Hetzner o Contabo. Pumili ng malapit sa mga player (Singapore).
+2. I-install ang Node.js (LTS), kopyahin ang folder na `rt-server`, gawin ang `config.json` gaya sa itaas, tapos `npm install` at `node server.js`.
+   Para tuloy-tuloy kahit mag-restart ang VPS, gamitin ang `pm2` (`npm i -g pm2`, `pm2 start server.js --name balb-rt`, `pm2 save`, `pm2 startup`).
+3. Address (kailangan ng `wss://`, hindi puwede ang `ws://` sa https na laro):
+   - **May domain:** ituro ang `rt.domain.mo` sa IP ng VPS, at gumamit ng Caddy (`rt.domain.mo { reverse_proxy localhost:8787 }`). Kusang kukuha ng HTTPS certificate ang Caddy.
+   - **O Cloudflare named tunnel** sa VPS (walang bubuksang port).
+   - Sa `config.json`: `"publicUrl": "wss://rt.domain.mo"` at `"tunnel": ""`.
+   - **Idagdag ang `wss://rt.domain.mo` sa `connect-src` ng `www/index.html`**, tapos i-upload ulit ang laro.
+4. Pareho pa rin ang secret sa `config.json` at sa Supabase (`rt_server.secret_hash`).
