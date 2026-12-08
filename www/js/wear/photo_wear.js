@@ -117,14 +117,18 @@ function pwEq(c) {
     sh = WEAR_BY_ID[eq.shirt];
   return { eq, hat, sh: sh && sh.over ? sh : null, hide: !!((hat && hat.hideHair) || (sh && sh.hideHair)) };
 }
-// The eyes (face slot: fire eyes, glasses, visor...) are drawn LAST, over the hair, the hood's bangs and the hat,
-// so nothing covers them (owner, Oct 27 2026: long bangs hid the worn eyes).
+// The eyes (face slot: fire eyes, glasses, visor...) were drawn LAST, over the hair (owner, Oct 27 2026). Now the
+// other way (owner, Dec 8 2026: "yung shades o uri ng shades sa mata dapat mas overlap ang buhok kaysa eyewear"): the
+// eye piece FIRST, then the hair, the hood's bangs and the hat over it.
 drawWorn = ((prev) =>
   function (c, top, sc, dy = 0) {
     const w = pwEq(c),
       face = w.eq.face,
       c2 = Object.create(c);
     c2.equipped = { ...w.eq, face: null };
+    // (owner, Nov 25 2026 n) /love: eye pieces (Shifty Eyes, eyeliner) step aside, only the heart eyes show (render.js LOVE_HIDES)
+    const loveEyes = c.emo === 'love' && emoElapsedSafe(c) && LOVE_HIDES.has(face);
+    if (face && WEAR_BY_ID[face] && !loveEyes) drawWearArt(face, top, sc, dy);
     if (!w.hide && !w.sh && !(w.hat && w.hat.strip)) prev(c2, top, sc, dy);
     else {
       c2.equipped.hat = null;
@@ -139,9 +143,6 @@ drawWorn = ((prev) =>
         else drawWearArt(w.eq.hat, top, sc, dy);
       }
     }
-    // (owner, Nov 25 2026 n) /love: eye pieces (Shifty Eyes, eyeliner) step aside, only the heart eyes show (render.js LOVE_HIDES)
-    const loveEyes = c.emo === 'love' && emoElapsedSafe(c) && LOVE_HIDES.has(face);
-    if (face && WEAR_BY_ID[face] && !loveEyes) drawWearArt(face, top, sc, dy);
   })(drawWorn);
 drawBehind = ((prev) =>
   function (c, top, sc, dy) {

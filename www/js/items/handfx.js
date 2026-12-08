@@ -21,7 +21,7 @@ function clampAim(tx, ty) {
   const p = playerTile(),
     // (build p, owner: "with the Tsunami Blaster a longer range: 5 tiles"; Nov 13 2026: "the normal Water Gun the same
     // range as the mega") both water guns aim up to 5 tiles
-    r = isWaterGun(hand) ? Math.max(5, REACH) : REACH,
+    r = isWaterGun(hand) ? Math.max(5, myReach()) : myReach(), // (myReach: the Laser Visor's reach, Dec 8 2026)
     hp = handPoint(P),
     x0 = (p.x - r) * TS + 1,
     x1 = (p.x + r + 1) * TS - 1,

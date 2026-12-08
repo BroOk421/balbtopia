@@ -54,9 +54,16 @@ function liveState(i, on) {
     s.at = now;
     const x = i % WW,
       y = (i / WW) | 0;
-    if (fg[i] === TORCH_T && !on) smoke(x, y - 0.3, 2, 0.3); // put out: a little smoke
+    // put out (owner, Dec 8 2026: "yung smoke ng bonfire at torch ... gawin mo same sa pag break, tapos lagyan mo ng sfx
+    // kapag pinapatay"): the break smoke (actions.js breakPuffs, was a little grey smoke) and the douse sound
+    if (fg[i] === TORCH_T && !on) breakPuffs(x, y - 0.3), liveDouseSfx(x, y);
   }
   return s;
+}
+// the "pssshh" of a Torch / Campfire put out (art-source/sfx/douse_make.py), quieter further from you, not past 14 tiles
+function liveDouseSfx(x, y) {
+  const d = Math.hypot(x * TS + TS / 2 - (P.x + P.w / 2), y * TS + TS / 2 - (P.y + P.h / 2)) / TS;
+  if (d < 14) Sfx.play('douse', Math.max(0.25, 1 - d / 14));
 }
 // things drawn after the players and water (light, waves), collected while the tiles are drawn
 const liveFx = [];

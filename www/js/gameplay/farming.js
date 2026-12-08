@@ -109,7 +109,21 @@ function breakDrop(id) {
   if ((u -= pb) < 0) out.block = true;
   else if ((u -= seedDropChance(id)) < 0) out.seed = true;
   else if ((u -= coinDropChance(id)) < 0) out.gold = goldDropAmount(id);
+  else if ((u -= smallCoinChance(id)) < 0) out.gold = smallCoinAmount(id);
   return out;
+}
+// (owner, Dec 8 2026: "mas marami pang gold sa tree kaysa blocks, dapat sa blocks yung ganon; ang drop lang ng tree is
+// seeds or blocks, pero yung mga coins sa blocks") a ripe tree gives no coins any more; the coins it gave are now
+// spread over breaking its blocks: every block with a rarity has smallCoinChance (the tree's old chance divided by
+// BLOCK_COIN_SPLIT, about the blocks one tree gives) of the tree's old handful (treeGold's amount)
+const BLOCK_COIN_SPLIT = 2.5;
+function smallCoinChance(id) {
+  const r = rarityOf(id);
+  return r ? (TREE_GOLD_CHANCE + Math.min(0.5, r / 120)) / BLOCK_COIN_SPLIT : 0;
+}
+function smallCoinAmount(id) {
+  const r = rarityOf(id) || 1;
+  return 1 + Math.floor(r / 5) + Math.floor(Math.random() * (2 + r / 10));
 }
 function canPlant(x, y) {
   const i = at(x, y);
@@ -191,8 +205,7 @@ function punchTree(x, y) {
   for (let k = 0; k < t.fruit; k++)
     spawnDrop(t.seed, x * TS + 8 + Math.random() * 16, y * TS + 10 + Math.random() * 10);
   // no seed from a ripe tree (owner, Oct 28 2026): seeds only come from breaking the blocks it gave
-  const gold = treeGold(t.seed);
-  if (gold) spawnCoins(x, y, gold);
+  // (Dec 8 2026) and no coins either: they come from breaking blocks now (smallCoinChance)
 }
 // a tree whose ground is gone pops and gives its seed back
 function uproot(x, y) {

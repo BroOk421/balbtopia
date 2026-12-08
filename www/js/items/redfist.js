@@ -68,6 +68,7 @@ drawCharacter = ((prev) =>
       fx = Math.floor(now / RF.ms) % RF.frames;
     // drawn as a bare fist (no tool picture), the red fist put over the front hand
     c.hand = 'fist';
+    c._asFist = RF_ID; // (Dec 9 2026) drawn as a fist but a weapon in hand: no Laser Visor beam / pose (visorfx.js, pxpowers.js)
     if (eq && eq.hand === RF_ID) c.equipped = { ...eq, hand: null };
     blockySleeve = function (skin, name, sh, ang, top, sc, dy, pc, ...rest) {
       const same = pc === c || (!!pc && pc.id === c.id && pc.name === c.name);
@@ -90,6 +91,7 @@ drawCharacter = ((prev) =>
       blockySleeve = oS;
       c.hand = hand;
       c.equipped = eq;
+      delete c._asFist;
     }
   })(drawCharacter);
 // ---------- breaking: the fist thrown at the tile (owner: "yung pang break niya kunin mo to tapos yan yung bumabato

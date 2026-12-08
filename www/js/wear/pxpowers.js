@@ -151,7 +151,7 @@ addEventListener('DOMContentLoaded', () => {
     })(blockyTarget);
   blockyTarget = ((prev) =>
     function (c, s, top, sc, dy) {
-      if (!laserFace(c.equipped) || c._swim || c._dance || c.place || (s && s.tool === 'hunter_bow')) return prev(c, s, top, sc, dy);
+      if (!laserFace(c.equipped) || laserWeapon(c.hand, c.equipped) || c._asFist || c._swim || c._dance || c.place || (s && s.tool === 'hunter_bow')) return prev(c, s, top, sc, dy); // (Dec 8 2026: a weapon held = no laser pose)
       const on = c.punch || (pxIsMe(c) && typeof ptr !== 'undefined' && ptr.down && hand !== 'wrench');
       // (Dec 2 2026 x2, owner: "kapag gamit naman yung void cleaver bumababa yung kamay e dapat dun parin") a weapon held
       // up in the BACK hand (the cleavers, the Pamalo: pxswords.js `back`) stays up there; only the front arm is raised

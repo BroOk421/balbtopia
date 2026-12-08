@@ -103,7 +103,8 @@ const PXW_LIST = [
   // (owner, Nov 23 2026 b: white-hair, black-shade, faceless; names by Claude)
   ['frost_spikes', 'Frost Spikes', 'hair', 'Rare', 5000, 'Wild icy-white spiky hair that sticks up everywhere.'],
   ['onyx_shades', 'Onyx Shades', 'face', 'Uncommon', 3000, 'Black sunglasses with pitch-black lenses and a little shine.'],
-  ['blank_face', 'Blank Face', 'face', 'Epic', 6000, 'No eyes, no mouth, just a nose. Spooky. Takes on your skin colour.'],
+  // (owner, Dec 8 2026: "yung sa faceless dapat sa mask siya hindi sa eye na slot para nalalagyan din ng shades")
+  ['blank_face', 'Blank Face', 'mask', 'Epic', 6000, 'No eyes, no mouth, just a nose. Spooky. Takes on your skin colour.'],
   // (owner, Nov 23 2026 c: rockstar.aseprite, afro.aseprite; names by Claude)
   ['rocker_mohawk', 'Rocker Mohawk', 'hair', 'Uncommon', 4000, 'A short spiky black mohawk. Ready to rock.'],
   ['fluffy_afro', 'Fluffy Afro', 'hair', 'Rare', 7000, 'A big, round, soft black afro.'],
@@ -216,6 +217,9 @@ function pxwBareFor(key, eq) {
 // skin: the bare body is painted under them too (so the old white sando / navy shorts of the body frames can't peek
 // out in any pose), then the piece over it
 const PXW_PANTS_OVER = new Set(['warrior_loincloth']);
+// (owner, Dec 8 2026: "kapag suot ang aloha shirts na teal at red, dapat laging naka overlap yung short dun kaysa sa
+// tshirt") shirts whose bottom goes UNDER any pants: the pants are drawn after them
+const PXW_SHIRT_UNDER = new Set(['teal_aloha_shirt', 'red_aloha_shirt']);
 // (Dec 4 2026: the Goddess Dresses leave the shoulder / side bare: the bare chest under them, so the baked sando never peeks out)
 const PXW_BARE_UNDER = { goddess_dress: 'shirt', dark_goddess_dress: 'shirt', green_goddess_dress: 'shirt', pink_goddess_dress: 'shirt', red_goddess_dress: 'shirt', warrior_abs: 'shirt', six_pack_abs: 'shirt', caveman_fur: 'shirt', warrior_loincloth: 'pants' };
 // pictures taller than the frame at the top (pixelwear_meta.json "top": the afro's file has 5 more rows over the head)
@@ -622,7 +626,7 @@ outfitBody = ((prev) =>
     // (Nov 25 2026) the bare skin pieces go first (under the shoes)
     // (owner, Nov 26 2026: "the pants overlap the abs") a low-cut piece like the Warrior Abs reaches one row into the
     // waist; pants in PXW_PANTS_OVER go after the shirt so their waistband shows, as in the .aseprite
-    const order = eq && PXW_PANTS_OVER.has(eq.pants) ? ['feet', 'shirt', 'pants'] : ['pants', 'feet', 'shirt'];
+    const order = eq && (PXW_PANTS_OVER.has(eq.pants) || PXW_SHIRT_UNDER.has(eq.shirt)) ? ['feet', 'shirt', 'pants'] : ['pants', 'feet', 'shirt'];
     const ids = [...pxwBareFor(key, eq), ...(eq ? order.map((s) => eq[s]).filter((id) => PXW[id]) : [])];
     if (!ids.length || !im || !im.width) return prev(im, key, eq, bands);
     const eq2 = Object.assign({}, eq);
@@ -791,6 +795,7 @@ addEventListener('DOMContentLoaded', () => {
           prev(a, top, sc, dy);
         };
       only({ ...eq, hat: null, hair: null, face: null }); // mustache, mouth, neck, ear... (the shirt hides no hair here)
+      if (eq.face) only({ face: eq.face }); // (Dec 8 2026: the eye piece under the hood / hair / hat, was drawn last)
       const smooth = g.imageSmoothingEnabled;
       g.imageSmoothingEnabled = false;
       // the hood first, then the hair over its opening and its dark inner outline (hood_hole.png): no line between
@@ -830,7 +835,6 @@ addEventListener('DOMContentLoaded', () => {
         only({ hat: eq.hat });
         g.restore();
       } else if (eq.hat) only({ hat: eq.hat });
-      if (eq.face) only({ face: eq.face });
     })(drawWorn);
 });
 

@@ -24,7 +24,7 @@ let farWrenchT = -1e9;
 // a square of REACH tiles around that tile (up, down, left and right)
 function inReach(tx, ty) {
   const p = playerTile(),
-    r = REACH; // (the old Red Visor / Laser Eyes reached one tile further; the Laser Visor, Nov 28 2026, doesn't)
+    r = myReach(); // (Dec 8 2026: the Laser Visor reaches VISOR_REACH, wear.js)
   return Math.abs(tx - p.x) <= r && Math.abs(ty - p.y) <= r;
 }
 // the fist shoots out to the clicked point and grows (bare hands, no pickaxe yet)
@@ -48,9 +48,11 @@ const SFX_SLASH_TOOLS = new Set(['silver_blade', 'prism_blade', 'warrior_glaive'
 const SFX_LASER_TOOLS = new Set(['autumn_scythe', 'reaper_scythe', 'furious_scythe']);
 function punchSfx(h, eq) {
   const held = h === 'fist' || !h ? (eq && eq.hand) || h : h;
-  if (laserFace(eq)) return 'laser';
-  if (SFX_LASER_TOOLS.has(held)) return 'laser';
+  if (laserBare(h, eq)) return 'laser'; // (Dec 8 2026: the visor only bare-handed)
+  if (held === 'laser_gun') return 'laser'; // (Dec 8 2026, owner: "sa laser gun wala pa yung laser na sfx")
+  if (SFX_LASER_TOOLS.has(held)) return 'scythe_laser'; // (Dec 8 2026: the owner's own scythe sound; was 'laser')
   if (SFX_SLASH_TOOLS.has(held)) return 'slash';
+  if (held === 'void_cleaver') return 'void_slash'; // (Dec 8 2026: the owner's whoosh for its flying slash)
   return heldTool(h) ? 'break' : 'punch';
 }
 // placing (classic style): the arm is out at once, the hand gives a little shake,
@@ -552,7 +554,8 @@ const newDropId = () =>
 // (e.g. 200 Grass floating + 1 more = a 200 and a 1).
 const DROP_STACK = 200;
 const DROP_SPREAD = [0, 7, -7, 3.5, -3.5, 10, -10]; // x offsets of the extra drops on one spot
-function spawnDrop(id, x, y, qty = 1, minAge = 0.25, by = null) {
+// dir (Dec 8 2026, a player's bag drop): -1 / 1 = the extra drops of one spot spread only that way (away from him)
+function spawnDrop(id, x, y, qty = 1, minAge = 0.25, by = null, dir = 0) {
   const tx = Math.floor(x / TS),
     ty = Math.floor(y / TS),
     sameSpot = (d) => (Math.floor(d.x / TS) === tx && Math.floor(d.y / TS) === ty) || Math.hypot(d.x - x, d.y - y) < 10,
@@ -574,7 +577,8 @@ function spawnDrop(id, x, y, qty = 1, minAge = 0.25, by = null) {
   let n = here.length;
   while (qty > 0) {
     const k = Math.min(qty, cap),
-      d = { uid: newDropId(), id, qty: k, x: x + DROP_SPREAD[n++ % DROP_SPREAD.length], y, age: 0, minAge, ph: Math.random() * 6.28, born: Date.now(), by };
+      off = DROP_SPREAD[n++ % DROP_SPREAD.length],
+      d = { uid: newDropId(), id, qty: k, x: x + (dir ? dir * Math.abs(off) : off), y, age: 0, minAge, ph: Math.random() * 6.28, born: Date.now(), by };
     drops.push(d);
     Net.sendDrop(d);
     qty -= k;

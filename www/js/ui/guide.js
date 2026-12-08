@@ -164,11 +164,14 @@ function gGoldInfo(id) {
       let sum = 0;
       if (pc > 0) for (let n = 0; n < N; n++) sum += goldDropAmount(id) || 0;
       drop = 1000 * pc * (sum / N);
-      if (ITEMS[id + '_seed'] && typeof treeGold === 'function') {
+      // (Dec 8 2026) the small coins every block may drop (farming.js smallCoinChance; trees give none now)
+      if (pb < 1 && typeof smallCoinChance === 'function') {
+        const pm = Math.max(0, Math.min(smallCoinChance(id), 1 - pb - ps - pc));
         let t = 0;
-        for (let n = 0; n < N; n++) t += treeGold(id) || 0;
-        tree = t / N;
+        if (pm > 0) for (let n = 0; n < N; n++) t += smallCoinAmount(id) || 0;
+        drop += 1000 * pm * (t / N);
       }
+      tree = 0;
     } catch (e) {
       drop = tree = 0;
     } finally {

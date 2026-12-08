@@ -52,6 +52,9 @@ const balShown = (c) => {
 };
 // the hand's spot in this frame, screen px (set by the blockyTool wrapper while drawCharacter runs)
 let balHandNow = null;
+// (owner, Dec 9 2026 c: "i usog mo bandang right yung tali sa kamay, dun mismo sa iba kulay na balat, yung dark brown")
+// the string is tied on the hand's darker (shaded) skin pixel, BAL_KNOT sprite px from BLOCKY_HAND (in the sleeve's frame)
+const BAL_KNOT = [2, 0];
 blockyTool = ((prev) =>
   function (c, id, ...a) {
     if (id !== BALLOON_ID) return prev(c, id, ...a);
@@ -64,7 +67,7 @@ blockyTool = ((prev) =>
     g.save();
     g.translate((BLOCKY.front[0] - FR.w / 2) * k, top + (BLOCKY.front[1] + dy) * k);
     g.rotate(ang);
-    g.translate(BLOCKY_HAND[0] * p, BLOCKY_HAND[1] * p);
+    g.translate((BLOCKY_HAND[0] + BAL_KNOT[0]) * p, (BLOCKY_HAND[1] + BAL_KNOT[1]) * p);
     const pt = g.getTransform().transformPoint(new DOMPoint(0, 0));
     g.restore();
     const off = typeof shadowOff !== 'undefined' && shadowOff && typeof shadowG !== 'undefined' && g === shadowG ? shadowOff : { x: 0, y: 0 };
@@ -130,17 +133,18 @@ drawCharacter = ((prev) =>
       s = key ? BAL_STATE.get(key) : null;
     // behind the character: where the hand was on the body the frame before, moved with the body to where it is NOW
     // (owner, Nov 25 2026 e: "the string's end shows apart from the hand when moving": it lagged a frame behind)
-    if (s && s.rel && now - s.t < 200) balDraw({ x: c.x + s.rel.x, y: c.y + s.rel.y }, s.a, s.w, c.face || 1, ox, oy, false);
+    // (owner, Dec 9 2026, his screenshot of you and your Twin Ring twin: "igaya mo yung character na original sa twin
+    // kapag nag hawak ng balloon, dapat ganyan") the balloon and string are drawn OVER the character now (after it, from
+    // the hand where it is this frame), like the twin's, not behind it
     balHandNow = null;
     const r = prev(c, ox, oy);
     if (balHandNow) {
       const hand = { x: (balHandNow.x - ox) / Z, y: (balHandNow.y - oy) / Z };
       if (!key) balDraw(hand, -(c.face || 1) * BAL.rest, 0, c.face || 1, ox, oy, true);
       else {
-        const fresh = !s || now - s.t >= 200;
         const st = balStep(c, key, hand);
         st.rel = { x: hand.x - c.x, y: hand.y - c.y };
-        if (fresh) balDraw(hand, st.a, st.w, c.face || 1, ox, oy, false); // (the first frame: on top, once)
+        balDraw(hand, st.a, st.w, c.face || 1, ox, oy, false);
       }
     }
     balHandNow = null;

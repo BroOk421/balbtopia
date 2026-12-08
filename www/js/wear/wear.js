@@ -1157,6 +1157,16 @@ function stepToolFx(dt) {
 function drawLaser(c, cx, top, sc, ox, oy) {}
 const LASER_FACES = new Set(['laser_visor']);
 const laserFace = (eq) => !!(eq && LASER_FACES.has(eq.face));
+// (owner, Dec 8 2026: "yung sa laser visor, kapag naka wear hindi gagana yung laser niya kapag may hawak na weapon, pero
+// kapag wala yan yung gagana") the visor's laser only works BARE-HANDED: nothing held (h) and nothing in the Hand slot;
+// with a weapon / tool the weapon works as usual and there's no laser (the wrench doesn't count)
+const laserWeapon = (h, eq) => !!((h && h !== 'wrench' && typeof TOOLS !== 'undefined' && TOOLS[h]) || (eq && eq.hand && typeof TOOLS !== 'undefined' && TOOLS[eq.hand]));
+const laserBare = (h, eq) => laserFace(eq) && !laserWeapon(h, eq);
+// (owner, Dec 8 2026: "pag suot yung laser visor kahit anung weapon or wala man, magiging 4 tile yung range ng pag click
+// or break or put niya, pati yung bow") wearing the visor, with or without a weapon, you reach VISOR_REACH tiles round
+// your tile (3 = 4 tiles counting your own, the Hunter's Bow's reach; normally REACH 2) to break, place and click
+const VISOR_REACH = 3;
+const myReach = () => (laserFace(equipped) ? Math.max(REACH, VISOR_REACH) : REACH);
 // ---------- icons ----------
 const WEAR_ICON = {};
 function wearIcon(id) {

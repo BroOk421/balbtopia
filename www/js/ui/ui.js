@@ -950,10 +950,25 @@ function dropItem(id, q) {
   takeN(id, q);
   spawnItemDrop(id, q);
 }
+// (owner, Dec 8 2026) DROP_AHEAD: a little further in front (was 22), and the extra drops of a big drop spread only
+// further AWAY (spawnDrop dir), never back onto you. Every drop of yours waits (`mine`, physics.js) until your body
+// has left it once, so standing still and dropping a few never sucks them straight back in. At the world's left /
+// right end the drop stays inside the world (DROP_EDGE world px from the edge), on your own tile, so it can be seen
+// and picked up again (it used to land past the edge, out of sight and out of reach).
+const DROP_AHEAD = 26,
+  DROP_EDGE = 10;
 function spawnItemDrop(id, q) {
-  const before = new Set(drops);
-  spawnDrop(id, P.x + P.w / 2 + P.face * 22, P.y + P.h - 10, q, 1.2, playerName);
-  for (const d of drops) if (!before.has(d)) dropOut(d); // it flies out of you to where it lands (actions.js)
+  const before = new Set(drops),
+    x0 = P.x + P.w / 2 + P.face * DROP_AHEAD,
+    x = Math.max(DROP_EDGE, Math.min(WW * TS - DROP_EDGE, x0)),
+    edge = x !== x0;
+  spawnDrop(id, x, P.y + P.h - 10, q, 1.2, playerName, edge ? -P.face : P.face);
+  for (const d of drops)
+    if (!before.has(d)) {
+      d.mine = true; // (local only: not picked up by you until you have stepped off it)
+      if (edge) d.x = Math.max(DROP_EDGE, Math.min(WW * TS - DROP_EDGE, d.x));
+      dropOut(d); // it flies out of you to where it lands (actions.js)
+    }
   savePlayer();
   toast('Dropped ' + (q > 1 ? q.toLocaleString() + ' ' : '') + ITEMS[id].name);
 }

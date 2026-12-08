@@ -39,7 +39,7 @@ inReach = ((prev) =>
   function (tx, ty) {
     if (!bowHeld(hand, equipped)) return prev(tx, ty);
     const p = playerTile(),
-      r = Math.max(BOW.reach, REACH);
+      r = Math.max(BOW.reach, myReach()); // (the Laser Visor's reach is the bow's: Dec 8 2026)
     return Math.abs(tx - p.x) <= r && Math.abs(ty - p.y) <= r;
   })(inReach);
 startPunch = ((prev) =>

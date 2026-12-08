@@ -370,8 +370,12 @@ function drawResting(c, ox, oy) {
     drawBehind(c, top, sc, 0);
     // (owner, Nov 24 2026: emotes and /dance work seated, "only the hands") the back sleeve too while /omg or /dance
     // moves it (it is hidden behind the body otherwise, not in sit_noarm.png)
-    const armsUp = typeof blockySleeves === 'function' && !(c.punch || c.place) && (c._dance || ((c.emo === 'omg' || c.emo === 'nice') && typeof emoElapsed === 'function' && emoElapsed(c) >= 0));
-    if (armsUp) blockySleeves(pc, 'back', top, sc, 0, { wf: 0, walking: false, punching: false, bj: null, cx: Math.round(cx), ox, oy, tool: held });
+    // (owner, Dec 8 2026: "kapag naka wear yung black car or red hindi lumalabas yung void cleaver at timber club") and
+    // always with a weapon held up in the BACK hand (pxswords.js `back`: the cleavers, the Timber Club): it is drawn by
+    // that sleeve, so seated (a chair, a car...) it was never drawn
+    const backHeld = !!(held && typeof isPxs === 'function' && isPxs(held) && PXS[held].back),
+      armsUp = typeof blockySleeves === 'function' && (backHeld || (!(c.punch || c.place) && (c._dance || ((c.emo === 'omg' || c.emo === 'nice') && typeof emoElapsed === 'function' && emoElapsed(c) >= 0))));
+    if (armsUp) blockySleeves(pc, 'back', top, sc, 0, { wf: 0, walking: false, punching: !!(backHeld && c.punch), bj: null, cx: Math.round(cx), ox, oy, tool: held });
     if (body) g.drawImage(body, (-FR.w / 2 - SIT_PAD) * k, top, body.width * k, body.height * k);
     // the head on the sitting picture is the standing head, so the angry face fits it the same way
     if (blankFaceOn(c)) g.drawImage(blankFace(c.skin), (-FR.w / 2) * k, top, FR.w * k, FR.h * k); // (Blank Face wins over every face: Nov 23 2026)

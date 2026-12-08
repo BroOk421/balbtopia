@@ -204,6 +204,9 @@ const MG = {
   fill: 0.3, // progress / s while the fish is in the green
   drain: 0.22, // progress / s while it isn't
   start: 0.3,
+  // (owner, Dec 8 2026: "dapat lumiliit yung green na bar kapag malapit na makuha yung fish") the green bar's width
+  // goes down as the progress goes up: x (1 - shrink x progress), so at a full bar it is half as wide
+  shrink: 0.5,
 };
 const mgSize = (F) => (F.f && FISH_BY[F.f.id] ? FISH_BY[F.f.id].size : 0);
 function mgStart(F) {
@@ -237,6 +240,7 @@ function mgStep(F) {
   // who is winning the tug of war, eased (-1 the fish, +1 you)
   m.tug = (m.tug || 0) + ((m.on ? 1 : -1) - (m.tug || 0)) * Math.min(1, dt * 6);
   m.prog = Math.max(0, Math.min(1, m.prog + (m.on ? MG.fill : -MG.drain) * dt));
+  m.w = MG.green[m.z] * (1 - MG.shrink * m.prog);
   if (m.prog >= 1) {
     F.mg = null;
     reel(); // fish.js: still 'bite', so this is the catch (bait, bag room, records, toast)

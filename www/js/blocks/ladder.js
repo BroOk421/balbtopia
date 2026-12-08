@@ -103,3 +103,36 @@ drawNewBlock = ((prev) =>
     }
     return prev(b, x, y, px, py, T);
   })(drawNewBlock);
+// (owner, Dec 8 2026: "yung ladder i ayos mo nga yung line ng horizontal ladder niya para kapag naglagay ng ladder pa sa
+// taas same lang yung size ng space") his picture has 4-px rungs every 6 px, but 32 isn't a multiple of 6, so where two
+// ladders met the space was 4 px instead of 2. A ladder with another one above / below is drawn from LADDER_PHASE[p]:
+// the same rows (rails, rung rows 2-5, space row 6) laid out so the rungs run on every 6 px from the TOP of the stack
+// (p = (tiles below the top x 32) mod 6: 0, 2 or 4). A lone ladder stays his picture.
+const LADDER_PHASE = [];
+function ladderPhasePic(p) {
+  if (LADDER_PHASE[p]) return LADDER_PHASE[p];
+  const im = IMG.ladder_tile;
+  if (!im || !im.complete || !im.width) return null;
+  const c = document.createElement('canvas');
+  c.width = c.height = 32;
+  const x = c.getContext('2d');
+  x.imageSmoothingEnabled = false;
+  for (let r = 0; r < 32; r++) {
+    const k = (((r + p - 2) % 6) + 6) % 6, // 0-3: a rung's rows, 4-5: the space
+      src = k < 4 ? 2 + k : 6;
+    x.drawImage(im, 0, src, 32, 1, 0, r, 32, 1);
+  }
+  return (LADDER_PHASE[p] = c);
+}
+drawNewBlock = ((prev) =>
+  function (b, x, y, px, py, T) {
+    if (b.id !== 'ladder') return prev(b, x, y, px, py, T);
+    const up = y > 0 && fg[at(x, y - 1)] === LADDER_T,
+      down = y < WH - 1 && fg[at(x, y + 1)] === LADDER_T;
+    if (!up && !down) return prev(b, x, y, px, py, T);
+    let top = y;
+    while (top > 0 && y - top < 200 && fg[at(x, top - 1)] === LADDER_T) top--;
+    const pic = ladderPhasePic(((y - top) * 32) % 6);
+    if (!pic) return prev(b, x, y, px, py, T);
+    g.drawImage(pic, px, py, T, T);
+  })(drawNewBlock);

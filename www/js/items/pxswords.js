@@ -18,8 +18,8 @@
 // Loaded after rodknife.js.
 // ===== pixel swords =====
 const PXS = {
-  silver_blade: { name: 'Silver Blade', rarity: 'Rare', gold: 8000, at: [-26.83, 4.5], head: ['#e8e8ec', '#ffffff', '#3a3a40'], desc: 'A long, straight silver blade on a black grip.' },
-  prism_blade: { name: 'Prism Blade', rarity: 'Epic', gold: 25000, at: [-28.83, 3.5], head: ['#f0ec88', '#eca8d8', '#b0b8ec'], sparkle: ['#f6ee6a', '#ff9ad8', '#a8b4ff'], desc: 'A silver blade wrapped in light that shifts yellow, pink and blue.' },
+  silver_blade: { name: 'Silver Blade', rarity: 'Rare', gold: 8000, noSpin: true, at: [-26.83, 4.5], head: ['#e8e8ec', '#ffffff', '#3a3a40'], desc: 'A long, straight silver blade on a black grip.' },
+  prism_blade: { name: 'Prism Blade', rarity: 'Epic', gold: 25000, noSpin: true, at: [-28.83, 3.5], head: ['#f0ec88', '#eca8d8', '#b0b8ec'], sparkle: ['#f6ee6a', '#ff9ad8', '#a8b4ff'], desc: 'A silver blade wrapped in light that shifts yellow, pink and blue.' },
   // (Nov 25 2026 c, owner's autumn-stick.aseprite) one frame, not sold: a rare Autumn Chest prize; breaking THROWS a
   // copy of it (items/autumnstick.js), so it doesn't spin in the hand (`noSpin`)
   autumn_stick: { name: 'Autumn Stick', rarity: 'Legendary', frames: 1, noShop: true, noSpin: true, at: [-18.83, 1.5], head: ['#8a5a2a', '#e87a1a', '#4a2a10'], desc: 'A forked autumn branch with red, orange and golden leaves. Breaking with it throws a spinning copy of it. A very rare prize from the Autumn Chest.' },
@@ -31,9 +31,12 @@ const PXS = {
   // the head like the Void Cleaver.
   wooden_boomerang: { name: 'Wooden Boomerang', rarity: 'Epic', seed: true, noShop: true, frames: 1, noSpin: true, at: [-8.83, 0.5], head: ['#d8a868', '#f0d0a0', '#a0281e'], desc: 'A curved wooden boomerang with red tips. Breaking with it throws it spinning at the block.' },
   hunter_bow: { name: "Hunter's Bow", rarity: 'Epic', seed: true, noShop: true, frames: 1, noSpin: true, at: [-9.83, -0.5], head: ['#6a6a6a', '#c8c8c8', '#b0281e'], desc: 'A dark longbow. Every hit shoots an arrow, and it breaks blocks up to 5 tiles away.' },
-  pamalo: { name: 'Pamalo', rarity: 'Rare', seed: true, noShop: true, back: true, frames: 1, at: [-5.83, -14.5], head: ['#a8743c', '#d8a868', '#5a3a1a'], desc: 'A big round wooden club, rested on your shoulder behind your head.' },
-  obsidian_cleaver: { name: 'Obsidian Cleaver', rarity: 'Epic', gold: 30000, back: true, frames: 1, at: [-5.83, -12.5], head: ['#2a3430', '#e8ece8', '#101410'], desc: 'A huge black stone cleaver with a bright edge, held up behind your head.' },
-  void_cleaver: { name: 'Void Cleaver', rarity: 'Legendary', gold: 60000, back: true, frames: 16, at: [-5.83, -14.5], head: ['#4a5ae0', '#b0b8ff', '#2a1a6a'], desc: 'A huge dark cleaver held up behind your head, wrapped in crackling blue void sparks.' },
+  // (owner, Dec 8 2026: "gawin mo rin sa pamalo ... pero ibahin mo name nun wag pamalo") held turned like the Void
+  // Cleaver (holdTurn); renamed Timber Club by Claude (the id stays `pamalo`: bags and saves keep it)
+  pamalo: { name: 'Timber Club', rarity: 'Rare', seed: true, noShop: true, back: true, holdTurn: Math.PI / 6, frames: 1, at: [-5.83, -14.5], head: ['#a8743c', '#d8a868', '#5a3a1a'], desc: 'A big round wooden club, rested on your shoulder behind your head.' },
+  obsidian_cleaver: { name: 'Obsidian Cleaver', rarity: 'Epic', gold: 30000, back: true, holdTurn: Math.PI / 6, frames: 1, // (owner, Dec 8 2026: "i 10 oclock mo rin yung obsidian cleaver")
+  at: [-5.83, -12.5], head: ['#2a3430', '#e8ece8', '#101410'], desc: 'A huge black stone cleaver with a bright edge, held up behind your head.' },
+  void_cleaver: { name: 'Void Cleaver', rarity: 'Legendary', gold: 60000, back: true, holdTurn: Math.PI / 6, frames: 16, at: [-5.83, -14.5], head: ['#4a5ae0', '#b0b8ff', '#2a1a6a'], desc: 'A huge dark cleaver held up behind your head, wrapped in crackling blue void sparks.' },
 };
 // the seeded ones: their Balbtopia recipe (keep the same as data/farming.json)
 const PXS_SEED = { wooden_boomerang: ['red_block', 'wood_block'], hunter_bow: ['death_spikes', 'wooden_platform'], pamalo: ['rock', 'wood_block'] };
@@ -87,6 +90,8 @@ for (const d of Object.values(PXS)) d.grip = d.back ? [-d.at[0], -5.5 - d.at[1]]
 // (owner, Nov 25 2026: "when breaking, the weapon itself breaks it, spinning") turns of the sword round the hand per
 // punch, on top of the arm's own turn (blockySpin)
 const PXS_SPIN = 2;
+// (owner, Dec 8 2026: "hindi accurate yung pag ikot ng prism blade at silver blade, dapat igaya mo sa iba na kapag palo
+// iikot lang din, parang ang daming ikot") the Silver / Prism Blade are `noSpin` now: they go round once with the arm
 const pxsSpin = (c) => (c && c.punch && !c.place ? 2 * Math.PI * PXS_SPIN * Math.min(1, c.punch.t / PUNCH_TIME) : 0);
 // draws frame `now` of a sword with its grip at the hand: shoulder `sh` (118 x 215 frame px), the arm turned `ang`,
 // the hand `hy` sprite px along the arm (5.5 hanging, -5.5 raised: drawn unturned), the sword turned `spin` round the
@@ -135,6 +140,10 @@ blockySleeves = ((prev) =>
     }
     return r;
   })(blockySleeves);
+// (owner, Dec 8 2026: "yung sa pag hawak niya, yung sword naka 9 oclock, yung dulo ng blade gawin mo lang 11 oclock kasama
+// yung kamay, parang naka puppet lang yung pag rotate mo sword at kamay") held (not breaking), the raised arm and the
+// sword in it are turned together by `holdTurn` (rad) round the shoulder, like a puppet's arm
+const pxsHoldTurn = (id) => (PXS[id] && PXS[id].holdTurn) || 0;
 // holding the Cleaver: the back arm straight up; breaking: that arm goes once round per punch from straight up, the
 // front arm hangs (not while swimming or dancing)
 blockyTarget = ((prev) =>
@@ -142,7 +151,7 @@ blockyTarget = ((prev) =>
     const t = prev(c, s, top, sc, dy);
     if (!s || !isPxs(s.tool) || !PXS[s.tool].back || c._swim || c._dance) return t;
     if (pxsCleaverHit(c, s.tool)) return { back: blockySpin(c, Math.min(1, c.punch.t / PUNCH_TIME)), front: 0, direct: true };
-    return { ...t, back: PXS_UP };
+    return { ...t, back: PXS_UP + pxsHoldTurn(s.tool) };
   })(blockyTarget);
 // shadow.js's box: the hand + the farthest corner of the picture from its grip, in world px
 shadowToolReach = ((prev) =>

@@ -215,7 +215,10 @@ drawCharacter = ((prev) =>
     // the twin: a copy beside him, drawn first (behind); no name tag, bubble, pet or ring of its own
     if (ring === 'twin_ring' && !c.dead) {
       const T = twinStep(c),
-        tw = Object.assign({}, c, { x: T.x, y: T.y, face: T.face, walking: T.walking, ground: T.ground, id: (c.id || c.name || '') + '#twin', name: '', equipped: { ...c.equipped, ring: null, pet: null } }),
+        // (owner, Dec 8 2026: "yung dance hindi ginagawa nung twin") your own dance lives on P (jump.js reads P for you
+        // and the drawn object for anyone else): the twin gets it on itself
+        mine = typeof isMeDrawn === 'function' && isMeDrawn(c),
+        tw = Object.assign({}, c, { x: T.x, y: T.y, face: T.face, walking: T.walking, ground: T.ground, id: (c.id || c.name || '') + '#twin', name: '', equipped: { ...c.equipped, ring: null, pet: null } }, mine ? { dance: P.dance, danceT: P.danceT } : {}),
         tag = drawNameTag,
         bub = drawBubble;
       drawNameTag = () => 0;
@@ -259,3 +262,34 @@ drawCharacter = ((prev) =>
     }
     return prev(c, ox, oy);
   })(drawCharacter);
+
+// ---------- the twin's hits have their effects too ----------
+// (owner, Dec 8 2026: "yung pag break din goods naman pero walang effects") every hit of a Twin Ring wearer (yours:
+// startPunch; another player's: Net.onPunchFx) is played once more FROM THE TWIN through the effects other players'
+// hits get (remotefx.js Net.onPunchFx and the tools' wrappers on it: tool sparks, the Laser Gun's beam, the Void
+// Cleaver's slash and smoke, the Silver / Prism Blade's light...), aimed at the same spot. `twin: true` = no crack /
+// break smoke of its own on the tile (the real hit already did that) and never sent anywhere.
+function twinFxOf(c) {
+  const S = TWIN_FX.get(c.id || 'n:' + (c.name || ''));
+  if (!S) return null;
+  return { x: S.x, y: S.y, w: c.w || 11, h: c.h || 29, tx: S.x, ty: S.y, face: S.face, hand: c.hand, equipped: { ...(c.equipped || {}), ring: null }, name: '', id: (c.id || c.name || '') + '#twin', dead: false };
+}
+if (typeof Net !== 'undefined' && Net.onPunchFx)
+  Net.onPunchFx = ((prev) => (r, p) => {
+    const out = prev(r, p);
+    if (p && !p.twin && p.k !== 'place' && r && r.equipped && r.equipped.ring === 'twin_ring') {
+      const tw = twinFxOf(r);
+      if (tw) prev(tw, { ...p, twin: true, n: undefined, nd: undefined });
+    }
+    return out;
+  })(Net.onPunchFx);
+startPunch = ((prev) =>
+  function (wx, wy, ...a) {
+    const r = prev(wx, wy, ...a);
+    if (equipped.ring === 'twin_ring' && Number.isFinite(wx) && Number.isFinite(wy) && Net.onPunchFx) {
+      const tw = twinFxOf({ name: playerName, // (no id: the key twinStep used for your drawn self)
+         w: P.w, h: P.h, hand: typeof shownHand === 'function' ? shownHand() : hand, equipped });
+      if (tw) Net.onPunchFx(tw, { x: wx, y: wy, twin: true });
+    }
+    return r;
+  })(startPunch);

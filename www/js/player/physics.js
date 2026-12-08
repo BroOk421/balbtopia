@@ -348,6 +348,11 @@ function stepFx(dt) {
     if (d.mg) continue; // joining 4 others into a bigger coin (coins.js): not up for grabs
     if (dropHidden(d) || dropShutIn(d)) continue; // inside / on a shut Chest, Stove or Spike Gate (blocks64c.js)
     const touching = d.x + r > P.x && d.x - r < P.x + P.w && d.y + r > P.y && d.y - r < P.y + P.h && (d.id !== 'gold' || inDropTile(d, P)); // coins: only from inside their tile
+    // (Dec 8 2026) your own fresh bag drop: not taken back until your body has been off it once (ui.js spawnItemDrop)
+    if (d.mine) {
+      if (touching) continue;
+      d.mine = false;
+    }
     if (d.age > d.minAge && touching && !P.dead) {
       // visitors in a locked world have to wait (see canTakeDrop)
       if (!canTakeDrop(d)) {

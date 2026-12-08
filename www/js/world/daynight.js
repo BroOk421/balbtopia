@@ -409,6 +409,8 @@ drawBg = ((prev) =>
 // [glow colour, radius in tiles]; neon_* and glowing_* crystals are found by name (dnLightOf)
 const DN_LIGHTS = {
   torch: ['#ffa040', 3.6],
+  // (owner, Dec 8 2026: "yung light ng parol parang light lang din ng torch, nag cocombine lang din")
+  parol: ['#ffd860', 3.6],
   lantern: ['#ffc060', 3.6],
   streetlamp: ['#ffe08a', 4.6],
   floor_lamp: ['#ffe0a0', 3.6],

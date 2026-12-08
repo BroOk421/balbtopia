@@ -52,6 +52,7 @@ function toggleSpikeGate(i) {
   saveWorld();
 }
 const spikeSlide = new Map(); // tile -> 0 (shut) .. 1 (open), eased towards the tile's state while drawn
+const SPIKE_SPEED = 8;
 let spikeLastT = 0,
   spikeFrame = -1,
   spikeDt = 0;
@@ -447,7 +448,9 @@ drawNewBlock = ((prev) =>
       spikeLastT = spikeFrame = now;
     }
     let u = spikeSlide.has(i) ? spikeSlide.get(i) : tgt;
-    u = tgt > u ? Math.min(tgt, u + spikeDt * 3) : Math.max(tgt, u - spikeDt * 3);
+    // (owner, Dec 8 2026: "yung spikegate dapat kapag sasara or close dapat mabilis yung pag sara niya at pag bukas")
+    // SPIKE_SPEED a second (was 3: a third of a second, now about an eighth)
+    u = tgt > u ? Math.min(tgt, u + spikeDt * SPIKE_SPEED) : Math.max(tgt, u - spikeDt * SPIKE_SPEED);
     spikeSlide.set(i, u);
     spgDraw(g, px, py, T, u * u * (3 - 2 * u));
   })(drawNewBlock);

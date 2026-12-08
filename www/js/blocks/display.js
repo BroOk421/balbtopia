@@ -290,7 +290,7 @@ function mannBody(eq) {
   const base = IMG['skin_' + MANN_SKIN + '_open'],
     gray = mannPic('idle_open');
   if (!base || !gray) return null;
-  const bf = eq.face === 'blank_face' ? 'bf' : '', // (Blank Face: the dummy's face with nothing on it)
+  const bf = eq.mask === 'blank_face' || eq.face === 'blank_face' ? 'bf' : '', // (mask slot since Dec 8 2026) // (Blank Face: the dummy's face with nothing on it)
     k = ['shirt', 'pants', 'feet'].map((s) => eq[s] || '').join('|') + bf;
   if (MANN_BODY.has(k)) return MANN_BODY.get(k);
   const dressed = outfitBody(base, 'mann_' + MANN_SKIN, eq);

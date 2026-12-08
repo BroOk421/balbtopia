@@ -70,7 +70,7 @@ drawNewBlock = ((prev) =>
       on = !(vari[i] & ANIM_OFF),
       s = liveState(i, on); // remembers when it switched (liven.js)
     if (b.id === 'campfire') {
-      if (!on && s.at === now) smoke(x, y - 0.2, 4, 0.5); // just put out: a puff of smoke
+      if (!on && s.at === now) breakPuffs(x, y - 0.2), liveDouseSfx(x, y); // just put out: the break smoke + douse sound (Dec 8 2026; was grey smoke)
       g.drawImage(on ? CAMPFIRE_PICS[(Math.floor(now / 120) + x * 3 + y) % 4] : CAMPFIRE_OUT, px, py, T, T);
       if (on) liveFx.push({ k: 'glow', x: px + T / 2, y: py + T * 0.55, T, a: 1, i, flash: 0 });
       else if (Math.floor(now / 900 + x) % 4 === 0 && Math.random() < 0.02) smoke(x, y - 0.1, 1, 0.25); // a wisp now and then

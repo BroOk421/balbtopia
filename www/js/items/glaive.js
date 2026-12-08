@@ -61,6 +61,7 @@ drawCharacter = ((prev) =>
       eq = c.equipped,
       oS = blockySleeve;
     c.hand = 'fist';
+    c._asFist = GLV_ID; // (Dec 9 2026) drawn as a fist but a weapon in hand: no Laser Visor beam / pose (visorfx.js, pxpowers.js)
     if (eq && eq.hand === GLV_ID) c.equipped = { ...eq, hand: null };
     blockySleeve = function (skin, name, sh, ang, top, sc, dy, pc, ...rest) {
       const same = pc === c || (!!pc && pc.id === c.id && pc.name === c.name);
@@ -82,5 +83,6 @@ drawCharacter = ((prev) =>
       blockySleeve = oS;
       c.hand = hand;
       c.equipped = eq;
+      delete c._asFist;
     }
   })(drawCharacter);

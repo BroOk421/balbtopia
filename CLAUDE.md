@@ -6215,8 +6215,14 @@ pads) shows while the ~130 scripts and the pictures load; landing.js only hides 
 - Laser Visor: wear.js `laserFace` is real again (`LASER_FACES`: laser_visor) and pxpowers.js `drawLaser` draws a red
   beam (glow + core + hit spark) from the middle of the visor's red line (`LASER_EYE` [21, 85] frame px; owner: "sa gitna ng horizontal red") to the punch spot, for every punch
   (also seated / riding: their hooks); the laser sound plays. NO extra reach (actions.js inReach no longer adds 1).
-  The front arm (+ what it holds) is raised to `LASER_ARM` (-0.62 PI: a sword points up) while you hold break or a
-  punch lasts, hangs again after (blockyTarget wrapped on DOMContentLoaded: outside the swords' own swing).
+  The front arm is raised to `LASER_ARM` (-0.62 PI) while you hold break or a punch lasts, hangs again after
+  (blockyTarget wrapped on DOMContentLoaded: outside the swords' own swing).
+  CURRENT RULE (owner, Dec 8 2026; replaces the Dec 2 "visor over any hand item" method, removed from these notes):
+  the visor works ONLY BARE-HANDED. wear.js `laserWeapon(h, eq)` = a TOOLS item held (not the wrench) or one in the
+  Hand slot; `laserBare(h, eq)` = laserFace && !laserWeapon. With a weapon / tool the weapon works as usual (its own
+  break power, shots, effects, sound) and there is no beam (visorfx.js drawLaser wrapper), no laser arm pose
+  (pxpowers.js blockyTarget), no laser sound (actions.js punchSfx uses laserBare). visorfx.js (last before main.js)
+  keeps only: drop a gun's held `aim` punch while laserBare, and no beam for an aim punch or with a weapon.
 - Tested offline: jetpack fly (1.87 fuel left after 0.7 s), empty -> 5.4 s wait, back on the ground; boots hover +
   glow; visor beam + raised Silver Blade, idle after letting go; jetpack placement matches his file.
 
@@ -6741,7 +6747,7 @@ pads) shows while the ~130 scripts and the pictures load; landing.js only hides 
   front hand under the front sleeve, turning with the arm (glvPic draws his 40 x 40 at -144k / top - 14k). schema.sql
   item_info rare.
 
-## 2026-12-02 x: hit sounds, beds face your way, Laser Visor over any item, Red Car (GAME_BUILD '2026-12-02 x')
+## 2026-12-02 x: hit sounds, beds face your way, Red Car (GAME_BUILD '2026-12-02 x')
 - Owner: "scythe sound like laser ganon din sa nocturn scythe ... yung mga blade na sword gawing sound lang blade kapag
   nag break ganon din sa warrior glaive". actions.js `punchSfx(hand, equipped)`: Laser Visor -> laser; any *scythe*
   (Iron, Golden, Flame, Garden, Dark, Furious, Nocturn, Autumn) -> laser; Silver Blade / Prism Blade / Warrior Glaive
@@ -6750,12 +6756,8 @@ pads) shows while the ~130 scripts and the pictures load; landing.js only hides 
 - Owner: "yung bed kung san din nakaharap ... parang function ng couch": beds.js (end) adds Bed / Hospital Bed to
   furniture.js FACING (bit FACE_LEFT of vari, set when placed facing left); drawNewBlock draws BED_PIC mirrored for a
   left one; sleeping in a left bed: drawResting mirrored round the tile's middle (name tag / bubble drawn unmirrored).
-- Owner: Laser Gun + Laser Visor: the visor's beam stayed long after letting go (asteroids.js keeps an `aim` punch for
-  GUN_AIM_HOLD after a shot). "Kahit anong gamit na item yung sa mismong function ng laser eye na yung lilitaw hindi na
-  sa weapon". NEW www/js/wear/visorfx.js (LAST script before main.js): with the visor on and a TOOLS item in hand, act /
-  startPunch run with hand = 'fist' and the Hand slot empty for the call (a plain break with the visor's beam + laser
-  sound; no gun shots / Laser Gun beam / slashes / thrown fists; NOTE: so the tool's break power isn't used either);
-  aim punches dropped every step; drawLaser skips aim punches; others' hits reach Net.onPunchFx bare-handed.
+- NEW www/js/wear/visorfx.js (LAST script before main.js) for the Laser Visor: see the CURRENT RULE in the
+  2026-11-28 g notes (the visor only works bare-handed).
 - Owner asked for the unicorn pet PNG: sent from pets_art.js (23 x 23 + x16); nothing changed.
 - Owner (red-car.aseprite, 70 x 50, 3 frames): "frame 1 kapag naka idle kapag umandar na Kahit naka jump tuloy tuloy yung
   frame 1-3 lagay mo sa rides". art-source/rides/red-car.aseprite + red_car_cut.py (ase_read, every frame; the sit-body
@@ -6768,16 +6770,11 @@ pads) shows while the ~130 scripts and the pictures load; landing.js only hides 
   (the Wheelchair's parts over the body were missing); now only underHand rides use the sleeve hook, the rest draw the
   front layer after the rider.
 
-## 2026-12-02 y: Red Car under the hand, visor keeps a back sword up, no tool effects with the visor (GAME_BUILD '2026-12-02 y')
+## 2026-12-02 y: Red Car under the hand (GAME_BUILD '2026-12-02 y')
 - Owner (screenshot, Void Cleaver in the Red Car): "dapat i overlap mo yung weapon kasama nung right hand" (both
   facings). Red Car `underHand: true` (aserides.js: the car is drawn just before the front sleeve, so the front hand
   and what it holds are over it); red_car_cut.py re-cut leaving his 'sleeve right' out of what-shows (the car is whole
   under the hand). Back-held swords (cleavers) are still drawn with the back arm, behind the body / car.
-- Owner: with the Laser Visor "kahit anong weapon ... laser visor ang gagana lang yung mga effects ng mga weapon or
-  tools hindi gagana": visorfx.js also runs stepToolFx bare-handed (no tool sparkles etc. while the visor is on).
-- Owner: "kapag gamit naman yung void cleaver bumababa yung kamay e dapat dun parin": pxpowers.js visor blockyTarget:
-  with a pxswords `back` weapon (Void / Obsidian Cleaver, Pamalo) the back arm stays up (PXS_UP) holding it and the
-  front (empty) arm is raised for the beam; other weapons as before.
 
 ## 2026-12-02 z: Red Car headlight, only beam scythes laser (GAME_BUILD '2026-12-02 z')
 - Owner: "sira yung nasa harap ng kotse nawala yung sa ilaw" (his picture: the yellow lamp under a soft glow).
@@ -7153,3 +7150,170 @@ pads) shows while the ~130 scripts and the pictures load; landing.js only hides 
   server.js with a fake Supabase + 2 ws clients (chat to both, inbox only to its owner, other's inbox refused, a
   player's own send on chat: dropped). rt-server/README.md: Tagalog VPS section (pm2, Caddy / named tunnel, CSP).
   GAME_BUILD '2026-12-08 l'.
+
+### PLANNED for when the owner moves rt-server to a VPS (Dec 8 2026, not done)
+- Owner: "mas safe yung ngayon, wag na baguhin; soon kapag nag vps na alisin na yung mga nasa supabase na pang
+  realtime". When he says he is on the VPS:
+  1. B: no Supabase Realtime fallback (rt.js toSupabase / tryBack / giveUpMs; rt_emit: outbox only, no realtime.send).
+  2. Faster sends while RT.mode === 'rt': POS_EVERY 0.25 -> ~0.1, TILES_EVERY 0.25 -> 0.1, SHOT_EVERY 250 -> 100
+     (they were slowed only for Supabase's 100 msgs/s Free limit).
+  3. If he gets a domain: its wss:// in index.html connect-src; config.json publicUrl, tunnel "".
+  4. He can then turn Supabase Realtime off / leave the realtime.messages policies unused.
+
+### Blank Face to the Mask slot; hair over eyewear; drops at the world's ends; own drops not sucked back (Dec 8 2026 m)
+- Owner: "yung sa faceless dapat sa mask siya hindi sa eye na slot para nalalagyan din ng shades". pixelwear.js
+  PXW_LIST blank_face slot 'face' -> 'mask' (blankFaceOn already checks mask; worlds.js setWorn moves a saved
+  face-slot Blank Face into the mask slot, or back to the bag if that is taken); display.js mannBody checks mask too.
+- Owner: "yung shades o uri ng shades sa mata dapat mas overlap ang buhok kaysa eyewear". photo_wear.js drawWorn: the
+  face (eye) piece is now drawn FIRST, the hair / hood bangs / hat over it (was last since Oct 27 2026); pixelwear.js
+  hood / cap / beanie path likewise (face right after the neck / mouth pieces, before the hood and hair).
+- Owner: dropping at the very left / right end of the world put the drop past the edge (unseen, unreachable).
+  ui.js spawnItemDrop: x clamped to [DROP_EDGE 10, WW*TS - 10]; at the edge the extra drops spread inward.
+- Owner: "yung pag drop medyo ilayo mo ng very konti, kapag nag drop ng marami o nakatayo lang na vavaccum niya".
+  DROP_AHEAD 26 (was 22); spawnDrop(..., dir): a bag drop's extra drops spread only away from you (|DROP_SPREAD|);
+  every bag drop of yours gets local `d.mine`: physics.js doesn't pick it up while touching it, until your body has
+  been off it once (not sent / saved). Tested offline: 5 drops standing still stay; at x = 2 facing left -> 10, 17, 17.
+  GAME_BUILD '2026-12-08 m'.
+
+### Fishing bar shrinks, Parol night light, even ladder rungs, coins from blocks not trees, aloha shirts under pants (Dec 8 2026 n)
+- "sa fishing progress bar dapat lumiliit yung green na bar kapag malapit na makuha": rodknife.js MG.shrink 0.5:
+  m.w = MG.green[z] x (1 - 0.5 x progress) every step.
+- "light ng parol parang light lang din ng torch nag cocombine": daynight.js DN_LIGHTS.parol ['#ffd860', 3.6] (it had
+  only its own additive 'lamp' halo, kept).
+- "ladder ... same lang yung size ng space": ladder.js drawNewBlock wrapper: a stacked ladder is drawn from
+  `ladderPhasePic(p)` (rows rebuilt so 4-px rungs + 2-px spaces run every 6 px from the stack's top; p = (tiles below
+  the top x 32) mod 6). A lone ladder = his picture.
+- "mas marami pang gold sa tree kaysa blocks ... ang drop lang ng tree is seeds or blocks, coins sa blocks":
+  farming.js: a ripe tree no longer calls treeGold / spawnCoins; breakDrop has a last roll `smallCoinChance(id)` =
+  (TREE_GOLD_CHANCE + min(0.5, r/120)) / BLOCK_COIN_SPLIT 2.5 for `smallCoinAmount` (the tree's old handful). Rare+
+  coin rolls unchanged. guide.js: the per-1,000-breaks number includes these; tree = 0.
+- "aloha shirts teal / red: laging naka overlap yung short kaysa sa tshirt": pixelwear.js PXW_SHIRT_UNDER: with these
+  shirts the pants are drawn after the shirt (like PXW_PANTS_OVER). GAME_BUILD '2026-12-08 n'.
+
+### Blades spin once, crown on the mohawk, faster Spike Gate (Dec 8 2026 o)
+- "hindi accurate yung pag ikot ng prism blade at silver blade ... parang ang daming ikot": pxswords.js PXS
+  silver_blade / prism_blade `noSpin: true` (no PXS_SPIN 2 extra turns: they go round once with the arm).
+- "yung crown kapag suot yung rocker mohawk tumataas ... dapat normal parin": hatfit.js HAT_KEEP_ON
+  ('golden_crown|rocker_mohawk'): no hairLift for that pair (the crown sits where it does on a bald head).
+- "spikegate ... mabilis yung pag sara at pag bukas": blocks64b.js SPIKE_SPEED 8 a second (was 3).
+  GAME_BUILD '2026-12-08 o'.
+
+### Void Cleaver: a flying slash; the claw marks face the breaker's way (Dec 8 2026 p)
+- Owner sent a new void-cleaver-break-effect.aseprite (2 frames of 50 x 50, layers Layer 1 / shadow 150 / light: a
+  purple crescent): "lagay mo kapag nag break lumilipad papuntang tile or block na binabasag niya, tapos yung break
+  effect na nasa tile i flip mo kung san siya naka harap". Saved as art-source/items/held/void-cleaver-slash.aseprite;
+  NEW art-source/items/vcslash_cut.py (layers composited with their opacity) -> www/assets/items/void_cleaver_slash.png.
+- vcbreak.js: `vcsAdd` on every Void Cleaver punch (startPunch wrapper; Net.onPunchFx for others, not 'place'): the
+  crescent flies from the hand to the hit tile's middle (VCS: 300 world px/s, 140-320 ms, eased out), its 2 frames
+  every 70 ms, turned along its path, mirrored flying left; fades 140 ms at the tile. Drawn in a drawSmoke wrapper.
+- The claw marks (drawCrack wrapper) are mirrored when the breaker faces left: VCB_MINE entries keep P.face;
+  remotefx.js rCrack entries now carry `face: r.face`. GAME_BUILD '2026-12-08 p'. Tested offline (both ways).
+- (Dec 8 2026 q) Owner: "kung san siya naka direct dun yung position ng slash at nung break na tile; kapag nasa taas,
+  pababa yung slash, dapat ganun din sa break tile". vcbreak.js `vcbAim(dx, dy, face)` -> { left, ang }: the flying
+  slash AND the claw marks are mirrored when the hit goes left and turned by `ang` (round the tile's middle), so up /
+  down / diagonal hits turn both alike. VCB_MINE entries keep ax / ay (tile middle minus the body's middle,
+  `vcbAimOf`); remotefx.js rCrack entries carry ax / ay too. GAME_BUILD '2026-12-08 q'. Tested offline (left, right,
+  up, up-right).
+- (Dec 8 2026 r) Owner: void-cleaver-smoke-effect.aseprite (4 little purple puffs, layer 'shadow' at 150): "random na
+  position kada break, lalabas galing sa tile papalayo in different direction; gawin mong 6, duplicate mo yung 2".
+  Saved as art-source/items/held/void-cleaver-smoke.aseprite; NEW vcsmoke_cut.py (puffs cut by 8-connected pixels
+  into 12 x 8 cells, opacity kept) -> www/assets/items/void_cleaver_smoke.png. vcbreak.js `vcmAdd` (vcsAdd wrapper,
+  so every Void Cleaver hit, yours and others'): VCM.n 6 = his 4 + 2 random repeats, each from a random spot within
+  6 px of the tile's middle, out round the circle (jittered) 12-26 world px, eased out, 380-620 ms, maybe mirrored,
+  x1.25, fading over the last 40%. GAME_BUILD '2026-12-08 r'.
+- (Dec 8 2026 s) Owner: "kapag nag change ng position naiiba rin yung naunang break position, dapat mag overlap lang;
+  wag mo na isama yung 2 na maliit, puro gitna na lang 1-3, nag ooverlap sa naunang break". vcbreak.js drawCrack: each
+  hit keeps its OWN mark { t, ax, ay, face } (VCB_MINE entry `marks`, remotefx.js rCrack `marks`, newest
+  VCB_MARKS_MAX 8), each turned its own way and playing frames 1-3 only (then staying on 3; frames 4-5 = the two small
+  claws, unused; vcbFrame unused), laid over the earlier ones; each mark's neon rim flares on its own hit.
+  GAME_BUILD '2026-12-08 s'.
+- (Dec 8 2026 t) Owner sent fnx_sound-alien-underworld-sound (16.7 s, several whooshes): "gawin mong sfx pero isang sound
+  lang, yung mismong pag bato sakto dun sa tile". Original in art-source/sfx/void_slash-original.mp3; the first whoosh
+  2.60-3.35 s cut (fade in 30 ms, out 150 ms, loudnorm -16 LUFS, mono 96k) -> www/assets/sfx/void_slash.mp3: its
+  loud part ends ~0.6 s in, about when the flying slash lands. sound.js NAMES + VOL void_slash 0.65; actions.js
+  punchSfx: the Void Cleaver -> 'void_slash' (others hear it via net.js at 0.55). GAME_BUILD '2026-12-08 t'.
+- (Dec 8 2026 u) Owner: "yung break effect tyaka yung lumilipad na effect, gawin mong 8 dimension na lang". vcbreak.js
+  vcbAim snaps the direction to the nearest 45 degrees (8 ways; straight up / down keep the facing side for the
+  mirror): the flying slash and every claw mark use it. GAME_BUILD '2026-12-08 u'.
+- (Dec 8 2026 v) Owner: "yung sa pag hawak niya ... yung sword naka 9 oclock, yung dulo ng blade gawin mo lang 11 oclock
+  kasama yung kamay, parang naka puppet lang yung pag rotate". pxswords.js PXS.void_cleaver `holdTurn: Math.PI / 3`;
+  blockyTarget held (not breaking): back arm = PXS_UP + pxsHoldTurn(id), and the sword (drawn at the arm's angle -
+  PXS_UP) turns with it round the shoulder: blade tip at 11 o'clock facing right (1 o'clock facing left, mirrored),
+  the teal grip / hand beside the body. Breaking unchanged. GAME_BUILD '2026-12-08 v'.
+- (Dec 8 2026 w) Owner: "10 lang sobra" -> PXS.void_cleaver holdTurn Math.PI / 6 (blade tip at 10 o'clock).
+  GAME_BUILD '2026-12-08 w'.
+- (Dec 8 2026 x) Owner: "yan gawin mo rin sa pamalo na tools pero ibahin mo name nun wag pamalo". PXS.pamalo
+  `holdTurn: Math.PI / 6` like the Void Cleaver; name 'Timber Club' (by Claude; id stays `pamalo`, its seed is now
+  "Timber Club Seed"); data/farming.json note updated. GAME_BUILD '2026-12-08 x'.
+- (Dec 8 2026 y) Owner: "yung sa dark scythe kapag nag break may slash na lumalabas, yung sa void cleaver gawin mong
+  ganun yung position ng effects niya; yung sa break i random mo na lang yung pagka slash ... sa ibat ibang dimension
+  pero random". vcbreak.js: the flying slash leaves from scySlash's spot (body middle + face x 8, a third of the way
+  down) and grows from VCS.from 0.3 to full size on the way (eased out). Each hit's claw mark gets `vcbRandMark()`
+  (rnd = one of the 8 ways, flip = mirrored, at random; remotefx.js too, each client its own roll); drawCrack turns
+  a mark by its rnd (ax / ay only for old entries). The slash itself still points the way it flies (8 ways).
+  GAME_BUILD '2026-12-08 y'.
+- (Dec 8 2026 z) Owner: "yung slash effect mali parin, i rotate mo ayon sa position: sa up dapat pa up yung pa curve,
+  top right -> top right, pa left -> pa left". His crescent's round side points ~31 deg up from right in the picture
+  (measured from its tips / middle): vcbreak.js VCS.artAng -0.54, the flying slash is turned by A.ang - artAng, so
+  its round side points exactly the way it flies (8 ways; left mirrored). Checked with 8 frozen slashes round him.
+
+### Torch / Campfire put out: the break smoke + a douse sound (Dec 8 2026 z)
+- Owner: "yung smoke ng bonfire at torch iba yung smoke, gawin mo same sa pag break, tapos lagyan mo ng sfx kapag
+  pinapatay". liven.js liveState (Torch) and blocks64d.js (Campfire): put out -> breakPuffs (was smoke()) + NEW
+  `liveDouseSfx(x, y)` = Sfx 'douse' (quieter with distance, none past 14 tiles). NEW art-source/sfx/douse_make.py
+  (made in code: a band-passed noise "pssshh" ~0.6 s + a soft low puff) -> www/assets/sfx/douse.mp3; sound.js NAMES +
+  VOL douse 0.7. The off Campfire's occasional grey wisp is unchanged. GAME_BUILD '2026-12-08 z'.
+- (Dec 8 2026 z2) Owner on the douse sound: "pangit, dapat wind". douse_make.py remade: a short gust of wind (narrow
+  band-pass noise rising ~500 -> 1100 Hz then falling, a lower soft layer, swell 0.18 s, gone by ~0.75 s, slight
+  flutter); same file name www/assets/sfx/douse.mp3 (no code change). GAME_BUILD '2026-12-08 z2'.
+- (Dec 8 2026 z3) Owner sent hasin2004-switch-on-and-off (4.2 s, two clicks): "eto na lang, pero yung una lang".
+  Original in art-source/sfx/douse-original.mp3; the first click 1.32-1.52 s (fade in 3 ms / out 60 ms, loudnorm -16)
+  -> www/assets/sfx/douse.mp3 (the put-out sound of the Torch / Campfire; the made wind is gone, douse_make.py marked
+  NOT USED). GAME_BUILD '2026-12-08 z3'.
+
+### Twin Ring: the twin dances, and its hits have effects (Dec 8 2026 z4)
+- Owner: "yung sa twin ring yung dance hindi ginagawa nung twin, tapos yung pag break goods naman pero walang
+  effects". ringfx.js: your twin copy also gets `dance: P.dance, danceT: P.danceT` (jump.js reads your dance from P,
+  anyone else's from the drawn object). NEW: every hit of a Twin Ring wearer is played again from the twin through
+  Net.onPunchFx (yours: startPunch wrapper; others': Net.onPunchFx wrapper) with `twinFxOf(c)` (the twin's spot from
+  TWIN_FX) and payload `twin: true` (never sent): tool sparks, Laser Gun beam, Void Cleaver slash + smoke, blade
+  light... remotefx.js: a twin payload skips rfxCanHit and the crack / break smoke part. GAME_BUILD '2026-12-08 z4'.
+- (Dec 8 2026 z5) Owner: "kapag naka wear yung black car or red hindi lumalabas yung void cleaver at timber club". Seated
+  (cars and other sitting rides use rest.js drawResting; chairs too) the back sleeve was only drawn for /dance and
+  /omg, and the back-hand weapons (pxswords.js `back`) are drawn by it: rest.js `backHeld` -> the back sleeve is drawn
+  whenever one is held (punching: true while hitting). And "i 10 oclock mo rin yung obsidian cleaver": PXS
+  obsidian_cleaver holdTurn Math.PI / 6. GAME_BUILD '2026-12-08 z5'.
+- (Dec 8 2026 z6) Owner sent laser.mp3 + scythe.mp3: "yung scythe = yung mga scythe na kapag nag break may laser; yung
+  laser = laser eye at laser gun". Originals: art-source/sfx/laser-original.mp3 (new; the old one renamed
+  laser-old-original.mp3) and scythe_laser-original.mp3. Cut (leading silence off, short fades, loudnorm -16) ->
+  www/assets/sfx/laser.mp3 (replaced: Laser Eyes / Visor punches, the Laser Gun in asteroids.js / remotefx.js) and NEW
+  www/assets/sfx/scythe_laser.mp3 (sound.js NAMES + VOL 0.6). actions.js punchSfx: SFX_LASER_TOOLS (Autumn, Nocturn,
+  Furious Scythe) -> 'scythe_laser'; net.js plays it for others too. GAME_BUILD '2026-12-08 z6'.
+- (Dec 8 2026 z7) Owner: "yung sa laser visor, kapag naka wear hindi gagana yung laser niya kapag may hawak na weapon,
+  pero kapag wala yan yung gagana; tapos sa laser gun wala pa yung laser na sfx". The Laser Visor rule now: see the
+  CURRENT RULE in the 2026-11-28 g notes. actions.js punchSfx: the Laser Gun -> 'laser' (it had the break sound).
+  Tested: laser gun 'laser', autumn scythe 'scythe_laser', visor + Silver Blade 'slash', visor bare 'laser'.
+  GAME_BUILD '2026-12-08 z7'.
+- (Dec 8 2026 z8) Owner: "sa claude.md alisin mo na yung luma na method para sa laser visor". The Dec 2 notes on the
+  visor working over any hand item were taken out; visorfx.js's old header and its unused visorBare went too.
+
+### Laser Visor reach (Dec 9 2026 a)
+- Owner: "pag suot yung laser visor kahit anung weapon or wala man, magiging 4 tile yung range ng pag click or break or
+  put niya, pati yung bow". wear.js NEW VISOR_REACH 3 (= 4 tiles counting your own, the Hunter's Bow's reach; normally
+  REACH 2) and `myReach()` (the visor on: max(REACH, VISOR_REACH), any hand item or none). actions.js inReach,
+  handfx.js clampAim (water guns keep max(5, ...)) and bow.js's inReach use myReach(). Tested: bare 2, visor 3 (fist,
+  Silver Blade), bow 3 with or without the visor. GAME_BUILD '2026-12-09 a'.
+- (Dec 9 2026 b) Owner: "yung warrior glaive at red fist kapag suot yung visor, visor parin ang nagana": both are drawn as
+  a bare fist (their drawCharacter wrappers set c.hand = 'fist'), so drawLaser / the laser pose saw no weapon. They
+  now also set `c._asFist` (= their id) for the call; visorfx.js drawLaser and pxpowers.js blockyTarget treat it as a
+  weapon held (no beam, no laser pose). (Their sound / break already used the real `hand`.)
+- Owner: "yung sa boomerang kapag nag break nawawala sa kamay, tapos lilitaw kapag nawala na or nakalagpak na sa tile".
+  autumnstick.js: stickThrow notes `who` ('me' / remote id); THROWN.wooden_boomerang.gone; a blockyTool wrapper draws
+  no boomerang in the hand while one its holder threw is still flying (`stickOut`); back once it has faded at the tile.
+- Owner (screenshot of him and his Twin Ring twin with Red Balloons): "igaya mo yung character na original sa twin
+  kapag nag hawak ng balloon": balloon.js draws your / others' swinging balloon and string AFTER the character (over
+  it, from this frame's hand) like the twin's still one, not behind. GAME_BUILD '2026-12-09 b'.
+- (Dec 9 2026 c) Owner: "autumn stick din pala gaya mo sa boomerang": THROWN.autumn_stick.gone = true (autumnstick.js),
+  so the Autumn Stick is also not in the hand while its throw is flying. Owner: "i usog mo bandang right yung tali sa
+  kamay, dun mismo sa iba kulay na balat (dark brown)": balloon.js BAL_KNOT [2, 0] sprite px from BLOCKY_HAND (in the
+  sleeve's frame, so it follows the facing) ties the string on the hand's darker skin pixel. GAME_BUILD '2026-12-09 c'.

@@ -14,9 +14,9 @@ const STICK_ID = 'autumn_stick',
 const stickThrows = [];
 // the thrown item held (in the hand, or in the Hand slot with nothing else in the hand), or null
 const stickHeld = (h, eq) => (THROWN[h] ? h : (!h || h === 'fist' || h === 'wrench') && eq && THROWN[eq.hand] ? eq.hand : null);
-function stickThrow(x0, y0, x1, y1, face, id = STICK_ID) {
+function stickThrow(x0, y0, x1, y1, face, id = STICK_ID, who = null) {
   if (stickThrows.length >= STICK_THROW.max) stickThrows.shift();
-  stickThrows.push({ x0, y0, x1, y1, face: face || 1, t0: now, id });
+  stickThrows.push({ x0, y0, x1, y1, face: face || 1, t0: now, id, who });
 }
 const stickFrom = (c) => ({ x: c.x + c.w / 2 + (c.face || 1) * 6, y: c.y + c.h * 0.68 });
 startPunch = ((prev) =>
@@ -25,7 +25,7 @@ startPunch = ((prev) =>
     const id = stickHeld(hand, equipped);
     if (id && !P.dead) {
       const f = stickFrom(P);
-      stickThrow(f.x, f.y, wx, wy, P.face, id);
+      stickThrow(f.x, f.y, wx, wy, P.face, id, 'me');
     }
     return r;
   })(startPunch);
@@ -41,7 +41,7 @@ stepToolFx = ((prev) =>
       const id = stickHeld(r.hand, r.equipped || r.eq);
       if (!id) continue;
       const f = stickFrom(r);
-      stickThrow(f.x, f.y, p.x, p.y, r.face, id);
+      stickThrow(f.x, f.y, p.x, p.y, r.face, id, r.id);
     }
   })(stepToolFx);
 drawWater = ((prev) =>
@@ -72,3 +72,19 @@ drawWater = ((prev) =>
     }
     g.restore();
   })(drawWater);
+
+// (owner, Dec 9 2026: "yung sa boomerang naman kapag nag break siya nawawala sa kamay yung boomerang, tapos lilitaw kapag
+// nawala na or nakalagpak na sa tile") the Wooden Boomerang (`gone: true` in THROWN) is NOT in the hand while one its
+// holder threw is still flying; it is back in the hand once the last one has faded out at the tile
+THROWN.wooden_boomerang.gone = true;
+THROWN.autumn_stick.gone = true; // (owner, Dec 9 2026 c: "autumn stick din pala gaya mo sa boomerang")
+const stickOut = (c, id) => {
+  if (!THROWN[id] || !THROWN[id].gone || !stickThrows.length) return false;
+  const who = typeof isMeDrawn === 'function' && isMeDrawn(c) ? 'me' : c && c.id;
+  return stickThrows.some((s) => s.id === id && s.who === who && now - s.t0 < (THROWN[id].ms || STICK_THROW.ms));
+};
+blockyTool = ((prev) =>
+  function (c, id, ...a) {
+    if (stickOut(c, id)) return;
+    return prev(c, id, ...a);
+  })(blockyTool);

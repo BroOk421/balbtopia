@@ -63,8 +63,10 @@ Net.onPunchFx = (r, p) => {
     y = Math.floor(p.y / TS);
   if (!inW(x, y)) return;
   const i = at(x, y);
-  if (!rfxCanHit(r, i, x, y)) return;
-  if (fg[i]) {
+  if (!p.twin && !rfxCanHit(r, i, x, y)) return;
+  // (Dec 8 2026) a Twin Ring's twin hitting along (ringfx.js): its tool's effects only, no crack / smoke of its own
+  if (p.twin);
+  else if (fg[i]) {
     const b = BLOCK[fg[i]],
       c = rCrack.get(i),
       need = rfxNeed(b, h);
@@ -84,7 +86,9 @@ Net.onPunchFx = (r, p) => {
     const sent = Number.isFinite(p.n) && Number.isFinite(p.nd) && p.n > 0 && p.nd > 0 && p.nd < 1e4,
       n = sent ? p.n : live ? c.n + 1 : 1,
       needN = sent ? p.nd : need;
-    rCrack.set(i, { n, t: now, need: needN, ft: fg[i], tool: h, t1: n === 1 || !c ? now : c.t1 }); // (tool, t1: vcbreak.js)
+    const mk = { t: now, face: r.face || 1, ax: (x + 0.5) * TS - (r.x + (r.w || 11) / 2), ay: (y + 0.5) * TS - (r.y + (r.h || 29) * 0.45), ...(typeof vcbRandMark === 'function' ? vcbRandMark() : {}) },
+      marks = n === 1 || !c || !live || !c.marks ? [mk] : [...c.marks, mk].slice(-8); // (each hit's own mark: vcbreak.js)
+    rCrack.set(i, { n, t: now, need: needN, ft: fg[i], tool: h, t1: n === 1 || !c ? now : c.t1, ...mk, marks }); // (tool, t1, face, ax / ay, marks: vcbreak.js)
     if (n < needN) breakPuffs(x, y); // (the break itself gives 3: net.js)
   } else breakPuffs(x, y);
   // the tool's sparks (or a scythe's flame / leaves, thrown off their own blade)
