@@ -1175,5 +1175,112 @@
    "walk0",
    "walk1"
   ]
+ },
+ "ninja_robe": {
+  "cat": "tshirt",
+  "sk": true,
+  "poses": [
+   "idle",
+   "sit"
+  ]
+ },
+ "ninja_pants": {
+  "cat": "pants",
+  "sk": false,
+  "poses": [
+   "idle",
+   "sit"
+  ]
+ },
+ "ninja_tabi": {
+  "cat": "shoes",
+  "sk": false,
+  "poses": [
+   "idle",
+   "sit",
+   "up",
+   "walk0",
+   "walk1"
+  ]
+ },
+ "ninja_scarf": {
+  "cat": "scarf",
+  "sk": false,
+  "poses": [
+   "idle"
+  ],
+  "top": 30
+ },
+ "ninja_mask": {
+  "cat": "hat",
+  "sk": false,
+  "poses": [
+   "idle"
+  ],
+  "top": 30
+ },
+ "paper_bag": {
+  "cat": "hat",
+  "sk": false,
+  "poses": [
+   "idle"
+  ],
+  "top": 30
+ },
+ "smiling_paper_bag": {
+  "cat": "hat",
+  "sk": false,
+  "poses": [
+   "idle"
+  ],
+  "top": 30
+ },
+ "sad_paper_bag": {
+  "cat": "hat",
+  "sk": false,
+  "poses": [
+   "idle"
+  ],
+  "top": 30
+ },
+ "shocked_paper_bag": {
+  "cat": "hat",
+  "sk": false,
+  "poses": [
+   "idle"
+  ],
+  "top": 30
+ },
+ "puzzled_paper_bag": {
+  "cat": "hat",
+  "sk": false,
+  "poses": [
+   "idle"
+  ],
+  "top": 30
+ },
+ "blank_paper_bag": {
+  "cat": "hat",
+  "sk": false,
+  "poses": [
+   "idle"
+  ],
+  "top": 30
+ },
+ "evil_paper_bag": {
+  "cat": "hat",
+  "sk": false,
+  "poses": [
+   "idle"
+  ],
+  "top": 30
+ },
+ "pumpkin_head": {
+  "cat": "hat",
+  "sk": false,
+  "poses": [
+   "idle"
+  ],
+  "top": 30
  }
 }

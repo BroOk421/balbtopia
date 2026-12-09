@@ -7369,3 +7369,48 @@ pads) shows while the ~130 scripts and the pictures load; landing.js only hides 
   startPunch) is stopped (thrown BOUND_STOP, caught by the act wrapper): the click only starts the bandage coming off
   (8-12); clicks during it do nothing; once drawn, clicks break with the effects. The 3 s count starts when drawn.
   boundKey: you (P / the drawn copies of you, pxIsMe) = 'me'. GAME_BUILD '2026-12-09 i'.
+- (Dec 10 2026 a) Owner (paper_bag / _1.._7, pumpkin_head, ninja_set .aseprite): "add mo nga ito sa wearables lahat, kung
+  meron duplicate wag mo na sama". paper_bag.aseprite == paper_bag_1.aseprite (same bytes): one item. Copied to
+  art-source/wear/pixel/hat/paper-bag(-2..-7).aseprite, hat/pumpkin-head.aseprite, set/ninja.aseprite; cut by
+  pixelwear_cut.py (ITEMS; names / prices by Claude). pixelwear.js PXW_LIST: hats (hideHair, PXW_TOP 30) paper_bag,
+  smiling_ / sad_ / shocked_ / puzzled_ / blank_ / evil_paper_bag (Shop 1,200-2,500), pumpkin_head (Rare 6,000;
+  HAT_OPEN inside + PXW_CAP_HAIR: the hair only in its face opening). Ninja: his file has NO 'shape' layer: its bare body
+  is on the layer named 'shoes' (pixelwear_cut.py align: used as the body; the tabi = that layer's non-skin pixels on
+  the feet rows). Pieces ninja_mask (hat, a hood with the eye slit), ninja_robe (shirt: robe + its sleeve layers, per
+  skin), ninja_pants, ninja_tabi, ninja_scarf (Neck, its tail flying back) - noShop, sold as the Ninja Set
+  (costumesets.js set_ninja, SET_GOLD 20,000). schema.sql: shop_prices rows + keep list, item_info. GAME_BUILD
+  '2026-12-10 a'.
+- (Dec 10 2026 b) Owner: "yung sa ninja kung pano yung pagkakalagay ng layer dapat ganun din sa game": in his file the
+  pants layer is under the robe and fills the waist row the robe leaves open; the cut put bare skin there (the "sando
+  shows, shirt doesn't" fill), drawn over the pants as a pink band. pixelwear_cut.py: for the ninja robe that fill is
+  left out where his pants are (ninja_robe re-cut). Now as his file: mask over all, robe over the pants, the scarf's
+  tail behind. GAME_BUILD '2026-12-10 b'.
+- (Dec 10 2026 c) Owner: updated ninja_set.aseprite twice ("inupdate ko ulit mali yung sa slippers"): it now has 'shape'
+  and 'slippers' layers: pixelwear_cut.py FEET ninjashoes = 'slippers' (the 'shoes'-as-body fallback is kept only for
+  his first file); the five ninja pieces re-cut.
+  Owner: invisible.aseprite (only mouth / nose / eyes / eyebrows): "add mo rin yung invisible pero nakakapag break parin
+  at hawak yung tools pero walang kamay at katawan paa ... same parin ang pag hawak or pati yung pag wearable ng gamit
+  like damit, wings, rides". NEW `invisible_body` (Invisible Body, Mask slot, Epic, Shop 30,000; name / price by Claude)
+  in pixelwear.js PXW_LIST + NEW js/wear/invisible.js (index.html right before dancehold.js: the outermost outfitBody /
+  blockySleeve / blockyImg wrapper). Art: art-source/wear/invisible_cut.py -> assets/wear/invisible_body/face.png (his
+  face layers on the body frame: the face mask) + icon.png. Worn: outfitBody's result keeps only what the clothes
+  changed (vs the bare frame) and the frame's own face pixels, minus the skin's skin colours (no bare_chest / bare_legs
+  patches: pxwBareFor []); the bare sleeves are not drawn (a pixel shirt's sleeve is, without its hand); face pictures
+  over the head (angry / emote / jump / talk / swim: blockyImg, angryFace, jokeFace, blockyAirFace, registered in
+  INVIS_OVER and swapped in g.drawImage while an invisible character is drawn) keep only the face and non-body colours.
+  Tools, wings, hats, rides, effects are drawn as usual. Not tested yet: sitting / rides / the Mannequin.
+  schema.sql: shop_prices invisible_body (+ keep list), item_info epic. GAME_BUILD '2026-12-10 c'.
+- (Dec 10 2026 d) Owner: "sa invisible gawin mong ring sa inventory, tapos kapag nag jujump same mo dapat na invisible,
+  tapos may mga bug sa expression: naiwan yung mouth o ibang mouth (default mouth) kapag nag wow, dance at nice".
+  invisible.js: the item is now `invisible_ring` (Invisible Ring, Ring slot, Epic, Shop 80,000, a clear glass ring icon
+  by wristIcon; made in invisible.js, no longer in pixelwear.js; worn = equipped.ring). schema.sql renamed
+  (shop_prices + keep list + item_info).
+  Why jumping / emotes showed the body: the character is drawn on shadow.js's own canvas (g swapped), so the drawImage
+  hook is now on CanvasRenderingContext2D.prototype (INVIS_DRAW = the original), active only while an invisible
+  character is drawn (INVIS_SKIN). The invisible body's draw WAITS (INVIS_PEND) and a face picture drawn right after it
+  at the same place / size (emote, /dance smile, angry, jump face) is merged into it: the body under the face picture is
+  cleared, then the face picture without its skin goes on (so the default mouth no longer shows through). The bodies
+  cut from it (emotes.js emoArmPose, megagun.js twoHandArm) count too; emoThumb (the /nice thumb, skin fills) is not
+  drawn. Face pictures lose: light skin everywhere; outside the face also what equals the bare standing frame there and
+  the body's non-skin colours (ear outlines); their own darker lines (big /omg eyes, its "o" mouth) stay.
+  GAME_BUILD '2026-12-10 d'.

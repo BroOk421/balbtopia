@@ -167,6 +167,18 @@ ITEMS.update({
     # (owner: "sa slippers wala pa yung ibang color") the sandals in the same four colours
     'tshirt/dress.aseprite#dressslippersdark': 'dark_goddess_sandals', 'tshirt/dress.aseprite#dressslippersgreen': 'green_goddess_sandals',
     'tshirt/dress.aseprite#dressslipperspink': 'pink_goddess_sandals', 'tshirt/dress.aseprite#dressslippersred': 'red_goddess_sandals',
+    # (owner, Dec 10 2026: paper_bag*.aseprite, pumpkin_head.aseprite, ninja_set.aseprite, "add mo lahat sa wearables,
+    # kung meron duplicate wag mo na isama"; names by Claude) paper_bag.aseprite = paper_bag_1.aseprite (the same file:
+    # one item). The bags are hats (their 'paperbag' layer; the hidden 'pumpkin' is not used); the pumpkin a hat with a
+    # face opening (HAT_OPEN inside). The ninja set: robe + its two sleeve layers = a shirt (SUITS), pants, shoes
+    # (his 'shoes' layer), the scarf (Neck; its tail reaches past the body: WIDE) and the mask (a hood, hides the hair)
+    'hat/paper-bag.aseprite': 'paper_bag', 'hat/paper-bag-2.aseprite': 'smiling_paper_bag',
+    'hat/paper-bag-3.aseprite': 'sad_paper_bag', 'hat/paper-bag-4.aseprite': 'shocked_paper_bag',
+    'hat/paper-bag-5.aseprite': 'puzzled_paper_bag', 'hat/paper-bag-6.aseprite': 'blank_paper_bag',
+    'hat/paper-bag-7.aseprite': 'evil_paper_bag', 'hat/pumpkin-head.aseprite': 'pumpkin_head',
+    'set/ninja.aseprite#ninjarobe': 'ninja_robe', 'set/ninja.aseprite#ninjapants': 'ninja_pants',
+    'set/ninja.aseprite#ninjashoes': 'ninja_tabi', 'set/ninja.aseprite#ninjascarf': 'ninja_scarf',
+    'set/ninja.aseprite#ninjamask': 'ninja_mask',
 })
 def dress_split(a, cels):
     """(owner, Dec 4 2026: "check mo yung mismong aseprite") as the file's layer order: sleeve left (the game's BACK sleeve, drawn
@@ -185,9 +197,10 @@ DRESS_TWINS = {
 ONE_FRAME = {'hat/crown.aseprite': 1}  # file -> the one frame its piece is in
 # suit parts: (body layer, left sleeve layer, right sleeve layer); pants / shoes parts: their layer
 SUITS = {'dinosuit': ('dinasour_body', 'dinasour_sleeve_left', 'dinasour_sleeve_right'),
+         'ninjarobe': ('ninja robe', 'ninja sleeve left', 'ninja sleeve right'),
          'astrosuit': ('astronaut_shirt', 'astronaut_sleeveleft', 'astronaut_sleeveright')}
-LEGS = {'dinolegs': 'dinasour_legs', 'astropants': 'astronaut_pants'}
-FEET = {'dinofeet': 'dinasour_foot', 'astroshoes': 'astronaut_shoes'}
+LEGS = {'dinolegs': 'dinasour_legs', 'astropants': 'astronaut_pants', 'ninjapants': 'ninja pants'}
+FEET = {'dinofeet': 'dinasour_foot', 'astroshoes': 'astronaut_shoes', 'ninjashoes': 'slippers'}  # (ninja: his updated file, Dec 10 2026: 'shape' + 'slippers')
 BODY_LAYERS = {'sleeve left', 'shape', 'short', 'sando', 'sleeve right', 'mouth', 'nose', 'eyes', 'eyebrows'}
 
 
@@ -393,7 +406,7 @@ def shift(a, dx, dy):
 
 
 SIDE_MAX = 11  # columns past the body each side a head piece may have (pixelwear.js draws them in its 110 px art pad)
-HAT_OPEN = {'banana_suit': 'inside', 'orange_suit': 'inside', 'spartan_helmet': 'inside', 'golden_spartan_helmet': 'inside', 'warrior_helmet': 'inside', 'jester_hat': 'below'}
+HAT_OPEN = {'pumpkin_head': 'inside', 'banana_suit': 'inside', 'orange_suit': 'inside', 'spartan_helmet': 'inside', 'golden_spartan_helmet': 'inside', 'warrior_helmet': 'inside', 'jester_hat': 'below'}
 HAT_EXTRA = {'spartan_helmet': ['sleeve left']}  # head pieces partly drawn on another layer (see the hat branch)
 COMBINE = {'frost_horns': ('hornset', ['horn', 'fx', 'line']), 'devil_horns': ('hornset', ['glow', 'horn', 'line']),
            'azure_horns': ('hornset', ['glow', 'horn', 'line'])}  # items made of several of his layers (in his order):
@@ -433,6 +446,23 @@ def align(cels, name):
     """(owner, Nov 20 2026: in the scarf files he moved the BODY 4 px left) every layer is moved by how far the file's
     'shape' (the bare body) is from the default body's, so each piece sits on the game's character as in his file"""
     WIDE.clear()
+    if 'shape' not in cels and 'shoes' in cels and np.ptp(np.where(cels['shoes'][..., 3] > 0)[0]) > 20:
+        # (Dec 10 2026: ninja.aseprite's bare body layer is named 'shoes'; its feet are the tabi) it is the body
+        cels = dict(cels)
+        cels['shape'] = cels['shoes']
+    if 'shape' not in cels and 'eyes' in cels and 'sleeve left' in cels:
+        # (a file with no body layer at all) the bare body is put where his face and arm layers say it is: the spot
+        # where they match the default look's best
+        FL = [n for n in ('eyes', 'mouth', 'nose', 'eyebrows', 'sleeve left', 'sleeve right') if n in cels and n in look]
+        Fm = np.any([cels[n][..., 3] > 0 for n in FL], axis=0)
+        Dm = np.any([look[n][..., 3] > 0 for n in FL], axis=0)
+        H0, W0 = Dm.shape
+        _, oy, ox = max((np.sum(Fm[y:y + H0, x:x + W0] & Dm) - np.sum(Fm[y:y + H0, x:x + W0] ^ Dm), y, x)
+                        for y in range(Fm.shape[0] - H0 + 1) for x in range(Fm.shape[1] - W0 + 1))
+        sh = np.zeros(Fm.shape + (4,), np.uint8)
+        sh[oy:oy + H0, ox:ox + W0] = look['shape']
+        cels = dict(cels)
+        cels['shape'] = sh
     if 'shape' not in cels:
         return cels
     S, D = cels['shape'][..., 3] > 0, look['shape'][..., 3] > 0
@@ -634,6 +664,11 @@ for f, iid in ITEMS.items():
     elif part in FEET:
         cat = 'shoes'
         cels['shoes'] = cels[FEET[part]]
+        if part == 'ninjashoes':  # (his 'shoes' layer is the whole bare body: the tabi = its non-skin pixels on the feet)
+            t = cels['shoes'].copy()
+            t[:-5] = 0
+            t[is_skin(t)] = 0
+            cels['shoes'] = t
     elif part == 'dinotail':  # the tail: what of the body / legs layers lies past the body's 32 columns (WIDE)
         cat = 'back'
         t = WIDE['dinasour_legs'].copy()
@@ -643,6 +678,16 @@ for f, iid in ITEMS.items():
         t[:, Lx:Lx + 32] = 0
         WIDE['tail'] = t
         cels['tail'] = t[:, Lx:Lx + 32]
+    elif part == 'ninjamask':  # (Dec 10 2026) his ninja mask layer: a hood (hides the hair)
+        cat = 'hat'
+        cels['hood'] = cels['ninja mask']
+        if 'ninja mask' in WIDE:
+            WIDE['hood'] = WIDE['ninja mask']
+    elif part == 'ninjascarf':  # (Dec 10 2026) his ninja scarf: Neck; its tail past the body's back (WIDE)
+        cat = 'scarf'
+        cels['Scarf'] = cels['ninja scarf']
+        if 'ninja scarf' in WIDE:
+            WIDE['Scarf'] = WIDE['ninja scarf']
     elif part == 'hood':  # the hood: the mask layer above the shoulders, drawn like a hat
         cat = 'hat'
         m = cels['mask'].copy()
@@ -663,6 +708,11 @@ for f, iid in ITEMS.items():
         tsh = cels['tshirt'].copy()
         bare = (look['sando'][..., 3] > 0) & (body == look['sando']).all(axis=2) & (tsh[..., 3] == 0)
         tsh[bare] = look['shape'][bare]
+        if part == 'ninjarobe':
+            # (owner, Dec 10 2026: "yung sa ninja kung pano yung pagkakalagay ng layer dapat ganun din sa game") in his
+            # file the pants layer is under the robe and fills the waist row the robe leaves open: no bare skin there
+            # (it would cover the pants, the robe being drawn after them)
+            tsh[bare & (cels['ninja pants'][..., 3] > 0)] = 0
         t, tsk = piece(tsh, body)
         poses['idle'] = (t, tsk)
         # sitting: the shirt above the belt (sprite rows <= 27), its sleeves where the sitting sleeves are
@@ -813,7 +863,7 @@ for f, iid in ITEMS.items():
                 stache_mouth = mp  # (saved per skin tone after the poses as mouth_<skin>.png; the mustache itself stays one picture)
         # (Nov 26 2026) a head piece reaching past the body's 32 columns (a helmet's plume, a jester hat): the wider
         # layer (WIDE), with the bare body under it padded by those columns
-        if (cat == 'hat' or iid in COMBINE or part == 'dinotail') and lname in WIDE and WIDE['_side'] != (0, 0):
+        if (cat == 'hat' or iid in COMBINE or part in ('dinotail', 'ninjascarf')) and lname in WIDE and WIDE['_side'] != (0, 0):
             Lx, Rx = WIDE['_side']
             wl = WIDE[lname]
             if wl[:, :Lx, 3].any() or wl[:, wl.shape[1] - Rx:, 3].any():

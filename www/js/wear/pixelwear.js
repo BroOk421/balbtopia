@@ -11,7 +11,7 @@
 // - Names, prices and rarity picked by Claude. Shop WEAR tab; schema.sql shop_prices + keep list + item_info rows.
 // Loaded after oldman.js.
 // ===== pixel wear =====
-const PXW_SKINNED = new Set(['goddess_dress', 'dark_goddess_dress', 'green_goddess_dress', 'pink_goddess_dress', 'red_goddess_dress', 'bare_chest', 'bare_legs', 'black_button_polo', 'white_button_polo', 'charcoal_open_shirt', 'white_open_shirt', 'red_open_shirt', 'black_kung_fu_shirt', 'white_kung_fu_shirt', 'six_pack_abs', 'blank_face', 'gold_trim_jacket', 'crimson_trim_jacket', 'silver_trim_jacket', 'caveman_fur', 'warrior_abs', 'warrior_loincloth', 'teal_aloha_shirt', 'red_aloha_shirt', 'teal_board_shorts', 'red_board_shorts']);
+const PXW_SKINNED = new Set(['ninja_robe', 'goddess_dress', 'dark_goddess_dress', 'green_goddess_dress', 'pink_goddess_dress', 'red_goddess_dress', 'bare_chest', 'bare_legs', 'black_button_polo', 'white_button_polo', 'charcoal_open_shirt', 'white_open_shirt', 'red_open_shirt', 'black_kung_fu_shirt', 'white_kung_fu_shirt', 'six_pack_abs', 'blank_face', 'gold_trim_jacket', 'crimson_trim_jacket', 'silver_trim_jacket', 'caveman_fur', 'warrior_abs', 'warrior_loincloth', 'teal_aloha_shirt', 'red_aloha_shirt', 'teal_board_shorts', 'red_board_shorts']);
 const PXW_LIST = [
   // t-shirts
   ['midnight_tee', 'Midnight Tee', 'shirt', 'Common', 800, 'A plain dark navy t-shirt.'],
@@ -193,6 +193,23 @@ const PXW_LIST = [
   ['astronaut_suit', 'Space Suit', 'shirt', 'Epic', 0, 'A white space suit with a control panel on the chest.', { noShop: true }],
   ['astronaut_pants', 'Space Pants', 'pants', 'Epic', 0, 'White space suit pants.', { noShop: true }],
   ['astronaut_boots', 'Space Boots', 'feet', 'Epic', 0, 'Chunky white space boots.', { noShop: true }],
+  // (owner, Dec 10 2026: paper_bag*.aseprite + pumpkin_head.aseprite, "add mo lahat sa wearables, kung meron duplicate
+  // wag mo na isama": paper_bag = paper_bag_1, one item; names / prices by Claude) paper bags over the whole head (hide
+  // the hair), each with its own face drawn on; the pumpkin with the face peeking out (the hair only in the opening)
+  ['paper_bag', 'Paper Bag', 'hat', 'Common', 1500, 'A brown paper bag over your head with a bored face drawn on. Hides your hair.', { hideHair: true }],
+  ['smiling_paper_bag', 'Smiling Paper Bag', 'hat', 'Common', 1500, 'A brown paper bag over your head with a little smile drawn on. Hides your hair.', { hideHair: true }],
+  ['sad_paper_bag', 'Sad Paper Bag', 'hat', 'Common', 1500, 'A brown paper bag over your head with a sad face drawn on. Hides your hair.', { hideHair: true }],
+  ['shocked_paper_bag', 'Shocked Paper Bag', 'hat', 'Common', 1500, 'A brown paper bag over your head with a shocked face drawn on. Hides your hair.', { hideHair: true }],
+  ['puzzled_paper_bag', 'Puzzled Paper Bag', 'hat', 'Common', 1500, 'A brown paper bag over your head with a puzzled little "o" face. Hides your hair.', { hideHair: true }],
+  ['blank_paper_bag', 'Blank Paper Bag', 'hat', 'Common', 1200, 'A plain brown paper bag over your head, nothing drawn on. Hides your hair.', { hideHair: true }],
+  ['evil_paper_bag', 'Evil Paper Bag', 'hat', 'Uncommon', 2500, 'A brown paper bag over your head with angry eyes and a wicked grin. Hides your hair.', { hideHair: true }],
+  ['pumpkin_head', 'Pumpkin Head', 'hat', 'Rare', 6000, 'A whole orange pumpkin to wear, your face peeking out of the front.', { hideHair: true }],
+  // (owner, same day: ninja_set.aseprite) each of his layers its piece; sold as a SET only (costumesets.js Ninja Set)
+  ['ninja_mask', 'Ninja Mask', 'hat', 'Rare', 0, 'A black ninja hood and mask, only your eyes showing.', { hideHair: true, noShop: true }],
+  ['ninja_robe', 'Ninja Robe', 'shirt', 'Rare', 0, 'A black ninja robe with a red sash.', { noShop: true }],
+  ['ninja_pants', 'Ninja Pants', 'pants', 'Rare', 0, 'Black ninja pants.', { noShop: true }],
+  ['ninja_tabi', 'Ninja Tabi', 'feet', 'Rare', 0, 'Ninja sandals with split toes.', { noShop: true }],
+  ['ninja_scarf', 'Ninja Scarf', 'neck', 'Rare', 0, 'A red ninja scarf with its ends flying out behind.', { noShop: true }],
 ];
 // ---------- the bare default character (owner, Nov 25 2026: "the default character has no sando and no pants: make
 // the blue shorts and the white sando wearables") ----------
@@ -223,7 +240,7 @@ const PXW_SHIRT_UNDER = new Set(['teal_aloha_shirt', 'red_aloha_shirt']);
 // (Dec 4 2026: the Goddess Dresses leave the shoulder / side bare: the bare chest under them, so the baked sando never peeks out)
 const PXW_BARE_UNDER = { goddess_dress: 'shirt', dark_goddess_dress: 'shirt', green_goddess_dress: 'shirt', pink_goddess_dress: 'shirt', red_goddess_dress: 'shirt', warrior_abs: 'shirt', six_pack_abs: 'shirt', caveman_fur: 'shirt', warrior_loincloth: 'pants' };
 // pictures taller than the frame at the top (pixelwear_meta.json "top": the afro's file has 5 more rows over the head)
-const PXW_TOP = { dino_hood: 90, fluffy_afro: 30, banana_suit: 30, orange_suit: 30, jester_hat: 90, spartan_helmet: 90, golden_spartan_helmet: 90, golden_crown: 90, warrior_helmet: 90, frost_horns: 90, devil_horns: 90, azure_horns: 90, blackout_shades: 90, crimson_shades: 90, laser_visor: 90, emo_bangs: 90, scene_shag: 90, teal_beach_specs: 90, red_beach_specs: 90, rocket_jetpack: 48 };
+const PXW_TOP = { paper_bag: 30, smiling_paper_bag: 30, sad_paper_bag: 30, shocked_paper_bag: 30, puzzled_paper_bag: 30, blank_paper_bag: 30, evil_paper_bag: 30, pumpkin_head: 30, ninja_mask: 30, ninja_scarf: 30, dino_hood: 90, fluffy_afro: 30, banana_suit: 30, orange_suit: 30, jester_hat: 90, spartan_helmet: 90, golden_spartan_helmet: 90, golden_crown: 90, warrior_helmet: 90, frost_horns: 90, devil_horns: 90, azure_horns: 90, blackout_shades: 90, crimson_shades: 90, laser_visor: 90, emo_bangs: 90, scene_shag: 90, teal_beach_specs: 90, red_beach_specs: 90, rocket_jetpack: 48 };
 // (Nov 26 2026) pictures wider than the usual 40 px each side (pixelwear_meta.json "side": a plume, a jester hat)
 const PXW_SIDE = { jester_hat: 18, golden_spartan_helmet: 42, spartan_helmet: 42 };
 const PXW = {}; // id -> { slot, sk }
@@ -699,7 +716,7 @@ const PXW_HOOD = new Set(['gray_hoodie']);
 // (the Trucker Cap was tried this way and put back to a normal hat on the hair: owner, "it looked bad"; the set is
 // kept for a later hat that needs it; its hat then needs a hair_hole.png, pixelwear_cut.py `CAP_HAIR_HOLE`)
 // (owner, Nov 26 2026: "the hair only in the open parts round the face") the fruit suits, the helmets, the jester hat
-const PXW_CAP_HAIR = new Set(['banana_suit', 'orange_suit', 'spartan_helmet', 'golden_spartan_helmet', 'warrior_helmet', 'jester_hat']);
+const PXW_CAP_HAIR = new Set(['pumpkin_head', 'banana_suit', 'orange_suit', 'spartan_helmet', 'golden_spartan_helmet', 'warrior_helmet', 'jester_hat']);
 for (const id of PXW_CAP_HAIR) pxwImg(id, 'hair_hole');
 // (owner, Nov 22 2026: "with the bonnet only the hair UNDER it shows, the curve at the bottom; remove the bits at the
 // sides") hats that sit on the hair as usual (lifted by hatfit.js's hairLift) but show the worn hair ONLY in a strip

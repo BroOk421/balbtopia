@@ -36,6 +36,15 @@ for (const [id, name, c] of [['set_teal_aloha', 'Teal Aloha Set', 'teal'], ['set
   SHOP_ICON[st.id] = () => setIcon(st.id);
   SHOP.push({ id: st.id, gold: SET_GOLD, cat: 'sets' });
 }
+// (owner, Dec 10 2026: ninja_set.aseprite) the Ninja Set: mask, robe, pants, tabi + the scarf (Neck)
+{
+  const st = { id: 'set_ninja', name: 'Ninja Set', skin: 'peach', eq: { hat: 'ninja_mask', shirt: 'ninja_robe', pants: 'ninja_pants', feet: 'ninja_tabi', neck: 'ninja_scarf' } };
+  OUTFIT_SETS.push(st);
+  SET_BY_ID[st.id] = st;
+  ITEMS[st.id] = { name: st.name, kind: 'set', desc: 'You get: ' + setPieces(st.id).map((p) => ITEMS[p].name).join(', ') + '. They go in your bag.', rarity: 'Rare', retired: true };
+  SHOP_ICON[st.id] = () => setIcon(st.id);
+  SHOP.push({ id: st.id, gold: SET_GOLD, cat: 'sets' });
+}
 // ---------- the dinosaur's tail ----------
 // His tail is on the suit's and the legs' layers, past the body's back edge. The clothes are painted into the body's
 // 118 px frame, so that part (in the pictures' 40 px side room) would be cut off: it is drawn here BEHIND the body
