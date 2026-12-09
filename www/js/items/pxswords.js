@@ -36,6 +36,12 @@ const PXS = {
   pamalo: { name: 'Timber Club', rarity: 'Rare', seed: true, noShop: true, back: true, holdTurn: Math.PI / 6, frames: 1, at: [-5.83, -14.5], head: ['#a8743c', '#d8a868', '#5a3a1a'], desc: 'A big round wooden club, rested on your shoulder behind your head.' },
   obsidian_cleaver: { name: 'Obsidian Cleaver', rarity: 'Epic', gold: 30000, back: true, holdTurn: Math.PI / 6, frames: 1, // (owner, Dec 8 2026: "i 10 oclock mo rin yung obsidian cleaver")
   at: [-5.83, -12.5], head: ['#2a3430', '#e8ece8', '#101410'], desc: 'A huge black stone cleaver with a bright edge, held up behind your head.' },
+  // (owner, Dec 9 2026: bigsword-2.aseprite, "yung bigsword 2 wala sa inventory, yung mahaba"; name, price by Claude)
+  // the long one, held up behind the head at 10 o'clock like the Obsidian Cleaver
+  shadow_longsword: { name: 'Shadow Longsword', rarity: 'Epic', gold: 40000, back: true, holdTurn: Math.PI / 6, frames: 1, at: [-14.83, -12.5], head: ['#323c39', '#e2e2e2', '#608f8f'], desc: 'A very long dark greatsword with a bright edge and a teal grip, held up behind your head.' },
+  // (owner, Dec 9 2026: bigsword-3.aseprite; name, price by Claude) slung on the back wrapped in bandages while idle,
+  // drawn and held up like the Void Cleaver (10 o'clock) while breaking: items/boundblade.js (`stowed`, `stowArt`)
+  bound_blade: { name: 'Bound Blade', rarity: 'Legendary', gold: 75000, back: true, holdTurn: Math.PI / 6, frames: 1, at: [-14.83, -12.5], head: ['#323c39', '#e2e2e2', '#608f8f'], desc: 'A dark greatsword wrapped in bandages on your back. Break with it and the bandages fall away: you draw it and swing it round, with dark slashes. Put away again after 3 seconds.' },
   void_cleaver: { name: 'Void Cleaver', rarity: 'Legendary', gold: 60000, back: true, holdTurn: Math.PI / 6, frames: 16, at: [-5.83, -14.5], head: ['#4a5ae0', '#b0b8ff', '#2a1a6a'], desc: 'A huge dark cleaver held up behind your head, wrapped in crackling blue void sparks.' },
 };
 // the seeded ones: their Balbtopia recipe (keep the same as data/farming.json)
@@ -84,6 +90,10 @@ for (const [id, d] of Object.entries(PXS)) {
   };
 }
 const isPxs = (id) => !!id && !!PXS[id];
+// (Dec 9 2026) held UP in the back hand right now: a `back` sword, unless it is put away on the back (a sword with a
+// `stowed(c)` test: the Bound Blade, items/boundblade.js); put away, the arms are free and `stowArt` draws it on the back
+const pxsUp = (c, id) => isPxs(id) && !!PXS[id].back && !(PXS[id].stowed && PXS[id].stowed(c));
+const pxsStowed = (c, id) => isPxs(id) && !!PXS[id].back && !!PXS[id].stowed && PXS[id].stowed(c);
 // where the hand holds each picture (picture px): the front swords = the Knife's hand (BLOCKY_HAND under the front
 // shoulder) in his file; the Void Cleaver = its teal hilt (his raised back hand)
 for (const d of Object.values(PXS)) d.grip = d.back ? [-d.at[0], -5.5 - d.at[1]] : [-d.at[0], BLOCKY_HAND[1] - d.at[1]];
@@ -123,7 +133,7 @@ function pxsDraw(id, sh, ang, top, sc, dy, hy = BLOCKY_HAND[1], spin = 0, flip =
 // (owner: "turn it round from 0 to 0 like the pickaxe, only in the other hand") once a punch that arm goes all the
 // way round from hanging down (0) back to 0, exactly like the pickaxe's arm (blockySpin), the sword turning with it
 // (no extra spin), and it all stays BEHIND the body (owner: "when swinging it stays at the back")
-const pxsCleaverHit = (c, id) => isPxs(id) && PXS[id].back && c && c.punch && !c.place && !c._swim && !c._dance;
+const pxsCleaverHit = (c, id) => c && pxsUp(c, id) && c.punch && !c.place && !c._swim && !c._dance;
 blockyTool = ((prev) =>
   function (c, id, ang, top, sc, dy, s) {
     if (!isPxs(id)) return prev(c, id, ang, top, sc, dy, s);
@@ -134,7 +144,8 @@ blockySleeves = ((prev) =>
     const r = prev(c, which, top, sc, dy, s);
     // held up: after the back sleeve (his file has the sword over the raised arm), before the body; it turns with the
     // arm while that goes up again
-    if (which === 'back' && s && isPxs(s.tool) && PXS[s.tool].back && !c._swim && !c._dance) {
+    if (which === 'back' && s && pxsStowed(c, s.tool) && PXS[s.tool].stowArt) PXS[s.tool].stowArt(c, top, sc, dy);
+    else if (which === 'back' && s && pxsUp(c, s.tool) && !c._swim && !c._dance) {
       const a = blockyAngles(c, s, top, sc, dy);
       pxsDraw(s.tool, BLOCKY.back, a.back - PXS_UP, top, sc, dy, -BLOCKY_HAND[1]);
     }
@@ -149,7 +160,7 @@ const pxsHoldTurn = (id) => (PXS[id] && PXS[id].holdTurn) || 0;
 blockyTarget = ((prev) =>
   function (c, s, top, sc, dy) {
     const t = prev(c, s, top, sc, dy);
-    if (!s || !isPxs(s.tool) || !PXS[s.tool].back || c._swim || c._dance) return t;
+    if (!s || !pxsUp(c, s.tool) || c._swim || c._dance) return t;
     if (pxsCleaverHit(c, s.tool)) return { back: blockySpin(c, Math.min(1, c.punch.t / PUNCH_TIME)), front: 0, direct: true };
     return { ...t, back: PXS_UP + pxsHoldTurn(s.tool) };
   })(blockyTarget);

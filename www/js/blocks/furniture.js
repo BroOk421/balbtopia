@@ -345,6 +345,7 @@ const FURN = {};
 // (owner, Nov 24 2026) the owner's own chair picture (assets/items/wooden_chair.png, 32 x 32, facing right; his edit of
 // paintChair's: new legs). paintChair is only used until it has loaded.
 A.wooden_chair = 'assets/items/wooden_chair.png';
+const CHAIR_SOFTEN = false;
 function chairPic(left) {
   const im = IMG.wooden_chair,
     ok = im && im.width,
@@ -356,6 +357,9 @@ function chairPic(left) {
     c.width = c.height = 32;
     const x = c.getContext('2d');
     x.drawImage(im, 0, 0);
+    // (owner, Dec 9 2026: "palit mo to sa wooden chair") his new chair picture has no dark outline, so it is drawn as it
+    // is (CHAIR_SOFTEN false); the old one is kept at art-source/wooden_chair-old.png
+    if (CHAIR_SOFTEN)
     // (owner, Nov 24 2026: "no stroke: the stroke is the colour next to it, darker") its dark outline takes the colour
     // just inside it, darkened (softstroke.js ssSoften, 1 px deep, every side counts as outside)
     if (typeof ssSoften === 'function')

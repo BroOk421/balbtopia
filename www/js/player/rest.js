@@ -3,7 +3,7 @@
 // Other players see it too (the `rs` field of the position message).
 // ===== rest =====
 // seat / mattress height: the cell (of 16, 2 world px each) of the furniture's top surface
-const SEATS = { wooden_chair: 9, toilet: 8 };
+const SEATS = { wooden_chair: 10, toilet: 8 }; // (Dec 9 2026: wooden_chair 9 -> 10, the owner's new chair picture's seat is 2 px lower)
 const BEDS = {
   bed: { top: 9, blanket: ['#3a6ad0', '#8aa8ff', '#24469a'] },
   hospital_bed: { top: 8, blanket: ['#9fc0e8', '#c8dcf5', '#6a8ab8'] },
@@ -373,7 +373,7 @@ function drawResting(c, ox, oy) {
     // (owner, Dec 8 2026: "kapag naka wear yung black car or red hindi lumalabas yung void cleaver at timber club") and
     // always with a weapon held up in the BACK hand (pxswords.js `back`: the cleavers, the Timber Club): it is drawn by
     // that sleeve, so seated (a chair, a car...) it was never drawn
-    const backHeld = !!(held && typeof isPxs === 'function' && isPxs(held) && PXS[held].back),
+    const backHeld = !!(held && typeof pxsUp === 'function' && (pxsUp(c, held) || pxsStowed(c, held))), // (Dec 9 2026: or slung on the back, the Bound Blade)
       armsUp = typeof blockySleeves === 'function' && (backHeld || (!(c.punch || c.place) && (c._dance || ((c.emo === 'omg' || c.emo === 'nice') && typeof emoElapsed === 'function' && emoElapsed(c) >= 0))));
     if (armsUp) blockySleeves(pc, 'back', top, sc, 0, { wf: 0, walking: false, punching: !!(backHeld && c.punch), bj: null, cx: Math.round(cx), ox, oy, tool: held });
     if (body) g.drawImage(body, (-FR.w / 2 - SIT_PAD) * k, top, body.width * k, body.height * k);

@@ -7317,3 +7317,55 @@ pads) shows while the ~130 scripts and the pictures load; landing.js only hides 
   so the Autumn Stick is also not in the hand while its throw is flying. Owner: "i usog mo bandang right yung tali sa
   kamay, dun mismo sa iba kulay na balat (dark brown)": balloon.js BAL_KNOT [2, 0] sprite px from BLOCKY_HAND (in the
   sleeve's frame, so it follows the facing) ties the string on the hand's darker skin pixel. GAME_BUILD '2026-12-09 c'.
+- (Dec 9 2026 d) Owner: "yung sa pag sayaw niya yung tools or weapon na naka equip dapat hawak niya parin yung tools pero
+  naka puppet lang ulit": NEW js/player/dancehold.js (in index.html right before main.js: the outermost blockyTarget /
+  blockySleeves wrapper). While /dance with a tool or weapon held (not punching / placing), the holding arm takes its
+  normal standing hold pose (prev called with c._dance off, not walking, on the ground): the back arm for PXS `back`
+  weapons (Void / Obsidian Cleaver, Timber Club: held up with holdTurn, drawn again while dancing), the front arm for the
+  rest (tools, sticks, guns, the balloon). It moves with the dancing body like a puppet; only the free arm goes round.
+  GAME_BUILD '2026-12-09 d'.
+- (Dec 9 2026 e) Owner: "yung box na white na kapag hover sa tile dapat lalabas lang yun kapag may block sa hand niya":
+  render.js's cursor square (the rounded white / red box on the tile under the mouse) is drawn only while the hand holds
+  a block item (ITEMS[hand].kind === 'block'); fist, tools, weapons, seeds etc. show none. The see-through place preview
+  stays as it was. GAME_BUILD '2026-12-09 e'.
+- (Dec 9 2026 f) Owner (effects.zip: folders 2 / 4 / 5 / 6 = pink / green / blue / red fire, 30 frames of 16 x 16):
+  "umiikot sa harap pa likod parang pera pero tag isa lang na fire, yung 5 - 6 magkasama at 3 - 4 (no folder 3: 2 + 4),
+  paikot pa cylinder na naka bend ng konti, yung loob ng folder yung animation, kapag suot parang wing nag double jump".
+  NEW js/wear/fireorbit.js (index.html right after ringfx.js): Back-slot wearables `blaze_orbit` (Blaze Orbit: blue +
+  red) and `spirit_orbit` (Spirit Orbit: pink + green), Legendary, `shop: false`, `airJump: true` (physics.js: one more
+  air jump), names by Claude. One fire of each colour circles his middle half a turn apart (FORB: r 24, squash 0.28,
+  tilt -0.22 rad mirrored with his facing, 2.6 rad/s), behind him on the far side and in front on the near side (outer
+  drawCharacter wrapper, like the Green Cash), each playing its 30 frames (45 ms), mirrored by the way it goes across.
+  Art: assets/items/fire_orbit_<colour>.png strips + <id>_icon.png by art-source/wear/fire_orbit_cut.py.
+  schema.sql: item_info blaze_orbit / spirit_orbit legendary (no shop_prices row; give them by hand like the Gold Wing).
+- Owner (a new 32 x 32 chair picture): "palit mo to sa wooden chair": assets/items/wooden_chair.png replaced (old one
+  kept at art-source/wooden_chair-old.png). furniture.js chairPic: CHAIR_SOFTEN false (the new art has no dark
+  outline, so no ssSoften). rest.js SEATS.wooden_chair 9 -> 10 (its seat is 2 px lower). GAME_BUILD '2026-12-09 f'.
+- (Dec 9 2026 g) Owner: "lakihan ng konti yung mga fire tapos nag glow and off glow and off": fireorbit.js FORB.size
+  14 -> 19; each fire has a soft round light in its colour (FORB_GLOW, 'lighter', radius FORB.glowR x its size) that
+  fades on and off (sin, half of each FORB.glowMs off; the two fires a little out of step). GAME_BUILD '2026-12-09 g'.
+- (Dec 9 2026 h) Owner: bigsword-3.aseprite (layers 'back', 'bandage' 12 frames, 'sword') + bigsword-2.aseprite (the same
+  sword held, used as the reference only, no item of its own): "idle mag animate 1-7 stuck sa 7, kapag mag break 8-12,
+  tapos position na hawak ang sword, iikot ikot parang void cleaver; effects niya yung sa void cleaver pero ayon sa
+  kulay; after 3 sec na di nag break babalik ... back at bandage 1-7". NEW item `bound_blade` (Bound Blade, Legendary,
+  Shop 75,000; name / price by Claude) in pxswords.js PXS (back, holdTurn pi/6, at [-14.83, -12.5]) + NEW
+  js/items/boundblade.js (index.html after vcbreak.js): per character (key name / id / spot) a state: put away = the
+  sword on the back (held_bound_blade_back.png) + bandage (held_bound_blade_band.png, his 12 frames), frames 1-7 then
+  stays on 7; a new swing while put away plays 8-12 (500 ms) on the back, then it is drawn: held up like the Void
+  Cleaver; 3 s (BOUND.holdMs) after the last swing it is put away again (1-7).
+  pxswords.js: `pxsUp(c, id)` (held up now) / `pxsStowed(c, id)` (a `back` sword with `stowed(c)` true) replace the
+  plain `PXS[id].back` checks there and in dancehold.js, pxpowers.js, rest.js (seated: also drawn when put away) and
+  display.js (mannequin: put away on its back via `stowArt`).
+  vcbreak.js: all its effects (claw marks + neon, no smoke, flying slash, smoke bits, the sword's neon rim) are per
+  sword in VCB_TOOLS (void_cleaver, bound_blade), pictures assets/items/<pre>_break / _slash / _smoke.png; the Bound
+  Blade's made by art-source/items/bound_fx_recolor.py (the Void Cleaver's laid on its colours #323c39 / #608f8f /
+  #e2e2e2). actions.js punchSfx: bound_blade = 'void_slash' too. Art: art-source/items/bandsword_cut.py.
+  schema.sql: shop_prices bound_blade 75,000 (+ the keep list), item_info legendary. GAME_BUILD '2026-12-09 h'.
+- (Dec 9 2026 i) Owner: "yung bigsword 2 wala sa inventory yung mahaba": NEW `shadow_longsword` (Shadow Longsword, Epic,
+  Shop 40,000; name / price by Claude) in pxswords.js: bigsword-2's 'sword' (held_shadow_longsword.png by
+  bandsword_cut.py), held up at 10 o'clock like the Obsidian Cleaver. schema.sql: shop_prices (+ keep list), item_info.
+  Owner: "hindi muna mag break kapag click, tyaka mag break kapag tapos ng 8-12 na animation, tyaka lang lalabas yung
+  effects at sword": boundblade.js wraps act / startPunch: while the Bound Blade is put away, act()'s punch (its
+  startPunch) is stopped (thrown BOUND_STOP, caught by the act wrapper): the click only starts the bandage coming off
+  (8-12); clicks during it do nothing; once drawn, clicks break with the effects. The 3 s count starts when drawn.
+  boundKey: you (P / the drawn copies of you, pxIsMe) = 'me'. GAME_BUILD '2026-12-09 i'.

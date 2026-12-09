@@ -52,7 +52,7 @@ function punchSfx(h, eq) {
   if (held === 'laser_gun') return 'laser'; // (Dec 8 2026, owner: "sa laser gun wala pa yung laser na sfx")
   if (SFX_LASER_TOOLS.has(held)) return 'scythe_laser'; // (Dec 8 2026: the owner's own scythe sound; was 'laser')
   if (SFX_SLASH_TOOLS.has(held)) return 'slash';
-  if (held === 'void_cleaver') return 'void_slash'; // (Dec 8 2026: the owner's whoosh for its flying slash)
+  if (held === 'void_cleaver' || held === 'bound_blade') return 'void_slash'; // (Dec 8 2026: the owner's whoosh for its flying slash; Dec 9: the Bound Blade too)
   return heldTool(h) ? 'break' : 'punch';
 }
 // placing (classic style): the arm is out at once, the hand gives a little shake,

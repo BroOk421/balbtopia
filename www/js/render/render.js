@@ -1209,6 +1209,10 @@ function render() {
     const { x, y } = tileUnder();
     if (inW(x, y)) {
       drawPlacePreview(x, y, ox, oy, T); // holding a block: see-through copy where it would go
+      // (owner, Dec 9 2026: "yung box na white na kapag hover sa tile dapat lalabas lang yun kapag may block sa hand
+      // niya") the square shows only while a block is in the hand
+      const heldIt = ITEMS[hand];
+      if (!heldIt || heldIt.kind !== 'block') return;
       const ok = hand === 'wrench' && wrenchBlock(x, y) ? inWrenchReach(x, y) : inReach(x, y);
       // (owner, Nov 24 2026) rounded corners and see-through (was a sharp, nearly solid white square)
       g.lineWidth = Z;

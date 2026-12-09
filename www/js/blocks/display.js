@@ -417,9 +417,10 @@ function drawMannequinAt(cx, top, eq, tx = 0, ty = 0, face = 1) {
   g.imageSmoothingEnabled = true;
   drawBehind(c, top, sc, 0);
   // (owner, Dec 3 2026) the Cleavers / Pamalo are held up in the back arm, like the character does (pxswords.js)
-  const up = eq.hand && typeof isPxs === 'function' && isPxs(eq.hand) && PXS[eq.hand].back;
+  const up = eq.hand && typeof pxsUp === 'function' && pxsUp(c, eq.hand);
   mannSleeve(c, 'sleeve_back', top, sc, up ? PXS_UP : 0); // (owner, Nov 21 2026: with hands, like the character)
   if (up) pxsDraw(eq.hand, BLOCKY.back, 0, top, sc, 0, -BLOCKY_HAND[1]);
+  else if (eq.hand && typeof pxsStowed === 'function' && pxsStowed(c, eq.hand) && PXS[eq.hand].stowArt) PXS[eq.hand].stowArt(c, top, sc, 0); // (Dec 9 2026: the Bound Blade on its back)
   g.drawImage(body, (-FR.w * sc * Z) / 2, top, FR.w * sc * Z, FR.h * sc * Z);
   drawWorn(c, top, sc, 0);
   drawAuraFront(c, top, sc, 0);

@@ -13,14 +13,35 @@
 // ===== vcbreak =====
 const VCB_ID = 'void_cleaver',
   VCB_MS = 100;
-const VCB_IMG = new Image();
-VCB_IMG.src = 'assets/items/void_cleaver_break.png';
+// (owner, Dec 9 2026: "gawin mo ngayung effects niya yung sa void cleaver pero ayon mo sa kulay") every effect here
+// (claw marks, neon rims, no smoke, flying slash, smoke bits) is for each sword in VCB_TOOLS, with its own pictures
+// (assets/items/<pre>_break / _slash / _smoke.png) and rim colours: the Bound Blade's are the Void Cleaver's
+// recoloured to its blade (art-source/items/bound_fx_recolor.py)
+const VCB_TOOLS = {
+  void_cleaver: { pre: 'void_cleaver', rim: '#c8b8ff', glow: '#7a4cff' },
+  bound_blade: { pre: 'bound_blade', rim: '#e8f4f0', glow: '#608f8f' },
+};
+const isVcb = (id) => !!id && !!VCB_TOOLS[id];
+const VCB_PICS = {};
+function vcbPic(id, kind) {
+  const k = id + ':' + kind;
+  if (!VCB_PICS[k]) {
+    VCB_PICS[k] = new Image();
+    VCB_PICS[k].src = 'assets/items/' + VCB_TOOLS[id].pre + '_' + kind + '.png';
+  }
+  return VCB_PICS[k];
+}
+for (const id of Object.keys(VCB_TOOLS)) for (const kind of ['break', 'slash', 'smoke']) vcbPic(id, kind);
+const VCB_IMG = vcbPic(VCB_ID, 'break');
 // (owner, Nov 25 2026 k: "not the neon on this": the sparks) the sword alone, for its neon rim (pxsword_cut.py)
 const VCB_CORE_IMG = new Image();
 VCB_CORE_IMG.src = 'assets/items/held_void_cleaver_core.png';
 const VCB_MINE = new Map(); // tile -> { t1: first hit's time, t: last hit's, n: hits by the Cleaver in a row }
 let vcbHitting = false; // (while your hit with it runs: no smoke)
-const vcbHeld = () => hand === VCB_ID || ((!hand || hand === 'fist' || hand === 'wrench') && equipped.hand === VCB_ID);
+const vcbHeldId = () => (isVcb(hand) ? hand : (!hand || hand === 'fist' || hand === 'wrench') && isVcb(equipped.hand) ? equipped.hand : null);
+const vcbHeld = () => !!vcbHeldId();
+// another player's: the one in their hand
+const vcbOf = (r) => (!r ? null : isVcb(r.hand) ? r.hand : (!r.hand || r.hand === 'fist') && r.equipped && isVcb(r.equipped.hand) ? r.equipped.hand : null);
 // the frame (0..4) for hit n of a block that takes `need` (tLast: when this hit landed)
 // (owner, Nov 25 2026 k: "the third cut must be SEEN before the click that breaks it") the hit before the breaking
 // one always ends on frame 5; with only one hit between the first and the break (a 3-hit block), that hit plays 4
@@ -63,8 +84,9 @@ hitBlockAt = ((prev) =>
     if (n > before && vcbHeld()) {
       const m = VCB_MINE.get(i);
       const fresh = n === 1 || !m || m.n !== before,
-        mark = { t: now, ...vcbAimOf(P, x, y), ...vcbRandMark() };
-      VCB_MINE.set(i, fresh ? { t1: now, t: now, n, first: n, ...mark, marks: [mark] } : { t1: m.t1, t: now, n, first: m.first, ...mark, marks: [...(m.marks || []), mark].slice(-VCB_MARKS_MAX) });
+        mark = { t: now, ...vcbAimOf(P, x, y), ...vcbRandMark() },
+        tool = vcbHeldId();
+      VCB_MINE.set(i, fresh ? { tool, t1: now, t: now, n, first: n, ...mark, marks: [mark] } : { tool, t1: m.t1, t: now, n, first: m.first, ...mark, marks: [...(m.marks || []), mark].slice(-VCB_MARKS_MAX) });
     } else VCB_MINE.delete(i);
     if (VCB_MINE.size > 64) for (const k of VCB_MINE.keys()) if (!dmg[k]) VCB_MINE.delete(k);
     return r;
@@ -75,7 +97,7 @@ const VCB_NEON = { rim: '#c8b8ff', glow: '#7a4cff', pad: 2, pulseMs: 1100, markM
 // layer alone (held_void_cleaver_core.png); neonSheet's `glow` mode (soft halo) is kept but unused
 const VCB_GLOW = { color: '#a58cff', pad: 3, alpha: [170, 95, 40] };
 // a picture's frames with a neon rim round them: [canvas, frame w, frame h] (each frame `pad` px bigger each side)
-function neonSheet(im, n, glow = null) {
+function neonSheet(im, n, glow = null, rim = VCB_NEON.rim, rimGlow = VCB_NEON.glow) {
   const P = glow ? glow.pad : VCB_NEON.pad,
     w = im.naturalWidth / n,
     h = im.naturalHeight,
@@ -108,22 +130,23 @@ function neonSheet(im, n, glow = null) {
         for (let b = -P; b <= P; b++) for (let a = -P; a <= P; a++) if (on(f, i + a, j + b)) d = Math.min(d, Math.max(Math.abs(a), Math.abs(b)));
         if (glow) {
           if (d <= P) put(f * W + i + P, j + P, glow.color, glow.alpha[d - 1]);
-        } else if (d === 1) put(f * W + i + P, j + P, VCB_NEON.rim, 255);
-        else if (d === 2) put(f * W + i + P, j + P, VCB_NEON.glow, 110);
+        } else if (d === 1) put(f * W + i + P, j + P, rim, 255);
+        else if (d === 2) put(f * W + i + P, j + P, rimGlow, 110);
       }
   x.putImageData(od, 0, 0);
   return [out, W, H];
 }
-let VCB_SWORD_NEON = null,
-  VCB_MARK_NEON = null;
+const VCB_SWORD_NEON = {},
+  VCB_MARK_NEON = {};
 pxsDraw = ((prev) =>
   function (id, sh, ang, top, sc, dy, hy = BLOCKY_HAND[1], spin = 0, flip = false) {
-    const im = VCB_CORE_IMG;
-    if (id === VCB_ID && im.complete && im.naturalWidth) {
+    // the Void Cleaver: round its effect-blade only; the others: round the whole sword picture
+    const im = id === VCB_ID ? VCB_CORE_IMG : isVcb(id) ? PXS_IMG[id] : null;
+    if (im && im.complete && im.naturalWidth) {
       const d = PXS[id],
         n = d.frames || PXS_FRAMES;
-      if (!VCB_SWORD_NEON) VCB_SWORD_NEON = neonSheet(im, n);
-      const [nc, W, H] = VCB_SWORD_NEON,
+      if (!VCB_SWORD_NEON[id]) VCB_SWORD_NEON[id] = neonSheet(im, n, null, VCB_TOOLS[id].rim, VCB_TOOLS[id].glow);
+      const [nc, W, H] = VCB_SWORD_NEON[id],
         k = sc * Z,
         p = BLOCKY.px * k,
         f = Math.floor(now / PXS_MS) % n;
@@ -150,16 +173,18 @@ pxsDraw = ((prev) =>
 const VCB_MARKS_MAX = 8;
 drawCrack = ((prev) =>
   function (px, py, T, r, i, n, need, rc) {
-    if (i === undefined || !VCB_IMG.complete || !VCB_IMG.naturalWidth) return prev(px, py, T, r, i, n, need, rc);
-    let marks = null;
+    if (i === undefined) return prev(px, py, T, r, i, n, need, rc);
+    let marks = null,
+      tool = null;
     if (rc) {
-      if (rc.tool === VCB_ID) marks = rc.marks || [{ t: rc.t, ax: rc.ax, ay: rc.ay, face: rc.face }];
+      if (isVcb(rc.tool)) (tool = rc.tool), (marks = rc.marks || [{ t: rc.t, ax: rc.ax, ay: rc.ay, face: rc.face }]);
     } else {
       const m = VCB_MINE.get(i);
-      if (m && m.n === n && m.first === 1) marks = m.marks || [{ t: m.t, ax: m.ax, ay: m.ay, face: m.face }];
+      if (m && m.n === n && m.first === 1) (tool = m.tool || VCB_ID), (marks = m.marks || [{ t: m.t, ax: m.ax, ay: m.ay, face: m.face }]);
     }
-    if (!marks) return prev(px, py, T, r, i, n, need, rc);
-    const w = VCB_IMG.naturalHeight,
+    const MI = tool && vcbPic(tool, 'break');
+    if (!marks || !MI.complete || !MI.naturalWidth) return prev(px, py, T, r, i, n, need, rc);
+    const w = MI.naturalHeight,
       sm = g.imageSmoothingEnabled;
     g.imageSmoothingEnabled = false;
     for (const mk of marks) {
@@ -176,15 +201,15 @@ drawCrack = ((prev) =>
       // the neon rim: bright on its hit, fading out
       const glow = 1 - (now - mk.t) / VCB_NEON.markMs;
       if (glow > 0) {
-        if (!VCB_MARK_NEON) VCB_MARK_NEON = neonSheet(VCB_IMG, Math.round(VCB_IMG.naturalWidth / w));
-        const [nc, W, H] = VCB_MARK_NEON,
+        if (!VCB_MARK_NEON[tool]) VCB_MARK_NEON[tool] = neonSheet(MI, Math.round(MI.naturalWidth / w), null, VCB_TOOLS[tool].rim, VCB_TOOLS[tool].glow);
+        const [nc, W, H] = VCB_MARK_NEON[tool],
           u = T / w,
           a = g.globalAlpha;
         g.globalAlpha = a * glow * glow;
         g.drawImage(nc, f * W, 0, W, H, px - VCB_NEON.pad * u, py - VCB_NEON.pad * u, W * u, H * u);
         g.globalAlpha = a;
       }
-      g.drawImage(VCB_IMG, f * w, 0, w, w, px, py, T, T);
+      g.drawImage(MI, f * w, 0, w, w, px, py, T, T);
       g.restore();
     }
     g.imageSmoothingEnabled = sm;
@@ -217,7 +242,7 @@ function vcbSmokeless(x, y) {
   if (vcbHitting) return !vcbBroken(x, y);
   if (typeof rCrack !== 'undefined' && inW(x, y)) {
     const c = rCrack.get(at(x, y));
-    if (c && c.tool === VCB_ID && now - c.t < 800) return c.n < c.need;
+    if (c && isVcb(c.tool) && now - c.t < 800) return c.n < c.need;
   }
   return false;
 }
@@ -237,7 +262,7 @@ act = ((prev) =>
 if (typeof Net !== 'undefined' && Net.onPunchFx)
   Net.onPunchFx = ((prev) => (r, p) => {
     const was = vcbHitting;
-    vcbHitting = was || !!(r && r.hand === VCB_ID);
+    vcbHitting = was || !!vcbOf(r);
     try {
       return prev(r, p);
     } finally {
@@ -264,48 +289,48 @@ breakPuffs = ((prev) =>
 // picture (about 31 deg up from right: measured from its tips and middle), taken off the turn so the round side
 // points exactly the way the slash flies (one of the 8)
 const VCS = { speed: 300, minMs: 140, maxMs: 320, frameMs: 70, fadeMs: 140, size: 44, from: 0.3, max: 16, artAng: -0.54 };
-const VCS_IMG = new Image();
-VCS_IMG.src = 'assets/items/void_cleaver_slash.png';
-const vcsFly = []; // { x0, y0, x1, y1 (world px), t, dur (ms) }
-function vcsAdd(c, wx, wy) {
+const vcsFly = []; // { x0, y0, x1, y1 (world px), t, dur (ms), tool }
+function vcsAdd(c, wx, wy, tool = VCB_ID) {
   if (!c) return;
   const x0 = c.x + (c.w || 11) / 2 + (c.face || 1) * 8,
     y0 = c.y + (c.h || 29) * 0.35,
     x1 = (Math.floor(wx / TS) + 0.5) * TS,
     y1 = (Math.floor(wy / TS) + 0.5) * TS,
     d = Math.hypot(x1 - x0, y1 - y0);
-  vcsFly.push({ x0, y0, x1, y1, t: now, dur: Math.max(VCS.minMs, Math.min(VCS.maxMs, (d / VCS.speed) * 1000)), face: c.face || 1 });
+  vcsFly.push({ x0, y0, x1, y1, t: now, dur: Math.max(VCS.minMs, Math.min(VCS.maxMs, (d / VCS.speed) * 1000)), face: c.face || 1, tool });
   while (vcsFly.length > VCS.max) vcsFly.shift();
 }
 startPunch = ((prev) =>
   function (wx, wy, ...a) {
     const r = prev(wx, wy, ...a);
-    if (vcbHeld() && Number.isFinite(wx) && Number.isFinite(wy)) vcsAdd(P, wx, wy);
+    if (vcbHeld() && Number.isFinite(wx) && Number.isFinite(wy)) vcsAdd(P, wx, wy, vcbHeldId());
     return r;
   })(startPunch);
 if (typeof Net !== 'undefined' && Net.onPunchFx)
   Net.onPunchFx = ((prev) => (r, p) => {
     const out = prev(r, p);
-    const held = r && (r.hand === VCB_ID || ((!r.hand || r.hand === 'fist') && r.equipped && r.equipped.hand === VCB_ID));
-    if (held && p && p.k !== 'place' && Number.isFinite(p.x) && Number.isFinite(p.y)) vcsAdd(r, p.x, p.y);
+    const held = vcbOf(r);
+    if (held && p && p.k !== 'place' && Number.isFinite(p.x) && Number.isFinite(p.y)) vcsAdd(r, p.x, p.y, held);
     return out;
   })(Net.onPunchFx);
 drawSmoke = ((prev) =>
   function (ox, oy) {
     prev(ox, oy);
-    if (!vcsFly.length || !VCS_IMG.complete || !VCS_IMG.naturalWidth) return;
-    const h = VCS_IMG.naturalHeight,
-      n = Math.max(1, Math.round(VCS_IMG.naturalWidth / h)),
-      s = VCS.size * Z;
+    if (!vcsFly.length) return;
+    const s = VCS.size * Z;
     g.save();
     g.imageSmoothingEnabled = false;
     for (let k = vcsFly.length - 1; k >= 0; k--) {
       const e = vcsFly[k],
-        el = now - e.t;
+        el = now - e.t,
+        SI = vcbPic(e.tool || VCB_ID, 'slash');
       if (el >= e.dur + VCS.fadeMs) {
         vcsFly.splice(k, 1);
         continue;
       }
+      if (!SI.complete || !SI.naturalWidth) continue;
+      const h = SI.naturalHeight,
+        n = Math.max(1, Math.round(SI.naturalWidth / h));
       const u = Math.min(1, el / e.dur),
         q = 1 - (1 - u) * (1 - u), // eased out
         x = e.x0 + (e.x1 - e.x0) * q,
@@ -318,7 +343,7 @@ drawSmoke = ((prev) =>
       if (A.left) g.scale(-1, 1);
       g.rotate(A.ang - VCS.artAng);
       const gs = s * (VCS.from + (1 - VCS.from) * (1 - (1 - u) * (1 - u))); // small -> full size
-      g.drawImage(VCS_IMG, f * h, 0, h, h, -gs / 2, -gs / 2, gs, gs);
+      g.drawImage(SI, f * h, 0, h, h, -gs / 2, -gs / 2, gs, gs);
       g.restore();
     }
     g.restore();
@@ -332,33 +357,27 @@ drawSmoke = ((prev) =>
 // tile: his 4 + 2 of them again (picked at random), each from a random spot near the tile's middle, flying out its own
 // way (spread round the circle, a little random), slowing down, maybe mirrored, fading out.
 const VCM = { n: 6, from: 6, dist: [12, 26], life: [380, 620], scale: 1.25, max: 72 };
-const VCM_IMG = new Image();
-VCM_IMG.src = 'assets/items/void_cleaver_smoke.png';
-const vcmBits = []; // { x, y, dx, dy, d, t, life, c (cell), flip }
-function vcmAdd(x, y) {
+const vcmBits = []; // { x, y, dx, dy, d, t, life, c (cell), flip, tool }
+function vcmAdd(x, y, tool = VCB_ID) {
   const cells = [0, 1, 2, 3],
     extra = [0, 1, 2, 3].sort(() => Math.random() - 0.5).slice(0, VCM.n - 4),
     list = [...cells, ...extra],
     a0 = Math.random() * Math.PI * 2;
   list.forEach((c, k) => {
     const a = a0 + (k / list.length) * Math.PI * 2 + (Math.random() - 0.5) * 0.7;
-    vcmBits.push({ x: x + (Math.random() - 0.5) * VCM.from * 2, y: y + (Math.random() - 0.5) * VCM.from * 2, dx: Math.cos(a), dy: Math.sin(a), d: VCM.dist[0] + Math.random() * (VCM.dist[1] - VCM.dist[0]), t: now, life: VCM.life[0] + Math.random() * (VCM.life[1] - VCM.life[0]), c, flip: Math.random() < 0.5 });
+    vcmBits.push({ x: x + (Math.random() - 0.5) * VCM.from * 2, y: y + (Math.random() - 0.5) * VCM.from * 2, dx: Math.cos(a), dy: Math.sin(a), d: VCM.dist[0] + Math.random() * (VCM.dist[1] - VCM.dist[0]), t: now, life: VCM.life[0] + Math.random() * (VCM.life[1] - VCM.life[0]), c, flip: Math.random() < 0.5, tool });
   });
   while (vcmBits.length > VCM.max) vcmBits.shift();
 }
 vcsAdd = ((prev) =>
-  function (c, wx, wy) {
-    prev(c, wx, wy);
-    vcmAdd((Math.floor(wx / TS) + 0.5) * TS, (Math.floor(wy / TS) + 0.5) * TS);
+  function (c, wx, wy, tool = VCB_ID) {
+    prev(c, wx, wy, tool);
+    vcmAdd((Math.floor(wx / TS) + 0.5) * TS, (Math.floor(wy / TS) + 0.5) * TS, tool);
   })(vcsAdd);
 drawSmoke = ((prev) =>
   function (ox, oy) {
     prev(ox, oy);
-    if (!vcmBits.length || !VCM_IMG.complete || !VCM_IMG.naturalWidth) return;
-    const cw = VCM_IMG.naturalWidth / 4,
-      ch = VCM_IMG.naturalHeight,
-      w = cw * VCM.scale * Z,
-      h = ch * VCM.scale * Z;
+    if (!vcmBits.length) return;
     g.save();
     g.imageSmoothingEnabled = false;
     for (let k = vcmBits.length - 1; k >= 0; k--) {
@@ -368,14 +387,20 @@ drawSmoke = ((prev) =>
         vcmBits.splice(k, 1);
         continue;
       }
-      const q = 1 - (1 - u) * (1 - u), // eased out: fast at first, slowing down
+      const MI = vcbPic(b.tool || VCB_ID, 'smoke');
+      if (!MI.complete || !MI.naturalWidth) continue;
+      const cw = MI.naturalWidth / 4,
+        ch = MI.naturalHeight,
+        w = cw * VCM.scale * Z,
+        h = ch * VCM.scale * Z,
+        q = 1 - (1 - u) * (1 - u), // eased out: fast at first, slowing down
         x = b.x + b.dx * b.d * q,
         y = b.y + b.dy * b.d * q;
       g.globalAlpha = u < 0.6 ? 1 : 1 - (u - 0.6) / 0.4;
       g.save();
       g.translate(Math.round(ox + x * Z), Math.round(oy + y * Z));
       if (b.flip) g.scale(-1, 1);
-      g.drawImage(VCM_IMG, b.c * cw, 0, cw, ch, -w / 2, -h / 2, w, h);
+      g.drawImage(MI, b.c * cw, 0, cw, ch, -w / 2, -h / 2, w, h);
       g.restore();
     }
     g.restore();
