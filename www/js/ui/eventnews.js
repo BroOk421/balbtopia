@@ -239,8 +239,8 @@ function spwPaper() {
     body:
       'Grab your Water Gun! From March 15 to April 15 it is RED vs BLUE.\n\n' +
       'HOW: go to SPLASHWARS (at the top of the world list) and register at the console. When enough players are in the queue, a new arena opens just for your match: up to 10 v 10, 5 minutes.\n\n' +
-      "PLAY: run over the tiles to paint them your team's colour and splash the other team with your Water Gun (water doesn't go through blocks). Splashed? 3, 2, 1, back at your base.\n\n" +
-      'WIN: the team with the most tiles wins. Every winner gets 5 Splash Tickets from the Ticket Master in SPLASHPRIZE. Save them up: they will be exchanged for items soon!\n\n' +
+      "PLAY: splash the other team with your Water Gun (water doesn't go through blocks). Splashed? 3, 2, 1, back at your base.\n\n" +
+      'WIN: the team with the most kills wins. Every winner gets 5 Splash Tickets from the Ticket Master in SPLASHPRIZE. Save them up: they will be exchanged for items soon!\n\n' +
       'It ends ' + evnWhen(i.end - 60000) + '.', // (April 15, 11:59 PM)
     hasImg: true,
     mkImg: () => evnPic('spw', spwBanner, []),

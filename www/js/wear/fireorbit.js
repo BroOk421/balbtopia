@@ -1,7 +1,8 @@
 // Fire Orbits (owner, Dec 9 2026: effects.zip, "gawin mo nga na umiikot sa harap pa likod parang pera pero tag isa lang na
 // fire, yung 5 - 6 magkasama at 3 - 4, tapos yung paikot niya is pa cylinder na naka bend ng konti, yung loob ng folder
 // yung mismo yung animation papaikot, kapag suot yan parang wing nag double jump din").
-// Two Back-slot wearables (Legendary, not in the Shop, like the Gold Wing; names by Claude):
+// Two wearables (Legendary, not in the Shop, like the Gold Wing; names by Claude). (owner, Dec 10 2026: "pati yung fire na
+// umiikot na dalawa dun mo sila pabilang sa aura") worn in the AURA slot now (were Back); still one more air jump:
 // - Blaze Orbit: his folders 5 + 6 (blue + red fire); Spirit Orbit: folders 2 + 4 (pink + green; there is no folder 3).
 // - ONE fire of each colour goes round him, half a turn apart, like the Green Cash bills: on a flat circle round his
 //   middle seen from the side (a cylinder), tipped a little (FORB.tilt), passing BEHIND him on one side and in FRONT on
@@ -30,14 +31,14 @@ const FORB_GLOW = { pink: '255,90,240', green: '140,255,60', blue: '60,170,255',
 for (const col of ['pink', 'green', 'blue', 'red']) A['fire_orbit_' + col] = 'assets/items/fire_orbit_' + col + '.png';
 for (const [id, d] of Object.entries(FORB_SETS)) {
   A[id + '_icon'] = 'assets/items/' + id + '_icon.png';
-  const w = { id, name: d.name, slot: 'back', rarity: 'Legendary', shop: false, airJump: true, iconImg: id + '_icon', desc: d.desc };
+  const w = { id, name: d.name, slot: 'aura', rarity: 'Legendary', shop: false, airJump: true, iconImg: id + '_icon', desc: d.desc };
   WEAR.push(w);
   WEAR_BY_ID[id] = w;
-  ITEMS[id] = { name: w.name, kind: 'clothing', slot: 'back', desc: w.desc + ' Wear it from your bag.', rarity: 'Legendary' };
+  ITEMS[id] = { name: w.name, kind: 'clothing', slot: 'aura', desc: w.desc + ' Wear it from your bag.', rarity: 'Legendary' };
 }
 // the fires of one character this frame: { x, y, z, ang, s, img, f } (world px; z > 0 = in front)
 function forbFires(c, rise) {
-  const set = FORB_SETS[(c.equipped || {}).back];
+  const set = FORB_SETS[(c.equipped || {}).aura];
   if (!set) return [];
   const cx = c.x + c.w / 2,
     cy = c.y + c.h + FOOT_SINK - rise - CHAR_H * 0.5,
@@ -105,7 +106,7 @@ function forbDraw(list, ox, oy, back, alpha) {
 }
 drawCharacter = ((prev) =>
   function (c, ox, oy) {
-    if (!c || c.portrait || c.dead || !(c.w > 0) || !FORB_SETS[(c.equipped || {}).back]) return prev(c, ox, oy);
+    if (!c || c.portrait || c.dead || !(c.w > 0) || !FORB_SETS[(c.equipped || {}).aura]) return prev(c, ox, oy);
     let alpha = 1;
     if (c.spawnT > 0 && typeof SPAWN_FADE !== 'undefined') alpha *= 1 - c.spawnT / SPAWN_FADE;
     const fires = forbFires(c, typeof rideRiseOf === 'function' ? rideRiseOf(c) : 0);
@@ -114,3 +115,10 @@ drawCharacter = ((prev) =>
     forbDraw(fires, ox, oy, false, alpha);
     return res;
   })(drawCharacter);
+// a save that still has one in the Back slot: moved to the Aura slot (if free; else just taken off, it stays in the bag)
+setInterval(() => {
+  if (typeof equipped === 'undefined' || !equipped || !FORB_SETS[equipped.back]) return;
+  const id = equipped.back;
+  equipped.back = null;
+  if (!equipped.aura) equipped.aura = id;
+}, 2000);

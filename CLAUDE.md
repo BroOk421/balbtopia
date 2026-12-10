@@ -7414,3 +7414,15 @@ pads) shows while the ~130 scripts and the pictures load; landing.js only hides 
   drawn. Face pictures lose: light skin everywhere; outside the face also what equals the bare standing frame there and
   the body's non-skin colours (ear outlines); their own darker lines (big /omg eyes, its "o" mouth) stay.
   GAME_BUILD '2026-12-10 d'.
+- (Dec 10 2026 e) Owner: "yung sa green cash gawin mo ngang sa aura siya pabilang, pati yung fire na umiikot na dalawa dun
+  mo sila pabilang sa aura": ringfx.js Green Cash -> slot 'aura' (WEAR_BY_ID / ITEMS changed after MORE_RINGS; its
+  bills drawn by its own outer drawCharacter wrapper at the end of ringfx.js, `cashOn(c)` = aura green_cash and no
+  Coin Ring; the Coin Ring's state key is ring|aura). fireorbit.js Blaze / Spirit Orbit -> slot 'aura' (FORB_SETS read
+  from equipped.aura); physics.js: an Aura item's `airJump` gives the extra jump too. Old saves: a 2 s check moves
+  green_cash from equipped.ring / an orbit from equipped.back into the Aura slot (if free; else just taken off).
+  Owner: "yung sa splash war alisin mo na yung blue at red na paramihan para manalo, gawin mo na lang na sa kills na
+  lang, lagay mo kill at death sa tab sa status": rvb.js: no tile is paintable any more (rvbPaintable false: no
+  painting by you, others' 'pt' or the AI); rvbTally = each team's total KILLS (RVB_KILLS) -> the HUD score and the
+  red / blue sent to spw_report (the server still picks the higher one: no schema change) and the RvB-pack result.
+  RVB_DEATHS (each splashed player, counted in rvbKill, cleared with the kills); the kill list (tap the clock) shows K
+  and D per player. Texts (help, console, pack, event news) say kills instead of tiles. GAME_BUILD '2026-12-10 e'.

@@ -64,7 +64,7 @@ const MORE_RINGS = [
   // imbis na balb coin kulay green na paper money na lang ... gawin mo na icon yung paper ganyan itsura pero i dark mo
   // pa yung green") Green Cash: worn in the Ring slot, but its icon is the dark green bill (not a ring); the Coin
   // Ring's 8 flying things are bills (`cashPic`) instead. Sold for Balb Coins.
-  { id: 'green_cash', name: 'Green Cash', bc: 150, rarity: 'Legendary', cash: true, metal: ['#e9fff4', '#4a8f2c', '#1f4a14'], gem: ['#ffffff', '#4a8f2c', '#1f4a14'], desc: 'A wad of dark green paper money. Wear it (Ring slot) and bills fly round you every way, fading in and out.' },
+  { id: 'green_cash', name: 'Green Cash', bc: 150, rarity: 'Legendary', cash: true, metal: ['#e9fff4', '#4a8f2c', '#1f4a14'], gem: ['#ffffff', '#4a8f2c', '#1f4a14'], desc: 'A wad of dark green paper money. Wear it (Aura slot) and bills fly round you every way, fading in and out.' },
   { id: 'twin_ring', name: 'Twin Ring', gold: 120000, rarity: 'Legendary', metal: ['#ffffff', '#c8ccd8', '#5a6070'], gem: ['#e0fff4', '#60e0b0', '#1a8a60'], desc: 'A silver ring with a green stone. Wear it and your twin follows you around like a pet, looking like you and doing everything you do.' },
 ];
 for (const w of MORE_RINGS) {
@@ -76,6 +76,22 @@ for (const w of MORE_RINGS) {
   IMG['icon_' + w.id] = w.cash ? cashPic() : wristIcon(w);
 }
 const rfxRing = (c) => (c && c.equipped && c.equipped.ring) || null;
+// (owner, Dec 10 2026: "yung sa green cash gawin mo ngang sa aura siya pabilang") Green Cash is worn in the AURA slot
+// now (still with its bill icon); its bills are drawn by the wrapper after the ring one (below). A save that still has
+// it in the Ring slot: moved to the Aura slot (if that is free; else just taken off, it stays in the bag)
+{
+  const gc = WEAR_BY_ID.green_cash;
+  gc.slot = 'aura';
+  ITEMS.green_cash.slot = 'aura';
+  ITEMS.green_cash.desc = gc.desc + ' Wear it from your bag.';
+  setInterval(() => {
+    if (typeof equipped === 'undefined' || !equipped || equipped.ring !== 'green_cash') return;
+    equipped.ring = null;
+    if (!equipped.aura) equipped.aura = 'green_cash';
+    if (typeof saveSoon === 'function') saveSoon();
+  }, 2000);
+}
+const cashOn = (c) => !!(c && c.equipped && c.equipped.aura === 'green_cash' && c.equipped.ring !== 'coin_ring');
 
 // ---------- Coin Ring ----------
 const COINRING = {
@@ -100,12 +116,13 @@ function coinRingCoins(c, rise) {
     cy = c.y + c.h + FOOT_SINK - rise - CHAR_H * 0.5,
     out = [];
   S.t = now;
-  if (S.ring !== c.equipped.ring) {
-    S.ring = c.equipped.ring; // (switched between the Coin and Balb Coin Rings: new coins)
+  const rk = c.equipped.ring + '|' + c.equipped.aura;
+  if (S.ring !== rk) {
+    S.ring = rk; // (switched between the Coin Ring and Green Cash: new coins)
     S.ps = [];
   }
   // a new coin: its own circle, tilted any way (the circle's plane turned `tilt` round the view)
-  const fresh = () => ({ age: 0, life: R(Q.life), th: rnd() * Math.PI * 2, tilt: rnd() * Math.PI, sq: R(Q.squash), r: R(Q.r), w: (rnd() < 0.5 ? -1 : 1) * R(Q.speed), size: R(Q.size), ph: rnd() * 6.28, kind: c.equipped.ring === 'green_cash' ? 'cash' : rnd() < 0.7 ? 'gold_s' : 'gold_b' });
+  const fresh = () => ({ age: 0, life: R(Q.life), th: rnd() * Math.PI * 2, tilt: rnd() * Math.PI, sq: R(Q.squash), r: R(Q.r), w: (rnd() < 0.5 ? -1 : 1) * R(Q.speed), size: R(Q.size), ph: rnd() * 6.28, kind: cashOn(c) ? 'cash' : rnd() < 0.7 ? 'gold_s' : 'gold_b' });
   while (S.ps.length < Q.n) {
     const p = fresh();
     p.age = (S.ps.length / Q.n) * p.life; // out of step
@@ -233,7 +250,7 @@ drawCharacter = ((prev) =>
       }
       return prev(c, ox, oy);
     }
-    if ((ring === 'coin_ring' || ring === 'green_cash') && !c.dead) {
+    if (ring === 'coin_ring' && !c.dead) {
       let alpha = 1;
       if (c.spawnT > 0) alpha *= 1 - c.spawnT / SPAWN_FADE;
       const coins = coinRingCoins(c, typeof rideRiseOf === 'function' ? rideRiseOf(c) : 0);
@@ -293,3 +310,17 @@ startPunch = ((prev) =>
     }
     return r;
   })(startPunch);
+// ---------- Green Cash (Aura slot, Dec 10 2026) ----------
+// its bills round the character like the Coin Ring's coins (behind him on the far side, in front on the near side);
+// with the Coin Ring on too, that ring's coins are shown instead
+drawCharacter = ((prev) =>
+  function (c, ox, oy) {
+    if (!cashOn(c) || c.portrait || c.dead || !(c.w > 0)) return prev(c, ox, oy);
+    let alpha = 1;
+    if (c.spawnT > 0) alpha *= 1 - c.spawnT / SPAWN_FADE;
+    const coins = coinRingCoins(c, typeof rideRiseOf === 'function' ? rideRiseOf(c) : 0);
+    drawCoinRing(coins, ox, oy, true, alpha);
+    const res = prev(c, ox, oy);
+    drawCoinRing(coins, ox, oy, false, alpha);
+    return res;
+  })(drawCharacter);

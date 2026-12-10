@@ -135,7 +135,7 @@ ITEMS[RVB_ID] = {
   rarity: 'Epic',
   retired: true,
   desc:
-    'A whole new GAME WORLD, locked for you: a Red vs Blue arena. Pick its name when you buy it. Put up to 7 v 7 players on the teams with the Arcade Machine in the lobby (wrench it), then 5 minutes: run over the tiles to paint them your colour, splash the other team with your Water Gun (they go back to their base) and the team with the most tiles wins.',
+    'A whole new GAME WORLD, locked for you: a Red vs Blue arena. Pick its name when you buy it. Put up to 7 v 7 players on the teams with the Arcade Machine in the lobby (wrench it), then 5 minutes: splash the other team with your Water Gun (they go back to their base); the team with the most kills wins.',
 };
 // (build f, owner: "take it out of the Shop, make it a summer event") no longer sold; worlds already bought keep working
 // (schema.sql: the set_rvb price row is gone too)
@@ -303,9 +303,9 @@ function openRvbBuy(s) {
     `<p class="dmsg">A brand new <b>game world</b>, locked for you, ready to play <b>Red vs Blue</b>:</p>
      <ul class="rvbl">
        <li>A lobby with a <b style="color:#ff7a84">RED</b> room and a <b style="color:#7ab0ff">BLUE</b> room, and the game console (wrench the Arcade Machine).</li>
-       <li>Up to ${RVB_MAX} v ${RVB_MAX}. 5 minutes. Run over the tiles to paint them your team's colour.</li>
+       <li>Up to ${RVB_MAX} v ${RVB_MAX}. 5 minutes. Splash the players of the other team with your Water Gun.</li>
        <li>Everyone holds a Water Gun: splash an enemy and he goes back to his base.</li>
-       <li>The team with the most tiles when the time is up wins.</li>
+       <li>The team with the most kills (splashes of the other team) when the time is up wins.</li>
      </ul>
      <label class="lfield" for="rvbName">World name <small>(A-Z and 0-9, a new world)</small>
        <input id="rvbName" maxlength="16" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="e.g. REDVSBLUE"></label>
@@ -619,11 +619,14 @@ function rvbDisarm() {
     if (typeof renderInv === 'function') renderInv();
   }
 }
+// (owner, Dec 10 2026: "yung sa splash war alisin mo na yung blue at red na paramihan para manalo, gawin mo na lang na
+// sa kills na lang") the score is no longer painted tiles: each team's KILLS (the kill list, RVB_KILLS). The same
+// numbers go to the server's spw_report as red / blue, so it picks the winner by kills (no schema change).
 function rvbTally() {
   let r = 0,
     b = 0;
-  for (let i = 0; i < rvbPaintMap.length; i++) if (rvbPaintMap[i] === 1) r++;
-    else if (rvbPaintMap[i] === 2) b++;
+  for (const n of (rvbW && rvbW.red) || []) r += RVB_KILLS.get(lc(n)) || 0;
+  for (const n of (rvbW && rvbW.blue) || []) b += RVB_KILLS.get(lc(n)) || 0;
   rvbCount = { r, b, t: now };
 }
 function rvbResult() {
@@ -637,7 +640,7 @@ function rvbResult() {
     `<p class="rvbwin" style="color:${col}">${win}</p>
      <div class="rvbscore"><span class="r">RED<b>${r}</b></span><span class="b">BLUE<b>${b}</b></span></div>
      ${got ? `<p class="rvbtix">+${got} ${ITEMS[SPW_TICKET].name}s!</p>` : ''}
-     <p class="mnote">Tiles painted. Everyone goes back to the team rooms.</p>`,
+     <p class="mnote">Kills. Everyone goes back to the team rooms.</p>`,
     [{ label: 'OK', run: () => {} }],
   );
 }
@@ -679,7 +682,8 @@ function rvbTick() {
 }
 
 // ---------- painting ----------
-const rvbPaintable = (x, y) => inW(x, y) && y < FLOOR_ROW && !rvbInLobby(x, y) && !rvbInBase(x, y) && !solidAt(x, y);
+// (Dec 10 2026: kills decide now) nothing is painted any more: no tile is paintable (yours, others' 'pt', the AI's)
+const rvbPaintable = (x, y) => false;
 function rvbPaintMe() {
   const t = rvb.team;
   if (!t || P.dead) return;
@@ -1049,7 +1053,7 @@ function openRvbConsole(tab) {
          <button type="button" data-tab="blue" class="b ${rvbTab === 'blue' ? 'on' : ''}">BLUE <small>${B.length}/${RVB_MAX}</small></button>
        </div>
        <ul class="rvblist">${list}</ul>
-       <p class="mnote">${run ? 'A game is on (' + rvb.ph + ').' : `5-minute game. Start: ${RVB_WAIT / 1000} s in the centre room, then the teams go to their bases, 10 down to 0, GO. Paint the most tiles; your Water Gun sends enemies back to their base.`}</p>
+       <p class="mnote">${run ? 'A game is on (' + rvb.ph + ').' : `5-minute game. Start: ${RVB_WAIT / 1000} s in the centre room, then the teams go to their bases, 10 down to 0, GO. Most kills wins; your Water Gun sends enemies back to their base.`}</p>
      </div>`,
     [
       { label: 'Close', cls: 'ghost', run: () => {} },
@@ -1431,7 +1435,7 @@ function openSpwDesk() {
   const body = dialog(
     SPW_NAME,
     `<div class="spwdesk">
-       <p class="dmsg">The summer water gun event! Register, and when enough players are in the queue a <b>new world</b> is made for your match: up to ${SPW_TEAM} v ${SPW_TEAM}, 5 minutes, paint the most tiles and splash the other team. Every player of the winning team gets <b>${SPW_WIN_TIX} ${ITEMS[SPW_TICKET].name}s</b>; the TOP SPLASHER (most kills, either team) gets <b>${SPW_MVP_TIX}</b>.</p>
+       <p class="dmsg">The summer water gun event! Register, and when enough players are in the queue a <b>new world</b> is made for your match: up to ${SPW_TEAM} v ${SPW_TEAM}, 5 minutes: splash the other team, the team with the most kills wins. Every player of the winning team gets <b>${SPW_WIN_TIX} ${ITEMS[SPW_TICKET].name}s</b>; the TOP SPLASHER (most kills, either team) gets <b>${SPW_MVP_TIX}</b>.</p>
        <p class="spwline">${line}</p>
        <div class="spwtix"><span>TICKETS<b>${st ? st.tickets : '–'}</b></span><span>WINS<b>${st ? st.wins : '–'}</b></span><span>MATCHES<b>${st ? st.played : '–'}</b></span></div>
        <p class="mnote">${info.open ? 'The event ends in ' + fmtLeft(Math.max(1, Math.round((info.end - info.now) / 1000))) + '.' : 'The event is closed (GM only).'} Stay in this world while you wait: leaving it takes you off the queue.</p>
@@ -1541,7 +1545,7 @@ rvbResult = ((prev) =>
     if (!m || m.id !== worldName) return;
     if (!m.settled) {
       if (spw.shown !== m.id + ':wait')
-        dialog(SPW_NAME, `<p class="rvbwin" style="color:#ffd23f">TIME!</p><p class="mnote">Counting the tiles… the server decides the winner.</p>`, [{ label: 'OK', run: () => {} }]);
+        dialog(SPW_NAME, `<p class="rvbwin" style="color:#ffd23f">TIME!</p><p class="mnote">Counting the kills… the server decides the winner.</p>`, [{ label: 'OK', run: () => {} }]);
       spw.shown = m.id + ':wait';
       return;
     }
@@ -2174,17 +2178,21 @@ async function spwSwap(id, price) {
 // game sends 'ko' (by = who splashed him) after it accepted the hit (netRvb 'out'), so every game, the shooter's too,
 // adds it; in the PLAY WITH AI test spwai.js calls rvbKill for every splash.
 const RVB_KILLS = new Map(); // lower-case name -> kills
+// (owner, Dec 10 2026: "lagay mo kill at death sa tab sa status") and how many times each was splashed
+const RVB_DEATHS = new Map(); // lower-case name -> deaths
 function rvbKill(by, victim) {
   if (!by || !victim) return;
   const a = rvbTeamOf(by),
     b = rvbTeamOf(victim);
   if (!a || !b || a === b) return;
   RVB_KILLS.set(lc(by), (RVB_KILLS.get(lc(by)) || 0) + 1);
+  RVB_DEATHS.set(lc(victim), (RVB_DEATHS.get(lc(victim)) || 0) + 1);
+  if (rvbPlaying()) rvbTally(); // (the score at the top right away)
 }
 rvbEnter = ((prev) =>
   function (ph, left) {
     const was = rvb.ph;
-    if ((ph === 'ready' || ph === 'wait') && ph !== was) RVB_KILLS.clear();
+    if ((ph === 'ready' || ph === 'wait') && ph !== was) RVB_KILLS.clear(), RVB_DEATHS.clear();
     return prev(ph, left);
   })(rvbEnter);
 const rvbKillsEl = document.createElement('div');
@@ -2228,6 +2236,8 @@ rvbKillsEl.addEventListener('click', (e) => {
 #rvbKills .kh{font-size:12px;padding:2px 4px 5px}
 #rvbKills .kr{padding:5px 6px;gap:12px}
 #rvbKills .kr span{max-width:160px}
+#rvbKills .kr b,#rvbKills .kr i,#rvbKills .kd b,#rvbKills .kd i{font-style:normal;font-weight:normal;min-width:22px;text-align:right}
+#rvbKills .kr span{flex:1}#rvbKills .kd{display:flex;gap:12px}#rvbKills .kr i,#rvbKills .kd i{color:#ffb0b0}
 #rvbKills .kx{position:absolute;top:5px;right:7px;width:26px;height:26px;border:0;border-radius:5px;background:#c0303c;color:#fff;font:11px var(--pixel);cursor:pointer;line-height:26px;padding:0}
 @media (orientation: landscape) and (max-height: 520px){#rvbKills{top:50%;font-size:10px;padding-top:26px}#rvbKills .kh{font-size:10px}#rvbKills .kt{min-width:170px}#rvbKills .kr{padding:3px 5px}}
 `;
@@ -2243,10 +2253,10 @@ setInterval(() => {
       const rows = names
         .map((n) => ({ n, k: RVB_KILLS.get(lc(n)) || 0 }))
         .sort((x, y) => y.k - x.k || x.n.localeCompare(y.n))
-        .map((o) => `<div class="kr${lc(o.n) === lc(playerName) ? ' me' : ''}"><span>${esc(o.n)}</span><b>${o.k}</b></div>`)
+        .map((o) => `<div class="kr${lc(o.n) === lc(playerName) ? ' me' : ''}"><span>${esc(o.n)}</span><b>${o.k}</b><i>${RVB_DEATHS.get(lc(o.n)) || 0}</i></div>`)
         .join('');
       const tot = names.reduce((s, n) => s + (RVB_KILLS.get(lc(n)) || 0), 0);
-      return `<div class="kt ${t}"><div class="kh"><span>${label}</span><span>${tot} KILLS</span></div>${rows}</div>`;
+      return `<div class="kt ${t}"><div class="kh"><span>${label}: ${tot} KILLS</span><span class="kd"><b>K</b><i>D</i></span></div>${rows}</div>`;
     };
     h = '<button class="kx" type="button" aria-label="Close">X</button>' + team(rvbW.red, 'r', 'RED') + team(rvbW.blue, 'b', 'BLUE');
   }
