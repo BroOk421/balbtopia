@@ -631,7 +631,9 @@ function drawBreaths(ox, oy) {
     const b = breaths[n],
       u = (now - b.t0) / BALL_MS;
     if (u >= 1) {
-      smoke(b.tx, b.ty, 7, 1.1); // it lands: a puff of smoke
+      // it lands: the break smoke (owner, Dec 13 2026: "yung sa pag equip ng mga dragon, kapag nag break ibang smoke parin
+      // ang lumalabas": was the old round puffs, now actions.js breakPuffs like every break)
+      breakPuffs(b.tx, b.ty);
       breaths.splice(n, 1);
       continue;
     }

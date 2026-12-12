@@ -907,7 +907,8 @@ function drawSmoke(ox, oy) {
         h = im.height * q,
         px2 = p.cx + Math.cos(p.dir) * p.out * ease,
         py2 = p.cy + Math.sin(p.dir) * p.out * ease;
-      g.globalAlpha = 0.95 * (1 - u * u);
+      // (owner, Dec 13 2026: "yung sa pag break yung smoke na lumalabas alisin mo na yung opacity") fully solid, no fading
+      g.globalAlpha = 1;
       g.save();
       g.translate(Math.round(ox + px2 * Z), Math.round(oy + py2 * Z));
       g.rotate(p.rot0 + p.rot * p.t);
@@ -1463,6 +1464,7 @@ const METAL = {
   bronze: ['#3a1806', '#7a3814', '#b9652b', '#e3955a', '#ffd3a6'],
   silver: ['#22263a', '#5d6478', '#9aa3b8', '#d4dae8', '#ffffff'],
   gold: ['#4a2c03', '#a8640b', '#e8a81b', '#ffd94a', '#fff7c4'],
+  dark: ['#07040d', '#231533', '#3f2758', '#6e4f94', '#c7aef0'], // (Dec 13 2026) the dark coins and the Dark Bar
 };
 // kind -> metal, coin radius (small 8.5, big 13); the bar has its own drawing
 const COIN_LOOK = {
@@ -1471,7 +1473,13 @@ const COIN_LOOK = {
   silver_s: ['silver', 8.5],
   gold_s: ['gold', 8.5],
   gold_b: ['gold', 13],
+  // (Dec 13 2026) the bars are kinds too now (5 big gold coins join into a Gold Bar, coins.js): [metal, 0, 'bar']
+  bar: ['gold', 0, 'bar'],
+  dark_s: ['dark', 8.5],
+  dark_b: ['dark', 13],
+  dark_bar: ['dark', 0, 'bar'],
 };
+const isBarK = (k) => !!COIN_LOOK[k] && COIN_LOOK[k][2] === 'bar';
 // a 5-pointed star: is (x, y) inside it (centre 0, outer radius R)?
 function inStar(x, y, R) {
   const a = Math.atan2(y, x) + Math.PI / 2,
@@ -1481,7 +1489,7 @@ function inStar(x, y, R) {
   return d <= R * (0.45 + 0.55 * u * u);
 }
 function drawCoin(x, kind = 'gold_b') {
-  if (kind === 'bar') return drawBar(x);
+  if (isBarK(kind)) return drawBar(x, COIN_LOOK[kind][0]);
   const [metal, r] = COIN_LOOK[kind] || COIN_LOOK.gold_b,
     [K, D, M, L, W] = METAL[metal],
     c = 16,
@@ -1537,8 +1545,8 @@ const BAR_FACES = {
   front: [[3, 25], [29, 25], [26, 12], [8, 12]],
   right: [[29, 25], [36, 19], [32, 7], [26, 12]],
 };
-function drawBar(x) {
-  const [K, D, M, L, W] = METAL.gold,
+function drawBar(x, metal = 'gold') {
+  const [K, D, M, L, W] = METAL[metal] || METAL.gold,
     face = (i, j) => {
       for (const f of ['top', 'right', 'front']) if (inPoly(i + 0.5, j + 0.5, BAR_FACES[f])) return f;
       return null;
@@ -1553,7 +1561,7 @@ function drawBar(x) {
       let col;
       if (!at(i - 1, j) || !at(i + 1, j) || !at(i, j - 1) || !at(i, j + 1)) col = K;
       else if (f === 'top') col = at(i, j + 1) !== 'top' ? W : (i + j) % 7 === 0 ? W : L;
-      else if (f === 'right') col = at(i - 1, j) !== 'right' ? M : j > 20 ? '#7a4806' : D;
+      else if (f === 'right') col = at(i - 1, j) !== 'right' ? M : j > 20 ? (metal === 'dark' ? '#140b1f' : '#7a4806') : D;
       else {
         col = at(i, j - 1) !== 'front' ? W : j >= 23 ? D : M;
         // stamped panel
@@ -1982,12 +1990,12 @@ function drawTalk(c, top, sc, dy, mouthY) {
 // ---------- gold on the floor: bronze, silver, gold coins and gold bars ----------
 // A tile holds one gold pile (a value). It shows as coins: 5 small bronze (1) make a big bronze (5), 5 big bronze a
 // small silver (25), 5 small silver a small gold (125), 5 small gold a big gold (625), 5 big gold a gold bar (3125);
-// bars never join (COIN_KINDS in config.js).
+// 5 gold bars a small dark coin, 5 of those a big dark coin, 5 of those a Dark Bar; Dark Bars never join (COIN_KINDS in config.js).
 const COINS = {};
 function coinCanvas(k) {
   if (COINS[k]) return COINS[k];
   const c = document.createElement('canvas');
-  c.width = k === 'bar' ? 40 : 32; // the bar is a bit wider
+  c.width = isBarK(k) ? 40 : 32; // the bars are a bit wider
   c.height = 32;
   drawCoin(c.getContext('2d'), k);
   return (COINS[k] = c);
@@ -1995,16 +2003,17 @@ function coinCanvas(k) {
 // value -> [{ k, n }] biggest first (only kinds there are some of)
 function coinParts(v) {
   const out = [];
-  for (const c of COIN_KINDS) {
-    const n = c.k === 'bar' ? Math.floor(v / c.v) : Math.floor(v / c.v) % 5;
+  for (const [i, c] of COIN_KINDS.entries()) {
+    // the biggest kind (the Dark Bar) is as many as there are; every other one at most 4 (5 make the next)
+    const n = i === 0 ? Math.floor(v / c.v) : Math.floor(v / c.v) % 5;
     if (n) out.push({ k: c.k, n });
-    if (c.k === 'bar') v %= c.v;
+    if (i === 0) v %= c.v;
   }
   return out.length ? out : [{ k: 'bronze_s', n: 1 }];
 }
 // what each kind fills of its 32x32 canvas: width, height, how far the drawing's bottom is below the middle
 const COIN_BOX = { bar: [34, 19, 9.5], small: [17, 17, 8.5], big: [26, 26, 13] };
-const coinBox = (k) => COIN_BOX[k === 'bar' ? 'bar' : COIN_LOOK[k][1] > 10 ? 'big' : 'small'];
+const coinBox = (k) => COIN_BOX[isBarK(k) ? 'bar' : COIN_LOOK[k][1] > 10 ? 'big' : 'small'];
 const COIN_FX = { sparkle: ['#fff4b8', '#ffd23f', '#ffffff'] };
 const PILE_W = 36; // a pile is never wider than this (world px)
 const COIN_SCALE = 0.85; // a big coin's width in drops
@@ -2023,11 +2032,13 @@ function drawGoldPile(d, x, y, s) {
       [bw, , below] = coinBox(d.ck),
       k = ((s * COIN_SCALE) / 26) * grow * (mg ? mg.s : 1),
       S = 32 * k * Z,
-      sx = Math.max(0.15, Math.abs(Math.cos(now / 220 + d.ph)));
+      SW = im.width * k * Z,
+      // (a bar lies still; a coin spins)
+      sx = isBarK(d.ck) ? 1 : Math.max(0.15, Math.abs(Math.cos(now / 220 + d.ph)));
     g.save();
     g.translate(x, y + s * 0.5 * Z - below * k * Z);
     g.scale(sx, 1);
-    g.drawImage(im, -S / 2, -S / 2, S, S);
+    g.drawImage(im, -SW / 2, -S / 2, SW, S);
     g.restore();
     return;
   }
@@ -2064,7 +2075,7 @@ function drawGoldPile(d, x, y, s) {
       // a stack: each one a little higher and to the left
       const px = mx - j * 1.2 * k * Z,
         py = base - below * k * Z - j * 2.5 * k * Z;
-      if (p.k === 'bar' || j < many - 1) g.drawImage(im, px - SW / 2, py - S / 2, SW, S);
+      if (isBarK(p.k) || j < many - 1) g.drawImage(im, px - SW / 2, py - S / 2, SW, S);
       else {
         // the top coin of a stack spins
         const sx = Math.max(0.15, Math.abs(Math.cos(now / 220 + d.ph + n)));

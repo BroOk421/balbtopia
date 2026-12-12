@@ -7460,3 +7460,21 @@ pads) shows while the ~130 scripts and the pictures load; landing.js only hides 
   access (its own drawNewBlock branch: his picture slid up by gateAmount, clipped at the tile, as drawGate), the wrench
   opens the gate window with "Open to all" (vari GATE_OPEN, saved with the tile). Portcullis sound when it opens. Desc
   updated. GAME_BUILD '2026-12-12 d'.
+- (Dec 13 2026 a) Owner: "yung sa pag break yung smoke na lumalabas alisin mo na yung opacity": render.js drawSmoke: the
+  break puffs (img puffs, actions.js breakPuffs) drawn at globalAlpha 1 (no fade). "yung sa pag equip ng mga dragon,
+  kapag nag break ibang smoke parin": pets.js drawBreaths: a dragon's fireball landing makes breakPuffs (was the old
+  round smoke()). "yung sa coins ... yung malaking gold hindi na nagiging gold bar, after ng gold bar gawin mo maliit na
+  dark coin, big dark coin, dark bar": coins.js COIN_UP gold_b -> bar -> dark_s -> dark_b -> dark_bar (the last);
+  config.js COIN_KINDS + Dark Bar 390,625 / Big Dark Coin 78,125 / Small Dark Coin 15,625; render.js METAL.dark (deep
+  purple-black), COIN_LOOK has bar / dark_s / dark_b / dark_bar (`isBarK`: [metal, 0, 'bar'], drawBar(x, metal)), a
+  single bar drop lies still (coins spin), coinParts: only the biggest kind is unlimited, every other one max 4.
+  actions.js spawnCoins: a Gold Bar's worth and up falls as one pile. GAME_BUILD '2026-12-13 a'.
+- (Dec 13 2026 b) Owner: "kapag naglalaro yung music or sound effect parang nasisira, check mo, di ko sure kung sa lag".
+  sound.js: ONE master limiter (DynamicsCompressor, threshold -6 dB, knee 0, ratio 20) between everything and the
+  speakers: AudioNode.prototype.connect is wrapped once so any `connect(ctx.destination)` of the game's audio (music.js,
+  titlescreen.js, drums, machines, ...) goes to it (the voice chat has its own context: untouched). The AudioContext
+  is made with latencyHint 'balanced' (a bigger buffer: no gaps when the game lags). Sfx.play: at most SFX_MAX 12
+  one-shot sounds at once (counted with onended; the rest skipped). music.js stepMusic: a world Piano's song is put on
+  the audio clock up to PIANO_AHEAD 200 ms ahead (playPiano(n, vol, at)), so a slow frame no longer delays its notes;
+  worldPlay.n = the last step scheduled. titlescreen.js tmusRoom: the world music's echo 1.8 s -> 0.9 s (lighter for
+  the phone's audio). GAME_BUILD '2026-12-13 b'.

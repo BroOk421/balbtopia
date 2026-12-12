@@ -273,7 +273,9 @@ function noise(ac) {
   return noiseBuf;
 }
 // play note n (0 .. NOTE_COUNT-1) now; vol 0..1
-function playPiano(n, vol = 1) {
+// at: when (the audio clock, ac.currentTime s); omitted = now. (Dec 13 2026: a Piano in the world is scheduled a little
+// ahead, see stepMusic, so a slow frame no longer makes the song stumble)
+function playPiano(n, vol = 1, at = 0) {
   if (typeof settings !== 'undefined' && settings.sound === false) return;
   const ac = Sfx.ctx();
   if (!ac) return;
@@ -283,7 +285,7 @@ function playPiano(n, vol = 1) {
     return;
   }
   if (ac.state !== 'running') return;
-  const t = ac.currentTime,
+  const t = Math.max(ac.currentTime, at || 0),
     out = ac.createGain();
   out.gain.value = 0.35 * vol;
   out.connect(ac.destination);
@@ -507,6 +509,7 @@ Net.onSong = (p) => {
 
 // ---------- a Piano in the world plays its song ----------
 let worldPlay = { i: -1, col: -1 };
+const PIANO_AHEAD = 200; // ms of a world Piano's song put on the audio clock ahead of time (Dec 13 2026)
 // (owner, Nov 22 2026 build z: "the world's default music only plays when there is no piano; once a piano plays, the
 // default goes; only when it's off does it come back") is a Piano song playing here: a song you started (PLAY), or
 // a Piano in this world that is on (switched on, with a song). titlescreen.js tmusSchedule keeps the default quiet then.
@@ -541,12 +544,29 @@ function stepMusic() {
     }
   }
   if (best < 0) return (worldPlay = { i: -1, col: -1 });
+  // (owner, Dec 13 2026: "kapag naglalaro yung music parang nasisira") the notes were started on the frame their step
+  // came round, so a slow frame (lag) played them late and the beat stumbled. Now every step up to PIANO_AHEAD ms
+  // ahead is put on the audio clock at its exact time (the audio plays it on time even if the game lags); `worldPlay.n`
+  // = the last step number put on (steps count up from 0 with the game clock)
   const s = pianoSongs.get(best),
-    col = Math.floor(now / stepMs(s)) % songLen(s);
-  if (best === worldPlay.i && col === worldPlay.col) return;
-  worldPlay = { i: best, col };
-  const hit = s.g.filter((c) => c[0] === col);
-  for (const c of hit) playPiano(c[2], 0.8 / Math.sqrt(hit.length));
+    sm = stepMs(s),
+    ac = Sfx.ctx(),
+    stepNow = Math.floor(now / sm);
+  if (best !== worldPlay.i || worldPlay.sm !== sm || !(worldPlay.n >= stepNow - 1)) worldPlay = { i: best, sm, n: stepNow - 1, col: -1 };
+  let hit = [];
+  while (ac && ac.state === 'running' && worldPlay.n < Math.floor((now + PIANO_AHEAD) / sm)) {
+    const n = ++worldPlay.n,
+      col = n % songLen(s),
+      at = ac.currentTime + Math.max(0, n * sm - now) / 1000,
+      notes = s.g.filter((c) => c[0] === col);
+    for (const c of notes) playPiano(c[2], 0.8 / Math.sqrt(notes.length), at);
+    if (n === stepNow) hit = notes;
+  }
+  if (!ac || ac.state !== 'running') return;
+  // (the floating note goes up on the step itself)
+  if (worldPlay.col === stepNow) return;
+  worldPlay.col = stepNow;
+  if (!hit.length) hit = s.g.filter((c) => c[0] === stepNow % songLen(s));
   // little notes float up from the piano (only when it is on screen)
   const bx = best % WW,
     by = (best / WW) | 0;

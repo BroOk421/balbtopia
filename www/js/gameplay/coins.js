@@ -8,7 +8,9 @@
 // Online: one player in the world decides the joins (`coinBoss`: the lowest player id here) and sends `merge`
 // { us: [the 5 uids], d: the new drop } on world:NAME; everybody plays the same animation.
 // ===== coins =====
-const COIN_UP = { bronze_s: 'bronze_b', bronze_b: 'silver_s', silver_s: 'gold_s', gold_s: 'gold_b' };
+// (owner, Dec 13 2026) and on: 5 big gold -> a Gold Bar, 5 Gold Bars -> a small dark coin, 5 -> a big dark coin,
+// 5 -> a Dark Bar (the last)
+const COIN_UP = { bronze_s: 'bronze_b', bronze_b: 'silver_s', silver_s: 'gold_s', gold_s: 'gold_b', gold_b: 'bar', bar: 'dark_s', dark_s: 'dark_b', dark_b: 'dark_bar' };
 const MERGE_N = 5,
   MERGE_WAIT = 0.45, // s a coin has been on the floor before it can join
   MERGE_FLY = 260, // ms the 5 take to fly together
@@ -85,7 +87,7 @@ function stepCoins(dt) {
   // 5 settled coins of one kind in one tile join
   const groups = new Map();
   for (const d of drops) {
-    if (d.id !== 'gold' || !d.ck || !COIN_UP[d.ck] || d.mg || d.age < MERGE_WAIT) continue;
+    if (d.id !== 'gold' || !d.ck || !COIN_UP[d.ck] || d.mg || d.age < MERGE_WAIT) continue; // (a Dark Bar never joins)
     const key = coinTileKey(d);
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key).push(d);
@@ -108,7 +110,7 @@ function netMerge(p) {
   const nd = {
       uid: p.d.u,
       id: 'gold',
-      qty: Math.max(1, Math.min(999999, p.d.q | 0)),
+      qty: Math.max(1, Math.min(9999999, p.d.q | 0)),
       ck: p.d.k,
       x: +p.d.x || 0,
       y: +p.d.y || 0,

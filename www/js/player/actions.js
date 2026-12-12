@@ -607,12 +607,12 @@ function spawnCoins(tx, ty, value, by = null) {
   const V = {},
     list = [];
   for (const c of COIN_KINDS) V[c.k] = c.v;
-  let bars = 0;
+  let big = 0; // (Dec 13 2026) a Gold Bar's worth and up (gold / dark bars, dark coins) falls as one pile
   for (const p of coinParts(value)) {
-    if (p.k === 'bar') bars = p.n;
+    if (V[p.k] >= V.bar) big += p.n * V[p.k];
     else for (let j = 0; j < p.n; j++) list.push(p.k);
   }
-  if (bars) spawnDrop('gold', tx * TS + 16, ty * TS + 14, bars * V.bar, 0.25, by);
+  if (big) spawnDrop('gold', tx * TS + 16, ty * TS + 14, big, 0.25, by);
   coinScatter(tx, ty, list.length).forEach(([cx, cy], j) => {
     const d = { uid: newDropId(), id: 'gold', qty: V[list[j]], ck: list[j], x: cx, y: cy, age: 0, minAge: 0.25, ph: Math.random() * 6.28, born: Date.now(), by };
     drops.push(d);

@@ -180,7 +180,8 @@ const TMUS_LH = [0, 1, 2, 3, 2, 1, 2, 3]; // which chord note each eighth of the
 let tmus = null; // { out, dry, next (audio time of the next eighth), step }
 function tmusRoom(ac) {
   // a short made-up room echo (noise fading out)
-  const len = Math.floor(ac.sampleRate * 1.8),
+  // (Dec 13 2026: 1.8 s -> 0.9 s, the echo is half the work for the phone's audio, which crackled when the game was busy)
+  const len = Math.floor(ac.sampleRate * 0.9),
     b = ac.createBuffer(2, len, ac.sampleRate);
   for (let ch = 0; ch < 2; ch++) {
     const d = b.getChannelData(ch);

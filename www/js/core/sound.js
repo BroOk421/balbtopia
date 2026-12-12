@@ -18,7 +18,9 @@ const Sfx = (() => {
   const NAMES = ['punch', 'break', 'jump', 'pickup', 'door', 'rain', 'ouch', 'fire', 'fireplace', 'portcullis', 'water', 'laser', 'swim', 'steam_hiss', 'lift_gate', 'factory_gate', 'checkpoint', 'bubble_pop', 'gong', 'slash', 'void_slash', 'douse', 'scythe_laser'],
     // ouch / fire files are normalised so that with these volumes they are as loud as break / jump / door
     VOL = { punch: 0.55, break: 0.7, jump: 0.45, pickup: 0.6, door: 0.75, ouch: 0.5, fire: 0.6, portcullis: 0.7, water: 0.7, laser: 0.6, swim: 1, steam_hiss: 0.45, lift_gate: 0.8, factory_gate: 0.85, checkpoint: 0.55, bubble_pop: 0.7, gong: 0.6, slash: 0.55, void_slash: 0.65, douse: 0.7, scythe_laser: 0.6 }, // (Dec 8 2026, owner's laser.mp3 / scythe.mp3) laser = Laser Eyes / Visor and the Laser Gun (his new sound, art-source/sfx/laser-original.mp3; the old one: laser-old-original.mp3); scythe_laser = the beam scythes (scythe_laser-original.mp3) // douse: a Torch / Campfire put out (made in code: art-source/sfx/douse_make.py, Dec 8 2026) // void_slash: the Void Cleaver's flying slash (owner's alien-underworld sound, Dec 8 2026: one whoosh cut out, art-source/sfx/void_slash-original.mp3 2.60-3.35 s; its loud end lands as the slash reaches the tile) // slash: a blade swing made in code (art-source/sfx/slash_make.py, Dec 2 2026) // gong: the announcement banners (announce.js; the owner's gong, Nov 26 2026: art-source/sfx/gong-original.mp3, made louder) // bubble_pop: the owner's pop (Bubble Gum, bubblegum.js; original in art-source/sfx/bubble_pop-original.mp3) // checkpoint: a made chime (art-source/sfx/checkpoint_make.py, owner Nov 21 2026)
-    GAP = 45; // ms: the same sound never starts twice closer than this (picking up a pile, holding the punch)
+    GAP = 45, // ms: the same sound never starts twice closer than this (picking up a pile, holding the punch)
+    SFX_MAX = 12; // (Dec 13 2026) one-shot sounds playing at once, at most
+  let playingN = 0;
   let ctx = null;
   const bufs = {},
     last = {};
@@ -31,11 +33,36 @@ const Sfx = (() => {
         .then((b) => (bufs[n] = b))
         .catch(() => (bufs[n] = 'tag')); // e.g. opened as a file: fall back to <audio>
   }
+  // (owner, Dec 13 2026: "kapag naglalaro yung music or sound effect parang nasisira") two causes fixed here:
+  // - many sounds at once (breaking fast, a Piano song, the world music, machines) added up past full loudness and
+  //   CLIPPED (the crackle): everything now goes through one MASTER limiter (a compressor with a hard knee just under
+  //   full) before the speakers. Every other file's `x.connect(ctx.destination)` is sent to it too (AudioNode connect
+  //   is wrapped once, below), so nothing can skip it.
+  // - a phone busy with the game (lag) can't fill a small audio buffer in time (gaps = crackle): latencyHint
+  //   'balanced' gives it a bigger one (a few ms later, no gaps).
+  // And at most SFX_MAX one-shot sounds play at once (the rest are skipped: you can't hear the 13th punch anyway).
+  let master = null;
   function unlock() {
     if (!ctx) {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return;
-      ctx = new AC();
+      try {
+        ctx = new AC({ latencyHint: 'balanced' });
+      } catch (e) {
+        ctx = new AC();
+      }
+      const dest = ctx.destination,
+        conn = AudioNode.prototype.connect;
+      master = ctx.createDynamicsCompressor();
+      master.threshold.value = -6;
+      master.knee.value = 0;
+      master.ratio.value = 20;
+      master.attack.value = 0.002;
+      master.release.value = 0.12;
+      conn.call(master, dest);
+      AudioNode.prototype.connect = function (to, ...a) {
+        return conn.call(this, to === dest && this !== master ? master : to, ...a);
+      };
       load();
     }
     if (ctx.state === 'suspended') ctx.resume();
@@ -55,12 +82,19 @@ const Sfx = (() => {
       a.play().catch(() => {});
       return;
     }
+    if (playingN >= SFX_MAX) return;
     const s = ctx.createBufferSource(),
       gn = ctx.createGain();
     s.buffer = bufs[n];
     s.playbackRate.value = 0.94 + Math.random() * 0.12; // a little different every time
     gn.gain.value = v;
     s.connect(gn).connect(ctx.destination);
+    playingN++;
+    s.onended = () => {
+      playingN--;
+      s.disconnect();
+      gn.disconnect();
+    };
     s.start();
   }
   // ---------- loops: rain plays over and over while the rain weather is on, the fireplace near a Fireplace ----------

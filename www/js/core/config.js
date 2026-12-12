@@ -812,7 +812,13 @@ const DROP_LOCK_MS = 15 * 1000;
 const MAX_DROPS = 3000; // (owner, Dec 8 2026: 3000, server room 4000; was 1200) floating drops kept in a world save (packed into bigger piles past this, never cut: worlds.js savedDrops; schema.sql keeps the same number)
 const WORLD_MAX = 30; // players in one world at a time (owner, Oct 25 2026; worlds.js enterWorldNow)
 // gold coins on one tile: 5 of a kind turn into 1 of the next; gold bars never join
+// (owner, Dec 13 2026: "kapag yung malaking gold hindi na nagiging gold bar ... after ng gold bar gawin mo maliit na coin
+// na dark coin, tapos big dark coin, tapos dark bar") past the Gold Bar: 5 bars = a small dark coin, 5 of those = a big
+// dark coin, 5 of those = a Dark Bar (the last one: dark bars never join)
 const COIN_KINDS = [
+  { k: "dark_bar", v: 390625, name: "Dark Bar" },
+  { k: "dark_b", v: 78125, name: "Big Dark Coin" },
+  { k: "dark_s", v: 15625, name: "Small Dark Coin" },
   { k: "bar", v: 3125, name: "Gold Bar" },
   { k: "gold_b", v: 625, name: "Big Gold Coin" },
   { k: "gold_s", v: 125, name: "Small Gold Coin" },
