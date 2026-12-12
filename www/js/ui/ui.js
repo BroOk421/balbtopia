@@ -160,8 +160,9 @@ function selectHand(id, k) {
       hand = 'wrench';
       hbSel = k;
     }
-  } else if (hand === id) {
+  } else if (hand === id && (k === hbSel || hbSel < 0 || k < 0)) {
     // tapping the slot you already hold puts it away: back to the empty hand (the Hand slot's weapon, else the fist)
+    // (Dec 12 2026: the SAME slot only; another slot with the same item is picked instead, below)
     hand = bareHand();
     hbSel = 0;
     toast(hand === 'fist' ? 'Fist' : ITEMS[hand].name);
@@ -173,8 +174,12 @@ function selectHand(id, k) {
   savePlayer(); // what you hold is kept too
 }
 // the punch / wrench slot (owner, Nov 21 2026: "tap the punch, it becomes the wrench; tap the wrench, the punch")
+// (owner, Dec 12 2026: "kapag naka highlight sa ibang slot tapos kapag click sa punch dapat hindi muna magpapalit sa
+// wrench, kapag click pa ng isa sa punch tyaka mag wrench") with another slot highlighted, the first tap picks the
+// PUNCH; only a tap while the punch itself is picked turns the wrench on
 function hbToggle() {
-  if (hand === 'wrench' || !inv.some((s) => s.id === 'wrench')) selectHand('fist');
+  const punchOn = hand === bareHand() && (hbSel === 0 || hbSel === -1);
+  if (hand === 'wrench' || !inv.some((s) => s.id === 'wrench') || !punchOn) selectHand('fist');
   else selectHand('wrench', 1);
 }
 // an empty hotbar slot: selected, bare fist

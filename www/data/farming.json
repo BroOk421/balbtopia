@@ -1644,6 +1644,15 @@
     },
     "flower_grass": {
       "growSeconds": 150
+    },
+    "street_platform": {
+      "growSeconds": 240
+    },
+    "wooden_box": {
+      "growSeconds": 150
+    },
+    "wooden_gate": {
+      "growSeconds": 180
     }
   },
   "splices": [
@@ -7037,6 +7046,33 @@
       "result": "flower_grass",
       "source": "balbtopia",
       "note": "Flower Grass = Grass + Daisy (Balbtopia recipe, Dec 3 2026, hangspikes.js)"
+    },
+    {
+      "seeds": [
+        "steel_beam",
+        "sidewalk"
+      ],
+      "result": "street_platform",
+      "source": "balbtopia",
+      "note": "Street Platform = Steel Beam + Sidewalk (Balbtopia recipe, Dec 12 2026, streetplat.js)"
+    },
+    {
+      "seeds": [
+        "wood_block",
+        "cardboard_box"
+      ],
+      "result": "wooden_box",
+      "source": "balbtopia",
+      "note": "Wooden Box = Wood Block + Cardboard Box (Balbtopia recipe, Dec 12 2026, streetplat.js)"
+    },
+    {
+      "seeds": [
+        "door",
+        "wooden_box"
+      ],
+      "result": "wooden_gate",
+      "source": "balbtopia",
+      "note": "Wooden Gate = Door + Wooden Box (Balbtopia recipe, Dec 12 2026, streetplat.js)"
     }
   ],
   "notInGameYet": [

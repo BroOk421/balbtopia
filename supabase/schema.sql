@@ -6470,6 +6470,9 @@ on conflict (item) do update set cls = excluded.cls;
 -- the Teal / Red Aloha sets are above. Safe to re-run.
 insert into public.item_info (item, cls) values ('hanging_grass', 'uncommon'), ('hanging_grass_seed', 'uncommon'), ('ice_spikes', 'uncommon'), ('ice_spikes_seed', 'uncommon'), ('flower_grass', 'common'), ('flower_grass_seed', 'common')
 on conflict (item) do update set cls = excluded.cls;
+-- (Dec 12 2026) streetplat.js: Street Platform (519), Wooden Box (520) and their seeds
+insert into public.item_info (item, cls) values ('street_platform', 'uncommon'), ('street_platform_seed', 'uncommon'), ('wooden_box', 'common'), ('wooden_box_seed', 'common'), ('wooden_gate', 'common'), ('wooden_gate_seed', 'common')
+on conflict (item) do update set cls = excluded.cls;
 -- (Dec 10 2026) the paper bags, the Pumpkin Head and the Ninja Set's pieces (pixelwear.js)
 insert into public.item_info (item, cls) values ('paper_bag', 'common'), ('smiling_paper_bag', 'common'), ('sad_paper_bag', 'common'), ('shocked_paper_bag', 'common'), ('puzzled_paper_bag', 'common'), ('blank_paper_bag', 'common'), ('evil_paper_bag', 'uncommon'), ('pumpkin_head', 'rare'), ('ninja_mask', 'rare'), ('ninja_robe', 'rare'), ('ninja_pants', 'rare'), ('ninja_tabi', 'rare'), ('ninja_scarf', 'rare'), ('invisible_ring', 'epic')
 on conflict (item) do update set cls = excluded.cls;

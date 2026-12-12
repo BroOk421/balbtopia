@@ -7426,3 +7426,37 @@ pads) shows while the ~130 scripts and the pictures load; landing.js only hides 
   red / blue sent to spw_report (the server still picks the higher one: no schema change) and the RvB-pack result.
   RVB_DEATHS (each splashed player, counted in rvbKill, cleared with the kills); the kill list (tap the clock) shows K
   and D per player. Texts (help, console, pack, event news) say kills instead of tiles. GAME_BUILD '2026-12-10 e'.
+- (Dec 12 2026 a) Owner (street_steel_platform / _combine / Box .aseprite): "add mo nga to sa game, yung sa street platform,
+  kapag may katabi mag combine din, kapag meron sa baba lilitaw yung combine" + "kapag nagkaroon pa sa baba same lang din
+  sa combine, 3 na platform pababa and so on". NEW js/blocks/streetplat.js (index.html after hangspikes.js; NEXT FREE
+  BLOCK 521): Street Platform (block 519, `street_platform`, plat like the Wooden Platform, Uncommon, Steel Beam +
+  Sidewalk, 240 s; Wooden Platform + Steel Block is already the Steel Beam) and Wooden Box (block 520, `wooden_box`,
+  solid, Common, Wood Block + Cardboard Box, 150 s). Pictures by art-source/tiles/streetplat_cut.py (his files copied
+  there): street_platform.png / street_platform_legs.png = 4 x 32 px (lone, joined left, right, both: the plank's end
+  columns filled from 10 columns in, the dots repeat every 5); the legs one = his _combine rows 0-7 then his rung + gap
+  rows 8-13 every 6 rows down to the tile's bottom (his combine has 29 px between planks, a tile is 32), used when a
+  Street Platform is right under it, so any stack (2, 3, ... down) is one scaffold. box.png his crate. farming.json
+  trees + splices; schema.sql item_info rows (RE-RUN). GAME_BUILD '2026-12-12 a'.
+- (Dec 12 2026 b) Owner: "kapag may kapareho dun sa slots na blocks or seeds hindi yung highlight ang nababawasan, yung
+  katabi; dapat kung ano naka highlight yun ang mabawasan kapag nag lapag" + "yung sa punch at wrench, kapag naka
+  highlight sa ibang slot tapos click sa punch dapat hindi muna magpapalit sa wrench, kapag click pa ng isa tyaka mag
+  wrench". player.js takeItem: the held item comes off the HIGHLIGHTED slot's stack (`hb === hbSel`) first, then any
+  hotbar stack, then the bag. ui.js selectHand: tapping a slot holding the same item as your hand but not the
+  highlighted one picks that slot (only the highlighted slot itself puts it away). hbToggle (the punch / wrench button
+  and key 1): the wrench only when the punch itself is already picked (hand = bare hand, hbSel 0 / -1); from another
+  slot the first tap picks the punch. GAME_BUILD '2026-12-12 b'.
+- (Dec 12 2026 c) Owner (door-gate.aseprite): "add mo yung function niya parang iron bar ... wooden gate ba or ikaw bahala,
+  common or uncommon": streetplat.js Wooden Gate (block 521, `wooden_gate`, SOLID like the Iron Bars, Common, Door +
+  Wooden Box, 180 s; his 32 x 32 picture assets/tiles/wooden_gate.png, art-source/tiles/door-gate.aseprite). NEXT FREE
+  BLOCK 522. farming.json + schema.sql item_info (RE-RUN).
+  Owner: "add ka ng punch icon sa tabi ng jump sa mobile, pag punch 1 tile lang abot kung san naka harap": NEW
+  js/ui/punchbtn.js (index.html after ui.js): touch screens get a round button with the fist icon (fistSprite, the
+  skin's) left of Jump in .pad.r. Pressed: punches the tile right beside you on the side you face, at your middle's row
+  (ptr set there, act() with the hand = bareHand() for that call, then the picked hotbar item is back); held = again
+  every punch rate (heldTool(bareHand).rate or 0.24 s), waiting out hitGap after the last punch. GAME_BUILD '2026-12-12 c'.
+- (Dec 12 2026 d) Owner: "yung wooden gate walang function, dapat meron gaya nung iron bar: kapag nag wrench may lalabas,
+  pag click may option na open to all". streetplat.js: BLOCK wooden_gate `gate: true`, so it is a gates.js gate like the
+  Iron Bars / Portcullis: shut (solid) for players without access, slides up by itself for the owner / players with
+  access (its own drawNewBlock branch: his picture slid up by gateAmount, clipped at the tile, as drawGate), the wrench
+  opens the gate window with "Open to all" (vari GATE_OPEN, saved with the tile). Portcullis sound when it opens. Desc
+  updated. GAME_BUILD '2026-12-12 d'.

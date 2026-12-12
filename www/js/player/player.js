@@ -99,8 +99,12 @@ function addItem(id, n = 1) {
   return true;
 }
 function takeItem(id, n = 1) {
-  // what you're holding comes off its hotbar stack first (so the number on that slot goes down)
-  let i = hand === id ? inv.findIndex((s) => s.id === id && s.hb) : -1;
+  // what you're holding comes off its hotbar stack first (so the number on that slot goes down); (owner, Dec 12 2026:
+  // "kapag may kapareho dun sa slots na blocks or seeds, hindi yung highlight ang nababawasan, yung katabi") with the
+  // same item on two slots, the HIGHLIGHTED slot's stack
+  let i = -1;
+  if (hand === id && typeof hbSel === 'number' && hbSel >= HB_FIRST) i = inv.findIndex((s) => s.id === id && s.hb === hbSel);
+  if (i < 0 && hand === id) i = inv.findIndex((s) => s.id === id && s.hb);
   if (i < 0) i = inv.findIndex((s) => s.id === id);
   if (i < 0) return false;
   inv[i].qty -= n;
