@@ -1653,6 +1653,66 @@
     },
     "wooden_gate": {
       "growSeconds": 180
+    },
+    "coral_bricks": {
+      "growSeconds": 300
+    },
+    "rose_gold_block": {
+      "growSeconds": 360
+    },
+    "magma_crystal": {
+      "growSeconds": 360
+    },
+    "sakura_tiles": {
+      "growSeconds": 300
+    },
+    "copper_tiles": {
+      "growSeconds": 360
+    },
+    "honey_bricks": {
+      "growSeconds": 300
+    },
+    "obsidian_bricks": {
+      "growSeconds": 360
+    },
+    "amethyst_tiles": {
+      "growSeconds": 360
+    },
+    "mint_choco_block": {
+      "growSeconds": 300
+    },
+    "strawberry_block": {
+      "growSeconds": 300
+    },
+    "marshmallow_block": {
+      "growSeconds": 300
+    },
+    "lemon_block": {
+      "growSeconds": 150
+    },
+    "blue_bricks": {
+      "growSeconds": 150
+    },
+    "desert_tiles": {
+      "growSeconds": 150
+    },
+    "purple_bricks": {
+      "growSeconds": 150
+    },
+    "jade_bricks": {
+      "growSeconds": 300
+    },
+    "grape_block": {
+      "growSeconds": 300
+    },
+    "kiwi_block": {
+      "growSeconds": 150
+    },
+    "pumpkin_block": {
+      "growSeconds": 300
+    },
+    "denim_block": {
+      "growSeconds": 150
     }
   },
   "splices": [
@@ -7073,6 +7133,186 @@
       "result": "wooden_gate",
       "source": "balbtopia",
       "note": "Wooden Gate = Door + Wooden Box (Balbtopia recipe, Dec 12 2026, streetplat.js)"
+    },
+    {
+      "seeds": [
+        "jade_block",
+        "bricks"
+      ],
+      "result": "jade_bricks",
+      "source": "balbtopia",
+      "note": "Jade Bricks (Balbtopia recipe, Dec 13 2026, moreblocks.js)"
+    },
+    {
+      "seeds": [
+        "coral_block",
+        "bricks"
+      ],
+      "result": "coral_bricks",
+      "source": "balbtopia",
+      "note": "Coral Bricks (Balbtopia recipe, Dec 13 2026, moreblocks.js)"
+    },
+    {
+      "seeds": [
+        "golden_block",
+        "rose_quartz_block"
+      ],
+      "result": "rose_gold_block",
+      "source": "balbtopia",
+      "note": "Rose Gold Block (Balbtopia recipe, Dec 13 2026, moreblocks.js)"
+    },
+    {
+      "seeds": [
+        "purple_block",
+        "blueberry"
+      ],
+      "result": "grape_block",
+      "source": "balbtopia",
+      "note": "Grape Block (Balbtopia recipe, Dec 13 2026, moreblocks.js)"
+    },
+    {
+      "seeds": [
+        "magma_block",
+        "crystal_block"
+      ],
+      "result": "magma_crystal",
+      "source": "balbtopia",
+      "note": "Magma Crystal (Balbtopia recipe, Dec 13 2026, moreblocks.js)"
+    },
+    {
+      "seeds": [
+        "green_block",
+        "brown_block"
+      ],
+      "result": "kiwi_block",
+      "source": "balbtopia",
+      "note": "Kiwi Block (Balbtopia recipe, Dec 13 2026, moreblocks.js)"
+    },
+    {
+      "seeds": [
+        "orange_block",
+        "hay_bale"
+      ],
+      "result": "pumpkin_block",
+      "source": "balbtopia",
+      "note": "Pumpkin Block (Balbtopia recipe, Dec 13 2026, moreblocks.js)"
+    },
+    {
+      "seeds": [
+        "sakura_leaves",
+        "ceramic_tile"
+      ],
+      "result": "sakura_tiles",
+      "source": "balbtopia",
+      "note": "Sakura Tiles (Balbtopia recipe, Dec 13 2026, moreblocks.js)"
+    },
+    {
+      "seeds": [
+        "blue_block",
+        "wool_block"
+      ],
+      "result": "denim_block",
+      "source": "balbtopia",
+      "note": "Denim Block (Balbtopia recipe, Dec 13 2026, moreblocks.js)"
+    },
+    {
+      "seeds": [
+        "copper_block",
+        "ceramic_tile"
+      ],
+      "result": "copper_tiles",
+      "source": "balbtopia",
+      "note": "Copper Tiles (Balbtopia recipe, Dec 13 2026, moreblocks.js)"
+    },
+    {
+      "seeds": [
+        "honeycomb_block",
+        "bricks"
+      ],
+      "result": "honey_bricks",
+      "source": "balbtopia",
+      "note": "Honey Bricks (Balbtopia recipe, Dec 13 2026, moreblocks.js)"
+    },
+    {
+      "seeds": [
+        "obsidian_block",
+        "stone_wall"
+      ],
+      "result": "obsidian_bricks",
+      "source": "balbtopia",
+      "note": "Obsidian Bricks (Balbtopia recipe, Dec 13 2026, moreblocks.js)"
+    },
+    {
+      "seeds": [
+        "amethyst_block",
+        "ceramic_tile"
+      ],
+      "result": "amethyst_tiles",
+      "source": "balbtopia",
+      "note": "Amethyst Tiles (Balbtopia recipe, Dec 13 2026, moreblocks.js)"
+    },
+    {
+      "seeds": [
+        "chocolate_block",
+        "leaf_block"
+      ],
+      "result": "mint_choco_block",
+      "source": "balbtopia",
+      "note": "Mint Choco Block (Balbtopia recipe, Dec 13 2026, moreblocks.js)"
+    },
+    {
+      "seeds": [
+        "candy_block",
+        "cherry"
+      ],
+      "result": "strawberry_block",
+      "source": "balbtopia",
+      "note": "Strawberry Block (Balbtopia recipe, Dec 13 2026, moreblocks.js)"
+    },
+    {
+      "seeds": [
+        "cloud_block",
+        "candy_block"
+      ],
+      "result": "marshmallow_block",
+      "source": "balbtopia",
+      "note": "Marshmallow Block (Balbtopia recipe, Dec 13 2026, moreblocks.js)"
+    },
+    {
+      "seeds": [
+        "yellow_block",
+        "orange"
+      ],
+      "result": "lemon_block",
+      "source": "balbtopia",
+      "note": "Lemon Block (Balbtopia recipe, Dec 13 2026, moreblocks.js)"
+    },
+    {
+      "seeds": [
+        "blue_block",
+        "bricks"
+      ],
+      "result": "blue_bricks",
+      "source": "balbtopia",
+      "note": "Blue Bricks (Balbtopia recipe, Dec 13 2026, moreblocks.js)"
+    },
+    {
+      "seeds": [
+        "sandstone",
+        "ceramic_tile"
+      ],
+      "result": "desert_tiles",
+      "source": "balbtopia",
+      "note": "Desert Tiles (Balbtopia recipe, Dec 13 2026, moreblocks.js)"
+    },
+    {
+      "seeds": [
+        "purple_block",
+        "bricks"
+      ],
+      "result": "purple_bricks",
+      "source": "balbtopia",
+      "note": "Purple Bricks (Balbtopia recipe, Dec 13 2026, moreblocks.js)"
     }
   ],
   "notInGameYet": [

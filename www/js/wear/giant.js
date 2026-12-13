@@ -21,7 +21,10 @@ const GIANT = {
   front: [14.5, 9.5],
   frames: 6,
   ms: 100,
-  up: [-2.5, 2.5], // going up: [back, front] arms raised (radians; - = counter-clockwise facing right)
+  // going up: [back, front] arms raised (radians; - = FORWARD, like GIANT.place). (owner, Dec 13 2026: "parehas sa
+  // front lang, wag na sa back" ... "10 oclock lang" ... "dont put the hands at the back, only in front") both arms go
+  // up in front of him, about 10 o'clock (4 hours from hanging down); the front arm was +2.5 (up behind him)
+  up: [-1.8, -1.8], // ("baba mo pa konti": a little lower, about half past 9)
   swing: 0.5, // walking
   place: -1.3, // placing a block: the front arm forward
   ease: 32, // (the rise of a jump is short: the arms go up fast)

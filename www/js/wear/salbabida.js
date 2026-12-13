@@ -12,11 +12,10 @@
 // - In the Shop (WEAR), FLOAT_RINGS prices (Claude's). Server: schema.sql shop_prices / item_info rows.
 // Loaded after pixelwear.js (after blockybody.js, blockyjump.js, musicset.js addWear), before main.js.
 // ===== swim floats =====
-SIDE_SLOTS.push('float');
-WEAR_SLOTS.push('float');
-EQ_SLOTS.splice(EQ_SLOTS.indexOf('hand'), 0, 'float');
-SLOT_NAME.float = 'Float';
-if (!('float' in equipped)) equipped.float = null;
+// (owner, Dec 13 2026: "yung mga salbabida gawin mong short na lang na wewear") the floats are worn in the PANTS slot
+// now; the Float slot is gone (a save with one in 'float' puts it in the pants slot: worlds.js setWorn goes by the
+// item's slot; if the pants slot is taken it goes back to the bag). The legs under the ring are the bare legs (the
+// outfitBody wrapper below), the ring drawn over them as before; floating on water is unchanged.
 const FLOAT_RINGS = [
   { id: 'blue_swim_float', name: 'Blue Swim Float', rarity: 'Uncommon', gold: 4000, desc: 'A blue and white striped swim ring. Wear it and you float on top of the water.' },
   { id: 'green_swim_float', name: 'Green Swim Float', rarity: 'Uncommon', gold: 4000, desc: 'A green and white striped swim ring. Wear it and you float on top of the water.' },
@@ -27,7 +26,7 @@ const FLOAT = { ring: 0.8, sink: 3, pull: 8, max: 140, bob: 1.2, bobMs: 900, PAD
   FLOAT_RING_IMG = {},
   FLOAT_RING_ICON = {};
 for (const r of FLOAT_RINGS) {
-  addWear({ id: r.id, name: r.name, slot: 'float', rarity: r.rarity, desc: r.desc });
+  addWear({ id: r.id, name: r.name, slot: 'pants', rarity: r.rarity, desc: r.desc });
   // (owner, Nov 25 2026 m: "add them to the Splash Wars prizes, out of the shop") not in the Shop: the Ticket Exchange
   // in SPLASHWARS (rvb.js SPW_SHOP_OFF, schema.sql spw_shop)
   const im = new Image();
@@ -55,7 +54,14 @@ for (const r of FLOAT_RINGS) {
     },
   });
 }
-const ringOf = (eq) => (eq && FLOAT_RING_IMG[eq.float] ? eq.float : null);
+// (eq.float: another player still on an older build)
+const ringOf = (eq) => (eq && FLOAT_RING_IMG[eq.pants] ? eq.pants : eq && FLOAT_RING_IMG[eq.float] ? eq.float : null);
+// a float in the pants slot paints nothing on the body: drawn as if the pants slot were empty (the bare legs)
+outfitBody = ((prev) =>
+  function (im, key, eq, ...rest) {
+    if (eq && FLOAT_RING_IMG[eq.pants]) eq = Object.assign({}, eq, { pants: null });
+    return prev.call(this, im, key, eq, ...rest);
+  })(outfitBody);
 // moving? yours from your speed; another player's from how far they went since the last frame
 function ringMoving(c) {
   if (typeof isMeDrawn === 'function' && isMeDrawn(c)) return Math.abs(P.vx) > 20;

@@ -7478,3 +7478,74 @@ pads) shows while the ~130 scripts and the pictures load; landing.js only hides 
   the audio clock up to PIANO_AHEAD 200 ms ahead (playPiano(n, vol, at)), so a slow frame no longer delays its notes;
   worldPlay.n = the last step scheduled. titlescreen.js tmusRoom: the world music's echo 1.8 s -> 0.9 s (lighter for
   the phone's audio). GAME_BUILD '2026-12-13 b'.
+- (Dec 13 2026 c) Owner sent a new giant.aseprite "para wala ng butas": the 'katawan' layer now fills the old hole
+  where the head goes (the game still draws the normal head on top). Re-ran art-source/character/giant/giant_cut.py:
+  only giant_body_0..5.png changed for every skin (the arms and the shoulder points are the same). GAME_BUILD '2026-12-13 c'.
+- (Dec 13 2026 d) Owner: "yung giant nakukuha niya yung hindi niya tile na naka floating ... yung tile lang kung san siya
+  nakatayo, original size ng character". physics.js stepFx: with the Giant Ring on, EVERY drop (not only coins) needs
+  inDropTile(d, P) (the normal 11 x 29 box in the drop's tile), so nothing is pulled from the tile above. Tested: a drop
+  in the tile above stays for the giant, is taken without the ring.
+- Owner: "lumilitaw parin yung sando at short na blue kapag nagsusuot ng ibang suot, lalo na bagong bukas / login".
+  Cause: a WORN pixel shirt / pants whose picture was still loading: outfitBody's "still loading" branch only painted
+  the bare body for EMPTY slots, so the baked sando / shorts showed. Now it paints the bare body of each slot whose worn
+  piece is still loading, then the worn pieces already in. Tested with the aloha shirt + board shorts blocked: bare body.
+- Owner re-sent giant.aseprite (the body filled in all 6 frames); giant_cut.py re-run. GAME_BUILD '2026-12-13 d'.
+- (Dec 13 2026 e) Owner: "warrior abs hindi ginagaya yung kulay ng skin, same dapat ng six-pack abs". Its abs were drawn
+  in his own skin shades (not the default body's exact colours), so pixelwear_cut.py's is_skin missed them and they
+  stayed peach on every skin. pixelwear_cut.py: part 'armor' -> every pose / sleeve mask also takes skin_mask (warm
+  r > g > b pixels). Re-cut `pixelwear_cut.py . warrior_abs`: idle_* / sit_* per skin now follow the skin tone.
+- Giant: going up both arms rise in FRONT (GIANT.up [2.5, 2.5]; the back arm was -2.5, behind the head).
+- Swim Floats (salbabida.js): worn in the PANTS slot now (owner: "gawin mong short na lang na wewear"); the Float slot
+  is gone (setWorn moves an old save's float into pants by the item's slot, or back to the bag). ringOf reads
+  eq.pants (eq.float for older builds); an outfitBody wrapper draws the body as if the pants slot were empty (bare legs)
+  under the ring. Floating on water unchanged. No schema change (item rows have no slot).
+- Sent the owner art-source/wear/pixel/set/warrior.aseprite. GAME_BUILD '2026-12-13 e'.
+- (Dec 13 2026 f) Owner's new warrior.aseprite (art-source/wear/pixel/set/): re-cut `pixelwear_cut.py . warrior_abs`
+  only (the other warrior pieces were not re-cut). Giant jump arms lower: GIANT.up [2.1, 2.1] (owner: "10 oclock lang",
+  4 hours past hanging down; mirrored = 2 o'clock facing right). GAME_BUILD '2026-12-13 f'.
+- (Dec 13 2026 g) Owner: "dont put the hands at the back, just only in front of the giant". The sign was wrong: in
+  giant.js a NEGATIVE angle is forward (GIANT.place -1.3). GIANT.up [-2.1, -2.1]: both arms up in front (10 o'clock
+  facing left, 2 o'clock facing right). Checked both ways in a screenshot. GAME_BUILD '2026-12-13 g'.
+- (Dec 13 2026 h) Giant jump arms a little lower (owner: "baba mo pa konti"): GIANT.up [-1.8, -1.8]. GAME_BUILD '2026-12-13 h'.
+- (Dec 13 2026 i) Owner: "add ka ng iba pang blocks with seeds, i-base mo sa itsura at sa pag combine, 32x32, wag mo
+  lagyan ng stroke, i-dark mo lang ng konti, mga 20 blocks" + "wala dapat magkaparehas kung may existing na". NEW
+  js/blocks/moreblocks.js (index.html after streetplat.js): MB_LIST, blocks 522-541 (NEXT FREE BLOCK: 542), all solid,
+  art 'deco' drawn from ONE sheet assets/tiles/more_blocks.png (20 x 32 px, MB_LIST order) made by
+  art-source/tiles/moreblocks_make.py (flat, rim = the block's colour x ~0.84, no outline). Seeds, SEED_COLOR, TREE_TIME
+  (Common 150 / Uncommon 300 / Rare 360 s), SEED_CHANCE 0.3, SPLICE (a console error if a recipe is already taken):
+  Jade Bricks = Jade Block + Bricks (U); Coral Bricks = Coral Block + Bricks (U); Rose Gold Block = Golden Block + Rose
+  Quartz (R); Grape Block = Purple Block + Blueberry (U); Magma Crystal = Magma Block + Crystal Block (R); Kiwi Block =
+  Green Block + Brown Block (C); Pumpkin Block = Orange Block + Hay Bale (U); Sakura Tiles = Sakura Leaves + Ceramic Tile
+  (U); Denim Block = Blue Block + Wool Block (C); Copper Tiles = Copper Block + Ceramic Tile (R); Honey Bricks =
+  Honeycomb + Bricks (U); Obsidian Bricks = Obsidian Block + Stone Wall (R); Amethyst Tiles = Amethyst Block + Ceramic
+  Tile (R); Mint Choco Block = Chocolate Block + Leaf Block (U); Strawberry Block = Candy Block + Cherry (U); Marshmallow
+  Block = Cloud Block + Candy Block (U); Lemon Block = Yellow Block + Orange (C); Blue Bricks = Blue Block + Bricks (C);
+  Desert Tiles = Sandstone + Ceramic Tile (C); Purple Bricks = Purple Block + Bricks (C). A first draft's Lava Bricks,
+  Frosted Glass, Bamboo Planks, Clay Block, Moss Block were dropped (too close to Evil Bricks, Frost Block, Bamboo Block,
+  Terracotta, Grass). farming.json trees + splices; schema.sql item_info rows (RE-RUN schema.sql). GAME_BUILD '2026-12-13 i'.
+- (Dec 13 2026 j) Owner: "yung mga pang malakasan na blocks go". NEW js/blocks/epicblocks.js (index.html after
+  moreblocks.js): EB_LIST, blocks 542-553 (NEXT FREE BLOCK: 554), Epic / Legendary, ANIMATED: assets/tiles/epic_blocks.png
+  = a 32 px column per block, a row per frame (4), frame = floor(now / EB_MS 160) % 4 (all in step); icons = frame 0.
+  art-source/tiles/epicblocks_make.py (numpy; rim darker, no outline). Epic: 720 s, 6 hits; Legendary: 1200 s, 8 hits.
+  Diamond Block = Crystal Block + Golden Block (E); Dragon Scale Block = Ruby Block + Magma Block (L); Phoenix Block =
+  Rose Gold Block + Magma Crystal (L); Aurora Block = Galaxy Block + Ice (E); Void Block = Obsidian Bricks + Galaxy Block
+  (L; a white-cyan rift in black, NOT a purple spiral: the Galaxy Block is one); Crown Jewel Block = Gold Bricks + Ruby
+  Block (E); Molten Gold Block = Golden Block + Magma Block (E); Thunder Block = Cloud Block + Circuit Block (E);
+  Celestial Marble = Marble Block + Gold Bricks (E); Prism Block = Crystal Cluster + Rainbow Block (L); Moonstone Block
+  = Pearl Block + Moon Rock (E); Sunstone Block = Topaz Block + Glow Block (E). The Diamond Block is white (the Rainbow
+  Shift Block is a cyan gem). NOTE: a splice must be in data/farming.json too (farming.js rebuilds SPLICE from it: the
+  JS SPLICE line alone is lost). farming.json trees + splices; schema.sql item_info (RE-RUN). GAME_BUILD '2026-12-13 j'.
+- (Dec 13 2026 k) Owner on the strong blocks: "luh pangit, wag na pala ... ekis muna". REMOVED: js/blocks/epicblocks.js,
+  assets/tiles/epic_blocks.png, its index.html tag, farming.json trees / splices and schema.sql rows (they were never
+  live). The generator is kept in art-source/tiles/unused/epicblocks_make.py. NEXT FREE BLOCK is 542 again.
+  moreblocks.js (the 20) stays. GAME_BUILD '2026-12-13 k'.
+- (Dec 13 2026 l) Owner's own stone (he asked for the stone as .aseprite: none existed, stone.png is made by
+  ground_shapes.py, so Claude wrote stone.aseprite from it with art-source/ase_write.py, a minimal 1-frame RGBA
+  writer; he redrew it): art-source/tiles/stone.aseprite (32 x 32, indexed) -> www/assets/tiles/stone.png = his picture
+  x 16 frames (ground.js uses every frame the same). DON'T re-run ground_shapes.py's stone part: it would put the old
+  boulder back. GAME_BUILD '2026-12-13 l'.
+- (Dec 13 2026 m) Owner: "yung sa dance ganun parin, hindi naikot yung may hawak na weapon or tool na hand" (this was
+  the "taas baba lang yung weapon" of build e). dancehold.js no longer keeps the holding arm in its hold pose: its
+  blockyTarget wrapper is gone, so both arms go round (blockybody.js dance spin) with the tool turning in the hand;
+  the back weapons (cleavers, club) are still drawn in the spinning back hand (its blockySleeves wrapper). Checked
+  with the Diamond Pickaxe (front) and the Void Cleaver (back). GAME_BUILD '2026-12-13 m'.

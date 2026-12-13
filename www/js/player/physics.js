@@ -347,7 +347,11 @@ function stepFx(dt) {
     dropSeen.add(d.uid); // (worlds.js dropsGone: which drops went away here)
     if (d.mg) continue; // joining 4 others into a bigger coin (coins.js): not up for grabs
     if (dropHidden(d) || dropShutIn(d)) continue; // inside / on a shut Chest, Stove or Spike Gate (blocks64c.js)
-    const touching = d.x + r > P.x && d.x - r < P.x + P.w && d.y + r > P.y && d.y - r < P.y + P.h && (d.id !== 'gold' || inDropTile(d, P)); // coins: only from inside their tile
+    // (owner, Dec 13 2026: "yung giant nakukuha niya yung hindi niya tile na naka floating ... yung tile lang kung san siya
+    // nakatayo") wearing the Giant Ring everything (not only coins) is taken only from inside its tile, with the normal
+    // character's box (P.w x P.h: the giant is only drawn bigger), so the big body never pulls drops from the tiles round it
+    const tileOnly = d.id === 'gold' || (typeof giantOn === 'function' && giantOn({ equipped }));
+    const touching = d.x + r > P.x && d.x - r < P.x + P.w && d.y + r > P.y && d.y - r < P.y + P.h && (!tileOnly || inDropTile(d, P)); // coins: only from inside their tile
     // (Dec 8 2026) your own fresh bag drop: not taken back until your body has been off it once (ui.js spawnItemDrop)
     if (d.mine) {
       if (touching) continue;

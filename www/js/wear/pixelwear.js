@@ -658,7 +658,20 @@ outfitBody = ((prev) =>
     if (pics.some((p) => !p)) {
       // still loading: the pieces that are here are drawn anyway (not kept), the bare body first, so the baked sando / shorts
       // never show while a worn piece's picture is on its way
-      const part = ids.map((id, i) => (pics[i] && PXW[id].bare ? [id, pics[i]] : null)).filter(Boolean);
+      // (owner, Dec 13 2026: "lumilitaw parin yung sando at short na blue kapag nagsusuot ng ibang suot, lalo na bagong
+      // bukas o login") a WORN shirt / pants still loading left the baked sando / shorts showing (the bare body is only
+      // under an empty slot): while it loads the bare body of its slot is painted instead, then the worn pieces already in
+      const fill = [];
+      for (const [i, id] of ids.entries()) {
+        if (pics[i] || PXW[id].bare) continue;
+        const b = PXW[id].slot === 'shirt' ? PXW_BARE.shirt : PXW[id].slot === 'pants' ? PXW_BARE.pants : null;
+        if (b && !ids.includes(b) && !fill.includes(b)) fill.push(b);
+      }
+      const bareIds = [...fill, ...ids.filter((id) => PXW[id].bare)],
+        part = [
+          ...bareIds.map((id) => [id, pxwImg(id, pose === 'sit' ? pose : 'idle', skin)]),
+          ...ids.map((id, i) => (pics[i] && !PXW[id].bare ? [id, pics[i]] : null)).filter(Boolean),
+        ].filter((p) => p && p[1]);
       if (!part.length) return base;
       const pc = document.createElement('canvas');
       pc.width = base.width;
@@ -668,7 +681,7 @@ outfitBody = ((prev) =>
       px.drawImage(base, 0, 0);
       const pdx = base.width > FR.w + 20 ? 0 : -PXW_PAD;
       for (const [id, pic] of part) {
-        const er = PXW_ERASE[id + ':' + (pose === 'sit' ? 'sit' : 'idle')];
+        const er = PXW[id].bare && PXW_ERASE[id + ':' + (pose === 'sit' ? 'sit' : 'idle')];
         if (er && er.complete && er.naturalWidth) {
           px.globalCompositeOperation = 'destination-out';
           px.drawImage(er, pdx, 0);

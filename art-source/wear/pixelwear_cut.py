@@ -733,6 +733,12 @@ for f, iid in ITEMS.items():
             sl, slk = piece(cels[nm], look[nm])
             y0, y1, x0, x1 = sleeve_crop(nm)
             sleeves[out] = (sl[y0:y1, x0:x1][:, ::-1], slk[y0:y1, x0:x1][:, ::-1])
+        if part == 'armor':
+            # (owner, Dec 13 2026: "yung warrior abs hindi ginagaya yung kulay ng skin, dapat same ng six-pack abs") the
+            # warrior's abs are drawn in his own skin shades (not the default body's exact colours, so is_skin missed
+            # them): every skin-coloured pixel of it (skin_mask: warm, r > g > b) follows the skin tone
+            poses = {k: (a_, m_ | skin_mask(a_)) for k, (a_, m_) in poses.items()}
+            sleeves = {k: (a_, m_ | skin_mask(a_)) for k, (a_, m_) in sleeves.items()}
         skinned = any(m.any() for _, m in poses.values()) or any(m.any() for _, m in sleeves.values())
         for nm, (a, m) in sleeves.items():
             save_pose(d, nm, a, m, skinned)
