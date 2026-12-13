@@ -79,7 +79,7 @@ function stepCoins(dt) {
       m.nd.spawnT = now;
       drops.push(m.nd);
     }
-    toolSparkles(COIN_FX, m.nd.x, m.nd.y, 10, 14);
+    // (the "+" sparkles when they join: removed, Dec 13 2026)
   }
   for (const [u, m] of mergedFrom) if (Date.now() - m.t > 8000) mergedFrom.delete(u);
   if (!coinBoss() || (mergeScanT += dt) < 0.15) return;

@@ -182,7 +182,12 @@ function hitBlockAt(x, y, i) {
   shake = 2.5;
   Native.haptic(dmg[i] >= need ? 'medium' : 'light');
   if (dmg[i] < need) breakPuffs(x, y); // (the breaking punch gives only the break's 3 puffs)
-  toolSparkles(heldTool(hand), x * TS + 16, y * TS + 16, 5, 24);
+  tsHit = true;
+  try {
+    toolSparkles(heldTool(hand), x * TS + 16, y * TS + 16, 5, 24);
+  } finally {
+    tsHit = false;
+  }
   if (dmg[i] >= need) {
     Sfx.play(SFX_BREAK); // (build zf: back to the old break sound)
     breakPuffs(x, y);
@@ -358,7 +363,12 @@ function act() {
       shake = 1.5;
       if (bgDmg[i] < bgHits(bg[i])) breakPuffs(x, y);
       const t = heldTool(hand);
-      toolSparkles(t, x * TS + 16, y * TS + 16, 3, 24);
+      tsHit = true;
+      try {
+        toolSparkles(t, x * TS + 16, y * TS + 16, 3, 24);
+      } finally {
+        tsHit = false;
+      }
       // (owner, Nov 12 2026, build x: "pickaxes normal: no extra break on backgrounds") every background takes its
       // `hits` (default 2; Suction Hose / Intake 3: vacuumhose.js), whatever is in your hand
       if (bgDmg[i] >= bgHits(bg[i])) {

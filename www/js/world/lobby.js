@@ -11,7 +11,13 @@
 // Saved in the PLAYER save as `lobby` (only the room's tiles: f / b / v, plus the trees, signs, Display Boxes...
 // on them), never as a world on the server; nobody else ever sees it (no realtime channel for the LOBBY).
 // ===== lobby =====
-const LOBBY_WORLD = 'LOBBY';
+// (owner, Dec 13 2026: "delete na sa game yung lobby na world, pero pwedeng pasukan parin, gaya na lang ng ibang world,
+// normal na lang, may price parin base sa letter") the hub you land in is no longer the world called LOBBY: it is an
+// internal name nobody can type or save ('HOME~': world names are A-Z 0-9 only), always the player's own private room
+// (the GM's too: no server world any more), and the landing page (lobbypage.js) always covers it. "LOBBY" is now an
+// ordinary world name: made / entered / priced like any other (the GM's old LOBBY world was deleted from the server:
+// schema.sql, once).
+const LOBBY_WORLD = 'HOME~';
 const LOBBY_V = 'LOBBY:3'; // the GM's lobby world `rv`: changing it REBUILDS the GM's lobby and wipes it, never bump it
 const OWN_LOBBY_V = 'OWN:1'; // players' own lobbies
 const LOBBY_W = 11,
@@ -22,7 +28,7 @@ const LOBBY_BOX = (() => {
 })();
 const lobbyBox = () => LOBBY_BOX;
 // this player's OWN lobby (everyone but the GM, who has the shared lobby world he built)
-const ownLobby = () => worldName === LOBBY_WORLD && !isGM();
+const ownLobby = () => worldName === LOBBY_WORLD; // (Dec 13 2026: the GM's too)
 // a tile outside the room counts as solid for walking (only in your own lobby)
 const lobbyWall = (x, y) => ownLobby() && (x < LOBBY_BOX.x0 || x > LOBBY_BOX.x1 || y < LOBBY_BOX.y0);
 // the fixed lobby camera: everyone's lobby, the GM's too

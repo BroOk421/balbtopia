@@ -224,7 +224,7 @@ function saveWorld(force) {
   if (!inWorld) return;
   if (worldNoSave && worldName === worldNoSave) return console.warn('not saving ' + worldName + ': it failed to load');
   // every player's own LOBBY is saved with the PLAYER (lobby.js), never as a world; the GM's lobby is a real world
-  if (worldName === LOBBY_WORLD && !isGM()) {
+  if (worldName === LOBBY_WORLD) {
     myLobby = lobbyData();
     if (force) savePlayer();
     return;
@@ -342,7 +342,7 @@ function loadPlayer() {
 function listWorlds() {
   const known = Net.online ? new Map(Net.worldList.map((w) => [w.name, w])) : null,
     local = Net.online ? null : store().worlds,
-    pinned = [LOBBY_WORLD].map((name) => ({ name, owner: GM_USERS[0], visited: 0 })); // (build za: RECIPES is gone: the Guide, ui/guide.js)
+    pinned = []; // (build za: RECIPES is gone: the Guide, ui/guide.js; Dec 13 2026: the LOBBY is no longer pinned either)
   const mine = seenWorlds.map((s) => {
     const k = known ? known.get(s.n) : local[s.n];
     return { name: s.n, owner: k && k.owner !== undefined ? k.owner : s.o, visited: s.t };
@@ -372,7 +372,7 @@ async function enterWorld(name) {
   ptr.down = false;
   const box = $('wload'),
     t0 = Date.now();
-  $('wloadN').textContent = name;
+  $('wloadN').textContent = name === LOBBY_WORLD ? 'HOME' : name;
   box.classList.remove('out');
   box.hidden = false;
   let ok = false;
@@ -395,7 +395,7 @@ async function enterWorld(name) {
 async function enterWorldNow(name) {
   let w = null;
   // a player's own LOBBY is built from their save (lobby.js), never fetched; the GM's lobby is fetched like a world
-  if (Net.online && !(name === LOBBY_WORLD && !isGM())) {
+  if (Net.online && name !== LOBBY_WORLD) {
     // banned from this world by its owner (wrench -> Ban from this world): stay put
     if (name !== LOBBY_WORLD) {
       const ban = await Net.worldBan(name);
@@ -432,7 +432,7 @@ async function enterWorldNow(name) {
   worldOwner = null;
   drops.length = 0; // the world's own drops come back with it (applyWorld)
   worldNoSave = null;
-  if (name === LOBBY_WORLD && !isGM()) buildMyLobby(); // this player's own lobby (lobby.js)
+  if (name === LOBBY_WORLD) buildMyLobby(); // this player's own lobby (lobby.js; Dec 13 2026: the GM's too)
   else if (w) {
     try {
       applyWorld(w);
@@ -462,7 +462,7 @@ async function enterWorldNow(name) {
   // MOONEVENT built by the game, and every Moon built again for each Moon Event (moonevent.js)
   if (typeof moonWorldsFix === 'function') moonWorldsFix(name);
   // the GM's own lobby world: built once (lobby.js; never rebuilt while LOBBY_V stays the same)
-  if (name === LOBBY_WORLD && isGM() && worldRV !== LOBBY_V) buildGmLobby();
+  // (Dec 13 2026: no GM lobby world any more: buildGmLobby is unused)
   dmg.fill(0);
   bgDmg.fill(0);
   puffs.length = parts.length = floats.length = vacs.length = chatLog.length = 0;

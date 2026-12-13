@@ -832,7 +832,7 @@ create or replace function public.drop_world_key(p_world text, p_in text)
 returns text language plpgsql security definer set search_path = public as $$
 begin
   if public.my_name() is null or public.is_banned() then raise exception 'Not signed in' using errcode = '42501'; end if;
-  if coalesce(p_in, '') !~ '^[A-Z0-9]{1,16}$' or p_in = 'LOBBY'
+  if coalesce(p_in, '') !~ '^[A-Z0-9]{1,16}$'
      or not exists (select 1 from public.world_here where player_id = auth.uid() and world = p_in and at > now() - interval '75 seconds') then
     raise exception 'You can''t drop the key here' using errcode = 'P0001';
   end if;
@@ -1026,7 +1026,7 @@ begin
   if p_world !~ '^[A-Z0-9]{1,16}$' then raise exception 'Bad world name'; end if;
   if public.world_banned(p_world) then raise exception 'You are banned from this world' using errcode = '42501'; end if;
   -- (owner, Nov 13 2026) nobody chats in the LOBBY (only /commands, which never reach the server)
-  if p_world = 'LOBBY' then raise exception 'No chatting in the LOBBY (only /commands)' using errcode = 'P0001'; end if;
+  -- (Dec 13 2026) LOBBY is an ordinary world now: chatting there is allowed (the hub players land in never chats)
   t := left(btrim(regexp_replace(coalesce(p_text, ''), '[[:cntrl:]]', ' ', 'g')), 80); -- CHAT_MAX
   if t = '' then return 'empty'; end if;
   select count(*) into n from public.chat_sent where from_id = auth.uid() and created_at > now() - interval '5 seconds';
@@ -1964,7 +1964,7 @@ begin
   if public.is_banned() then raise exception 'This account is banned' using errcode = '42501'; end if;
   p_new := upper(trim(coalesce(p_new, '')));
   if p_new !~ '^[A-Z0-9]{1,16}$' then raise exception 'World name: up to 16 letters or numbers' using errcode = 'P0001'; end if;
-  if p_new in ('LOBBY', 'RECIPES', 'START') or p_old in ('LOBBY', 'RECIPES', 'START') then
+  if p_new in ('RECIPES', 'START') or p_old in ('RECIPES', 'START') then
     raise exception 'That world can''t be moved there' using errcode = 'P0001';
   end if;
   if p_new = p_old then raise exception 'That is already its name' using errcode = 'P0001'; end if;
@@ -2003,7 +2003,7 @@ begin
   if public.is_banned() then raise exception 'This account is banned' using errcode = '42501'; end if;
   p_name := upper(trim(coalesce(p_name, '')));
   if p_name !~ '^[A-Z0-9]{1,16}$' then raise exception 'Use up to 16 letters or numbers' using errcode = 'P0001'; end if;
-  if p_name in ('LOBBY', 'RECIPES', 'START') then raise exception 'That name can''t be used' using errcode = 'P0001'; end if;
+  if p_name in ('RECIPES', 'START') then raise exception 'That name can''t be used' using errcode = 'P0001'; end if;
   if jsonb_typeof(p_data) is distinct from 'object' then raise exception 'Bad world data' using errcode = 'P0001'; end if;
   perform pg_advisory_xact_lock(hashtext('world:' || p_name));
   if exists (select 1 from public.worlds where name = p_name) then
@@ -6375,7 +6375,7 @@ returns bigint language plpgsql stable security definer set search_path = public
 declare n text := upper(coalesce(p_name, '')); l integer;
 begin
   if n !~ '^[A-Z0-9]{1,16}$' then return 0; end if;
-  if n in ('LOBBY', 'START', 'RECIPES', 'MOON', 'MOONEVENT', 'SPLASHWARS', 'SPLASHPRIZE') or n ~ '^MOON[1-9]$'
+  if n in ('START', 'RECIPES', 'MOON', 'MOONEVENT', 'SPLASHWARS', 'SPLASHPRIZE') or n ~ '^MOON[1-9]$'
     or n ~ '^SPW[A-Z0-9]{6}$' then return 0; end if;
   if exists (select 1 from public.world_name_items where name = n)
     or (n like 'BUY%' and length(n) > 3 and exists (select 1 from public.world_name_items where name = substr(n, 4))) then
@@ -6561,3 +6561,21 @@ begin
   return jsonb_build_object('last', top, 'list', r);
 end $$;
 grant execute on function public.rt_pull(text, bigint) to anon, authenticated;
+
+-- (Dec 13 2026, owner: "delete na sa game yung lobby na world, pero pwedeng pasukan parin, gaya na lang ng ibang world,
+-- normal na lang, may price parin base sa letter") the GM's old LOBBY world is deleted ONCE (schema_once marks it done,
+-- so re-running this file later never deletes a LOBBY someone has made since). Players now land on a page in the
+-- game (lobbypage.js), not in a world; LOBBY is an ordinary name (priced like any 5-letter name, 50,000).
+create table if not exists public.schema_once (k text primary key, at timestamptz not null default now());
+alter table public.schema_once enable row level security;
+revoke all on public.schema_once from anon, authenticated;
+do $$
+begin
+  if not exists (select 1 from public.schema_once where k = 'delete_lobby_world') then
+    delete from public.world_bans where world = 'LOBBY';
+    delete from public.world_kicks where world = 'LOBBY';
+    delete from public.world_moves where old_name = 'LOBBY' or new_name = 'LOBBY';
+    delete from public.worlds where name = 'LOBBY'; -- (world_keys go with it: on delete cascade)
+    insert into public.schema_once (k) values ('delete_lobby_world');
+  end if;
+end $$;

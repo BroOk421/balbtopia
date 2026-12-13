@@ -29,8 +29,10 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
       if (!boot || boot.hidden || getComputedStyle(boot).display === 'none') return;
       const files = performance.getEntriesByType('resource').length,
         // (owner, Dec 6 2026: "alisin mo na rin yung text na from internet") no phone / internet part any more
-        step = typeof bootTotal !== 'number' || !bootTotal ? 'code' : pending > 0 ? pending + ' pictures left' : 'server';
-      d.textContent = Math.round((performance.now() - t0) / 1000) + 's · ' + files + ' files · ' + step;
+        // (owner, Dec 13 2026: "ibahin mo yung text dito, dapat loading files, ikaw na bahala") plain words instead of
+        // "0s · 9 files · code": what it is doing and how far
+        step = typeof bootTotal !== 'number' || !bootTotal ? 'Loading files (' + files + ')' : pending > 0 ? 'Loading pictures (' + pending + ' left)' : 'Connecting to the server';
+      d.textContent = step;
       setTimeout(tick, 500);
     };
   tick();

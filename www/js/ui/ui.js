@@ -996,7 +996,7 @@ $('aInfo').onclick = () => {
     it.kind === 'seed' ? Object.entries(SPLICE).filter(([k]) => k.split('+').includes(it.from)) : [];
   const extra =
     it.kind === 'block'
-      ? `<dt>Punches to break</dt><dd>${BLOCK[it.block].hits + rarityHits(BLOCK[it.block].id)}</dd>`
+      ? `<dt>Punches to break</dt><dd>${blockBaseHits(BLOCK[it.block])}</dd>`
       : it.kind === 'seed'
         ? `<dt>Grows in</dt><dd>${fmtLeft(treeTime(it.from))}</dd>` +
           (combos.length

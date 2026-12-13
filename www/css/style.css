@@ -753,7 +753,7 @@ body.booting > *:not(#boot) {
   font-family: var(--pixel);
   font-size: 10px;
   color: #eaf4ff;
-  margin: 0 0 10px;
+  margin: 10px 0 0; /* (Dec 13 2026: under the bar now) */
   text-shadow: 0 2px 0 rgba(0, 0, 0, 0.45);
   min-height: 1em;
 }
@@ -5591,3 +5591,50 @@ body.landflash #authBox {
 #dlg.dlg-top {
   z-index: 12;
 }
+
+/* (owner, Dec 13 2026) going into a world: the loading screen's look, full screen, no bar, no text */
+.wload {
+  background: radial-gradient(ellipse 70% 60% at 50% 42%, #2f6fc4 0%, #1d4a92 38%, #11285c 72%, #0a1638 100%);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  overflow: hidden;
+}
+body.noblur .wload {
+  background: radial-gradient(ellipse 70% 60% at 50% 42%, #2f6fc4 0%, #1d4a92 38%, #11285c 72%, #0a1638 100%);
+}
+.wload .wloadbox {
+  display: none;
+}
+.wload .wlogo {
+  position: relative;
+  z-index: 1;
+  width: min(360px, 74vw);
+  max-height: 24vh;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.45));
+  animation: bBob 3.2s ease-in-out infinite;
+  user-select: none;
+  pointer-events: none;
+}
+.wload .bglow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.wload .bglow i {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(6px);
+  opacity: 0.22;
+  background: radial-gradient(circle, rgba(170, 220, 255, 0.9), rgba(120, 180, 255, 0) 70%);
+  animation: bGlow 14s ease-in-out infinite alternate;
+}
+.wload .bglow i:nth-child(1) { width: 180px; height: 180px; left: 6%; top: 12%; animation-duration: 16s; }
+.wload .bglow i:nth-child(2) { width: 90px; height: 90px; left: 22%; top: 62%; animation-duration: 11s; animation-delay: -3s; }
+.wload .bglow i:nth-child(3) { width: 240px; height: 240px; left: 70%; top: 6%; opacity: 0.16; animation-duration: 19s; }
+.wload .bglow i:nth-child(4) { width: 70px; height: 70px; left: 84%; top: 55%; animation-duration: 9s; animation-delay: -5s; }
+.wload .bglow i:nth-child(5) { width: 130px; height: 130px; left: 44%; top: 70%; opacity: 0.14; animation-duration: 15s; animation-delay: -8s; }
+.wload .bglow i:nth-child(6) { width: 50px; height: 50px; left: 36%; top: 18%; animation-duration: 8s; animation-delay: -2s; }
+.wload .bglow i:nth-child(7) { width: 60px; height: 60px; left: 60%; top: 40%; animation-duration: 10s; animation-delay: -6s; }
+.wload .bglow i:nth-child(8) { width: 110px; height: 110px; left: 90%; top: 22%; opacity: 0.12; animation-duration: 17s; }
+.wload .bglow i:nth-child(9) { width: 40px; height: 40px; left: 12%; top: 40%; animation-duration: 7s; animation-delay: -4s; }

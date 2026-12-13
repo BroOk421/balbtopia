@@ -4004,12 +4004,12 @@
     },
     {
       "seeds": [
-        "wooden_crate",
-        "steel_block"
+        "wood_block",
+        "grey_block"
       ],
       "result": "storage_chest",
       "source": "balbtopia",
-      "note": "Chest = Wooden Crate + Steel Block (Balbtopia recipe)"
+      "note": "Chest = Wood Block + Grey Block (Balbtopia recipe; Dec 13 2026: was Wooden Crate + Steel Block, which made it Legendary)"
     },
     {
       "seeds": [

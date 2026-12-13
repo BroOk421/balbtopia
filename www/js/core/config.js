@@ -327,7 +327,7 @@ const SPLICE = {
   "flower_pot+golden_block": "golden_trophy",
   "ice+white_block": "snowman",
   "bush+flower_pot": "bonsai_tree",
-  "steel_block+wooden_crate": "storage_chest", // blocks64c.js (Oct 26 2026)
+  "grey_block+wood_block": "storage_chest", // blocks64c.js (Oct 26 2026; Dec 13 2026: was Steel Block + Wooden Crate, Legendary)
   "fireplace+steel_block": "stove",
   "crystal_block+rose": "rose_quartz_block",
   "black_block+crystal_block": "onyx_block",

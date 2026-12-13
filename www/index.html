@@ -48,8 +48,9 @@
         <h1>
           <img src="assets/icon/logo.webp" alt="BALBTOPIA" draggable="false" />
         </h1>
-        <p id="bootTxt">Loading game files</p>
+        <!-- (owner, Dec 13 2026: "progress bar bago yung text") the bar first, the step's text under it -->
         <div class="bootbar"><i id="bootBar"></i></div>
+        <p id="bootTxt">Loading game files</p>
         <div class="bmaint" id="bootMaint" hidden>
           <b>SERVER MAINTENANCE</b>
           <p id="bmMsg"></p>
@@ -515,7 +516,12 @@
       </section>
 
       <!-- entering a world: the screen blurs behind this until the world is in (worlds.js) -->
+      <!-- (owner, Dec 13 2026: "loading parin kapag papasok sa world yung mismong loading ng landing page ... walang
+           progress bar, text sa baba sa landing page lang") going into a world: the loading screen's own look (its
+           background, soft lights and logo), no bar and no text (the spinner / LOADING / name are hidden by CSS) -->
       <div class="wload" id="wload" hidden aria-live="polite">
+        <div class="bglow" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <img class="wlogo" src="assets/icon/logo.webp" alt="BALBTOPIA" draggable="false" />
         <div class="wloadbox">
           <div class="wspin" aria-hidden="true"></div>
           <p class="wloadT">LOADING</p>
@@ -794,6 +800,9 @@
     <script defer src="js/wear/fireorbit.js"></script>
     <script defer src="js/wear/invisible.js"></script>
     <script defer src="js/player/dancehold.js"></script>
+    <script defer src="js/ui/lobbypage.js"></script>
+    <script defer src="js/gameplay/goldcap.js"></script>
+    <script defer src="js/ui/menudesign.js"></script>
     <script defer src="js/core/main.js"></script>
   </body>
 </html>

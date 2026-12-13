@@ -1221,8 +1221,8 @@ drawNewBlock = ((prev) =>
       g.beginPath();
       g.arc(X, Y, R, 0, Math.PI * 2);
       g.fill();
-      // sparkles rising off it now and then
-      if (Math.random() < 0.035) {
+      // sparkles rising off it now and then ("+" shapes: removed, (owner, Dec 13 2026: "alisin mo yun sa lahat": the "+" sparkles))
+      if (false) {
         const life = 1.2 + Math.random() * 0.9;
         parts.push({
           x: x * TS + 8 + Math.random() * 16,

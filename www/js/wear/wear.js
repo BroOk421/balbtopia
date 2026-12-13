@@ -635,9 +635,13 @@ function rarityHits(id) {
   const r = typeof rarityOf === 'function' ? rarityOf(id) : null;
   return !r ? 0 : r <= 5 ? 0 : r <= 15 ? 1 : r <= 40 ? 2 : r <= 80 ? 3 : 4;
 }
+// (owner, Dec 13 2026: "sa punches sa pag break ng mga blocks pinaka mataas na yung 8") a block's punches (its own +
+// the rarity's) are at most HITS_MAX; a pickaxe / pet still takes some off that. (Infinity: can't be broken, unchanged)
+const HITS_MAX = 8;
+const blockBaseHits = (b) => (b.hits === Infinity ? Infinity : Math.min(HITS_MAX, b.hits + rarityHits(b.id)));
 function hitsNeeded(b) {
   if (b.hits === Infinity) return b.hits;
-  const base = b.hits + rarityHits(b.id),
+  const base = blockBaseHits(b),
     t = heldTool(hand);
   if (!t || !t.bonus) return base;
   if (t.dirtOnly && b.id !== 'dirt') return base;
@@ -1123,8 +1127,14 @@ function noBackArm(skin) {
 // Wrappers that throw the effect off the tool itself (scythes.js, autumn.js) start it from this character.
 let fxWho = null;
 const fxBody = () => fxWho || P;
+// (owner, Dec 13 2026: "alisin mo yun sa lahat": the "+" sparkles) not when a block / background is hit (tsHit set round those calls in actions.js /
+// remotefx.js; a scythe's own flames / leaves, its wrapper, still come) and not when coins join; the held fancy
+// pickaxe's own idle sparkles stay
+let tsHit = false;
+// (owner, Dec 13 2026, a screenshot: "meron pa sa pickaxes") the held pickaxes' / swords' own idle "+" sparkles too:
+// this base never throws its "+" sparkles any more (the scythes' flames / leaves are their own wrappers, unchanged)
 function toolSparkles(t, x, y, n = 1, spread = 14) {
-  if (!t || !t.sparkle) return;
+  if (!t || !t.sparkle || tsHit || true) return;
   for (let k = 0; k < n; k++) {
     const life = 1.6 + Math.random() * 1.2;
     parts.push({

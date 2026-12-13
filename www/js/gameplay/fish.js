@@ -534,6 +534,8 @@ function reel() {
 function fishPos() {
   return fishPosOf(fishing, rodTip()); // (rodknife.js wraps this one: the tug of war)
 }
+const FISH_SINK = 13, // px under the surface
+  FISH_SINK_MS = 500;
 function fishPosOf(F, tip) {
   const u = Math.max(0, Math.min(1, (now - F.t0) / (F.st === 'out' ? CAST_MS : F.st === 'back' ? BACK_MS : CATCH_MS)));
   if (F.st === 'out') return { x: tip.x + (F.x - tip.x) * u, y: tip.y + (F.y - tip.y) * u - 4 * u * (1 - u) * 34 };
@@ -542,8 +544,12 @@ function fishPosOf(F, tip) {
       fy = F.fromY ?? F.y;
     return { x: fx + (tip.x - fx) * u, y: fy + (tip.y - fy) * u - 4 * u * (1 - u) * (F.st === 'catch' ? 40 : 16) };
   }
-  if (F.st === 'bite') return { x: F.x + Math.sin(now / 45) * 1.2, y: F.y + 2 + Math.abs(Math.sin(now / 70)) * 3 };
-  return { x: F.x, y: F.y + Math.sin(now / 320) * 1.2 };
+  // (owner, Dec 13 2026: "kapag nag bato ng lubid pang isda dapat i-lubog mo sa tubig, wag sa ibabaw") in the water
+  // the bait SINKS under the surface (FISH_SINK px, eased in over FISH_SINK_MS) instead of floating on it; a bite
+  // pulls it a little deeper, jerking. (F.y = the surface spot; the rings and the "!" stay up there)
+  const sink = FISH_SINK * Math.min(1, (now - F.t0) / FISH_SINK_MS);
+  if (F.st === 'bite') return { x: F.x + Math.sin(now / 45) * 1.2, y: F.y + FISH_SINK + 2 + Math.abs(Math.sin(now / 70)) * 3 };
+  return { x: F.x, y: F.y + sink + Math.sin(now / 320) * 1.2 };
 }
 function stepFishing() {
   const F = fishing;
@@ -615,6 +621,7 @@ function drawLineOf(F, tip, ox, oy) {
         S = BAIT_SIZE * Z,
         k = S / 64;
       g.save();
+      if (F.st === 'wait' || F.st === 'bite') g.globalAlpha = 0.6; // (under the water: seen through it)
       g.translate(bx, by);
       g.rotate(F.st === 'bite' ? Math.sin(now / 40) * 0.25 : 0);
       if (tip.x > F.x) g.scale(-1, 1); // its head away from you
@@ -685,7 +692,7 @@ function drawLineOf(F, tip, ox, oy) {
       g.lineWidth = Math.max(1, Z * 0.6);
       g.font = `${7 * Z}px "Press Start 2P", monospace`;
       g.textAlign = 'center';
-      const jy = by - (8 + Math.abs(Math.sin(now / 90)) * 3) * Z;
+      const jy = oy + F.y * Z - (8 + Math.abs(Math.sin(now / 90)) * 3) * Z; // (above the surface, the bait is under it)
       g.strokeText('!', bx, jy);
       g.fillText('!', bx, jy);
       g.textAlign = 'left';

@@ -87,7 +87,7 @@ SHOP_ICON.world_transfer = () =>
 
 const PNAME_RE = /^[A-Za-z0-9]{3,16}$/;
 const WNAME_RE = /^[A-Z0-9]{1,16}$/;
-const NO_MOVE = ['LOBBY', 'RECIPES', 'START'];
+const NO_MOVE = ['RECIPES', 'START']; // (Dec 13 2026: LOBBY is an ordinary world now)
 function useOne(id) {
   if (!isGM()) takeItem(id, 1);
   if (hand === id && !inv.some((s) => s.id === id)) hand = bareHand();

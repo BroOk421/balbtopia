@@ -139,8 +139,8 @@ drawNewBlock = ((prev) =>
       g.fillStyle = gr;
       g.fillRect(px, py, T, T);
     }
-    // twinkles
-    for (const [sx, sy, o] of [[0.3, 0.28, 0], [0.7, 0.66, 0.5]]) {
+    // twinkles ("+" shapes: removed, owner Dec 13 2026 "alisin mo sa lahat ... tyaka sa ibang crystals"; the light band stays)
+    for (const [sx, sy, o] of []) {
       const t = ((now / 900 + ph + o) % 1),
         a = Math.max(0, Math.sin(t * Math.PI * 2)),
         s = T * (0.05 + 0.07 * a),

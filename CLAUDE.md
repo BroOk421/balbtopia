@@ -7549,3 +7549,74 @@ pads) shows while the ~130 scripts and the pictures load; landing.js only hides 
   blockyTarget wrapper is gone, so both arms go round (blockybody.js dance spin) with the tool turning in the hand;
   the back weapons (cleavers, club) are still drawn in the spinning back hand (its blockySleeves wrapper). Checked
   with the Diamond Pickaxe (front) and the Void Cleaver (back). GAME_BUILD '2026-12-13 m'.
+- (Dec 13 2026 n) Owner: "baguhin mo na yung lobby, gawin mo na lang na parang loading page sa landing page: search bar
+  para sa world, listing ng worlds na may mga player, world mo, tapos searches at recent world". NEW js/ui/lobbypage.js
+  (index.html right before main.js): whenever you are in the LOBBY (after log in, GO HOME ...) a full-screen page in the
+  loading screen's look covers the game (#lobbyPage, body.lobbypage hides hotbar / bag / pads / chat; the top-right and
+  left buttons and pop-ups stay above it): logo, SEARCH bar (letters / numbers, Enter or GO = goWorld; typing shows
+  SEARCH RESULTS: "go to NAME" with New world / its price, then known worlds containing it + the server's saved worlds
+  starting with it, Net.searchWorlds), then ACTIVE WORLDS (Net.worldCountsNow = rpc world_counts, most players first,
+  green count), MY WORLDS (myLockedWorlds, gold bricks), SEARCHES (localStorage 'lpSearches', last 6 gone to from the bar
+  or its results), RECENT (worldgrid.js wgRecent). Refreshes every 10 s. The LOBBY world still exists under it (every
+  "send home" still works); the GM gets "Open LOBBY world" (until he leaves it). net.js: N.searchWorlds,
+  N.worldCountsNow (no schema change: worlds table select + world_counts already exist).
+- Owner (Guide sorted by GOLD screenshot): "yung drop gold pataas ng gold veins, bawasan mo, 17k up to 23k". NEW
+  js/gameplay/goldcap.js (before main.js): a block whose coins per 1,000 breaks were above GC_FROM 17k is squeezed into
+  17k-23k (17k..45k -> 17k..23k, order kept; Super Bounce 44.2k -> ~22.8k); below 17k unchanged (Gold Vein 14.1k). It
+  scales each goldDropAmount / smallCoinAmount of that block (random rounding, exact average); the Guide shows it.
+- Owner: "sa punches sa pag break ng mga blocks pinaka mataas na yung 8". wear.js HITS_MAX 8, blockBaseHits(b) =
+  min(8, hits + rarityHits) used by hitsNeeded, remotefx rfxNeed, the item info (ui.js) and the Guide; tools / pets
+  still take punches off; Infinity unchanged.
+- Owner: "yung chest wag mo gawing legendary, ibahin mo yung recipe". Chest (storage_chest) = Wood Block + Grey Block
+  (rarity 14, Uncommon; was Wooden Crate + Steel Block = 137, Legendary): config.js SPLICE, blocks64c.js row,
+  farming.json. GAME_BUILD '2026-12-13 n'.
+- (Dec 13 2026 o) Owner on the landing page: "dapat menu lang makikita ... alisin yung nasa top left at iba pa sa top
+  right ... yung mga buttons dun lang makikita sa game pagkapasok ng worlds" + "yung open lobby world alisin" + "delete
+  na sa game yung lobby na world, pero pwedeng pasukan parin, gaya ng ibang world, normal na lang, may price base sa
+  letter" + (screenshot of the profile card) "pati ito alisin".
+  - lobbypage.js: on the page only #burger (Menu) shows: #hudLeft, .pcard, #gHandle display:none; every other .topr
+    child visibility:hidden. The GM's "Open LOBBY world" link + lpGmPeek removed.
+  - lobby.js: LOBBY_WORLD = 'HOME~' (internal, can't be typed or saved: names are A-Z 0-9), the hub everyone lands in,
+    always the player's own private room (the GM's too: ownLobby no isGM; worlds.js saveWorld / enterWorldNow /
+    buildMyLobby without the GM branches; buildGmLobby unused; listWorlds pins nothing; the loading box says HOME).
+    "LOBBY" is an ordinary world: worldprice.js WNP_FREE and rename.js NO_MOVE without it (5 letters = 50,000).
+  - schema.sql: send_chat / drop_world_key / rename (move) / create_beach_world / world_name_price no longer treat
+    'LOBBY' specially; NEW public.schema_once (k) + a DO block that deletes the GM's old LOBBY world ONCE (worlds +
+    world_bans / world_kicks / world_moves; world_keys cascade), marked 'delete_lobby_world' so re-running never
+    deletes a LOBBY made later. RE-RUN schema.sql.
+- Owner: "loading parin kapag papasok sa world yung loading ng landing page, progress bar bago yung text, pero sa pag
+  pasok ng world walang progress bar, text sa baba sa landing page lang". index.html #boot: the bar (#bootBar) now
+  ABOVE #bootTxt (style.css margin 10px 0 0). #wload (entering a world): the boot screen's look (gradient, .bglow
+  lights, bobbing logo .wlogo), .wloadbox (spinner / LOADING / name) hidden: no bar, no text.
+- Owner (screenshot "0s · 9 files · code"): swreg.js #bootDiag now says "Loading files (N)" / "Loading pictures (N
+  left)" / "Connecting to the server".
+- Owner: "sa fishing, kapag nag bato ng lubid, dapat i-lubog mo sa tubig, wag sa ibabaw". fish.js fishPosOf: in the
+  water the bait sinks FISH_SINK 13 px under the surface (eased in over FISH_SINK_MS 500), a bite pulls it deeper;
+  drawn at alpha 0.6 (under water); the rings and the "!" stay at the surface. (fish.js is CRLF.)
+- Owner: "yung pinaka dulo or maraming recipes, yun dapat pa-rare to legendary": checked, already so (rarityOf =
+  sum of the parents' rarity): splice depth 0-3 Common/Uncommon, 4-7 Rare, 8+ Epic/Legendary, 10+ all Epic/Legendary.
+  No change. GAME_BUILD '2026-12-13 o'.
+- (Dec 13 2026 p) Owner's menu mock-up: "ipasok mo na yung mismong isang container na menus sa loob ng malaking container
+  kung san yung profile, tapos alisin mo lang yung leafs sa bottom left at right". NEW js/ui/menudesign.js (before
+  main.js, after goldcap.js): looks only. #menu.win is one wider window (padding-right for the tabs); #menu .tabs is
+  a column INSIDE it on the right (absolute, own dark inset panel), each tab with a pixel SVG icon (MD_ICON; Spawn /
+  Leave by id, blue like the rest), the open tab lit with a yellow pointer; the title gets the tab's icon (crown for
+  Profile) on a dark banner; X a square blue button. Profile: the canvas wrapped in .mdstand (glow + ring stand +
+  twinkles), stats dl in a box with icons, Skin / Subscriber labels with icons. The mock-up's corner leaves left out.
+  Smaller rules for phones on their side / narrow portrait. GAME_BUILD '2026-12-13 p'.
+- (Dec 13 2026 q) Menu: the X at the window's top-right corner (absolute top/right 10px), the tab column moved down under it (top 58px; phones 40px), tab buttons 5 px from the column's sides (padding 8px 5px). GAME_BUILD '2026-12-13 q'.
+- (Dec 13 2026 r) Menu: Leave / Spawn hidden on the landing page (body.lobbypage), only in a world. Profile box like the owner's mock-up: .mdstand 150 x 178, bright radial middle, cyan glowing edge; the character canvas bottom-aligned (object-position 50% 100%) with its feet on a round stand (.mdring top with a cyan rim + .mdbase side). GAME_BUILD '2026-12-13 r'.
+- (Dec 13 2026 s) Owner (after a list of the blocks with "+" sparkles): "alisin mo yun sa lahat". blocks64.js spark()
+  is a no-op now (every blocks64*.js picture that drew 4-point sparkles: Crystal / Ruby / Emerald / Amethyst Block,
+  Crystal Cluster, Candy Cane, ABC Toy Block, Gold Bricks, Golden Trophy, Treasure Chest, Baby Rattle, Baby Stroller,
+  Snow, Starry Night, Telescope, Galaxy, Gold Coin Pile, Frost); gameblocks.js gbGem: no sparkles (Lucky Color
+  Block); asteroids.js: the Glowing crystals no longer throw rising "+" sparkles; wear.js toolSparkles skips while
+  `tsHit` (set round the block / background hit calls in actions.js and remotefx.js; scythe flames / leaves come from
+  their own wrapper, still there); the coins' join sparkles removed (render.js, coins.js). The fancy pickaxes' idle
+  sparkles while held are kept. GAME_BUILD '2026-12-13 s'.
+- (Dec 13 2026 t) Owner (screenshot: a held pickaxe and a green crystal still with "+"): "meron pa sa pickaxes, tyaka
+  sa ibang crystals". wear.js toolSparkles: the base never throws "+" sparkles now (held pickaxes / swords / guns idle
+  too; scythe flames / Autumn leaves are wrappers, kept). moon.js paintCrystal: its two "+" sparkles gone (every Moon
+  crystal: item, tile, glowing ones). mooncrystals.js: the Crystal Blocks' two twinkles gone (the light band stays).
+  bounce.js Portal: the "+" sparkles round the rim gone. render.js lockSprite: the diamond locks' sparkle gone.
+  GAME_BUILD '2026-12-13 t'.

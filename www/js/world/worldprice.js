@@ -8,7 +8,8 @@
 // refuses to make a priced world for anyone who didn't buy it). Offline: this device's gold, and the names bought
 // are kept on this device (WNP_LOCAL).
 // Loaded after worlds.js (wraps enterWorld) and social.js (ask) and economy.js (Wallet).
-const WNP_FREE = new Set(['LOBBY', 'START', 'RECIPES', 'MOON', 'MOONEVENT', 'SPLASHWARS', 'SPLASHPRIZE']);
+// (Dec 13 2026: LOBBY is an ordinary, priced name now)
+const WNP_FREE = new Set(['START', 'RECIPES', 'MOON', 'MOONEVENT', 'SPLASHWARS', 'SPLASHPRIZE']);
 const WNP_LEN = [0, 200000, 100000, 80000, 60000, 50000]; // by length
 const WNP_ITEM = 200000;
 const WNP_LOCAL = 'balb_world_names';

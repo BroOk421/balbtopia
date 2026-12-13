@@ -58,7 +58,11 @@ function oell(a, cx, cy, rx, ry, tones, ol, spec) {
   });
 }
 // a 4-point sparkle
+// (owner, Dec 13 2026: "alisin mo yun sa lahat": the "+" sparkles) no more 4-point sparkles drawn on any block (every blocks64*.js
+// picture that called it: gems, Crystal Cluster, Candy Cane, Toy Block, Gold Bricks, Trophy, Treasure Chest, Rattle,
+// Stroller, Snow, Starry Night, Telescope, Galaxy, Gold Coin Pile, Frost ...)
 function spark(a, x, y, r, c1, c2) {
+  return;
   a.px(x, y, c1);
   for (let k = 1; k <= r; k++) {
     const c = k === 1 ? c1 : c2;

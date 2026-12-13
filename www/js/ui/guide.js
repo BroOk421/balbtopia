@@ -326,7 +326,7 @@ function gCard(id) {
   dl += `<dt>Rarity</dt><dd class="r-${gEsc(tier)}">${n ? n + ' · ' : ''}${gEsc(tier || '–')}</dd>`;
   if (recs.length) dl += `<dt>Seeds</dt><dd>${recs.map(([a, c]) => gRef(a) + ' + ' + gRef(c)).join('<br>')}</dd>`;
   if (grow) dl += `<dt>Grows in</dt><dd>${grow}</dd>`;
-  if (b && b.hits !== Infinity) dl += `<dt>Punches</dt><dd>${b.hits + (typeof rarityHits === 'function' ? rarityHits(b.id) : 0)}</dd>`;
+  if (b && b.hits !== Infinity) dl += `<dt>Punches</dt><dd>${blockBaseHits(b)}</dd>`;
   if (stove.length) dl += `<dt>Stove</dt><dd>${stove.map((s) => s.need.map(([x, q]) => gRef(x, q)).join(' + ') + ' = ' + s.n + (s.note ? '<br><span class="gnote">' + gEsc(s.note) + '</span>' : '')).join('<br>')}</dd>`;
   if (used.length) dl += `<dt>Used in</dt><dd>${used.slice(0, 24).map(([[a, c], r]) => gRef(r) + ' <span class="gnote">(' + gEsc(gName(a === id ? c : a)) + ')</span>').join('<br>')}${used.length > 24 ? '<br>…' : ''}</dd>`;
   if (!recs.length && !stove.length && SHOP.some((s) => s.id === id)) dl += `<dt>Get it</dt><dd>In the Shop</dd>`;

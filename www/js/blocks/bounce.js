@@ -173,8 +173,8 @@ function paintPortal(a, f) {
       t = (1 - d) * 0.75 + (s * 0.5 + 0.5) * 0.45;
     return ramp(T, t);
   });
-  // sparkles going round the rim
-  for (let k = 0; k < 5; k++) {
+  // sparkles going round the rim ("+" shapes: removed, owner Dec 13 2026 "alisin mo sa lahat")
+  for (let k = 0; k < 0; k++) {
     const an = turn * 0.5 + (k / 5) * Math.PI * 2,
       sx = cx + Math.cos(an) * (rx + 2),
       sy = cy + Math.sin(an) * (ry + 2);

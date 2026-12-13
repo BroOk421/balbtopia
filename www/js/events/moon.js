@@ -1051,10 +1051,10 @@ function paintCrystal(a, C) {
     if (y > low) return u < 0 ? C[2] : C[1]; // the bottom point
     return u < -0.55 ? C[3] : u < 0 ? C[2] : u < 0.6 ? C[1] : C[2];
   });
-  // a shine on the top-left facet and two sparkles
+  // a shine on the top-left facet (the two "+" sparkles beside it: removed, owner Dec 13 2026 "tyaka sa ibang crystals")
   const [sx, sy] = rot([-5, -19]);
   a.rect(Math.round(sx), Math.round(sy), 2, 6, '#ffffff');
-  for (const [x, y] of [[50, 14], [13, 44]]) {
+  for (const [x, y] of []) {
     a.px(x, y, '#ffffff');
     a.px(x - 1, y, C[4]);
     a.px(x + 1, y, C[4]);

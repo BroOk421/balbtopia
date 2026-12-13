@@ -132,12 +132,7 @@ function gbGem(C) {
       im.data[o + 3] = 255;
     }
   c.putImageData(im, 0, 0);
-  // two little sparkles
-  c.fillStyle = 'rgb(' + W.join(',') + ')';
-  for (const [x, y, r] of [[22, 21, 3], [44, 42, 2]]) {
-    c.fillRect(x - r, y, r * 2 + 1, 1);
-    c.fillRect(x, y - r, 1, r * 2 + 1);
-  }
+  // (two little "+" sparkles were drawn here: removed, (owner, Dec 13 2026: "alisin mo yun sa lahat": the "+" sparkles))
   return cv;
 }
 const GB_HUES = 36,

@@ -19,7 +19,7 @@ const rCrack = new Map(); // tile -> { n (hits), t (last hit), need, ft (the blo
 // punches a block needs with hand item h (hitsNeeded, but for another player's tool)
 function rfxNeed(b, h) {
   if (b.hits === Infinity) return Infinity;
-  const base = b.hits + rarityHits(b.id),
+  const base = blockBaseHits(b),
     t = heldTool(h);
   if (!t || !t.bonus || (t.dirtOnly && b.id !== 'dirt')) return base;
   return Math.max(1, base - t.bonus);
@@ -94,8 +94,10 @@ Net.onPunchFx = (r, p) => {
   // the tool's sparks (or a scythe's flame / leaves, thrown off their own blade)
   fxWho = r;
   try {
+    tsHit = true;
     toolSparkles(tool, x * TS + 16, y * TS + 16, fg[i] ? 5 : 3, 24);
   } finally {
+    tsHit = false;
     fxWho = null;
   }
 };

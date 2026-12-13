@@ -1843,6 +1843,12 @@ const Net = (() => {
     const { data, error } = await sb.rpc('gm_event_results', { p_id: id });
     return error || !data ? null : data;
   };
+  // (Dec 13 2026, the landing page's search, landing.js) saved worlds whose name starts with q (at most 12)
+  N.searchWorlds = async (q) => {
+    if (!sb || !N.me || !/^[A-Z0-9]{1,16}$/.test(q)) return [];
+    const { data, error } = await sb.from('worlds').select('name,owner').ilike('name', q + '%').order('name').limit(12);
+    return error || !Array.isArray(data) ? [] : data.map((r) => ({ name: String(r.name).toUpperCase(), owner: r.owner }));
+  };
   // how many players are in each world now (the server's world_counts), fresh
   N.worldCountsNow = async () => {
     if (!sb || !N.me) return null;

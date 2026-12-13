@@ -1642,8 +1642,8 @@ function lockSprite(kind = 'world_lock') {
   c.width = c.height = 32;
   const x = c.getContext('2d');
   drawPixels(x, LOCK_ART, LOCK_COLORS[kind] || LOCK_COLORS.world_lock, 2);
-  // gems: a little sparkle on the diamond kinds
-  if (kind !== 'world_lock') {
+  // gems: a little sparkle on the diamond kinds ("+" shapes: removed, owner Dec 13 2026 "alisin mo sa lahat")
+  if (false) {
     x.fillStyle = kind === 'diamond_lock' ? '#ffffff' : '#d8ccff';
     for (const [i, j] of [[25, 4], [24, 5], [26, 5], [25, 6], [6, 22], [5, 23], [7, 23], [6, 24]]) x.fillRect(i, j, 1, 1);
   }
@@ -2048,8 +2048,7 @@ function drawGoldPile(d, x, y, s) {
       b = coinParts(d.qty),
       top = (p) => COIN_KINDS.findIndex((c) => c.k === p[0].k);
     if (top(b) < top(a) || b.reduce((n, p) => n + p.n, 0) < a.reduce((n, p) => n + p.n, 0)) {
-      toolSparkles(COIN_FX, d.x, d.y, 10, 14);
-      d.popT = now;
+      d.popT = now; // (the "+" sparkles: removed, Dec 13 2026)
     }
   }
   d.shownQ = d.qty;
