@@ -6,8 +6,7 @@
 //   - SEARCH RESULTS (while typing): "go to NAME" first (new world / its price), then known and saved worlds that
 //     start with / contain it (the server's worlds table: Net.searchWorlds).
 //   - ACTIVE WORLDS: worlds with players now (server world_counts), most players first, with the count.
-//   - MY WORLDS: the worlds you locked (Net.refreshOwnWorlds / myLockedWorlds).
-//   - SEARCHES: the last worlds you searched for and went to from the bar (localStorage 'lpSearches', LP_SEARCH_MAX).
+//   - (Dec 13 2026: MY WORLDS and SEARCHES taken off; ACTIVE is now RECOMMENDED: LP_PICK at random, new each visit)
 //   - RECENT: the worlds you went into (worldgrid.js wgRecent).
 // The hub ("home") is still there underneath (every system that sends you "home" still works); the page only hides
 // it. (Dec 13 2026 o: the hub is a private room with an internal name, lobby.js; "LOBBY" is an ordinary world now.)
@@ -15,10 +14,20 @@
 // box shows above it while a world loads. (The GM's "Open LOBBY world" link: removed, Dec 13 2026 o.) Loaded right before main.js (after worldgrid.js / news.js). (Not landing.js: that one
 // hides the buttons while the log in pop-up shows, body.landing; this page uses body.lobbypage.)
 // ===== lobbypage =====
-const LP_ACTIVE_MAX = 12,
+const LP_ACTIVE_MAX = 40,
+  LP_PICK = 4, // (Dec 13 2026) worlds shown in each list: one row
+  lpShuffle = (a) => {
+    const b = a.slice();
+    for (let i = b.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [b[i], b[j]] = [b[j], b[i]];
+    }
+    return b;
+  },
   LP_SEARCH_MAX = 6,
   LP_REFRESH_MS = 10000;
-let lpOn = false,
+let lpPickRec = null, // this showing's RECOMMENDED pick (new every time the page comes up)
+  lpOn = false,
   lpQ = '',
   lpFound = [], // the server's answer for lpQ
   lpFoundQ = '',
@@ -91,14 +100,17 @@ function lpRender() {
       price = !exists && typeof worldNamePrice === 'function' && !isGM() ? worldNamePrice(q) : 0,
       label = exists ? 'Go to world' : price ? (typeof wnpGold === 'function' ? wnpGold(price) : price.toLocaleString()) + ' gold' : 'New world';
     const go = q === LOBBY_WORLD || lpHidden(q) ? '' : `<button type="button" class="lpw lpgo" data-w="${q}"><span class="wn">${q}</span><span class="lpt">${label}</span>${lpCount(q) ? `<span class="wlive">${lpCount(q)}</span>` : ''}</button>`;
-    html += `<section><p class="lph">SEARCH RESULTS</p>${go}${hits.length ? `<div class="lpgrid">${hits.slice(0, 18).map((n) => lpCard(n)).join('')}</div>` : lpFoundQ === q ? '' : '<p class="lpempty">Searching...</p>'}</section>`;
+    html += `<section><p class="lph">SEARCH RESULTS</p>${go}${hits.length ? `<div class="lpgrid">${hits.slice(0, LP_PICK * 2).map((n) => lpCard(n)).join('')}</div>` : lpFoundQ === q ? '' : '<p class="lpempty">Searching...</p>'}</section>`;
   } else {
-    html += lpSection('ACTIVE WORLDS', lpActive(), 'No one is playing in a world right now. Make one!');
-    html += lpSection('MY WORLDS', lpMine(), 'You have no locked worlds yet.');
-    const se = lpSearches();
-    if (se.length) html += lpSection('SEARCHES', se, '');
-    const rec = (typeof wgRecent !== 'undefined' ? wgRecent : []).filter((n) => !lpHidden(n));
-    if (rec.length) html += lpSection('RECENT', rec, '');
+    // (owner, Dec 13 2026: "yung own world wag mo na lagay ... naka list na lang don is yung recommended at recent
+    // visit, limit lang ... kada pasok sa world at pag labas nag-rarandom ... fit sa mobile, ayoko may scroll bar")
+    // RECOMMENDED: LP_PICK worlds with players now, picked at random each time the page comes up (lpPickRec); RECENT
+    // VISITS: your last LP_PICK worlds. (MY WORLDS / SEARCHES are no longer shown.)
+    const live = lpActive();
+    if (!lpPickRec || !lpPickRec.length || lpPickRec.some((n) => !live.includes(n))) lpPickRec = lpShuffle(live).slice(0, LP_PICK);
+    html += lpSection('RECOMMENDED WORLDS', lpPickRec, 'No one is playing in a world right now. Make one!');
+    const rec = (typeof wgRecent !== 'undefined' ? wgRecent : []).filter((n) => !lpHidden(n)).slice(0, LP_PICK);
+    html += lpSection('RECENT VISITS', rec, 'The worlds you go to show up here.');
   }
   box.innerHTML = html;
   // (a world picked from the search results counts as a search too)
@@ -161,6 +173,7 @@ function lpShow(on) {
   $('lobbyPage').hidden = !on;
   document.body.classList.toggle('lobbypage', on);
   if (on) {
+    lpPickRec = null; // a new random RECOMMENDED pick each time you land here
     $('lpQ').value = lpQ = '';
     $('lpErr').textContent = '';
     lpRender();
@@ -212,7 +225,15 @@ setInterval(() => {
     '#lpLists section{margin:0 0 14px;text-align:left}',
     '#lobbyPage .lph{margin:0 0 6px;font:9px var(--pixel);letter-spacing:1px;color:#cfe6ff;text-shadow:0 2px 0 rgba(0,0,0,.45)}',
     '#lobbyPage .lpempty{margin:0;font:8px var(--pixel);line-height:1.6;color:#9db8de}',
-    '#lobbyPage .lpgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}',
+    '#lobbyPage .lpgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}',
+    // (Dec 13 2026: no scroll bar, fits a phone) never scrolls; phones on their side / small screens: smaller everything
+    '#lobbyPage{overflow:hidden !important}',
+    '@media (max-height: 520px){#lobbyPage .lpin{padding-top:calc(10px + env(safe-area-inset-top,0px));padding-bottom:6px}' +
+      '#lobbyPage h1{margin-bottom:6px}#lobbyPage h1 img{width:min(190px,40vw);max-height:16vh}' +
+      '#lpQ{padding:7px 10px;font-size:10px}#lpGo{padding:0 12px}#lpErr{margin:0 0 2px}' +
+      '#lpLists section{margin:0 0 6px}#lobbyPage .lph{font-size:8px;margin-bottom:4px}' +
+      '#lobbyPage .lpw{min-height:28px;padding:5px 6px}#lobbyPage .lpw .wn{font-size:8px}#lobbyPage .lpw.lpgo{min-height:30px;margin-bottom:5px}}',
+    '@media (max-width: 480px){#lobbyPage .lpgrid{grid-template-columns:repeat(2,minmax(0,1fr))}#lobbyPage .lpw .wn{font-size:8px}}',
     // a world: a raised brick like the world list's
     '#lobbyPage .lpw{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:38px;padding:9px 8px;cursor:pointer;' +
       'border-radius:4px;border:2px solid #0a1638;color:#eaf4ff;background:linear-gradient(#3d6ab0,#2c5290);box-shadow:inset 2px 2px 0 rgba(255,255,255,.2),inset -2px -2px 0 rgba(0,0,0,.35)}',

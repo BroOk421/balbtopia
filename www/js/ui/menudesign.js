@@ -113,7 +113,8 @@ mdTabs();
     '#menu .mdstand{position:relative;flex:none;width:150px;height:178px;border-radius:12px;border:2px solid #5ac8ff;' +
       'background:radial-gradient(ellipse 75% 65% at 50% 48%,#3d86ec 0%,#2258b8 45%,#143a82 75%,#0d2654 100%);' +
       'box-shadow:0 0 10px rgba(90,200,255,.55),inset 0 0 16px rgba(0,0,0,.35),inset 0 0 0 2px rgba(10,22,56,.6);overflow:hidden}',
-    '#menu .mdstand .pav{position:absolute;z-index:2;left:6px;bottom:24px;width:calc(100% - 12px) !important;height:calc(100% - 34px) !important;' +
+    // (owner: "liitan mo lang yung character sa profile") the character smaller in its box, still on the stand
+    '#menu .mdstand .pav{position:absolute;z-index:2;left:18%;bottom:24px;width:64% !important;height:66% !important;' +
       'object-fit:contain;object-position:50% 100%;padding:0 !important;background:none !important;border:0 !important;box-shadow:none !important;image-rendering:pixelated}',
     // the stand: a dark top with a cyan rim, and its side below it
     '#menu .mdstand .mdbase{position:absolute;z-index:0;left:13%;right:13%;bottom:9px;height:20px;border-radius:0 0 50% 50% / 0 0 100% 100%;' +
@@ -140,7 +141,18 @@ mdTabs();
       '#menu .tabs .mdi svg{width:14px;height:14px}' +
       "#menu .tabs button[aria-selected='true']::before{left:-13px;border-width:6px;border-right-width:7px}" +
       '#menu header h2{font-size:11px !important;padding:4px 18px 4px 8px}#menu header h2 .mdi svg{width:18px;height:18px}' +
-      '#menu header .x{width:28px;height:28px;font-size:11px;top:7px;right:7px}}',
+      '#menu header .x{width:28px;height:28px;font-size:11px;top:7px;right:7px}' +
+      // (owner, Dec 13 2026: "i-fit mo yung mga tabs ... sa mobile masyadong malaki ... ayoko na may scroll bar") the
+      // Profile packed small enough to fit a phone on its side with no scrolling
+      '#menu .mdstand{width:92px;height:110px;border-radius:9px}' +
+      '#menu .mdstand .pav{bottom:15px;left:18%;width:64% !important;height:66% !important}' +
+      '#menu .mdstand .mdring{bottom:10px;height:13px}#menu .mdstand .mdbase{bottom:4px;height:13px}' +
+      '#menu .prof{gap:8px}#menu .pinfo h3{font-size:9px;margin:0 0 4px}' +
+      '#menu .sqbtn{width:26px;height:26px}#menu .sqbtn svg{width:16px;height:16px}#menu .prow{gap:4px;margin:0 0 4px}' +
+      '#menu .lv{font-size:9px}#menu .pinfo .bar{height:6px;margin:3px 0 5px}' +
+      '#menu .pinfo dl{padding:4px 8px;gap:1px 10px;font-size:9px}#menu .pinfo dt .mdi svg{width:10px;height:10px}' +
+      '#menu .mlabel{margin:6px 0 3px;font-size:7px}#menu .swatches{gap:5px}#menu .swatch{width:24px;height:24px;border-width:2px}' +
+      '#menu .subgo{padding:4px 8px;font-size:7px}}',
     // narrow portrait screens
     '@media (max-width: 560px) and (orientation: portrait){' +
       '#menu.win{padding-right:118px !important}#menu .tabs{width:104px}' +

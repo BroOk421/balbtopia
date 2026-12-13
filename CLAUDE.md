@@ -7620,3 +7620,53 @@ pads) shows while the ~130 scripts and the pictures load; landing.js only hides 
   crystal: item, tile, glowing ones). mooncrystals.js: the Crystal Blocks' two twinkles gone (the light band stays).
   bounce.js Portal: the "+" sparkles round the rim gone. render.js lockSprite: the diamond locks' sparkle gone.
   GAME_BUILD '2026-12-13 t'.
+- (Dec 13 2026 u) Owner: "i-fit mo yung tabs / menus sa mobile, masyadong malaki, yung world din at buttons ... yung own
+  world wag mo na lagay sa world search, recommended at recent visit lang, limit lang, kada pasok / labas nag-rarandom
+  ... fit sa mobile, ayoko may scroll bar" + "liitan mo lang yung character sa profile".
+  - menudesign.js: the Profile packed small for phones on their side (stand 92 x 110, small fonts / swatches / badge
+    buttons): fits with no scrolling (checked 844 x 390: body scrollHeight = clientHeight). The character in the stand
+    is 64% x 66% of the box (left 18%), bottom on the stand, on every screen.
+  - lobbypage.js: lists RECOMMENDED WORLDS (LP_PICK 4 worlds with players, a NEW random pick each time the page comes
+    up: lpPickRec, re-picked if one empties) and RECENT VISITS (last 4); MY WORLDS / SEARCHES no longer shown; search
+    results at most 8. A fixed 4-across grid (2 on screens <= 480 px wide), #lobbyPage never scrolls, smaller logo /
+    bar / cards on short screens. GAME_BUILD '2026-12-13 u'.
+- (Dec 13 2026 v) Owner's brush.aseprite: "add mo na tools brush, kapag equip may option sa info, may colors na ganto
+  (a colour square + rainbow bar), draggable yung circle ... kapag click sa tile nagiging ganun yung kulay niya, may
+  animation kapag naglalakad" + "i-gaya mo sa pag hawak ng shadow longsword". NEW Paint Brush (`paint_brush`, Rare,
+  Shop 15,000; name / price by Claude):
+  - art-source/items/brush_cut.py -> held_paint_brush.png ('brush', 3 frames) + held_paint_brush_paint.png ('paint',
+    one grey, recoloured in the game); pxswords.js PXS.paint_brush (back, holdTurn like the Shadow Longsword,
+    `walkAnim`: frames only while walking, `paint`: drawn over in brsColorOf(c)); pxsDraw got an optional `c`.
+  - NEW js/items/paintbrush.js (after boundblade.js): its prefix is brs / BRS_ (pb* and paintMap were taken: punchbtn.js
+    / elsewhere). Tap it in the bag / worn hand cell -> PAINT BRUSH pop-up: saturation-brightness square + hue bar with
+    draggable circles (pointer capture), preview, hex, 6 recent colours, "Remove paint"; brsColor / brsRecent in the
+    player save. Holding it, act() on a block you may edit (in reach; not locks / doors / unbreakable) paints it:
+    tilePaint (tile -> [block number, 0xRRGGBB]); drawn on the block layer (drawTileBlock wrapper: the tile's pixels
+    greyed ('saturation' grey) x the colour ('multiply'), cut to its shape). Paint goes if the block there changes.
+    Saved with the world (worldData `pt`: [[i, t, c]]; applyWorld / genWorld reset), sent live (net.js
+    N.sendPaint -> build event 'paint' {i, t, c, id}; N.onPaint; others' brushes show the colour they last painted).
+  - schema.sql: shop_prices ('paint_brush', 15000) + keep list, item_info rare. RE-RUN. GAME_BUILD '2026-12-13 v'.
+- (Dec 13 2026 w) Owner: "di nag-aanimate from frame 1 to 3, tapos ibahin mo yung sfx, dapat pang brush". pxsDraw got a
+  `walk` flag (blockySleeves passes s.walking: the character copy's own `walking` wasn't set, so it stayed on frame
+  1). paintbrush.js brsSwish(): a soft bristle swish made with Web Audio (softened noise through a band-pass sweeping
+  down, ~0.2 s, a little different each time; no sound file) instead of 'pickup'. GAME_BUILD '2026-12-13 w'.
+- (Dec 13 2026 x) Owner: "gawa ka ng paint container na may color, yun na lang gawin paint pang brush, parang sa rod
+  ... pipili ng paint" + "kapag pindot sa tile, yung brush pinapahid niya sa tile" + "lagyan mo ng smoke". paintbrush.js:
+  the HSV picker is GONE; BRS_PAINTS = 10 paint cans (red / orange / yellow / green / blue / purple / pink / white /
+  black / brown `_paint`, kind 'paint', code-drawn can icons brsCanPic), Shop TOOLS packs of 10 for 300 gold. The
+  PAINT BRUSH pop-up = the rod's bait pop-up style: pick a can (count shown, none = greyed) or Remove (free). Each
+  painted block takes ONE can (takeItem); no can picked / none left = a toast. brsPaint in the player save; the
+  brush's paint shows the picked can's colour (grey with none). Painting: the back arm turns the bristles at the tile
+  and wipes (blockyTarget wrapper while c.place: back = direction to the tile - BRS_K 0.15 (measured) + a 9 Hz
+  +-0.22 rad wipe) and breakPuffs on the tile (others' paints too). schema.sql: shop_prices rows ('<c>_paint', 10,
+  300, false) + keep list, item_info common. RE-RUN. GAME_BUILD '2026-12-13 x'.
+- (Dec 13 2026 y) Owner: "may times ang bilis mawala yung pag-brush sa tile" + "kapag naglalakad hindi parin
+  nag-aanimate yung brush" + "yung muka niya ... yung pag nag-jump, ganun itsura kapag nag-brush". paintbrush.js: your
+  wipe has its own timer (brsWipeAt, BRS_WIPE_MS 520; the place pose stopped as soon as you moved), others' still use
+  their place pose; while wiping drawTalk draws the jump face (blockyAirFace(skin, 'up')). The walking frames were
+  checked in the game (pxsDraw gets walk = true, the 3 frames of the brush and its paint change while walking):
+  no change needed there; told the owner to check his build is 'x'+ (Settings shows it). GAME_BUILD '2026-12-13 y'.
+- (Dec 13 2026 z) Owner: "nawawala kapag nag-spam ako, dapat kapag click-click continues lang, titigil kapag hindi na nag-click". paintbrush.js act: every click on a paintable block in reach restarts the wipe timer (brsWipeAt) BEFORE the already-this-colour check (that click turns him to the tile, uses / sends nothing), so clicking keeps the wipe going and it stops BRS_WIPE_MS after the last click. GAME_BUILD '2026-12-13 z'.
+- (Dec 13 2026 z2) Owner on PC: the brush's top still doesn't animate (only the code's walk bob). Checked in the test game: pxsDraw's frame cycles 0-1-2 while walking (the bristles / paint rise 2 -> 1 -> 0 px in his frames, handle unchanged). Added a fallback: also animated while you actually move sideways (|P.vx| > 8), for paths that draw you with walking off (rides). Asked him for his build number / whether on a ride. GAME_BUILD '2026-12-13 z2'.
+- (Dec 13 2026 z3) Owner: "dagdag ka pa ng ibang kulay ng paint". paintbrush.js BRS_PAINTS + 10: aqua, sky_blue, lime, dark_green, maroon, navy, gray, gold, beige, magenta (_paint; 20 in all), pop-up cans a little smaller (5 across). schema.sql: their shop_prices rows (10 for 300) + keep list + item_info common. RE-RUN. GAME_BUILD '2026-12-13 z3'.
+- (Dec 13 2026 z4) Owner: "naka-fit na ba sa android, liitan mo, yung list ng paint lagyan mo ng scroll, 3 column lang". PAINT BRUSH pop-up: the cans 3 across, max-height min(210px, 38vh), scrolls; short screens (<= 520 px high): the brush row hidden, compact one-line cans (can, name, count), max-height min(150px, 42vh). GAME_BUILD '2026-12-13 z4'.

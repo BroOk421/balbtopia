@@ -42,6 +42,10 @@ const PXS = {
   // (owner, Dec 9 2026: bigsword-3.aseprite; name, price by Claude) slung on the back wrapped in bandages while idle,
   // drawn and held up like the Void Cleaver (10 o'clock) while breaking: items/boundblade.js (`stowed`, `stowArt`)
   bound_blade: { name: 'Bound Blade', rarity: 'Legendary', gold: 75000, back: true, holdTurn: Math.PI / 6, frames: 1, at: [-14.83, -12.5], head: ['#323c39', '#e2e2e2', '#608f8f'], desc: 'A dark greatsword wrapped in bandages on your back. Break with it and the bandages fall away: you draw it and swing it round, with dark slashes. Put away again after 3 seconds.' },
+  // (owner, Dec 13 2026: brush.aseprite, "add mo na tools brush ... may animation kapag naglalakad") the Paint Brush:
+  // held up behind the head like the Shadow Longsword; 3 frames shown only while walking (`walkAnim`); its paint
+  // (held_paint_brush_paint.png, `paint`) is drawn in the player's colour (items/paintbrush.js: brsColorOf)
+  paint_brush: { name: 'Paint Brush', rarity: 'Rare', gold: 15000, back: true, holdTurn: Math.PI / 6, frames: 3, walkAnim: true, paint: true, at: [-17.83, -16.5], head: ['#c8803a', '#e8e8e8', '#474747'], desc: 'A big paint brush. Pick a paint can (tap it in your bag), then click a block to paint it that colour. Paint cans are sold in the Shop.' },
   void_cleaver: { name: 'Void Cleaver', rarity: 'Legendary', gold: 60000, back: true, holdTurn: Math.PI / 6, frames: 16, at: [-5.83, -14.5], head: ['#4a5ae0', '#b0b8ff', '#2a1a6a'], desc: 'A huge dark cleaver held up behind your head, wrapped in crackling blue void sparks.' },
 };
 // the seeded ones: their Balbtopia recipe (keep the same as data/farming.json)
@@ -106,7 +110,8 @@ const pxsSpin = (c) => (c && c.punch && !c.place ? 2 * Math.PI * PXS_SPIN * Math
 // draws frame `now` of a sword with its grip at the hand: shoulder `sh` (118 x 215 frame px), the arm turned `ang`,
 // the hand `hy` sprite px along the arm (5.5 hanging, -5.5 raised: drawn unturned), the sword turned `spin` round the
 // hand; flip: the blade the other way (the Cleaver in the front hand points its blade forward)
-function pxsDraw(id, sh, ang, top, sc, dy, hy = BLOCKY_HAND[1], spin = 0, flip = false) {
+// c: the character (optional): a `walkAnim` sword plays its frames only while c walks; a `paint` one gets c's colour
+function pxsDraw(id, sh, ang, top, sc, dy, hy = BLOCKY_HAND[1], spin = 0, flip = false, c = null, walk = false) {
   const d = PXS[id],
     im = PXS_IMG[id];
   if (!im || !im.complete || !im.naturalWidth) return;
@@ -115,7 +120,11 @@ function pxsDraw(id, sh, ang, top, sc, dy, hy = BLOCKY_HAND[1], spin = 0, flip =
     n = d.frames || PXS_FRAMES,
     w = im.naturalWidth / n,
     h = im.naturalHeight,
-    f = Math.floor(now / PXS_MS) % n;
+    // (walk: the body pass's own `walking`, blockySleeves' s.walking: the character object's flag isn't always set)
+    // (Dec 13 2026, the owner still saw it still: also when you are actually moving sideways, whatever drew you, e.g.
+    // on a ride, which draws the rider with walking off)
+    moving = walk || (c && c.walking) || (typeof pxIsMe === 'function' && c && pxIsMe(c) && Math.abs(P.vx || 0) > 8),
+    f = d.walkAnim && !(moving && !(c && c.punch)) ? 0 : Math.floor(now / PXS_MS) % n;
   g.save();
   g.translate((sh[0] - FR.w / 2) * k, top + (sh[1] + dy) * k);
   g.rotate(ang);
@@ -125,6 +134,10 @@ function pxsDraw(id, sh, ang, top, sc, dy, hy = BLOCKY_HAND[1], spin = 0, flip =
   g.translate(-d.grip[0], -d.grip[1]);
   g.imageSmoothingEnabled = false;
   g.drawImage(im, f * w, 0, w, h, 0, 0, w, h);
+  if (d.paint && typeof brsPaintPic === 'function') {
+    const pp = brsPaintPic(brsColorOf(c));
+    if (pp) g.drawImage(pp, f * w, 0, w, h, 0, 0, w, h);
+  }
   g.restore();
 }
 // the front swords in the front hand (under the front sleeve), spinning while breaking
@@ -147,7 +160,7 @@ blockySleeves = ((prev) =>
     if (which === 'back' && s && pxsStowed(c, s.tool) && PXS[s.tool].stowArt) PXS[s.tool].stowArt(c, top, sc, dy);
     else if (which === 'back' && s && pxsUp(c, s.tool) && !c._swim && !c._dance) {
       const a = blockyAngles(c, s, top, sc, dy);
-      pxsDraw(s.tool, BLOCKY.back, a.back - PXS_UP, top, sc, dy, -BLOCKY_HAND[1]);
+      pxsDraw(s.tool, BLOCKY.back, a.back - PXS_UP, top, sc, dy, -BLOCKY_HAND[1], 0, false, c, !!s.walking);
     }
     return r;
   })(blockySleeves);

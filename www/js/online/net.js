@@ -507,6 +507,7 @@ const Net = (() => {
   function onBuild(c, trusted) {
     c.on('broadcast', { event: 'tiles' }, ({ payload }) => applyTiles(payload))
       .on('broadcast', { event: 'sign' }, ({ payload }) => N.onSign && N.onSign(payload))
+      .on('broadcast', { event: 'paint' }, ({ payload }) => N.onPaint && N.onPaint(payload)) // (Dec 13 2026: the Paint Brush, items/paintbrush.js)
       .on('broadcast', { event: 'song' }, ({ payload }) => N.onSong && N.onSong(payload))
       .on('broadcast', { event: 'show' }, ({ payload }) => N.onShow && N.onShow(payload))
       .on('broadcast', { event: 'vend' }, ({ payload }) => N.onVend && N.onVend(payload, trusted))
@@ -1038,6 +1039,10 @@ const Net = (() => {
   };
   N.sendShow = (i, k, v) => {
     if (N.me && othersHere()) sendB('show', { i, k, v });
+  };
+  // (Dec 13 2026) a tile painted with the Paint Brush (items/paintbrush.js): c null = paint taken off
+  N.sendPaint = (i, t, c) => {
+    if (N.me && othersHere()) sendB('paint', { i, t, c, id: N.me.id });
   };
   N.sendSign = (i, text) => {
     if (N.me && othersHere()) sendB('sign', { i, text });
