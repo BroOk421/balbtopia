@@ -49,38 +49,144 @@ const BRS_PAINT = Object.fromEntries(BRS_PAINTS.map(([id, name, c]) => [id, { na
 let brsPaint = null, // the paint can picked (an id of BRS_PAINTS) or null
   brsErase = false;
 // the colour the brush has now (its picked paint's, or grey)
-const brsCur = () => (brsPaint && BRS_PAINT[brsPaint] ? BRS_PAINT[brsPaint].c : BRS_BARE);
-// the paint cans: items (kind 'paint'), sold in the Shop (TOOLS) in packs, a can picture in their colour
-function brsCanPic(c) {
-  const cv = document.createElement('canvas');
-  cv.width = cv.height = 32;
-  const x = cv.getContext('2d'),
-    R = (a, b, w, h, col) => ((x.fillStyle = col), x.fillRect(a, b, w, h)),
-    hx = brsHex(c),
-    dk = brsHex(((((c >> 16) & 255) * 0.7) << 16) | ((((c >> 8) & 255) * 0.7) << 8) | ((c & 255) * 0.7));
-  R(7, 9, 18, 19, '#2a2a34'); // outline
-  R(8, 10, 16, 17, '#c8ccd6'); // tin
-  R(8, 10, 3, 17, '#e8ecf2');
-  R(21, 10, 3, 17, '#9aa0ae');
-  R(8, 14, 16, 9, hx); // the label in its colour
-  R(8, 21, 16, 2, dk);
-  R(12, 16, 8, 3, '#ffffff'); // a white stripe on the label
-  R(6, 7, 20, 4, '#2a2a34'); // the lid's rim
-  R(7, 8, 18, 2, '#dfe3ea');
-  R(9, 6, 14, 2, hx); // paint on the lid
-  R(19, 10, 3, 5, hx); // a drip
-  R(20, 15, 2, 1, hx);
-  R(10, 3, 12, 1, '#2a2a34'); // the handle
-  R(9, 4, 1, 3, '#2a2a34');
-  R(22, 4, 1, 3, '#2a2a34');
-  return cv;
+// (owner, Dec 14 2026: "kapag naka remove paint, normal na itsura na lang na naka-off yung paint") no paint picked, or
+// Remove Paint on: null = the bare brush (no paint layer drawn)
+const brsCur = () => (!brsErase && brsPaint && BRS_PAINT[brsPaint] ? BRS_PAINT[brsPaint].c : null);
+// the paint cans: items (kind 'paint'), sold in the Shop (TOOLS) in packs; (Dec 14 2026) their pictures are the owner's
+// blue-paint.ase recoloured (art-source/items/paint_cans_cut.py -> assets/items/paint_cans.png, BRS_PAINTS order)
+const BRS_CANS = new Image();
+BRS_CANS.src = 'assets/items/paint_cans.png';
+const BRS_CAN_PIC = {};
+function brsCanPic(id) {
+  let c = BRS_CAN_PIC[id];
+  if (!c) {
+    c = BRS_CAN_PIC[id] = document.createElement('canvas');
+    c.width = c.height = 32;
+  }
+  if (!c._done && BRS_CANS.complete && BRS_CANS.naturalWidth) {
+    const x = c.getContext('2d'),
+      k = BRS_PAINTS.findIndex((p) => p[0] === id);
+    x.imageSmoothingEnabled = false;
+    x.drawImage(BRS_CANS, k * 32, 0, 32, 32, 0, 0, 32, 32);
+    c._done = true;
+  }
+  return c;
 }
-for (const [id, name, c] of BRS_PAINTS) {
-  ITEMS[id] = { name, kind: 'paint', desc: 'A can of ' + name.toLowerCase() + ' for the Paint Brush: pick it in the brush (tap the brush in your bag), then click blocks. One can paints one block.', rarity: 'Common' };
-  const pic = brsCanPic(c);
-  SHOP_ICON[id] = () => pic;
+BRS_CANS.onload = () => {
+  for (const [id] of BRS_PAINTS) {
+    brsCanPic(id);
+    if (typeof ICON !== 'undefined') delete ICON[id];
+  }
+  if (typeof renderBars === 'function' && typeof inWorld !== 'undefined' && inWorld) renderBars();
+};
+// (owner, Dec 14 2026: "yung mga paint color i-recipe mo din, gawa ka ng glue via pixel, yun yung ilagay mo na recipe,
+// add ka lang ng isa para maging glue") made in a STOVE like the dyed hairs: GLUE = Water Bucket + Sugar Cane (2 glue a
+// pair), each PAINT = Glue + its colour's block (BRS_PAINT_FROM; 5 cans a pair). Glue picture: assets/items/glue.png
+// (the owner's glue.aseprite, via paint_cans_cut.py).
+const BRS_GLUE = 'glue',
+  BRS_GLUE_MAKES = 2,
+  BRS_PAINT_MAKES = 5,
+  BRS_GLUE_FROM = ['water_bucket', 'sugar_cane'];
+const BRS_PAINT_FROM = {
+  red_paint: 'red_block',
+  orange_paint: 'orange_block',
+  yellow_paint: 'yellow_block',
+  green_paint: 'green_block',
+  blue_paint: 'blue_block',
+  purple_paint: 'purple_block',
+  pink_paint: 'rose',
+  white_paint: 'white_block',
+  black_paint: 'black_block',
+  brown_paint: 'brown_block',
+  aqua_paint: 'aqua_block',
+  sky_blue_paint: 'ice',
+  lime_paint: 'leaf_block',
+  dark_green_paint: 'dark_green_block',
+  maroon_paint: 'dark_red_block',
+  navy_paint: 'dark_blue_block',
+  gray_paint: 'grey_block',
+  gold_paint: 'golden_block',
+  beige_paint: 'sand',
+  magenta_paint: 'dark_purple_block',
+};
+const brsName = (id) => (ITEMS[id] ? ITEMS[id].name : id);
+ITEMS[BRS_GLUE] = {
+  name: 'Glue',
+  kind: 'item',
+  rarity: 'Common',
+  desc: 'Sticky glue. Made in a Stove: ' + brsName(BRS_GLUE_FROM[0]) + ' + ' + brsName(BRS_GLUE_FROM[1]) + ' (2 Glue). Glue + a coloured block in a Stove makes 5 paint cans for the Paint Brush.',
+};
+const BRS_GLUE_IMG = new Image();
+BRS_GLUE_IMG.src = 'assets/items/glue.png';
+const BRS_GLUE_PIC = document.createElement('canvas');
+BRS_GLUE_PIC.width = BRS_GLUE_PIC.height = 32;
+BRS_GLUE_IMG.onload = () => {
+  BRS_GLUE_PIC.getContext('2d').drawImage(BRS_GLUE_IMG, 0, 0);
+  if (typeof ICON !== 'undefined') delete ICON[BRS_GLUE];
+};
+SHOP_ICON[BRS_GLUE] = () => BRS_GLUE_PIC;
+for (const [id, name] of BRS_PAINTS) {
+  ITEMS[id] = {
+    name,
+    kind: 'paint',
+    desc: 'A can of ' + name.toLowerCase() + ' for the Paint Brush: pick it in the brush (tap the brush in your bag), then click blocks. One can paints one block. Shop, or a Stove: Glue + ' + brsName(BRS_PAINT_FROM[id]) + ' (5 cans).',
+    rarity: 'Common',
+  };
+  SHOP_ICON[id] = () => brsCanPic(id);
   if (!SHOP.some((s) => s.id === id)) SHOP.push({ id, qty: BRS_PACK, gold: BRS_PACK_GOLD, cat: 'tools' });
 }
+// the Stove: cook glue / paint from what was inside when it is opened (dyes.js does the hairs the same way)
+function brsCook(i, inside) {
+  const have = (id) => inside.filter((d) => d.id === id && d.qty > 0 && drops.includes(d)),
+    count = (id) => have(id).reduce((n, d) => n + d.qty, 0),
+    takeOut = (id, n) => {
+      for (const d of have(id)) {
+        if (n <= 0) break;
+        const k = Math.min(n, d.qty);
+        n -= k;
+        if (k < d.qty) {
+          d.qty -= k;
+          Net.sendDrop(d);
+        } else {
+          const j = drops.indexOf(d);
+          if (j >= 0) drops.splice(j, 1);
+          d.qty = 0;
+          Net.takeDrop(d.uid);
+        }
+      }
+    };
+  const x = i % WW,
+    y = (i / WW) | 0,
+    made = [],
+    make = (a, b, out, per) => {
+      const n = Math.min(count(a), count(b));
+      if (n <= 0) return;
+      takeOut(a, n);
+      takeOut(b, n);
+      spawnDrop(out, x * TS + 16, y * TS + 16, n * per, 0.25, playerName);
+      made.push(n * per + ' ' + ITEMS[out].name);
+    };
+  make(BRS_GLUE_FROM[0], BRS_GLUE_FROM[1], BRS_GLUE, BRS_GLUE_MAKES);
+  for (const [id] of BRS_PAINTS) make(BRS_GLUE, BRS_PAINT_FROM[id], id, BRS_PAINT_MAKES);
+  if (!made.length) return;
+  smoke(x, y, 8, 1.1);
+  Sfx.play('pickup');
+  toast('Stove: ' + made.join(', ') + '!');
+  saveWorld();
+}
+if (typeof toggleStore === 'function' && typeof STOVE_T !== 'undefined')
+  toggleStore = ((prev) =>
+    function (i) {
+      const opening = fg[i] === STOVE_T && !!(vari[i] & STORE_SHUT),
+        inside = opening ? drops.filter((d) => dropTile(d) === i && dropHidden(d)) : [];
+      prev(i);
+      if (opening && inside.length) brsCook(i, inside);
+    })(toggleStore);
+// (owner, Dec 14 2026: "gawa ka ng set niyan sa shop, 20x each colour, kasama brush") the PAINT SET: the brush + 20 of
+// every paint (Shop SETS, BRS_SET_GOLD 22,000: price by Claude; concert.js itemSet; schema.sql row)
+const BRS_SET_GOLD = 22000;
+itemSet({ id: 'set_paint', name: 'Paint Set', gold: BRS_SET_GOLD, get: [[BRS_ID, 1], ...BRS_PAINTS.map(([id]) => [id, 20])] });
+
 const tilePaint = new Map(); // tile index -> [block number when painted, 0xRRGGBB]
 const BRS_REMOTE = new Map(); // another player's id -> the colour they last painted with (their brush shows it)
 const brsOk = (c) => Number.isInteger(c) && c >= 0 && c <= 0xffffff;
@@ -91,6 +197,7 @@ const BRS_PAINT_IMG = new Image();
 BRS_PAINT_IMG.src = 'assets/items/held_paint_brush_paint.png';
 const BRS_PAINT_PICS = new Map();
 function brsPaintPic(col) {
+  if (col === null || col === undefined) return null; // bare brush
   if (!BRS_PAINT_IMG.complete || !BRS_PAINT_IMG.naturalWidth) return null;
   let c = BRS_PAINT_PICS.get(col);
   if (c) return c;
@@ -126,7 +233,7 @@ function brsPaintPic(col) {
 // whose colour a drawn brush shows: yours, or the colour that player last painted with
 function brsColorOf(c) {
   if (!c || (typeof pxIsMe === 'function' && pxIsMe(c))) return brsCur();
-  return (c.id && BRS_REMOTE.get(c.id)) || BRS_DEFAULT;
+  return (c.id && BRS_REMOTE.get(c.id)) || null;
 }
 // bag / hotbar / Shop icon: the brush with its paint in your colour, laid diagonally
 if (typeof HDT_ART !== 'undefined')
@@ -155,46 +262,68 @@ function brsIconRefresh() {
 }
 
 // ---------- painted tiles: drawn on the block layer in their colour ----------
-const BRS_TMP = [document.createElement('canvas'), document.createElement('canvas')];
+const BRS_TMP = [document.createElement('canvas')];
 const brsPaintAt = (i) => {
   const p = tilePaint.get(i);
   return p && p[0] === fg[i] ? p[1] : null;
 };
+// (owner, Dec 14 2026: "sobrang lag na kapag naglagay ng paint sa block, sa mobile lalo kapag marami") a painted tile
+// was re-coloured every frame by copying it back off the block layer and blending it there (slow on phones). Now its
+// coloured picture is made ONCE into a small canvas and kept (BRS_TILE: key = block, the 8 neighbours' blocks (joins /
+// corners), its vari, size and colour), then just drawn: a painted tile now costs one drawImage a frame, like any other.
+// (An animated block holds still while painted.)
+const BRS_TILE = new Map(),
+  BRS_TILE_MAX = 1500;
+function brsTint(cv, n, col) {
+  const [A] = BRS_TMP;
+  if (A.width !== n) A.width = A.height = n;
+  const a = A.getContext('2d'),
+    x = cv.getContext('2d');
+  a.clearRect(0, 0, n, n);
+  a.drawImage(cv, 0, 0);
+  // its shading in grey ('saturation' with a grey), times the colour ('multiply'): white parts become exactly the
+  // colour, the shade lines / darker parts darker shades of it; cut back to the tile's own shape
+  x.globalCompositeOperation = 'saturation';
+  x.fillStyle = '#808080';
+  x.fillRect(0, 0, n, n);
+  x.globalCompositeOperation = 'multiply';
+  x.fillStyle = brsHex(col);
+  x.fillRect(0, 0, n, n);
+  x.globalCompositeOperation = 'destination-in';
+  x.drawImage(A, 0, 0);
+  x.globalCompositeOperation = 'source-over';
+}
 drawTileBlock = ((prev) =>
   function (b, t, i, x, y, ox, oy, T) {
-    const r = prev(b, t, i, x, y, ox, oy, T);
-    if (!tilePaint.size || typeof BLOCK_LAYERS === 'undefined' || g !== BLOCK_LAYERS.g) return r;
+    if (!tilePaint.size || typeof BLOCK_LAYERS === 'undefined' || g !== BLOCK_LAYERS.g) return prev(b, t, i, x, y, ox, oy, T);
     const col = brsPaintAt(i);
-    if (col === null) return r;
-    // the tile's pixels -> A; A in the colour -> B, cut to A's shape; B back
-    const px = Math.floor(ox + x * T),
-      py = Math.floor(oy + y * T),
-      n = Math.ceil(T) + 1,
-      [A, B] = BRS_TMP;
-    for (const c of BRS_TMP) if (c.width !== n) c.width = c.height = n;
-    const a = A.getContext('2d'),
-      bb = B.getContext('2d');
-    a.clearRect(0, 0, n, n);
-    a.drawImage(g.canvas, px, py, n, n, 0, 0, n, n);
-    bb.globalCompositeOperation = 'source-over';
-    bb.clearRect(0, 0, n, n);
-    bb.drawImage(A, 0, 0);
-    // its shading in grey ('saturation' with a grey), times the colour ('multiply'): white parts become exactly the
-    // colour, the shade lines / darker parts darker shades of it
-    bb.globalCompositeOperation = 'saturation';
-    bb.fillStyle = '#808080';
-    bb.fillRect(0, 0, n, n);
-    bb.globalCompositeOperation = 'multiply';
-    bb.fillStyle = brsHex(col);
-    bb.fillRect(0, 0, n, n);
-    bb.globalCompositeOperation = 'destination-in';
-    bb.drawImage(A, 0, 0);
-    g.save();
-    g.setTransform(1, 0, 0, 1, 0, 0);
-    g.clearRect(px, py, n, n);
-    g.drawImage(B, px, py);
-    g.restore();
-    return r;
+    if (col === null) return prev(b, t, i, x, y, ox, oy, T);
+    const n = Math.ceil(T) + 1;
+    let key = t + ':' + vari[i] + ':' + n + ':' + col; // (no time in it: a painted block's picture holds still, so nothing is redrawn while you play)
+    for (let dy = -1; dy <= 1; dy++)
+      for (let dx = -1; dx <= 1; dx++) if (dx || dy) key += ',' + (inW(x + dx, y + dy) ? fg[at(x + dx, y + dy)] : -1);
+    let c = BRS_TILE.get(key);
+    if (!c) {
+      // draw the block alone on a small canvas (as the block layer, so corners / strokes come out the same), colour it
+      c = document.createElement('canvas');
+      c.width = c.height = n;
+      const cx = c.getContext('2d'),
+        G = g,
+        LG = BLOCK_LAYERS.g;
+      cx.imageSmoothingEnabled = G.imageSmoothingEnabled;
+      g = cx;
+      BLOCK_LAYERS.g = cx;
+      try {
+        prev(b, t, i, x, y, -x * T, -y * T, T);
+      } finally {
+        g = G;
+        BLOCK_LAYERS.g = LG;
+      }
+      brsTint(c, n, col);
+      if (BRS_TILE.size >= BRS_TILE_MAX) BRS_TILE.clear();
+      BRS_TILE.set(key, c);
+    }
+    g.drawImage(c, Math.floor(ox + x * T), Math.floor(oy + y * T));
   })(drawTileBlock);
 
 // ---------- saved with the world ----------
@@ -250,10 +379,13 @@ act = ((prev) =>
   function () {
     if (!brsHeld() || P.dead || doorTrip) return prev();
     const { x, y } = tileUnder();
-    if (!inW(x, y) || !inReach(x, y)) return;
+    if (!inW(x, y)) return prev();
     const i = at(x, y);
-    if (!fg[i]) return; // (nothing to paint: a click on air does nothing)
-    if (!brsCanPaint(i)) return toast("That can't be painted");
+    // (owner, Dec 14 2026: "kahit naka-wear yung brush, kapag click sa pinto na nandun nakatayo is na-click niya; yung
+    // bg na-click din parang blocks, gaya sa rods") like the rods: a door, a tree, another player, a background with no
+    // block on it or a block that can't be painted is clicked as usual (go in the door, punch the bg / the block, ...)
+    if (!fg[i] || !brsCanPaint(i) || trees.has(i) || isDoorTile(x, y) || (typeof Net !== 'undefined' && Net.bodyAt && Net.bodyAt(ptr.x, ptr.y))) return prev();
+    if (!inReach(x, y)) return;
     if (!canEdit(true, i)) return toast("You can't paint here");
     if (!brsErase && !brsPaint) return toast('Pick a paint: tap the brush in your bag');
     if (!brsErase && !countItem(brsPaint)) return toast('Out of ' + BRS_PAINT[brsPaint].name + ': get more in the Shop');
@@ -322,6 +454,7 @@ Net.onPaint = (p) => {
   if (p.c === null || p.c === undefined) tilePaint.delete(p.i);
   else if (brsOk(p.c) && Number.isInteger(p.t) && fg[p.i] === p.t) tilePaint.set(p.i, [p.t, p.c]);
   if (p.id && brsOk(p.c)) BRS_REMOTE.set(p.id, p.c);
+  else if (p.id && (p.c === null || p.c === undefined)) BRS_REMOTE.delete(p.id); // they are removing paint: bare
   breakPuffs(p.i % WW, Math.floor(p.i / WW)); // their smoke too
 };
 
@@ -353,7 +486,7 @@ function openBrushPop() {
         b = document.createElement('button');
       b.type = 'button';
       b.className = 'paint' + (!brsErase && brsPaint === id ? ' on' : '') + (n ? '' : ' none');
-      b.appendChild(brsCanPic(BRS_PAINT[id].c));
+      b.appendChild(brsCanPic(id).cloneNode(false)), b.lastChild.getContext('2d').drawImage(brsCanPic(id), 0, 0);
       b.insertAdjacentHTML('beforeend', `<span>${esc(name.replace(' Paint', ''))}</span><small>x${n}</small>`);
       b.onclick = () => {
         if (!n) return toast('You have no ' + name + ': buy some in the Shop (TOOLS)');
@@ -371,6 +504,7 @@ function openBrushPop() {
     e.innerHTML = '<b>&#10006;</b><span>Remove</span><small>free</small>';
     e.onclick = () => {
       brsErase = !brsErase;
+      brsIconRefresh();
       draw();
     };
     row.appendChild(e);

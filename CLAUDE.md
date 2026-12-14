@@ -7670,3 +7670,33 @@ pads) shows while the ~130 scripts and the pictures load; landing.js only hides 
 - (Dec 13 2026 z2) Owner on PC: the brush's top still doesn't animate (only the code's walk bob). Checked in the test game: pxsDraw's frame cycles 0-1-2 while walking (the bristles / paint rise 2 -> 1 -> 0 px in his frames, handle unchanged). Added a fallback: also animated while you actually move sideways (|P.vx| > 8), for paths that draw you with walking off (rides). Asked him for his build number / whether on a ride. GAME_BUILD '2026-12-13 z2'.
 - (Dec 13 2026 z3) Owner: "dagdag ka pa ng ibang kulay ng paint". paintbrush.js BRS_PAINTS + 10: aqua, sky_blue, lime, dark_green, maroon, navy, gray, gold, beige, magenta (_paint; 20 in all), pop-up cans a little smaller (5 across). schema.sql: their shop_prices rows (10 for 300) + keep list + item_info common. RE-RUN. GAME_BUILD '2026-12-13 z3'.
 - (Dec 13 2026 z4) Owner: "naka-fit na ba sa android, liitan mo, yung list ng paint lagyan mo ng scroll, 3 column lang". PAINT BRUSH pop-up: the cans 3 across, max-height min(210px, 38vh), scrolls; short screens (<= 520 px high): the brush row hidden, compact one-line cans (can, name, count), max-height min(150px, 42vh). GAME_BUILD '2026-12-13 z4'.
+- (Dec 14 2026 a) Owner: "sobrang lag na kapag naglagay ng paint sa block, sa mobile lalo kapag marami". paintbrush.js:
+  a painted tile was re-coloured EVERY frame (copied back off the block layer + 3 blends). Now its coloured picture is
+  made once into a small canvas (prev drawn with g / BLOCK_LAYERS.g swapped to it, so corners / soft strokes match,
+  then brsTint) and kept in BRS_TILE (key: block, vari, size, colour, the 8 neighbours' blocks; max 1500, then
+  cleared); each frame only drawImage. An animated block holds still while painted. Measured (headless, 945 painted
+  tiles): before 19 fps, after = the same as with no paint at all. GAME_BUILD '2026-12-14 a'.
+
+## Paint cans art + Glue + paint recipes + Paint Set (Dec 14 2026, build '2026-12-14 b')
+- Paint can icons = owner's blue-paint.ase recoloured per colour by art-source/items/paint_cans_cut.py → assets/items/paint_cans.png (20 × 32px, BRS_PAINTS order); brsCanPic slices it. Same script draws assets/items/glue.png.
+- New item `glue` (Common). Stove recipes (paintbrush.js brsCook, toggleStore wrapper like dyes.js): Water Bucket + Sugar Cane → 2 Glue; Glue + colour block (BRS_PAINT_FROM) → 5 paint cans.
+- Shop SET `set_paint` "Paint Set" 22,000 gold: Paint Brush + 20 of every paint (itemSet). schema.sql: shop_prices row + keep list, item_info glue common.
+- Same build: brush with no paint picked or Remove Paint on = bare brush (brsCur() null → no paint layer; other players' brush bare until they paint, bare again when they remove). Holding the brush, a click on a door / main door / tree / player / bg with no block / unpaintable block falls through to the normal act() (like the rods), so doors open and bgs break.
+
+## New brush + glue art from the owner (Dec 14 2026, build '2026-12-14 c')
+- art-source/items/held/brush.aseprite replaced with the owner's new one (same size 65x15, same `at`); re-cut with brush_cut.py → held_paint_brush.png / _paint.png (the handle now moves between the 3 walk frames).
+- art-source/items/glue.aseprite (owner's) → www/assets/items/glue.png; paint_cans_cut.py now flattens that file instead of drawing the glue.
+
+## No more spinning swings (Dec 14 2026, build '2026-12-14 d')
+- Owner: "wag mo na paikutin… 3pm → 5pm, 9am → 7pm". Breaking no longer turns the arm a full circle. blockybody.js blockySwing(u): from hanging, lift behind (9 o'clock facing right), hit over the head down in front to 5 o'clock (7 facing left; BLOCKY_SWING.end = 11π/6), then rewind over the head and down behind to hanging. Never goes under.
+- blockyChop(u) for arms held up (big back swords / Void Cleaver, pxswords.js pxsCleaverHit): up → 5 o'clock → up.
+- pxsSpin is now 0 (no sword turning round the hand). The skateboard (skbSpin while breaking) and the giant (giantSpin) use blockySwing too. Swimming / dance still use blockySpin.
+
+## Silver / Prism Blade swing, smoke, 8-way slash (Dec 14 2026, build '2026-12-14 e')
+- silverfx.js blockyTarget wrapper: a punch with them = blade straight up (front arm π, the blade runs along the arm) → chops round the front to straight down (2π) by SVB_SWING.hit 0.45 → back up. Not blockySwing.
+- Break smoke is back with them (the breakPuffs no-smoke wrapper removed).
+- The slash points from the player to the tile, snapped to 8 ways with vcbreak.js vcbAim (svbAdd(…, c) stores face + ang; drawn scale(face) then rotate(ang)). Remote players: Net.onPunchFx passes r.
+
+## Dance with worn hand items + slower-looking chop (Dec 14 2026, build '2026-12-14 f')
+- Bug: Red Fist / Silver / Prism Blade (also Flashlight, Skateboard, Glaive) WORN in the Hand slot didn't /dance. Their drawCharacter wrappers draw with a copy `{...equipped, hand:null}`, so handfx.js isMeDrawn() said "not me" and jump.js read c.dance (undefined). isMeDrawn now also accepts a copy of `equipped` that differs only in hand / pet (isMyEqCopy). Checked: all 38 tools/weapons dance, held and worn. Silver/Prism idle while dancing stays the scabbard-on-back look (swordpose.js, unchanged).
+- Owner: the other weapons looked too fast vs the Void Cleaver. The front-arm break is now blockyChop (up → 5 o'clock → up, like the Cleaver) instead of blockySwing, with `fast: true` (blockyAngles eases at BLOCKY_FAST 55/s, so the first punch from a hanging arm doesn't jump). Skateboard + giant use blockyChop too. Silver/Prism keep their own 12→6 chop (fast:false). blockySwing is no longer used.

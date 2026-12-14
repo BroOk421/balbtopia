@@ -167,7 +167,8 @@ const SKB = {
 };
 // as a ride-like set for drawSkateRider: carried when still, on the board (skateboard-run, lift 4) when moving
 // (build r) breaking: one turn per punch like every other tool (blockybody.js blockySpin, c.punch.t / PUNCH_TIME)
-const skbSpin = (c) => (c.punch && typeof PUNCH_TIME !== 'undefined' ? (c.punch.t / PUNCH_TIME) * Math.PI * 2 : ((now % SKB.spinMs) / SKB.spinMs) * Math.PI * 2);
+// (Dec 14 2026) breaking: the over-the-head swing (blockySwing), no full turn
+const skbSpin = (c) => (c.punch && typeof PUNCH_TIME !== 'undefined' ? blockyChop(c.punch.t / PUNCH_TIME) : ((now % SKB.spinMs) / SKB.spinMs) * Math.PI * 2);
 const SKB_R = { id: SKB_ID, held: true, hover: 0, bob: 0, lift: 4, frames: 1, ms: 100 };
 A[SKB_ID + '_board'] = 'assets/rides/' + SKB_ID + '_board.png';
 A[SKB_ID + '_icon'] = 'assets/rides/' + SKB_ID + '_icon.png';

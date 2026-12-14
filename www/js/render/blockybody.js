@@ -68,6 +68,31 @@ const BLOCKY_ARM = new Map();
 // In the character's own space that is always the same way (the picture is mirrored facing left, g.scale(face, 1)):
 // the hand goes down -> back -> up over the head -> forward, like a front crawl / an overhead swing at the block.
 const blockySpin = (c, u) => 2 * Math.PI * u;
+// (owner, Dec 14 2026: "wag mo na paikutin, gawin mo na lang na hanggang 9am or 3pm o'clock lang yung paghampas ng
+// weapons or tools") breaking no longer turns the arm all the way round: one punch (u 0..1) lifts it back from hanging
+// to behind (9 o'clock facing right), hits OVER THE HEAD down in front to 5 o'clock (7 facing left), then
+// comes back over the head and down behind to hanging, never going under. Same angles as blockySpin (0 hanging,
+// PI/2 behind, PI up, 3PI/2 forward). BLOCKY_SWING: where each part ends (u).
+// (owner, then: "facing left 9 -> gawin mo na lang 7, facing right 3 -> 5") the hit ends lower, at 5 o'clock facing right
+// (7 facing left): end = 3PI/2 forward + 60 degrees down
+const BLOCKY_FAST = 55; // per second: how fast a `fast` pose catches up (the chop from a hanging arm)
+const BLOCKY_SWING = { lift: 0.14, hit: 0.48, end: (11 * Math.PI) / 6 };
+function blockySwing(u) {
+  const S = BLOCKY_SWING,
+    out = (k) => 1 - (1 - k) * (1 - k),
+    io = (k) => (k < 0.5 ? 2 * k * k : 1 - 2 * (1 - k) * (1 - k));
+  u = Math.max(0, Math.min(1, u));
+  if (u < S.lift) return (Math.PI / 2) * out(u / S.lift);
+  if (u < S.hit) return Math.PI / 2 + (S.end - Math.PI / 2) * out((u - S.lift) / (S.hit - S.lift));
+  return S.end * (1 - io((u - S.hit) / (1 - S.hit)));
+}
+// the same hit for an arm that is held straight UP (the big swords held behind the head): from up (12) it chops down
+// in front to 5 o'clock (7 facing left) and goes back up, never further
+function blockyChop(u) {
+  u = Math.max(0, Math.min(1, u));
+  const k = u < BLOCKY_SWING.hit ? 1 - (1 - u / BLOCKY_SWING.hit) ** 2 : 1 - ((u - BLOCKY_SWING.hit) / (1 - BLOCKY_SWING.hit)) ** 2;
+  return Math.PI + (BLOCKY_SWING.end - Math.PI) * k;
+}
 function blockyTarget(c, s, top, sc, dy) {
   if (s.punching) {
     const pu = c.punch || c.place,
@@ -92,7 +117,10 @@ function blockyTarget(c, s, top, sc, dy) {
     // breaking (a punch, owner Nov 19 2026 build n: "turn the hand round like swimming"): the front arm goes once
     // all the way round per punch, the same way as the swimming arms (blockySpin), starting and
     // ending hanging down, so holding the button keeps it circling
-    if (c.punch) return { back: 0, front: blockySpin(c, c.punch.t / PUNCH_TIME), direct: true };
+    // (owner, Dec 14 2026: "ang bilis mag-animate kapag napalo, parang pickaxe; yung void cleaver mas ok tignan, ganun
+    // din sa iba") the same chop as the Cleaver's (blockyChop: up -> 5 o'clock -> up, a shorter way than blockySwing,
+    // so it looks slower in the same PUNCH_TIME); from a hanging arm it gets there fast but not in one jump (`fast`)
+    if (c.punch) return { back: 0, front: blockyChop(c.punch.t / PUNCH_TIME), direct: true, fast: true };
     // placing: forward from hanging straight down to pointing at the block
     let turn = Math.PI / 2 - Math.atan2(dyf, dxf);
     turn = ((turn % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
@@ -134,11 +162,11 @@ function blockyAngles(c, s, top, sc, dy) {
   if (st.drawn !== now) {
     // once per game frame per player (the shadow pass draws the character twice)
     const dt = Math.min(0.1, Math.max(0, (now - st.at) / 1000)),
-      f = t.direct ? 1 : 1 - Math.exp(-dt * BLOCKY.ease);
+      f = t.direct ? (t.fast ? 1 - Math.exp(-dt * BLOCKY_FAST) : 1) : 1 - Math.exp(-dt * BLOCKY.ease);
     // a swim / punch angle may have gone round: come back the short way
     const near = (from, to) => from + ((((to - from) % (2 * Math.PI)) + 3 * Math.PI) % (2 * Math.PI)) - Math.PI;
-    st.back = t.direct ? t.back : near(t.back, st.back) + (t.back - near(t.back, st.back)) * f;
-    st.front = t.direct ? t.front : near(t.front, st.front) + (t.front - near(t.front, st.front)) * f;
+    st.back = t.direct && !t.fast ? t.back : near(t.back, st.back) + (t.back - near(t.back, st.back)) * f;
+    st.front = t.direct && !t.fast ? t.front : near(t.front, st.front) + (t.front - near(t.front, st.front)) * f;
     st.at = now;
     st.drawn = now;
   }

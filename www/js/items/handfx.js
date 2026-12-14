@@ -324,4 +324,8 @@ drawHeldTool = ((prev) =>
   })(drawHeldTool);
 // the local player: drawn from a new object every frame (render.js), with `equipped` itself, or on a ride with a copy
 // of it (rides.js keeps the real one in `rideBase`)
-const isMeDrawn = (c) => (c.equipped === equipped || c.rideBase === equipped) && c.name === playerName && !Net.remotes.has(c.id);
+// (Dec 14 2026: the Red Fist, Silver / Prism Blade, Flashlight, Skateboard, Glaive WORN in the Hand slot are drawn with
+// a copy of `equipped` whose hand is emptied (redfist.js, swordpose.js ...): that copy is still you, or /dance etc.
+// read the wrong player and stop: owner, "sa red fist, silver blade at prism blade ayaw gumalaw kapag nag-dance")
+const isMyEqCopy = (e) => !!e && typeof equipped === 'object' && !!equipped && Object.keys(equipped).every((k) => k === 'hand' || k === 'pet' || e[k] === equipped[k]) && Object.keys(e).every((k) => k in equipped);
+const isMeDrawn = (c) => (c.equipped === equipped || c.rideBase === equipped || (c.equipped && c.equipped !== equipped && isMyEqCopy(c.equipped))) && c.name === playerName && !Net.remotes.has(c.id);

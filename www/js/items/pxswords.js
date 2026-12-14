@@ -106,7 +106,8 @@ for (const d of Object.values(PXS)) d.grip = d.back ? [-d.at[0], -5.5 - d.at[1]]
 const PXS_SPIN = 2;
 // (owner, Dec 8 2026: "hindi accurate yung pag ikot ng prism blade at silver blade, dapat igaya mo sa iba na kapag palo
 // iikot lang din, parang ang daming ikot") the Silver / Prism Blade are `noSpin` now: they go round once with the arm
-const pxsSpin = (c) => (c && c.punch && !c.place ? 2 * Math.PI * PXS_SPIN * Math.min(1, c.punch.t / PUNCH_TIME) : 0);
+// (owner, Dec 14 2026: "wag mo na paikutin") no sword turns round the hand any more: it swings with the arm (blockySwing)
+const pxsSpin = (c) => 0;
 // draws frame `now` of a sword with its grip at the hand: shoulder `sh` (118 x 215 frame px), the arm turned `ang`,
 // the hand `hy` sprite px along the arm (5.5 hanging, -5.5 raised: drawn unturned), the sword turned `spin` round the
 // hand; flip: the blade the other way (the Cleaver in the front hand points its blade forward)
@@ -174,7 +175,7 @@ blockyTarget = ((prev) =>
   function (c, s, top, sc, dy) {
     const t = prev(c, s, top, sc, dy);
     if (!s || !pxsUp(c, s.tool) || c._swim || c._dance) return t;
-    if (pxsCleaverHit(c, s.tool)) return { back: blockySpin(c, Math.min(1, c.punch.t / PUNCH_TIME)), front: 0, direct: true };
+    if (pxsCleaverHit(c, s.tool)) return { back: blockyChop(c.punch.t / PUNCH_TIME) + pxsHoldTurn(s.tool), front: 0, direct: true };
     return { ...t, back: PXS_UP + pxsHoldTurn(s.tool) };
   })(blockyTarget);
 // shadow.js's box: the hand + the farthest corner of the picture from its grip, in world px

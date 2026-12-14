@@ -52,13 +52,16 @@ const svbLeaves = []; // { x, y, dx, dy (unit), d (distance), s (size), t, life,
 const svbHeldId = () => (SVB_IDS.has(hand) ? hand : (!hand || hand === 'fist' || hand === 'wrench') && SVB_IDS.has(equipped.hand) ? equipped.hand : null);
 const svbHeld = () => !!svbHeldId();
 const svbRand = (a, b) => a + Math.random() * (b - a);
-function svbAdd(wx, wy, face, id = SVB_ID) {
+function svbAdd(wx, wy, face, id = SVB_ID, c = null) {
   const tx = Math.floor(wx / TS),
     ty = Math.floor(wy / TS),
     x = (tx + 0.5) * TS,
     y = (ty + 0.5) * TS,
     prism = id === PRB_ID;
-  svbFx.push({ x, y, t: now, face: face < 0 ? -1 : 1, row: prism ? Math.floor(now / 100) % 3 : -1 });
+  // (owner, Dec 14 2026: "yung slash na effect niya i-ayon mo sa 8 dimension na itsura, parang sa void cleaver") the
+  // slash points from the player to the tile, snapped to the nearest of 8 ways (vcbreak.js vcbAim)
+  const aim = c && typeof vcbAim === 'function' ? vcbAim(x - (c.x + (c.w || 11) / 2), y - (c.y + (c.h || 29) * 0.45), face) : { left: face < 0, ang: 0 };
+  svbFx.push({ x, y, t: now, face: aim.left ? -1 : 1, ang: aim.ang, row: prism ? Math.floor(now / 100) % 3 : -1 });
   while (svbFx.length > SVB_FX.max) svbFx.shift();
   // (owner, Dec 1 2026 j: "yung sa silver blade yung effects na leaf gawin mo rin gaya sa prism") the white leaves for
   // both blades
@@ -74,14 +77,14 @@ startPunch = ((prev) =>
   function (wx, wy, ...a) {
     const r = prev(wx, wy, ...a);
     const id = svbHeldId();
-    if (id) svbAdd(wx, wy, P.face, id);
+    if (id) svbAdd(wx, wy, P.face, id, P);
     return r;
   })(startPunch);
 if (typeof Net !== 'undefined' && Net.onPunchFx)
   Net.onPunchFx = ((prev) => (r, p) => {
     const out = prev(r, p);
     const id = r && (SVB_IDS.has(r.hand) ? r.hand : (!r.hand || r.hand === 'fist') && r.equipped && SVB_IDS.has(r.equipped.hand) ? r.equipped.hand : null);
-    if (id && p && p.k !== 'place' && Number.isFinite(p.x) && Number.isFinite(p.y)) svbAdd(p.x, p.y, r.face || (p.x >= r.x ? 1 : -1), id);
+    if (id && p && p.k !== 'place' && Number.isFinite(p.x) && Number.isFinite(p.y)) svbAdd(p.x, p.y, r.face || (p.x >= r.x ? 1 : -1), id, r);
     return out;
   })(Net.onPunchFx);
 // ---------- drawn after the break smoke (render.js drawSmoke) ----------
@@ -125,6 +128,7 @@ drawSmoke = ((prev) =>
         g.save();
         g.translate(sx, sy);
         g.scale(e.face, 1);
+        g.rotate(e.ang || 0);
         g.drawImage(sl, fs * h, row * h, h, h, -s / 2, -s / 2, s, s);
         g.restore();
       }
@@ -182,13 +186,24 @@ if (typeof Net !== 'undefined' && Net.onPunchFx)
       svbHitting = was;
     }
   })(Net.onPunchFx);
-breakPuffs = ((prev) =>
-  function (x, y, ...a) {
-    if (svbHitting) return;
-    // another player's break arrives later from net.js: their last hit on that tile was with the Silver Blade
-    if (Number.isInteger(x) && Number.isInteger(y) && typeof rCrack !== 'undefined' && inW(x, y)) {
-      const c = rCrack.get(at(x, y));
-      if (c && SVB_IDS.has(c.tool) && now - c.t < 800) return;
-    }
-    return prev(x, y, ...a);
-  })(breakPuffs);
+// (owner, Dec 14 2026: "lagyan mo ng smoke din pag nag-break") the break smoke is back with these blades (the no-smoke
+// wrapper of Dec 1 2026 is gone; svbHitting is still set, unused)
+
+
+// ---------- the swing (owner, Dec 14 2026) ----------
+// "yung prism blade at silver blade parang naikot parin, dapat yung blade naka-vertical nakatutok sa 12 tapos pa-6
+// pabalik after break": a punch with them starts with the blade straight UP (12 o'clock), chops it round in front down
+// to straight DOWN (6 o'clock), then brings it back up. Their blade runs on along the arm (front arm angle 0 = blade
+// down), so blade up = arm PI, round the front (3PI/2) to blade down = 2PI. SVB_SWING.hit: the chop's end (u).
+const SVB_SWING = { hit: 0.45 };
+function svbSwingArm(u) {
+  u = Math.max(0, Math.min(1, u));
+  const k = u < SVB_SWING.hit ? 1 - (1 - u / SVB_SWING.hit) ** 2 : 1 - ((u - SVB_SWING.hit) / (1 - SVB_SWING.hit)) ** 2;
+  return Math.PI + Math.PI * k;
+}
+blockyTarget = ((prev) =>
+  function (c, s, top, sc, dy) {
+    const t = prev(c, s, top, sc, dy);
+    if (!s || !c.punch || c.place || c._swim || c._dance || !SVB_IDS.has(s.tool)) return t;
+    return { ...t, front: svbSwingArm(c.punch.t / PUNCH_TIME), direct: true, fast: false };
+  })(blockyTarget);

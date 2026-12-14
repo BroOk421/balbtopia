@@ -103,7 +103,8 @@ function giantSpin(c, key) {
     return null;
   }
   if (GIANT_SPIN.size > 200) GIANT_SPIN.clear();
-  return 2 * Math.PI * (((now - st.t0) / GIANT.spinMs) % 1);
+  // (Dec 14 2026: "wag mo na paikutin") the over-the-head swing (blockybody.js blockySwing), not a full turn
+  return blockyChop(((now - st.t0) / GIANT.spinMs) % 1);
 }
 const GIANT_Y = new Map(); // player -> { y, up } (jump.js calls most of the jump 'down': rising is told by y going up)
 function giantRising(c, key) {
