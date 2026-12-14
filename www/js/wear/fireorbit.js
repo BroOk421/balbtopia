@@ -7,7 +7,8 @@
 // - ONE fire of each colour goes round him, half a turn apart, like the Green Cash bills: on a flat circle round his
 //   middle seen from the side (a cylinder), tipped a little (FORB.tilt), passing BEHIND him on one side and in FRONT on
 //   the other (bigger in front). Each plays its folder's 30 frames while it flies, turned the way it is going.
-// - `airJump: true`: one more jump in the air, like the wings (physics.js). Nothing is drawn on his back.
+// - (owner, Dec 14 2026: "sa spirit orbit alisin mo yung double jump, 1 jump lang, kasi sa aura siya, pati yung blaze")
+//   no more `airJump`: an aura gives no extra jump (was one more jump in the air, like the wings). Nothing on his back.
 // Art: assets/items/fire_orbit_<pink|green|blue|red>.png (30 frames of 16 x 16 in a row, the fire flying right) and the
 // icons <id>_icon.png, made by art-source/wear/fire_orbit_cut.py. Loaded after ringfx.js (outer drawCharacter wrapper).
 const FORB = {
@@ -24,14 +25,14 @@ const FORB = {
   frames: 30,
 };
 const FORB_SETS = {
-  blaze_orbit: { name: 'Blaze Orbit', fires: ['blue', 'red'], desc: 'A blue fire and a red fire that circle round you, behind and in front. One more jump in the air, like wings.' },
-  spirit_orbit: { name: 'Spirit Orbit', fires: ['pink', 'green'], desc: 'A pink fire and a green fire that circle round you, behind and in front. One more jump in the air, like wings.' },
+  blaze_orbit: { name: 'Blaze Orbit', fires: ['blue', 'red'], desc: 'A blue fire and a red fire that circle round you, behind and in front.' },
+  spirit_orbit: { name: 'Spirit Orbit', fires: ['pink', 'green'], desc: 'A pink fire and a green fire that circle round you, behind and in front.' },
 };
 const FORB_GLOW = { pink: '255,90,240', green: '140,255,60', blue: '60,170,255', red: '255,110,30' };
 for (const col of ['pink', 'green', 'blue', 'red']) A['fire_orbit_' + col] = 'assets/items/fire_orbit_' + col + '.png';
 for (const [id, d] of Object.entries(FORB_SETS)) {
   A[id + '_icon'] = 'assets/items/' + id + '_icon.png';
-  const w = { id, name: d.name, slot: 'aura', rarity: 'Legendary', shop: false, airJump: true, iconImg: id + '_icon', desc: d.desc };
+  const w = { id, name: d.name, slot: 'aura', rarity: 'Legendary', shop: false, iconImg: id + '_icon', desc: d.desc };
   WEAR.push(w);
   WEAR_BY_ID[id] = w;
   ITEMS[id] = { name: w.name, kind: 'clothing', slot: 'aura', desc: w.desc + ' Wear it from your bag.', rarity: 'Legendary' };

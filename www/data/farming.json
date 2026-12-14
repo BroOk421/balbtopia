@@ -1713,6 +1713,66 @@
     },
     "denim_block": {
       "growSeconds": 150
+    },
+    "plain_white_bg": {
+      "growSeconds": 300
+    },
+    "plain_red_bg": {
+      "growSeconds": 300
+    },
+    "plain_orange_bg": {
+      "growSeconds": 300
+    },
+    "plain_yellow_bg": {
+      "growSeconds": 300
+    },
+    "plain_green_bg": {
+      "growSeconds": 300
+    },
+    "plain_blue_bg": {
+      "growSeconds": 300
+    },
+    "plain_violet_bg": {
+      "growSeconds": 300
+    },
+    "plain_brown_bg": {
+      "growSeconds": 300
+    },
+    "plain_aqua_bg": {
+      "growSeconds": 300
+    },
+    "plain_pink_bg": {
+      "growSeconds": 300
+    },
+    "plain_magenta_bg": {
+      "growSeconds": 300
+    },
+    "plain_lime_bg": {
+      "growSeconds": 300
+    },
+    "plain_dark_green_bg": {
+      "growSeconds": 300
+    },
+    "plain_dark_brown_bg": {
+      "growSeconds": 300
+    },
+    "plain_dark_red_bg": {
+      "growSeconds": 300
+    },
+    "plain_dark_yellow_bg": {
+      "growSeconds": 300
+    },
+    "plain_dark_aqua_bg": {
+      "growSeconds": 300
+    },
+    "plain_dark_blue_bg": {
+      "growSeconds": 300
+    },
+    "plain_dark_orange_bg": {
+      "growSeconds": 300
+    },
+    "plain_dark_violet_bg": {
+      "growSeconds": 300
     }
   },
   "splices": [
@@ -7313,6 +7373,186 @@
       "result": "purple_bricks",
       "source": "balbtopia",
       "note": "Purple Bricks (Balbtopia recipe, Dec 13 2026, moreblocks.js)"
+    },
+    {
+      "seeds": [
+        "white_block",
+        "white_wallpaper"
+      ],
+      "result": "plain_white_bg",
+      "source": "balbtopia",
+      "note": "White Plain Background = white_block + white_wallpaper (Balbtopia recipe, Dec 14 2026)"
+    },
+    {
+      "seeds": [
+        "red_block",
+        "red_wallpaper"
+      ],
+      "result": "plain_red_bg",
+      "source": "balbtopia",
+      "note": "Red Plain Background = red_block + red_wallpaper (Balbtopia recipe, Dec 14 2026)"
+    },
+    {
+      "seeds": [
+        "orange_block",
+        "orange_wallpaper"
+      ],
+      "result": "plain_orange_bg",
+      "source": "balbtopia",
+      "note": "Orange Plain Background = orange_block + orange_wallpaper (Balbtopia recipe, Dec 14 2026)"
+    },
+    {
+      "seeds": [
+        "yellow_block",
+        "yellow_wallpaper"
+      ],
+      "result": "plain_yellow_bg",
+      "source": "balbtopia",
+      "note": "Yellow Plain Background = yellow_block + yellow_wallpaper (Balbtopia recipe, Dec 14 2026)"
+    },
+    {
+      "seeds": [
+        "green_block",
+        "green_wallpaper"
+      ],
+      "result": "plain_green_bg",
+      "source": "balbtopia",
+      "note": "Green Plain Background = green_block + green_wallpaper (Balbtopia recipe, Dec 14 2026)"
+    },
+    {
+      "seeds": [
+        "blue_block",
+        "blue_wallpaper"
+      ],
+      "result": "plain_blue_bg",
+      "source": "balbtopia",
+      "note": "Blue Plain Background = blue_block + blue_wallpaper (Balbtopia recipe, Dec 14 2026)"
+    },
+    {
+      "seeds": [
+        "purple_block",
+        "purple_wallpaper"
+      ],
+      "result": "plain_violet_bg",
+      "source": "balbtopia",
+      "note": "Violet Plain Background = purple_block + purple_wallpaper (Balbtopia recipe, Dec 14 2026)"
+    },
+    {
+      "seeds": [
+        "brown_block",
+        "brown_wallpaper"
+      ],
+      "result": "plain_brown_bg",
+      "source": "balbtopia",
+      "note": "Brown Plain Background = brown_block + brown_wallpaper (Balbtopia recipe, Dec 14 2026)"
+    },
+    {
+      "seeds": [
+        "aqua_block",
+        "aqua_wallpaper"
+      ],
+      "result": "plain_aqua_bg",
+      "source": "balbtopia",
+      "note": "Aqua Plain Background = aqua_block + aqua_wallpaper (Balbtopia recipe, Dec 14 2026)"
+    },
+    {
+      "seeds": [
+        "rose",
+        "white_wallpaper"
+      ],
+      "result": "plain_pink_bg",
+      "source": "balbtopia",
+      "note": "Pink Plain Background = rose + white_wallpaper (Balbtopia recipe, Dec 14 2026)"
+    },
+    {
+      "seeds": [
+        "purple_block",
+        "red_wallpaper"
+      ],
+      "result": "plain_magenta_bg",
+      "source": "balbtopia",
+      "note": "Magenta Plain Background = purple_block + red_wallpaper (Balbtopia recipe, Dec 14 2026)"
+    },
+    {
+      "seeds": [
+        "green_block",
+        "yellow_wallpaper"
+      ],
+      "result": "plain_lime_bg",
+      "source": "balbtopia",
+      "note": "Lime Plain Background = green_block + yellow_wallpaper (Balbtopia recipe, Dec 14 2026)"
+    },
+    {
+      "seeds": [
+        "dark_green_block",
+        "green_wallpaper"
+      ],
+      "result": "plain_dark_green_bg",
+      "source": "balbtopia",
+      "note": "Dark Green Plain Background = dark_green_block + green_wallpaper (Balbtopia recipe, Dec 14 2026)"
+    },
+    {
+      "seeds": [
+        "brown_wallpaper",
+        "dark_brown_block"
+      ],
+      "result": "plain_dark_brown_bg",
+      "source": "balbtopia",
+      "note": "Dark Brown Plain Background = dark_brown_block + brown_wallpaper (Balbtopia recipe, Dec 14 2026)"
+    },
+    {
+      "seeds": [
+        "dark_red_block",
+        "red_wallpaper"
+      ],
+      "result": "plain_dark_red_bg",
+      "source": "balbtopia",
+      "note": "Dark Red Plain Background = dark_red_block + red_wallpaper (Balbtopia recipe, Dec 14 2026)"
+    },
+    {
+      "seeds": [
+        "dark_yellow_block",
+        "yellow_wallpaper"
+      ],
+      "result": "plain_dark_yellow_bg",
+      "source": "balbtopia",
+      "note": "Dark Yellow Plain Background = dark_yellow_block + yellow_wallpaper (Balbtopia recipe, Dec 14 2026)"
+    },
+    {
+      "seeds": [
+        "aqua_wallpaper",
+        "dark_aqua_block"
+      ],
+      "result": "plain_dark_aqua_bg",
+      "source": "balbtopia",
+      "note": "Dark Aqua Plain Background = dark_aqua_block + aqua_wallpaper (Balbtopia recipe, Dec 14 2026)"
+    },
+    {
+      "seeds": [
+        "blue_wallpaper",
+        "dark_blue_block"
+      ],
+      "result": "plain_dark_blue_bg",
+      "source": "balbtopia",
+      "note": "Dark Blue Plain Background = dark_blue_block + blue_wallpaper (Balbtopia recipe, Dec 14 2026)"
+    },
+    {
+      "seeds": [
+        "dark_orange_block",
+        "orange_wallpaper"
+      ],
+      "result": "plain_dark_orange_bg",
+      "source": "balbtopia",
+      "note": "Dark Orange Plain Background = dark_orange_block + orange_wallpaper (Balbtopia recipe, Dec 14 2026)"
+    },
+    {
+      "seeds": [
+        "dark_purple_block",
+        "purple_wallpaper"
+      ],
+      "result": "plain_dark_violet_bg",
+      "source": "balbtopia",
+      "note": "Dark Violet Plain Background = dark_purple_block + purple_wallpaper (Balbtopia recipe, Dec 14 2026)"
     }
   ],
   "notInGameYet": [

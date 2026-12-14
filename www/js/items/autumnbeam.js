@@ -53,7 +53,14 @@ const AUTUMN_DIRS = [
   [-1, -1],
 ];
 // may the hop land on tile j (block t)? (mine = it is my swing: the build rules count)
-function autumnOk(j, t, mine) {
+// (owner, Dec 14 2026: "yung scythe sa bg, dapat 4 tile kaso isa lang") on a background (lay 'bg') the laser hops the
+// same way over touching tiles of that same background that have no block on them
+function autumnOk(j, t, mine, lay = 'fg') {
+  if (lay === 'bg') {
+    const x = j % WW,
+      y = (j / WW) | 0;
+    return !!t && bg[j] === t && !fg[j] && !trees.has(j) && !isDoorTile(x, y) && (!mine || canEdit(false, j));
+  }
   if (fg[j] !== t || !t) return false;
   const b = BLOCK[t];
   if (!b || b.hits === Infinity || b.lock || b.alock || b.chest) return false;
@@ -64,7 +71,7 @@ function autumnOk(j, t, mine) {
   return !mine || canEdit(false, j);
 }
 // from tile i (block t, the one hit): up to AUTUMN_HOPS more touching tiles of the same block
-function autumnChain(i, t, mine) {
+function autumnChain(i, t, mine, lay = 'fg') {
   const out = [];
   let cx = i % WW,
     cy = (i / WW) | 0,
@@ -78,7 +85,7 @@ function autumnChain(i, t, mine) {
         y = cy + d[1];
       if (!inW(x, y)) continue;
       const j = at(x, y);
-      if (used.has(j) || !autumnOk(j, t, mine)) continue;
+      if (used.has(j) || !autumnOk(j, t, mine, lay)) continue;
       next = { j, d };
       break;
     }
@@ -94,10 +101,10 @@ function autumnChain(i, t, mine) {
 
 // ---------- the hops: a beam tile to tile, then (your swing) a punch on the tile ----------
 const autumnQueue = []; // { at, from, to, t, mine }
-function autumnHops(i, t, mine) {
+function autumnHops(i, t, mine, lay = 'fg') {
   let from = i;
-  autumnChain(i, t, mine).forEach((j, k) => {
-    autumnQueue.push({ at: now + AUTUMN_HOP_MS * (k + 1), from, to: j, t, mine, st: AUTUMN_HOP_ST[k] || 0.25 });
+  autumnChain(i, t, mine, lay).forEach((j, k) => {
+    autumnQueue.push({ at: now + AUTUMN_HOP_MS * (k + 1), from, to: j, t, mine, lay, st: AUTUMN_HOP_ST[k] || 0.25 });
     from = j;
   });
 }
@@ -127,11 +134,14 @@ step = ((prev) =>
       const q = autumnQueue[n];
       if (q.at > now) continue;
       autumnQueue.splice(n--, 1);
-      if (!inWorld || fg[q.to] !== q.t) continue; // (gone meanwhile)
+      if (!inWorld || (q.lay === 'bg' ? bg[q.to] !== q.t || fg[q.to] : fg[q.to] !== q.t)) continue; // (gone meanwhile)
       const [x0, y0] = tileMid(q.from),
         [x1, y1] = tileMid(q.to);
       noctBeams.push({ n: '', x0, y0, x1, y1, t0: now, pal: RAD_AUTUMN, st: q.st }); // (no name: starts at the tile, not a blade)
-      if (q.mine && !P.dead && autumnOk(q.to, q.t, true)) autumnClick(q.to % WW, (q.to / WW) | 0, q.to);
+      if (q.mine && !P.dead && autumnOk(q.to, q.t, true, q.lay)) {
+        if (q.lay === 'bg') hitBgAt(q.to % WW, (q.to / WW) | 0, q.to);
+        else autumnClick(q.to % WW, (q.to / WW) | 0, q.to);
+      }
     }
     return r;
   })(step);
@@ -145,8 +155,12 @@ act = ((prev) =>
       i = inW(x, y) ? at(x, y) : -1,
       t = i >= 0 ? fg[i] : 0,
       d0 = i >= 0 ? dmg[i] : 0,
-      a0 = i >= 0 && typeof atms !== 'undefined' ? atms.get(i) : undefined;
+      a0 = i >= 0 && typeof atms !== 'undefined' ? atms.get(i) : undefined,
+      b = i >= 0 && !t ? bg[i] : 0,
+      bd0 = i >= 0 ? bgDmg[i] : 0;
     const r = prev();
+    // a background (no block on it) that took the punch: the laser hops over that background
+    if (b && !fg[i] && (bg[i] !== b || bgDmg[i] !== bd0)) autumnHops(i, b, true, 'bg');
     // hit it, or clicked a full ATM / Bait Basket / Fuel Tank (its time in atms changed): the laser hops on
     const paid = i >= 0 && typeof atms !== 'undefined' && atms.get(i) !== a0;
     if (i >= 0 && t && (fg[i] !== t || dmg[i] !== d0 || paid)) autumnHops(i, t, true);
@@ -166,6 +180,7 @@ stepToolFx = ((prev) => {
       const tx = Math.floor(p.x / TS),
         ty = Math.floor(p.y / TS);
       if (inW(tx, ty) && fg[at(tx, ty)]) autumnHops(at(tx, ty), fg[at(tx, ty)], false);
+      else if (inW(tx, ty) && bg[at(tx, ty)]) autumnHops(at(tx, ty), bg[at(tx, ty)], false, 'bg');
     }
   };
 })(stepToolFx);

@@ -140,6 +140,34 @@ function fnFirstTap(i) {
   if (fnTaps.size > 64) for (const [k, v] of fnTaps) if (now - v > FN_DOUBLE_MS) fnTaps.delete(k);
   return true;
 }
+// one punch on the background of tile i (no block on it): crack it, or break it once it took its hits. (Dec 14 2026:
+// out of act() so the Autumn Scythe's hops can punch backgrounds too: autumnbeam.js)
+function hitBgAt(x, y, i) {
+  bgDmg[i]++;
+  dmgT[i] = now;
+  shake = 1.5;
+  if (bgDmg[i] < bgHits(bg[i])) breakPuffs(x, y);
+  const t = heldTool(hand);
+  tsHit = true;
+  try {
+    toolSparkles(t, x * TS + 16, y * TS + 16, 3, 24);
+  } finally {
+    tsHit = false;
+  }
+  // (owner, Nov 12 2026, build x: "pickaxes normal: no extra break on backgrounds") every background takes its
+  // `hits` (default 2; Suction Hose / Intake 3: vacuumhose.js), whatever is in your hand
+  if (bgDmg[i] >= bgHits(bg[i])) {
+    const bk = BGS[bg[i]] || BGS[1];
+    Sfx.play(SFX_BREAK); // (build zf)
+    bg[i] = 0;
+    bgDmg[i] = 0;
+    breakPuffs(x, y);
+    const got = breakDrop(bk.id);
+    if (got.block) spawnDrop(bk.id, x * TS + 16, y * TS + 16);
+    if (got.seed) dropSeed(bk.id, x, y);
+    if (got.gold) spawnCoins(x, y, got.gold);
+  }
+}
 function hitBlockAt(x, y, i) {
   const b = BLOCK[fg[i]],
     need = hitsNeeded(b);
@@ -357,32 +385,7 @@ function act() {
       return;
     }
     if (fg[i]) hitBlockAt(x, y, i);
-    else if (bg[i]) {
-      bgDmg[i]++;
-      dmgT[i] = now;
-      shake = 1.5;
-      if (bgDmg[i] < bgHits(bg[i])) breakPuffs(x, y);
-      const t = heldTool(hand);
-      tsHit = true;
-      try {
-        toolSparkles(t, x * TS + 16, y * TS + 16, 3, 24);
-      } finally {
-        tsHit = false;
-      }
-      // (owner, Nov 12 2026, build x: "pickaxes normal: no extra break on backgrounds") every background takes its
-      // `hits` (default 2; Suction Hose / Intake 3: vacuumhose.js), whatever is in your hand
-      if (bgDmg[i] >= bgHits(bg[i])) {
-        const bk = BGS[bg[i]] || BGS[1];
-        Sfx.play(SFX_BREAK); // (build zf)
-        bg[i] = 0;
-        bgDmg[i] = 0;
-        breakPuffs(x, y);
-        const got = breakDrop(bk.id);
-        if (got.block) spawnDrop(bk.id, x * TS + 16, y * TS + 16);
-        if (got.seed) dropSeed(bk.id, x, y);
-        if (got.gold) spawnCoins(x, y, got.gold);
-      }
-    }
+    else if (bg[i]) hitBgAt(x, y, i);
     return;
   }
   if ((it.kind === 'block' && !isLockT(it.block)) || it.kind === 'background') if (!canEdit(false, i)) return;
@@ -434,6 +437,9 @@ function act() {
     if (typeof soakSponge === 'function') soakSponge(i, x, y, false); // a Sponge on water soaks it up (sponge.js)
   } else if (it.kind === 'background') {
     if (bg[i] || isDoorTile(x, y)) return;
+    // (owner, Dec 14 2026: "sa bedrock nakakapaglagay ng bg, nababawasan, dapat hindi nalalagyan") no background goes
+    // into bedrock (or any block that can't be broken): it would be hidden there and the item gone for nothing
+    if ((fg[i] && BLOCK[fg[i]] && BLOCK[fg[i]].hits === Infinity) || (typeof floorClosed === 'function' && floorClosed(x, y))) return toast("Nothing can be placed in the bedrock");
     bg[i] = it.bg || 1;
     takeItem(hand);
     Sfx.play('pickup'); // placing sound

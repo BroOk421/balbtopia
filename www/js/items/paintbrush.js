@@ -188,6 +188,9 @@ const BRS_SET_GOLD = 22000;
 itemSet({ id: 'set_paint', name: 'Paint Set', gold: BRS_SET_GOLD, get: [[BRS_ID, 1], ...BRS_PAINTS.map(([id]) => [id, 20])] });
 
 const tilePaint = new Map(); // tile index -> [block number when painted, 0xRRGGBB]
+// (owner, Dec 14 2026: "yung brush hindi napapaint yung bg, dapat na-paint din") painted BACKGROUNDS: tile -> [wall
+// number when painted, 0xRRGGBB]; saved as `pb`, sent live like the blocks' paint with t = -(wall number)
+const bgPaint = new Map();
 const BRS_REMOTE = new Map(); // another player's id -> the colour they last painted with (their brush shows it)
 const brsOk = (c) => Number.isInteger(c) && c >= 0 && c <= 0xffffff;
 const brsHeld = () => hand === BRS_ID;
@@ -326,6 +329,32 @@ drawTileBlock = ((prev) =>
     g.drawImage(c, Math.floor(ox + x * T), Math.floor(oy + y * T));
   })(drawTileBlock);
 
+// a painted background: its picture coloured once and kept (BRS_BG: key = wall, size, colour), then drawn as usual
+const BRS_BG = new Map();
+const brsBgPaintAt = (i) => {
+  const p = bgPaint.get(i);
+  return p && p[0] === bg[i] ? p[1] : null;
+};
+bgImage = ((prev) =>
+  function (v, i, ...a) {
+    const pic = prev(v, i, ...a);
+    if (!bgPaint.size || i === undefined || !pic) return pic;
+    const col = brsBgPaintAt(i);
+    if (col === null) return pic;
+    const w = pic.width || pic.naturalWidth || 32,
+      key = v + ':' + w + ':' + col;
+    let c = BRS_BG.get(key);
+    if (!c) {
+      c = document.createElement('canvas');
+      c.width = c.height = w;
+      c.getContext('2d').drawImage(pic, 0, 0, w, w);
+      brsTint(c, w, col);
+      if (BRS_BG.size >= BRS_TILE_MAX) BRS_BG.clear();
+      BRS_BG.set(key, c);
+    }
+    return c;
+  })(bgImage);
+
 // ---------- saved with the world ----------
 worldData = ((prev) =>
   function () {
@@ -333,12 +362,18 @@ worldData = ((prev) =>
     const pt = [];
     for (const [i, [t, c]] of tilePaint) if (fg[i] === t) pt.push([i, t, c]);
     if (pt.length) w.pt = pt;
+    const pb = [];
+    for (const [i, [t, c]] of bgPaint) if (bg[i] === t) pb.push([i, t, c]);
+    if (pb.length) w.pb = pb;
     return w;
   })(worldData);
 applyWorld = ((prev) =>
   function (w, ...a) {
     tilePaint.clear();
+    bgPaint.clear();
     const r = prev(w, ...a);
+    if (w && Array.isArray(w.pb))
+      for (const e of w.pb) if (Array.isArray(e) && Number.isInteger(e[0]) && e[0] >= 0 && e[0] < bg.length && Number.isInteger(e[1]) && brsOk(e[2])) bgPaint.set(e[0], [e[1], e[2]]);
     if (w && Array.isArray(w.pt))
       for (const e of w.pt) if (Array.isArray(e) && Number.isInteger(e[0]) && e[0] >= 0 && e[0] < fg.length && Number.isInteger(e[1]) && brsOk(e[2])) tilePaint.set(e[0], [e[1], e[2]]);
     return r;
@@ -346,6 +381,7 @@ applyWorld = ((prev) =>
 genWorld = ((prev) =>
   function (...a) {
     tilePaint.clear();
+    bgPaint.clear();
     return prev(...a);
   })(genWorld);
 
@@ -384,13 +420,15 @@ act = ((prev) =>
     // (owner, Dec 14 2026: "kahit naka-wear yung brush, kapag click sa pinto na nandun nakatayo is na-click niya; yung
     // bg na-click din parang blocks, gaya sa rods") like the rods: a door, a tree, another player, a background with no
     // block on it or a block that can't be painted is clicked as usual (go in the door, punch the bg / the block, ...)
-    if (!fg[i] || !brsCanPaint(i) || trees.has(i) || isDoorTile(x, y) || (typeof Net !== 'undefined' && Net.bodyAt && Net.bodyAt(ptr.x, ptr.y))) return prev();
+    // (later the same day: "hindi napapaint yung bg, dapat na-paint din") a background with no block on it is painted
+    const onBg = !fg[i] && !!bg[i] && !trees.has(i);
+    if ((!onBg && (!fg[i] || !brsCanPaint(i))) || trees.has(i) || isDoorTile(x, y) || (typeof Net !== 'undefined' && Net.bodyAt && Net.bodyAt(ptr.x, ptr.y))) return prev();
     if (!inReach(x, y)) return;
     if (!canEdit(true, i)) return toast("You can't paint here");
     if (!brsErase && !brsPaint) return toast('Pick a paint: tap the brush in your bag');
     if (!brsErase && !countItem(brsPaint)) return toast('Out of ' + BRS_PAINT[brsPaint].name + ': get more in the Shop');
     const col = brsErase ? null : BRS_PAINT[brsPaint].c,
-      had = brsPaintAt(i);
+      had = onBg ? brsBgPaintAt(i) : brsPaintAt(i);
     // (owner: "nawawala kapag nag-spam ako, dapat kapag click-click continues lang, titigil kapag hindi na nag-click")
     // every click keeps the wipe going, even on a tile that already has this colour (then nothing is used / sent)
     brsWipeAt = { x: x * TS + 16, y: y * TS + 16, t0: now };
@@ -403,11 +441,14 @@ act = ((prev) =>
       takeItem(brsPaint); // one can per block
       renderBars();
     }
-    brsApply(i, col);
+    if (onBg) {
+      if (col === null) bgPaint.delete(i);
+      else bgPaint.set(i, [bg[i], col]);
+    } else brsApply(i, col);
     startPlace(x * TS + 16, y * TS + 16);
     brsSwish();
     breakPuffs(x, y); // (owner: "lagyan mo ng smoke na effect din") the break smoke on the painted tile
-    if (typeof Net !== 'undefined' && Net.sendPaint) Net.sendPaint(i, fg[i], col);
+    if (typeof Net !== 'undefined' && Net.sendPaint) Net.sendPaint(i, onBg ? -bg[i] : fg[i], col);
     brsSaveSoon();
   })(act);
 // (owner, Dec 13 2026: "ibahin mo yung sfx, dapat pang brush") a soft bristle swish made on the spot (no sound file):
@@ -451,7 +492,11 @@ function brsSaveSoon() {
 // someone else painted (the build channel)
 Net.onPaint = (p) => {
   if (!p || !Number.isInteger(p.i) || p.i < 0 || p.i >= fg.length) return;
-  if (p.c === null || p.c === undefined) tilePaint.delete(p.i);
+  if (Number.isInteger(p.t) && p.t < 0) {
+    // a background (t = -(wall number))
+    if (p.c === null || p.c === undefined) bgPaint.delete(p.i);
+    else if (brsOk(p.c) && bg[p.i] === -p.t) bgPaint.set(p.i, [-p.t, p.c]);
+  } else if (p.c === null || p.c === undefined) tilePaint.delete(p.i);
   else if (brsOk(p.c) && Number.isInteger(p.t) && fg[p.i] === p.t) tilePaint.set(p.i, [p.t, p.c]);
   if (p.id && brsOk(p.c)) BRS_REMOTE.set(p.id, p.c);
   else if (p.id && (p.c === null || p.c === undefined)) BRS_REMOTE.delete(p.id); // they are removing paint: bare

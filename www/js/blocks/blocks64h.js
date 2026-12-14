@@ -13,7 +13,7 @@
 const B64H = [
   [367, 'guard_glass', 'Guard Glass', 'deco', 4, 360, 'Rare', ['#9fd6f5', '#b81a26', '#e8f8ff'], ['#e8f8ff', '#9fd6f5', '#b81a26'], 'A glass pane with a red border. Items dropped on it can only be picked up by players with access here (the world owner, the lock\'s list, or a Red / Blue Lock\'s area), not even by the one who dropped them.', ['glass_pane', 'iron_bars']],
   [368, 'checkpoint_tower', 'Checkpoint Tower', 'deco', 4, 420, 'Rare', ['#f2efe8', '#7ab820', '#d8f878'], ['#d8f878', '#f2efe8', '#4e8a14'], 'A white stone pedestal with a round orb on top. Walk past it: the orb blinks 3 times and you come back here when you die (until you leave the world).', ['checkpoint', 'lantern']],
-  [369, 'cloud_platform', 'Cloud Platform', 'plat', 2, 240, 'Uncommon', ['#ffffff', '#a8c8f0', '#f0f8ff'], ['#ffffff', '#d8ecff', '#8ab0e0'], 'A fluffy white cloud you can stand on. Jump up through it from below.', ['wooden_platform', 'cloudstone_block']],
+  [369, 'cloud_platform', 'Cloud Platform', 'plat', 2, 240, 'Uncommon', ['#ffffff', '#9fb8c6', '#eef5f9'], ['#ffffff', '#e2edf4', '#9fb8c6'], 'A fluffy white cloud you can stand on. Jump up through it from below.', ['wooden_platform', 'cloudstone_block']],
   [370, 'crystal_platform', 'Crystal Platform', 'plat', 3, 360, 'Rare', ['#b86af0', '#5a1aa8', '#fbf0ff'], ['#b86af0', '#fbf0ff', '#5a1aa8'], 'A slab of glowing purple crystal with little crystals hanging under it. Stand on it from above.', ['wooden_platform', 'crystal_block']],
   [371, 'bone_platform', 'Bone Platform', 'plat', 3, 300, 'Uncommon', ['#f0e8d8', '#8a7a60', '#ffffff'], ['#f0e8d8', '#ffffff', '#8a7a60'], 'A big old bone to stand on. Spooky! Stand on it from above.', ['skeleton', 'steel_beam']],
   [372, 'neon_platform', 'Neon Platform', 'plat', 3, 360, 'Rare', ['#ff4ad8', '#1a1a24', '#4ae0ff'], ['#ff4ad8', '#4ae0ff', '#1a1a24'], 'A dark bar with glowing pink and blue neon tubes. Stand on it from above.', ['wooden_platform', 'neon_lights']],
@@ -128,7 +128,9 @@ function roundEnds(a, L, R, y0, y1, x0 = 1, r = Math.min(6, (y1 - y0 + 1) / 2)) 
 // m: 1 = the same platform on the left, 2 = on the right. Each is drawn in the top part of the tile.
 const PLAT_PAINT = {
   cloud_platform(a, m, L, R) {
-    const C = ['#8ab0e0', '#b8d4f4', '#d8ecff', '#f0f8ff', '#ffffff'];
+    // (owner, Dec 14 2026: "hindi magkakulay yung cloud platform sa cloud block ... yung cloud block yung gagayahin") the
+    // Cloud Block as it is really drawn (joinblocks.js cloudPic: CLOUD_PUFF white / pale grey-blue puffs, CLOUD_OL)
+    const C = ['#d2e2ec', '#e2edf4', '#eef5f9', '#f8fbfd', '#ffffff'];
     // a row of round puffs (bumpy top), a flat-ish bottom with a soft blue shade
     const puffs = [[10, 12, 10], [24, 9, 11], [40, 10, 11], [54, 12, 10]];
     if (L) puffs.push([-4, 11, 10]);
@@ -136,7 +138,7 @@ const PLAT_PAINT = {
     for (const [cx, cy, r] of puffs) a.ell(cx, cy + 4, r, r * 0.85, (i, j) => ramp(C, 1 - (j - (cy - r + 4)) / (r * 2.2) - (i - cx) / 60));
     a.rect(L ? 0 : 4, 14, (R ? 64 : 60) - (L ? 0 : 4), 8, (i, j) => ramp(C, 0.55 - (j - 14) / 14));
     for (const [cx, cy, r] of puffs) a.ell(cx - r * 0.3, cy - r * 0.15, r * 0.35, r * 0.22, '#ffffff');
-    a.outline('#6a8cc0', L, R);
+    a.outline('#9fb8c6', L, R);
   },
   crystal_platform(a, m, L, R) {
     const C = ['#2a0e5a', '#5a1aa8', '#8a3ad8', '#b86af0', '#e0b8ff', '#fbf0ff'];

@@ -1,5 +1,5 @@
 // More backgrounds (owner, Nov 9 2026: "add more background blocks: pastel DARK colours, and other designs for
-// backgrounds"). Backgrounds 45-80 are permanent (NEXT FREE BG: 81).
+// backgrounds"). Backgrounds 45-80 and 95-114 are permanent (NEXT FREE BG: 115).
 // - 45-52 Dark Pastel <colour> Background: the 8 pastel walls in a deep, muted shade (plain colour + faint grain, like
 //   art/colors.js hdPastel). Recipes from cheap coloured blocks (the pastel walls themselves are very rare, so a recipe
 //   on top of them would take days to grow): <colour> Block + Grey Block (cream: White + Brown Block).
@@ -74,6 +74,36 @@ const PLAIN_GREYS = [
 ];
 PLAIN_GREYS.forEach(([name, col, rec, rarity], k) =>
   BG2.push({ bg: 73 + k, id: 'plain_' + name.toLowerCase().replace(' ', '_') + '_bg', name: name + ' Plain Background', rarity, col: [col, col, col], flat: true, desc: 'A plain wall in one flat ' + name.toLowerCase() + '.', rec }),
+);
+// (owner, Dec 14 2026: "dagdag ka pa ng bg na color palette, pero yung normal like white, blue, red, pink, violet, aqua
+// etc, yung mga kulay ng color blocks, tapos delete mo yung may kaparehas na color") 95-114 (NEXT FREE BG: 115): one
+// flat colour each, the colour blocks' own colours (+ Pink, Magenta, Lime). Left out because a plain wall that colour
+// is already here: Black (= Charcoal Plain), Grey (= Ash Gray Plain), Dark Grey (= Dark Gray Plain). Recipe: the colour
+// block + the matching (patterned) colour Wallpaper. Uncommon, 300 s.
+const PLAIN_COLORS = [
+  ['White', '#e2e2ea', ['white_block', 'white_wallpaper']],
+  ['Red', '#c62f2a', ['red_block', 'red_wallpaper']],
+  ['Orange', '#f07a1e', ['orange_block', 'orange_wallpaper']],
+  ['Yellow', '#f2c81e', ['yellow_block', 'yellow_wallpaper']],
+  ['Green', '#3f9a30', ['green_block', 'green_wallpaper']],
+  ['Blue', '#2f5fd0', ['blue_block', 'blue_wallpaper']],
+  ['Violet', '#8a3fc9', ['purple_block', 'purple_wallpaper']],
+  ['Brown', '#8a5a32', ['brown_block', 'brown_wallpaper']],
+  ['Aqua', '#2fb5c9', ['aqua_block', 'aqua_wallpaper']],
+  ['Pink', '#f08ab8', ['rose', 'white_wallpaper']],
+  ['Magenta', '#d02ea8', ['purple_block', 'red_wallpaper']],
+  ['Lime', '#8ad42a', ['green_block', 'yellow_wallpaper']],
+  ['Dark Green', '#1f5a1a', ['dark_green_block', 'green_wallpaper']],
+  ['Dark Brown', '#4e301a', ['dark_brown_block', 'brown_wallpaper']],
+  ['Dark Red', '#7a1414', ['dark_red_block', 'red_wallpaper']],
+  ['Dark Yellow', '#a8860a', ['dark_yellow_block', 'yellow_wallpaper']],
+  ['Dark Aqua', '#1a7a8a', ['dark_aqua_block', 'aqua_wallpaper']],
+  ['Dark Blue', '#1a2f7a', ['dark_blue_block', 'blue_wallpaper']],
+  ['Dark Orange', '#a84a0a', ['dark_orange_block', 'orange_wallpaper']],
+  ['Dark Violet', '#4a1a70', ['dark_purple_block', 'purple_wallpaper']],
+];
+PLAIN_COLORS.forEach(([name, col, rec], k) =>
+  BG2.push({ bg: 95 + k, id: 'plain_' + name.toLowerCase().replace(' ', '_') + '_bg', name: name + ' Plain Background', rarity: 'Uncommon', col: [col, col, col], flat: true, desc: 'A plain wall in one ' + name.toLowerCase() + ', the same colour as the colour blocks.', rec }),
 );
 for (const n of BG2) {
   if (BGS[n.bg]) console.error('backgrounds2.js: background number used twice: ' + n.bg);
