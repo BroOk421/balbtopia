@@ -12,13 +12,23 @@
 // ===== gfx =====
 const GFX_KEY = 'balbtopia.gfx',
   GFX_PRESETS = {
+    // (Dec 15 2026, owner: "lag, pano maipalakas, lalo na sa low end device") LOWEST: 0.75x resolution, everything off
+    lowest: { res: 0.75, blockShadow: false, charShadow: false, blur: false, fps: 30 },
     low: { res: 1, blockShadow: false, charShadow: false, blur: false, fps: 30 },
     medium: { res: 1.5, blockShadow: true, charShadow: false, blur: false, fps: 60 },
     high: { res: 2, blockShadow: true, charShadow: true, blur: true, fps: 0 },
   },
-  GFX_RES = [1, 1.5, 2],
+  GFX_RES = [0.75, 1, 1.5, 2],
   GFX_FPS = [30, 60, 0];
 const GFX = Object.assign({ preset: 'high' }, GFX_PRESETS.high);
+// (Dec 15 2026) a weak device (little memory or few cores) that never picked a setting starts on LOW
+try {
+  if (!localStorage.getItem(GFX_KEY)) {
+    const mem = navigator.deviceMemory || 8,
+      cores = navigator.hardwareConcurrency || 8;
+    if (mem <= 3 || cores <= 4) Object.assign(GFX, GFX_PRESETS.low, { preset: 'low' });
+  }
+} catch (e) {}
 try {
   const s = JSON.parse(localStorage.getItem(GFX_KEY) || 'null');
   if (s && typeof s === 'object') {
@@ -91,11 +101,13 @@ function gfxSettingsHtml() {
       .join('')}</div>`;
   return `
     <div class="set"><span>Graphics ${GFX.preset === 'custom' ? '<small>(custom)</small>' : ''}</span>${seg('preset', [
+      ['lowest', 'LOWEST'],
       ['low', 'LOW'],
       ['medium', 'MEDIUM'],
       ['high', 'HIGH'],
     ])}</div>
     <div class="set"><span>Resolution <small>(lower = faster)</small></span>${seg('res', [
+      [0.75, '0.75x'],
       [1, '1x'],
       [1.5, '1.5x'],
       [2, '2x'],
