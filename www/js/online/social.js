@@ -84,6 +84,15 @@ const posOf = (who) => () =>
 // from / to: 'me' or another player's id; items: [{ id, qty }]
 // trade = the trade look (owner, Nov 24 2026): no item names; the items first CIRCLE round the giver's head, then
 // get VACUUMED into whoever gets them (drawTradeFlyer)
+const TRADE_FLY_MS = 300,
+  TRADE_FLY_GAP = 45;
+// the trade sound where the items landed (heard within 14 tiles)
+function tradeLandSfx(b) {
+  const q = b && b();
+  if (q && Math.hypot(q.x - (P.x + P.w / 2), q.y - (P.y + P.h / 2)) < TS * 14) Sfx.play('trade');
+}
+// how long one side's items take to fly (the last one landing)
+const tradeFlyMs = (n) => (n ? TRADE_FLY_MS + TRADE_FLY_GAP * (n - 1) : 0);
 function flyItems(from, to, items, broadcast, trade) {
   const a = posOf(from),
     b = posOf(to);
@@ -92,9 +101,11 @@ function flyItems(from, to, items, broadcast, trade) {
     // (owner, Dec 18 2026: "yung animation after ng trade ... dapat a curve lang papuntang ibang player, may tunog") the
     // items just arc over to the other player one after the other (no circling round the head; drawTradeFlyer unused),
     // with his trade.mp3 (heard by the two traders and anyone watching close by)
-    items.forEach((x, k) => flyers.push({ id: x.id, qty: x.qty, from: a, to: b, t0: now + k * 110, dur: 850, noLabel: true, size: 12 }));
-    const pa = a();
-    if (pa && Math.hypot(pa.x - (P.x + P.w / 2), pa.y - (P.y + P.h / 2)) < TS * 14) Sfx.play('trade');
+    // (owner, later: "dapat 2 din ... after mapunta ng item sa player tutunog") the trade sound plays when the LAST item
+    // of this side LANDS on the other player (so a trade is heard twice: one per side), for the traders and watchers
+    items.forEach((x, k) =>
+      flyers.push({ id: x.id, qty: x.qty, from: a, to: b, t0: now + k * TRADE_FLY_GAP, dur: TRADE_FLY_MS, noLabel: true, noSpark: true, size: 12, land: k === items.length - 1 ? () => tradeLandSfx(b) : null }),
+    ); // (Dec 18 2026 later: faster, no squares)
   } else items.forEach((x, k) => flyers.push({ id: x.id, qty: x.qty, from: a, to: b, t0: now + k * 160, dur: 900 }));
   // let everyone else in the world see it too
   if (broadcast && Net.me) Net.sendFly(from === 'me' ? Net.me.id : from, to === 'me' ? Net.me.id : to, items, trade);
@@ -159,10 +170,12 @@ function drawFlyers(ox, oy) {
       b = f.to();
     if (!a || !b || u >= 1) {
       if (b && u >= 1) {
-        const sp = f.spark || (f.trade ? ['#fff6c8', '#bfe8ff'] : ['#fff6c8', '#ffd23f']),
-          many = f.spark ? 16 : f.trade ? 5 : 8;
-        for (let n = 0; n < many; n++)
-          parts.push({ x: b.x, y: b.y, vx: (Math.random() - 0.5) * 140 * (f.sparkK || 1), vy: (-60 - Math.random() * 120) * (f.sparkK || 1), life: 0.4, c: sp[n % sp.length], s: f.sparkS || 2 });
+        if (!f.noSpark) { // (noSpark: no little squares when it lands: the trade and Vending Machine flights)
+          const sp = f.spark || (f.trade ? ['#fff6c8', '#bfe8ff'] : ['#fff6c8', '#ffd23f']),
+            many = f.spark ? 16 : f.trade ? 5 : 8;
+          for (let n = 0; n < many; n++)
+            parts.push({ x: b.x, y: b.y, vx: (Math.random() - 0.5) * 140 * (f.sparkK || 1), vy: (-60 - Math.random() * 120) * (f.sparkK || 1), life: 0.4, c: sp[n % sp.length], s: f.sparkS || 2 });
+        }
         if (f.land) f.land();
       }
       flyers.splice(k, 1);
@@ -695,13 +708,13 @@ Net.onLobby('trade_req', async (p) => {
   if (await ask('Trade', name + ' wants to trade with you.', 'Trade', 'No thanks')) {
     if (T) return Net.lsend('trade_no', p.from, { busy: 1 });
     Net.lsend('trade_yes', p.from, {});
-    openTrade(p.from, name);
+    openTrade(p.from, name, false); // (we accepted their request)
   } else Net.lsend('trade_no', p.from, {});
 });
 Net.onLobby('trade_yes', (p) => {
   if (!pendingTrade || pendingTrade.to !== p.from || T) return;
   pendingTrade = null;
-  openTrade(p.from, String(p.fn || 'Player').slice(0, 16));
+  openTrade(p.from, String(p.fn || 'Player').slice(0, 16), true); // (we asked for this trade)
 });
 Net.onLobby('trade_no', (p) => {
   pendingTrade = null;
@@ -728,8 +741,8 @@ Net.onLobby('trade_accept', (p) => {
 Net.onLobby('trade_cancel', (p) => {
   if (T && T.with === p.from && !T.settling) endTrade(T.name + ' cancelled the trade');
 });
-function openTrade(id, name) {
-  T = { with: id, name, mine: [], theirs: [], myOk: false, theirOk: false, theirSig: '' };
+function openTrade(id, name, asked = false) {
+  T = { with: id, name, asked, mine: [], theirs: [], myOk: false, theirOk: false, theirSig: '' };
   closePlayerMenu();
   $('trade').hidden = false;
   renderTrade();
@@ -772,10 +785,11 @@ function renderTrade() {
     .querySelectorAll('[data-add]')
     .forEach((b) => (b.onclick = () => $('tAdd').onclick()));
   $('tAdd').disabled = T.mine.length >= TRADE_MAX || !!T.settling;
+  $('tAdd').hidden = true; // (owner, Dec 18 2026: no "+ Add item" button: tap an empty slot)
   $('tMyOk').hidden = !T.myOk;
   $('tTheirOk').hidden = !T.theirOk;
   $('tAccept').textContent = T.settling ? 'Finishing…' : T.myOk ? 'Waiting…' : 'Accept';
-  $('tNote').textContent = T.myOk && !T.theirOk ? 'Waiting for ' + T.name + ' to accept.' : 'Add items, then both press Accept. Changing an offer un-accepts both.';
+  $('tNote').textContent = T.myOk && !T.theirOk ? 'Waiting for ' + T.name + ' to accept.' : 'Tap a slot to add an item, then both press Accept. Changing an offer un-accepts both.';
 }
 const fmtTradeQty = (n) => (n >= 1e6 ? +(n / 1e6).toFixed(1) + 'M' : +(n / 1e3).toFixed(1) + 'K');
 function offerChanged() {
@@ -849,15 +863,31 @@ function applyTrade(t, w) {
   const srv = !!w && (typeof Bag !== 'undefined' && Bag.on()),
     here = (x) => !(w && x.id === 'gold') && !(srv && !isKeyId(x.id));
   const take = typeof gmTakeReal === 'function' ? gmTakeReal(takeN) : takeN; // (a GM: from bought stacks, ui/gmbag.js)
+  // what you give leaves your bag now (it flies off you)
   for (const x of t.mine) if (here(x)) take(x.id, x.qty);
   for (const x of t.mine) if (isKeyId(x.id)) giveKeyTo(keyWorld(x.id), t.with); // World Keys move on the server too
-  for (const x of t.theirs) if (here(x)) giveN(x.id, x.qty);
-  if (srv) Bag.pull();
-  if (w) Wallet.show(w);
   savePlayer();
-  flyItems('me', t.with, t.mine, true, true); // each side tells the world about its own items
-  flyItems(t.with, 'me', t.theirs, false, true);
-  Native.haptic('medium');
+  // (owner, Dec 18 2026: "hindi sabay ... una muna yung nag request ng trade bago yung nag accept"; later: "tyaka lang
+  // ma-bigay kapag napunta na yung animation dun sa trader") the items of the player who ASKED for the trade fly first,
+  // then the other player's; what YOU get only goes into your bag (and gold into your wallet) when its flight has
+  // landed on you. Each side tells the world about its own items when they start. Timers, not the flights, decide
+  // when (a flight is only moved while it is drawn).
+  const mineFirst = !!t.asked,
+    first = mineFirst ? t.mine : t.theirs,
+    d1 = tradeFlyMs(first.length),
+    gap = first.length ? d1 + 120 : 0,
+    flyMine = () => flyItems('me', t.with, t.mine, true, true),
+    flyTheirs = () => flyItems(t.with, 'me', t.theirs, false, true),
+    gotAt = mineFirst ? gap + tradeFlyMs(t.theirs.length) : d1;
+  if (mineFirst) flyMine(), setTimeout(flyTheirs, gap);
+  else flyTheirs(), setTimeout(flyMine, gap);
+  setTimeout(() => {
+    for (const x of t.theirs) if (here(x)) giveN(x.id, x.qty);
+    if (srv) Bag.pull();
+    if (w) Wallet.show(w);
+    savePlayer();
+    Native.haptic('medium');
+  }, gotAt + 30);
   if (T === t) endTrade('Trade done with ' + t.name + '!');
   else toast('Trade done with ' + t.name + '!');
 }

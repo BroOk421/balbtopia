@@ -39,9 +39,38 @@ Net.onVend = (p, trusted = true) => {
   if (!trusted && !vendSaleOk(vends.get(p.i), p.v)) return;
   const o = vends.get(p.i);
   setVend(p.i, p.v);
-  if (vendNews(o, vends.get(p.i))) vendFlash.set(p.i, now); // the owner set it up: everyone sees it flash
+  const nv = vends.get(p.i);
+  if (vendNews(o, nv)) vendFlash.set(p.i, now); // the owner set it up: everyone sees it flash
+  // (owner, Dec 18 2026: "yung tunog kapag may bumili maririnig ng malapit, parang sa boombox: malapit rinig, sobrang
+  // layo di na rinig") someone else bought from it: the vend sound, loud close by, quieter further off, silent past
+  // VEND_HEAR tiles
+  else if (o && nv && o.id === nv.id && nv.n < o.n && inWorld && !P.dead) {
+    const d = Math.hypot((p.i % WW) * TS + 16 - (P.x + P.w / 2), ((p.i / WW) | 0) * TS + 16 - (P.y + P.h / 2)) / TS,
+      v = 1 - d / VEND_HEAR;
+    if (v > 0.05) Sfx.play('vend', v * v);
+    // (owner, later: "hindi nakikita ng ibang player yung pag animate ng pag bili") the buyer's Gold Locks hop into the
+    // machine on everyone's screen too: from the other player standing at it (the nearest within VEND_BUYER_R tiles)
+    const vx = p.i % WW,
+      vy = (p.i / WW) | 0;
+    let buyer = null,
+      bd = VEND_BUYER_R * TS;
+    for (const r of Net.remotes.values()) {
+      if (r.dead) continue;
+      const dd = Math.hypot(r.x + r.w / 2 - (vx * TS + 16), r.y + r.h / 2 - (vy * TS + 16));
+      if (dd < bd) (bd = dd), (buyer = r);
+    }
+    if (buyer && d < 30) vendLockHop(() => ({ x: buyer.x + buyer.w / 2, y: buyer.y + buyer.h * 0.45 }), vx, vy, Math.max(1, (nv.e | 0) - (o.e | 0)));
+  }
 };
 // ---------- the flash (owner, Oct 25 2026): setting an item / price makes the machine light up white for a moment
+// up to 3 Gold Lock pictures hop from `from` (a function: where the buyer is) into the machine at (vx, vy) and vanish
+// (fast, no little squares)
+const VEND_BUYER_R = 3;
+function vendLockHop(from, vx, vy, n) {
+  for (let k = 0; k < Math.min(3, n); k++)
+    flyers.push({ id: 'world_lock', qty: 1, from, to: () => ({ x: vx * TS + 16, y: vy * TS + 15 }), t0: now + k * 55, dur: 240, noLabel: true, noSpark: true, liftK: 0.4, size: 11 });
+}
+const VEND_HEAR = 16; // tiles: how far another player's purchase is heard (vend.mp3, fading with distance)
 const VEND_FLASH_MS = 450,
   vendFlash = new Map(); // tile -> when it flashed
 // did the owner change what it sells (a new item, more of it, a new price)? (a sale only takes stock away)
@@ -224,10 +253,7 @@ function vendBuyer(i) {
           // (owner, Dec 18 2026: "sa vend kapag bumili yan yung sfx, tapos yung world lock galing sa katawan papuntang vend
           // tapos mawawala") his vend.mp3, and the Gold Locks (up to 3 pictures) hop from you into the machine and vanish
           Sfx.play('vend');
-          const vx = i % WW,
-            vy = (i / WW) | 0;
-          for (let k = 0; k < Math.min(3, cost); k++)
-            flyers.push({ id: 'world_lock', qty: 1, from: () => ({ x: P.x + P.w / 2, y: P.y + P.h * 0.45 }), to: () => ({ x: vx * TS + 16, y: vy * TS + 15 }), t0: now + k * 120, dur: 650, noLabel: true, liftK: 0.45, size: 11 });
+          vendLockHop(() => ({ x: P.x + P.w / 2, y: P.y + P.h * 0.45 }), i % WW, (i / WW) | 0, cost);
           toast('Bought ' + items.toLocaleString() + ' ' + ITEMS[v.id].name + ' for ' + cost.toLocaleString() + ' WL');
         },
       },

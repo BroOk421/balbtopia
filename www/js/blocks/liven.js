@@ -706,6 +706,9 @@ const TALK_ART = [
   '.KK...........',
 ];
 let talkPic = null;
+// "BRB" for a player holding the wrench: 3 x 5 pixel letters, written one by one each BRB_MS
+const BRB_MS = 1700,
+  BRB_FONT = { B: ['##.', '#.#', '##.', '#.#', '##.'], R: ['##.', '#.#', '##.', '#.#', '#.#'] };
 function talkMark() {
   if (talkPic) return talkPic;
   const c = document.createElement('canvas');
@@ -729,14 +732,27 @@ drawCharacter = ((prev) =>
       typing = mine ? chatTyping() : !!c.typing,
       show = !typing && (c.hand === 'wrench' || c.wr); // (typing: voice.js draws the chat head with dots instead)
     if (show && !(typeof vcTalking === 'function' && vcTalking(c))) { // (the voice chat head replaces it, ui/voice.js)
-      const pic = talkMark(),
+      // (owner, Dec 18 2026: "kapag nag wrench, chat head ng chat pero nakasulat BRB, nag a-animate yung letter na
+      // writing tapos mawawala tapos writing ulit") the chat head (voice.js vcHead) with "BRB" being written letter by
+      // letter, held, gone, and written again (BRB_MS a round)
+      const pic = typeof vcHead === 'function' ? vcHead() : talkMark(),
         w = pic.width * Z,
-        h = pic.height * Z;
+        h = pic.height * Z,
+        x0 = Math.round(m.cx + 4 * Z),
+        y0 = Math.round((m.bald !== undefined ? m.bald : m.headTop) + 1 * Z - h); // always by the head itself, not the hair or hat
       g.save();
-      g.globalAlpha = 0.3;
       g.imageSmoothingEnabled = false;
-      // close to the head, a little to the right (owner): its tail touches the top right of the head
-      g.drawImage(pic, Math.round(m.cx + 5 * Z), Math.round((m.bald !== undefined ? m.bald : m.headTop) + 1 * Z - h), w, h); // always by the head itself, not the hair or hat
+      g.globalAlpha = 0.95;
+      g.drawImage(pic, x0, y0, w, h);
+      const u = (now % BRB_MS) / BRB_MS,
+        shown = u < 0.18 ? 1 : u < 0.36 ? 2 : u < 0.8 ? 3 : 0;
+      g.fillStyle = '#1c1033';
+      for (let k = 0; k < shown; k++) {
+        const rows = BRB_FONT['BRB'[k]];
+        rows.forEach((row, j) =>
+          [...row].forEach((ch, i) => ch === '#' && g.fillRect(x0 + (3 + k * 4 + i) * Z, y0 + (2 + j) * Z, Math.ceil(Z), Math.ceil(Z))),
+        );
+      }
       g.restore();
     }
     return m;

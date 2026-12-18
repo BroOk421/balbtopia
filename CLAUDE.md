@@ -7829,3 +7829,19 @@ pads) shows while the ~130 scripts and the pictures load; landing.js only hides 
 
 ## Painted animated blocks keep moving (Dec 18 2026, build '2026-12-18 m')
 - paintbrush.js: brsAnimated(t) draws a block type at four moments (game clock `now` moved by 0 / 173 / 419 / 911 ms) and compares the pixels once (BRS_ANIM memo). Animated ones are drawn + coloured every frame on one reused canvas (BRS_FRAME); still ones keep the cached coloured picture (BRS_TILE) as before. Tested: Torch animated, Wood Block still.
+
+## Faster vend / trade flights, no squares, others hear a vend sale by distance (Dec 18 2026, build '2026-12-18 n')
+- Flyers get `noSpark` (social.js drawFlyers: no burst of little squares when they land). Trade items: 450 ms, 70 ms apart; vend Gold Locks: 350 ms, 80 ms apart; both noSpark.
+- vend.js Net.onVend: another player's sale (same item, stock down, not new stock) plays 'vend' at (1 - d / VEND_HEAR)^2 (VEND_HEAR 16 tiles; silent under 5%). Tested: 3 tiles away 0.64, 30 tiles silent.
+
+## Others see a vend purchase; trade / vend flights faster again (Dec 18 2026, build '2026-12-18 o')
+- vend.js vendLockHop(from, vx, vy, n): up to 3 Gold Lock pictures, 240 ms, 55 ms apart, noSpark. Your buy uses it from you; Net.onVend's sale branch (another player's purchase) uses it from the nearest other player within VEND_BUYER_R 3 tiles of the machine (the sale message has no buyer id), n = earnings gained; only when you are within 30 tiles.
+- Trade flights: 300 ms, 45 ms apart. Watchers already see a trade: each trader broadcasts its own items (Net.sendFly 'fly' with tr) and Net.onFly replays it with the same curve.
+
+## Wrench chat head: "BRB" being written (Dec 18 2026, build '2026-12-18 p')
+- liven.js: a player holding the wrench (c.hand / c.wr) shows the voice chat head (voice.js vcHead, same place and 0.95 alpha) with "BRB" in 3 x 5 pixel letters (BRB_FONT) written letter by letter, held, then gone (BRB_MS 1700 a round), instead of the faint 30% bubble. Typing / voice still show the 3-dot head.
+
+## Trade: no Add item button; the asker's items fly first (Dec 18 2026, build '2026-12-18 q')
+- social.js renderTrade: #tAdd hidden (its onclick still opens the picker from an empty slot); note says "Tap a slot to add an item".
+- openTrade(id, name, asked): true on the side that asked (trade_yes received), false on the side that accepted (trade_req). applyTrade: the asker's items fly first, the other side's after TRADE_FLY_MS + TRADE_FLY_GAP x (n - 1) + 120 ms (each client broadcasts its own half when it starts, so watchers see the same order); the second half is `quiet` (no second trade sound for the two traders).
+- (build '2026-12-18 r', owner: two sounds, each when a side's items land; the items only arrive once their flight landed) flyItems(trade): the last item of a side has `land` -> tradeLandSfx (trade.mp3 within 14 tiles of where it landed), for traders and watchers; drawFlyers now calls f.land even for noSpark flyers. applyTrade: your items leave your bag at once; theirs (giveN / Bag.pull / Wallet.show / savePlayer) only at the moment their flight lands on you (timer: tradeFlyMs, the asker's side first). With the server bag the pull at that moment shows both changes. Tested: sounds at ~340 ms and ~770 ms for 2 + 1 items.
