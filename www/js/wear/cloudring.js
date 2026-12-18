@@ -71,3 +71,23 @@ drawSkateRider = ((prev) =>
     drawCloudPuffs(ox, oy, ring, alpha, false); // the near side, over his feet and the board
     return res;
   })(drawSkateRider);
+
+// (owner, Dec 18 2026: "kapag naka wear yung cloud ring ayaw mag dance") /dance on a ride (the Cloud Ring's Hover
+// Skateboard and every other ride): the ride stays still under you, so it is the seated dance: the arms go round and
+// the /nice smile shows (blockybody.js / render.js read c._dance), no turning or breathing. jump.js's dance skips a
+// rider (c.rideBase), and the skate rides do not draw through it at all.
+drawCharacter = ((prev) =>
+  function (c, ox, oy, ...a) {
+    if (!c || c.portrait || c._dance || typeof rideOf !== 'function' || !rideOf(c) || typeof danceShift !== 'function') return prev(c, ox, oy, ...a);
+    const me = isMeDrawn(c),
+      st = me ? P : c;
+    if (!me && c.dance && !c.danceT) c.danceT = now;
+    if (!st.dance || c.walking || c.punch || c.place || c.dead || c.rest) return prev(c, ox, oy, ...a);
+    const d = danceShift(st);
+    c._dance = { u: d.u, dir: d.dir };
+    try {
+      return prev(c, ox, oy, ...a);
+    } finally {
+      c._dance = false;
+    }
+  })(drawCharacter);

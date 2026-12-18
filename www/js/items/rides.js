@@ -25,15 +25,15 @@ const RIDES = [
   { id: 'ride_harvester', name: 'Harvester', kind: 'harvester', cell: 0.744, res: 0.484, lift: 0, seat: 9.6, speed: 0.7, fixed: true, harvest: true, gold: 75000, rarity: 'Legendary', ol: '#100c18', desc: 'A green farm harvester. Drive it past ripe trees and it harvests them for you.' },
   { id: 'ride_truck', name: 'Fire Truck', kind: 'truck', cell: 0.744, res: 0.484, lift: 0, seat: 9.6, speed: 1.5, gold: 80000, rarity: 'Legendary', ol: '#100c18', desc: 'A fire truck with a big front cab, a long ladder and a flashing siren. The fastest ride.' },
   // (owner, Nov 4 2026: his picture of a green leaf) you STAND on it, the leaf over your feet, leaves blowing out behind
-  { id: 'ride_leaf', name: 'Leaf Glider', kind: 'leaf', cell: 0.58, res: 1, lift: 0, seat: 0, speed: 1.45, gold: 90000, rarity: 'Legendary', ol: null, desc: 'A big red and orange leaf that floats over the ground. Stand on it and glide, a trail of colourful leaves blowing out behind you.' },
+  { id: 'ride_leaf', name: 'Leaf Glider', kind: 'leaf', cell: 0.58, res: 1, lift: 0, seat: 0, speed: 1.6, gold: 90000, rarity: 'Legendary', ol: null, desc: 'A big red and orange leaf that floats over the ground. Stand on it and glide, a trail of colourful leaves blowing out behind you.' },
   // (owner, Nov 9 2026: "add 2 more autumn colours of the leaf ride, green and yellow") the same leaf in another
   // palette (`pal`, letters a-f like LEAF_PAL); everything else (trail, size, speed) as the red one
-  { id: 'ride_leaf_green', name: 'Green Leaf Glider', kind: 'leaf', pal: 'green', cell: 0.58, res: 1, lift: 0, seat: 0, speed: 1.45, gold: 90000, rarity: 'Legendary', ol: null, desc: 'A big green leaf that floats over the ground. Stand on it and glide, a trail of colourful leaves blowing out behind you.' },
-  { id: 'ride_leaf_yellow', name: 'Yellow Leaf Glider', kind: 'leaf', pal: 'yellow', cell: 0.58, res: 1, lift: 0, seat: 0, speed: 1.45, gold: 90000, rarity: 'Legendary', ol: null, desc: 'A big golden yellow leaf that floats over the ground. Stand on it and glide, a trail of colourful leaves blowing out behind you.' },
+  { id: 'ride_leaf_green', name: 'Green Leaf Glider', kind: 'leaf', pal: 'green', cell: 0.58, res: 1, lift: 0, seat: 0, speed: 1.6, gold: 90000, rarity: 'Legendary', ol: null, desc: 'A big green leaf that floats over the ground. Stand on it and glide, a trail of colourful leaves blowing out behind you.' },
+  { id: 'ride_leaf_yellow', name: 'Yellow Leaf Glider', kind: 'leaf', pal: 'yellow', cell: 0.58, res: 1, lift: 0, seat: 0, speed: 1.6, gold: 90000, rarity: 'Legendary', ol: null, desc: 'A big golden yellow leaf that floats over the ground. Stand on it and glide, a trail of colourful leaves blowing out behind you.' },
   // (owner, Nov 4 2026: "gawa ka ng rides na cloud") you STAND on four little clouds going round under your feet
   // (owner, Nov 8 2026: his picture of a carpet, 4 frames; "ikaw na magpangalan") you STAND on it, it waves under you
-  { id: 'ride_carpet', name: "Sultan's Flying Carpet", kind: 'carpet', cell: 1, res: 1, lift: 0, seat: 0, speed: 1.45, flap: true, gold: 95000, rarity: 'Legendary', ol: null, desc: 'A red woven carpet with tasselled ends that ripples in the wind. Stand on it and fly: faster, and one more jump in the air.' },
-  { id: 'ride_cloud', name: 'Cloud Ride', kind: 'cloud', noShop: true, cell: 0.62, res: 1, lift: 0, seat: 0, speed: 1.5, flap: true, gold: 100000, rarity: 'Legendary', ol: '#7d89c4', desc: 'Little puffs of smoke that appear and fade round your feet. Float on them, faster, with one more jump in the air.' },
+  { id: 'ride_carpet', name: "Sultan's Flying Carpet", kind: 'carpet', cell: 1, res: 1, lift: 0, seat: 0, speed: 1.6, flap: true, gold: 95000, rarity: 'Legendary', ol: null, desc: 'A red woven carpet with tasselled ends that ripples in the wind. Stand on it and fly: faster, and one more jump in the air.' },
+  { id: 'ride_cloud', name: 'Cloud Ride', kind: 'cloud', noShop: true, cell: 0.62, res: 1, lift: 0, seat: 0, speed: 1.65, flap: true, gold: 100000, rarity: 'Legendary', ol: '#7d89c4', desc: 'Little puffs of smoke that appear and fade round your feet. Float on them, faster, with one more jump in the air.' },
 ];
 const RIDE_BY_ID = {};
 // the rider's legs (and hips) across, in world px from his middle, facing right: body px 18-90 of the 118 wide sprite
@@ -526,8 +526,8 @@ const LEAF_MAP = [
   LEAFR = {
     feet: 11.5, // the rider's soles are this many leaf pixels under the top of the picture (half the shoe is covered)
     hover: 7, // world px between the ground and the leaf's bottom (owner, Nov 22 2026 h: "a bit higher", was 3; the Cloud Ride follows it)
-    bob: 0.7, // world px up and down while floating
-    bobMs: 520,
+    bob: 2.2, // world px up and down while floating (owner, Dec 16 2026: "sa rides pati cloud ring, medyo mabilis at taas-baba ng konti yung paglipad, wag masyadong mabilis, sakto lang"), was 0.7
+    bobMs: 260,
     // the trail (owner, Nov 4 2026, later): HIS petals from the picture (PETAL_MAPS), red, orange or the glider's
     // green, coming out of the FEET now and then, 1, 2 or 3 at a time; they swing, blow backwards, fade with distance
     gap: [[0.2, 0.5], [0.12, 0.38]], // seconds between bursts standing / moving
@@ -954,8 +954,8 @@ const CLOUD_RAMP = ['#ffffff', '#f3f6ff', '#dde4fa', '#b8c2ea', '#8f9ad0'],
     // ~8.5 px); every puff keeps its bottom `gap` px over the ground (its y is held at hover - gap - size / 2 at most)
     hover: LEAFR.hover + (LEAF_MAP.length - LEAFR.feet) * RIDE_BY_ID.ride_leaf.cell,
     gap: 3,
-    bob: 1, // world px up and down while floating
-    bobMs: 600,
+    bob: 2.2, // world px up and down while floating (Dec 16 2026, was 1)
+    bobMs: 260,
     // a small puff behind the feet, also turning on the spot; moving, it leaves copies one after another (a trail)
     tiny: 9, // its size (world px)
     tinyX: 18, // world px behind the rider's middle
@@ -1214,8 +1214,8 @@ const CARPET = {
   // carpet, the character OVER the carpet") the carpet is drawn first, the rider over it
   bottom: 20, // picture row of the body's underside
   hover: 8, // world px between the ground and the body's underside (owner, Nov 22 2026 h: "a bit higher", was 4)
-  bob: 1.1, // world px up and down while floating
-  bobMs: 480,
+  bob: 2.2, // world px up and down while floating (Dec 16 2026, was 1.1)
+  bobMs: 260,
   ms: [130, 85], // ms a frame standing / moving (it ripples faster when you go)
 };
 function carpetIcon() {
@@ -1291,6 +1291,8 @@ function drawCarpetRider(c, ox, oy, r) {
   if (typeof drawPetOf === 'function') drawPetOf(c, ox, oy, 'small');
   return res;
 }
+// (Dec 16 2026) the floating rides (Leaf Gliders, Carpet, Cloud Ride, Hover / Blaze Skateboards) are 0.15 faster than
+// before (owner: "medyo mabilis, sakto lang") and bob 2.2 world px up and down (was ~1)
 const RIDE_PAINT = { horse: paintHorse, car: paintCar, truck: paintTruck, harvester: paintHarvester, leaf: paintLeaf, cloud: paintCloud, carpet: () => ({ back: new Map(), front: new Map(), bob: 0 }) };
 const RIDE_PICS = {};
 function ridePic(r, state, f) {

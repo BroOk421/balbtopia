@@ -108,6 +108,14 @@ const PXW_LIST = [
   // (owner, Nov 23 2026 c: rockstar.aseprite, afro.aseprite; names by Claude)
   ['rocker_mohawk', 'Rocker Mohawk', 'hair', 'Uncommon', 4000, 'A short spiky black mohawk. Ready to rock.'],
   ['fluffy_afro', 'Fluffy Afro', 'hair', 'Rare', 7000, 'A big, round, soft black afro.'],
+  // (owner, Dec 16 2026: hair1-3.aseprite, "add mo sa game yung hair, wag mo lang ilagay sa shop"; names / text by
+  // Claude; hair is never in the Shop: PXW_SHOP_OFF)
+  ['silver_storm_mane', 'Silver Storm Mane', 'hair', 'Rare', 6000, 'Long silver hair in wild spikes that fall past the ears.'],
+  ['golden_swept_cut', 'Golden Swept Cut', 'hair', 'Rare', 6000, 'Golden blond hair swept up and back, with a curl at the side.'],
+  ['golden_side_sweep', 'Golden Side Sweep', 'hair', 'Rare', 6000, 'Golden blond hair swept to one side.'],
+  // (owner, Dec 18 2026: frog.aseprite + hair.aseprite, "add mo ito sa wearable"; names / text by Claude)
+  ['tiny_frog_hood', 'Tiny Frog Hood', 'hat', 'Rare', 5000, 'A snug little green frog hood with two frog eyes on top. Hides your hair.', { hideHair: true }],
+  ['red_twin_buns', 'Red Twin Buns', 'hair', 'Rare', 6000, 'Bright red hair tied up in two round buns, with a side lock.'],
   // (owner, Nov 25 2026: new.zip shirt-1..4, messy-hair; names by Claude) three black jackets with a wide flared collar
   // and coloured trim, a furry caveman top (bare skin shows: per skin tone, like all four) and a messy brown mop
   ['gold_trim_jacket', 'Gold Trim Jacket', 'shirt', 'Rare', 6000, 'A black jacket with a wide flared collar, a gold zip and gold trim.'],
@@ -240,7 +248,7 @@ const PXW_SHIRT_UNDER = new Set(['teal_aloha_shirt', 'red_aloha_shirt']);
 // (Dec 4 2026: the Goddess Dresses leave the shoulder / side bare: the bare chest under them, so the baked sando never peeks out)
 const PXW_BARE_UNDER = { goddess_dress: 'shirt', dark_goddess_dress: 'shirt', green_goddess_dress: 'shirt', pink_goddess_dress: 'shirt', red_goddess_dress: 'shirt', warrior_abs: 'shirt', six_pack_abs: 'shirt', caveman_fur: 'shirt', warrior_loincloth: 'pants' };
 // pictures taller than the frame at the top (pixelwear_meta.json "top": the afro's file has 5 more rows over the head)
-const PXW_TOP = { paper_bag: 30, smiling_paper_bag: 30, sad_paper_bag: 30, shocked_paper_bag: 30, puzzled_paper_bag: 30, blank_paper_bag: 30, evil_paper_bag: 30, pumpkin_head: 30, ninja_mask: 30, ninja_scarf: 30, dino_hood: 90, fluffy_afro: 30, banana_suit: 30, orange_suit: 30, jester_hat: 90, spartan_helmet: 90, golden_spartan_helmet: 90, golden_crown: 90, warrior_helmet: 90, frost_horns: 90, devil_horns: 90, azure_horns: 90, blackout_shades: 90, crimson_shades: 90, laser_visor: 90, emo_bangs: 90, scene_shag: 90, teal_beach_specs: 90, red_beach_specs: 90, rocket_jetpack: 48 };
+const PXW_TOP = { paper_bag: 30, smiling_paper_bag: 30, sad_paper_bag: 30, shocked_paper_bag: 30, puzzled_paper_bag: 30, blank_paper_bag: 30, evil_paper_bag: 30, pumpkin_head: 30, ninja_mask: 30, ninja_scarf: 30, dino_hood: 90, fluffy_afro: 30, silver_storm_mane: 90, golden_swept_cut: 90, golden_side_sweep: 90, tiny_frog_hood: 42, red_twin_buns: 42, banana_suit: 30, orange_suit: 30, jester_hat: 90, spartan_helmet: 90, golden_spartan_helmet: 90, golden_crown: 90, warrior_helmet: 90, frost_horns: 90, devil_horns: 90, azure_horns: 90, blackout_shades: 90, crimson_shades: 90, laser_visor: 90, emo_bangs: 90, scene_shag: 90, teal_beach_specs: 90, red_beach_specs: 90, rocket_jetpack: 48 };
 // (Nov 26 2026) pictures wider than the usual 40 px each side (pixelwear_meta.json "side": a plume, a jester hat)
 const PXW_SIDE = { jester_hat: 18, golden_spartan_helmet: 42, spartan_helmet: 42 };
 const PXW = {}; // id -> { slot, sk }

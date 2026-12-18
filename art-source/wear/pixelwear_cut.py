@@ -91,6 +91,11 @@ ITEMS = {
     'blank/faceless.aseprite': 'blank_face',
     # (owner, Nov 23 2026 c) a short black rocker mohawk and a big afro
     'hair/rockstar.aseprite': 'rocker_mohawk', 'hair/afro.aseprite': 'fluffy_afro',
+    # (owner, Dec 16 2026: his hair1-3.aseprite, kept as dec16-hair1-3 (hair2.aseprite is the Scene Shag's), "add mo sa game yung hair, wag mo lang ilagay sa shop"; names by Claude)
+    # (owner, Dec 18 2026: frog.aseprite + hair.aseprite, "add mo sa wearable"; saved as hat/frog2 (hat/frog is the Frog
+    # Hood's) and hair/red-twin-buns; names by Claude)
+    'hat/frog2.aseprite': 'tiny_frog_hood', 'hair/red-twin-buns.aseprite': 'red_twin_buns',
+    'hair/dec16-hair1.aseprite': 'silver_storm_mane', 'hair/dec16-hair2.aseprite': 'golden_swept_cut', 'hair/dec16-hair3.aseprite': 'golden_side_sweep',
     # (owner, Nov 25 2026: new.zip) three jackets with a flared collar and a furry caveman top: their layer is 'shirt'
     # (read as 'tshirt'), the sleeves are the bare arms; and a messy brown mop of hair
     'tshirt/shirt-1.aseprite': 'gold_trim_jacket', 'tshirt/shirt-2.aseprite': 'crimson_trim_jacket',

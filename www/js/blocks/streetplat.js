@@ -29,7 +29,7 @@ ITEMS.wooden_gate = {
   kind: 'block',
   block: WGATE_T,
   rarity: 'Common',
-  desc: 'A wooden gate, like Iron Bars: it opens by itself for the owner and players with access, shut for everyone else. Wrench it to make it open to all. Wooden Gate = Door + Wooden Box.',
+  desc: 'A wooden gate: the owner and players with access walk right through it, everyone else is stopped. Wrench it to make it open to all. Wooden Gate = Door + Wooden Box.',
 };
 ITEMS.wooden_gate_seed = { name: 'Wooden Gate Seed', kind: 'seed', from: 'wooden_gate', desc: 'Plant it on top of a block to grow a Wooden Gate Tree.', rarity: 'Common' };
 SEED_COLOR.wooden_gate = ['#e0a86a', '#a8743e', '#f0c890'];
@@ -104,18 +104,15 @@ drawNewBlock = ((prev) =>
       return;
     }
     if (b.id === 'wooden_gate') {
-      // (as gates.js drawGate) slides up into the ceiling while open, cut off at the tile's top edge
+      // (owner, Dec 18 2026: "hindi na umaagat kapag nakadaan, gawin mo normal lang ... yung mismong wooden gate lang")
+      // always the plain gate picture in its own tile: it no longer slides up (and makes no portcullis sound) when
+      // someone with access walks through; shut for everyone else as before (gates.js gatePass)
       const im = IMG.wooden_gate_tile;
       if (!im || !im.width) return;
-      const u = typeof gateAmount === 'function' ? gateAmount(at(x, y)) : 0,
-        e = u * u * (3 - 2 * u);
-      g.save();
-      g.beginPath();
-      g.rect(px, py, T, T);
-      g.clip();
+      const sm = g.imageSmoothingEnabled;
       g.imageSmoothingEnabled = false;
-      g.drawImage(im, px, py - e * T * 0.88, T, T);
-      g.restore();
+      g.drawImage(im, px, py, T, T);
+      g.imageSmoothingEnabled = sm;
       return;
     }
     if (b.id === 'wooden_box') {

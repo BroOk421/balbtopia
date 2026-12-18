@@ -639,11 +639,16 @@ function rarityHits(id) {
 // the rarity's) are at most HITS_MAX; a pickaxe / pet still takes some off that. (Infinity: can't be broken, unchanged)
 const HITS_MAX = 8;
 const blockBaseHits = (b) => (b.hits === Infinity ? Infinity : Math.min(HITS_MAX, b.hits + rarityHits(b.id)));
+// (owner, Dec 16 2026: "yung hand +1 mo lang yung pag-break para mas matagal, pero kapag may hawak na weapon, yung normal
+// ngayon") the bare hand (or anything that isn't a tool / weapon) needs HAND_EXTRA more punches; tools and weapons
+// as before. The Factory Cutter's blade counts as a bare hand (machines.js cutterStrike).
+const HAND_EXTRA = 1;
 function hitsNeeded(b) {
   if (b.hits === Infinity) return b.hits;
   const base = blockBaseHits(b),
     t = heldTool(hand);
-  if (!t || !t.bonus) return base;
+  if (!t) return base + HAND_EXTRA;
+  if (!t.bonus) return base;
   if (t.dirtOnly && b.id !== 'dirt') return base;
   return Math.max(1, base - t.bonus);
 }

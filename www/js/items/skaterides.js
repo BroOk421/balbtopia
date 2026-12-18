@@ -19,8 +19,8 @@
 // ===== skaterides =====
 const SKATE_RIDES = [
   // lift / frames / ms: printed by skate_cut.py; hover: world px the board floats (+ bob up and down)
-  { id: 'ride_flying_skateboard', name: 'Hover Skateboard', speed: 1.45, flap: true, hover: 6, bob: 1, lift: 6, frames: 1, ms: 100, gold: 60000, cat: 'rides', rarity: 'Epic', desc: 'A black skateboard that floats over the ground. Faster, and one more jump in the air.' },
-  { id: 'ride_fire_skateboard', name: 'Blaze Skateboard', speed: 1.5, flap: true, hover: 6, bob: 1, lift: 6, frames: 12, ms: 100, gold: 100000, cat: 'rides', rarity: 'Legendary', desc: 'A black skateboard with orange wheels that floats on a glowing fire. The fastest board, and one more jump in the air.' },
+  { id: 'ride_flying_skateboard', name: 'Hover Skateboard', speed: 1.6, flap: true, hover: 6, bob: 2.2, lift: 6, frames: 1, ms: 100, gold: 60000, cat: 'rides', rarity: 'Epic', desc: 'A black skateboard that floats over the ground. Faster, and one more jump in the air.' },
+  { id: 'ride_fire_skateboard', name: 'Blaze Skateboard', speed: 1.65, flap: true, hover: 6, bob: 2.2, lift: 6, frames: 12, ms: 100, gold: 100000, cat: 'rides', rarity: 'Legendary', desc: 'A black skateboard with orange wheels that floats on a glowing fire. The fastest board, and one more jump in the air.' },
 ];
 const SKATE_FILE_W = 32, // his file's size (one frame of a board sheet)
   SKATE_FILE_H = 35;
@@ -52,7 +52,7 @@ const skateOnBoard = (c, r) => !r.held || c.ground === false || !!c.walking;
 // world px the soles are over the ground on the board
 function skateRise(c, r) {
   const sc = CHAR_H / FR.h,
-    bob = r.bob ? Math.sin((now + (c.blink || 0)) / 480) * r.bob : 0;
+    bob = r.bob ? Math.sin((now + (c.blink || 0)) / 260) * r.bob : 0; // (Dec 16 2026: bigger bob x2.2; quicker, was /480)
   return r.lift * 6 * sc + r.hover + bob;
 }
 // the normal (pre-rides) character carrying the Skateboard at the hip, the board under the front sleeve (his layer

@@ -379,8 +379,53 @@ function giantNoTool(c, draw) {
 }
 // ... and the effects thrown into the world (sparkles / flames round the held tool, the sparks on a hit): skinwait.js
 // (loaded last, outside every tool's own wrapper) calls this once
+// tools a giant still uses as themselves (not weapons): see giantLateHooks
+const GIANT_KEEP_TOOLS = new Set(['fishing_rod', 'golden_rod', 'noah_rod', 'paint_brush', 'hand_flashlight', 'blue_umbrella', 'red_balloon', 'ride_skateboard', 'wrench']);
 function giantLateHooks() {
   const meGiant = () => typeof equipped !== 'undefined' && !!equipped && equipped.ring === GIANT.id;
+  // (owner, Dec 18 2026: "kapag naka giant ring wag mo na ilabas yung mga effects ng mga weapon gawin mo na lang na yung
+  // suntok na mismo yung ginagawa niya as break") a giant breaks with its fist: while you act (break / punch), a
+  // weapon in your hand or Hand slot is put away for that moment, so no weapon does its own thing (scythe beams and
+  // 4-tile sweeps, flying slashes, arrows, lasers, water shots, sparkles...) and the sound is the punch. Tools that are
+  // not weapons (GIANT_KEEP_TOOLS: rods, brush, flashlight...) still work. The weapon's breaking strength is kept
+  // (hitsNeeded sees the real hand).
+  let giantReal = null;
+  const giantWeapon = (id) => !!id && id !== 'fist' && !!TOOLS[id] && !GIANT_KEEP_TOOLS.has(id),
+    giantFist = (fn) => {
+      if (!meGiant() || giantReal || typeof hand === 'undefined') return fn();
+      const h = hand,
+        eh = equipped.hand,
+        held = h === 'fist' || !h ? eh : h;
+      if (!giantWeapon(held)) return fn();
+      giantReal = { h, eh };
+      if (h !== 'fist' && TOOLS[h]) hand = 'fist';
+      if (giantWeapon(eh)) equipped.hand = null;
+      try {
+        return fn();
+      } finally {
+        hand = giantReal.h;
+        equipped.hand = giantReal.eh;
+        giantReal = null;
+      }
+    };
+  act = ((prev) =>
+    function (...a) {
+      return giantFist(() => prev.apply(this, a));
+    })(act);
+  hitsNeeded = ((prev) =>
+    function (...a) {
+      if (!giantReal) return prev.apply(this, a);
+      const h = hand,
+        eh = equipped.hand;
+      hand = giantReal.h;
+      equipped.hand = giantReal.eh;
+      try {
+        return prev.apply(this, a);
+      } finally {
+        hand = h;
+        equipped.hand = eh;
+      }
+    })(hitsNeeded);
   // the hit sparks: fxWho = whose hit (null = you)
   toolSparkles = ((prev) =>
     function (...a) {

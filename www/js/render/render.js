@@ -1046,6 +1046,17 @@ function render() {
   // holding the wrench: a small wrench shows next to each other player's name; click it (or them) for their menu
   if (typeof Net !== 'undefined')
     for (const r of Net.remotes.values()) {
+      // (Dec 15 2026: lighter with many players) someone well off the screen (more than RMT_CULL tiles past an edge,
+      // room for wings, auras and long weapons) is not drawn this frame
+      if (Number.isFinite(r.x) && Number.isFinite(r.y)) {
+        const sx = ox + r.x * Z,
+          sy = oy + r.y * Z,
+          mg = RMT_CULL * T;
+        if (sx < -mg || sy < -mg || sx > cv.width + mg || sy > cv.height + mg) {
+          r.wrenchHit = null;
+          continue;
+        }
+      }
       const m = drawCharacter(r, ox, oy);
       if (hand === 'wrench') {
         const ws = 9 * Z,
@@ -1895,7 +1906,58 @@ function drawBubble(text, x, y, a) {
 // now just over the tallest worn thing: the spiky hairs reach body row 4, a hat lifted onto them about -14)
 const NAME_TOP = 4;
 // the name, with the player's flag (if any) at its left; the two are centred together on x. Returns the width.
+// (Dec 15 2026, owner: "pagaanin pa yung pag-drawing ng mga character") drawing text every frame (measure, outline,
+// fill) was the dearest part of a character: the tag is now drawn once into a little picture (NAMETAG_CACHE, key
+// name | flag | zoom) and that picture is copied each frame. Until the pixel font has loaded it is drawn the old way
+// (so no tag is kept in the fallback font).
+const RMT_CULL = 6; // tiles past the screen's edge a remote character is still drawn (render)
+const NAMETAG_CACHE = new Map(),
+  NAMETAG_MAX = 300;
 function drawNameTag(name, x, y, flag) {
+  const font = `${3 * Z}px "Press Start 2P", monospace`,
+    key = name + '|' + (flag || '') + '|' + Z.toFixed(3);
+  let e = NAMETAG_CACHE.get(key);
+  if (!e && (!document.fonts || document.fonts.check(font))) {
+    // the same drawing as nameTagDraw, on its own canvas: (ax, ay) = where (x, y) falls on it
+    const c = document.createElement('canvas'),
+      x0 = c.getContext('2d');
+    x0.font = font;
+    const w = x0.measureText(name).width,
+      fh = Math.round(3.4 * Z),
+      fw = flag && typeof flagCanvas === 'function' && flagCanvas(flag) ? Math.round((fh * FLAG_W) / FLAG_H) : 0,
+      gap = fw ? Math.round(1.6 * Z) : 0,
+      total = w + fw + gap,
+      pad = Math.ceil(2 * Z) + 2,
+      hgt = Math.ceil(Math.max(4.6 * Z, 0.3 * Z + fh + Math.max(1, Math.round(0.45 * Z)))) + pad * 2;
+    c.width = Math.ceil(total) + pad * 2 + 2;
+    c.height = hgt;
+    const ax = Math.round(c.width / 2),
+      ay = hgt - pad,
+      was = g;
+    g = x0;
+    try {
+      nameTagDraw(name, ax, ay, flag);
+    } finally {
+      g = was;
+    }
+    e = { c, ax, ay, total };
+    if (NAMETAG_CACHE.size >= NAMETAG_MAX) NAMETAG_CACHE.delete(NAMETAG_CACHE.keys().next().value);
+    NAMETAG_CACHE.set(key, e);
+  }
+  if (!e) return nameTagDraw(name, x, y, flag);
+  g.imageSmoothingEnabled = false;
+  g.drawImage(e.c, Math.round(x - e.ax), Math.round(y - e.ay));
+  // (leave the canvas set up as the old drawing did, for whatever is drawn next)
+  g.font = font;
+  g.textAlign = 'center';
+  g.textBaseline = 'alphabetic';
+  g.lineJoin = 'round';
+  g.lineWidth = 1.4 * Z;
+  g.strokeStyle = 'rgba(20,10,30,.85)';
+  g.fillStyle = '#ffffff';
+  return e.total;
+}
+function nameTagDraw(name, x, y, flag) {
   const ns = 1; // (the Name size setting was removed)
   g.font = `${3 * Z * ns}px "Press Start 2P", monospace`;
   const w = g.measureText(name).width,

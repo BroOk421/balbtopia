@@ -348,6 +348,19 @@ VMON_CSS.textContent =
   '.fcore .fslot canvas{width:40px;height:40px;image-rendering:pixelated}' +
   '.fcore .fslot em{position:absolute;right:2px;bottom:0;font:bold 10px var(--pixel,monospace);color:#fff;font-style:normal;text-shadow:0 1px 0 #000}' +
   '.fcore .fuelrow .btn{padding:6px 9px;font-size:11px}' +
+  // (Dec 16 2026) the icon buttons: boxes with 5 px corners
+  '.fcore .fuelrow{flex-wrap:wrap}' +
+  '.fcore .fcb{width:44px;height:44px;flex:none;border-radius:5px;border:2px solid #0e2228;background:linear-gradient(#2f8f98,#1c5a60);display:grid;place-items:center;padding:0;cursor:pointer;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25)}' +
+  '.fcore .fcb:active{transform:translateY(1px);box-shadow:none}' +
+  '.fcore .fcb[disabled]{opacity:.35;cursor:default}' +
+  '.fcore .fcb svg{width:22px;height:22px;display:block}' +
+  '.fcore .fcb.fcfuel{background:linear-gradient(#ffd23f,#d89a0a);border-color:#5a3a00}' +
+  '.fcore .fcb.fcfuel canvas{width:32px;height:32px;image-rendering:pixelated}' +
+  '.fcore .fcb.fcreset.sure{background:linear-gradient(#e0503c,#a02818)}' +
+  // (and: "medyo liitan mo lang yung text font size") every text in the window a size smaller
+  '.fcore .fchead b{font-size:12px !important}.fcore .fchead small{font-size:10px !important}' +
+  '.fcore .fclabel{font-size:9px !important}.fcore .crt{font-size:10px !important}.fcore .crt small{font-size:9px !important}' +
+  '.fcore .sl .nm{font-size:8px !important}.fcore .sl .n{font-size:10px !important}.fcore .note{font-size:10px !important}' +
   '.fcore .slots{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}' +
   '.fcore .sl{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}' +
   '.fcore .sl .box{width:100%;aspect-ratio:1;max-width:58px;border-radius:8px;background:rgba(0,0,0,.35);border:2px solid #3ea8a8;display:grid;place-items:center}' +
@@ -363,6 +376,12 @@ VMON_CSS.textContent =
   '.fcore .fchead{grid-column:1 / -1}' +
   '@media (max-width:520px){.fcore{grid-template-columns:1fr}}';
 document.head.appendChild(VMON_CSS);
+// the play / pause / reset pictures (white, on the buttons)
+const FC_ICON = {
+  play: '<svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z" fill="#fff" stroke="#0e2228" stroke-width="1.5" stroke-linejoin="round"/></svg>',
+  pause: '<svg viewBox="0 0 24 24"><rect x="5" y="4" width="5" height="16" rx="1" fill="#fff" stroke="#0e2228" stroke-width="1.5"/><rect x="14" y="4" width="5" height="16" rx="1" fill="#fff" stroke="#0e2228" stroke-width="1.5"/></svg>',
+  reset: '<svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.05-4.95" fill="none" stroke="#0e2228" stroke-width="5" stroke-linecap="round"/><path d="M19 12a7 7 0 1 1-2.05-4.95" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M20.5 3.5v6h-6z" fill="#fff" stroke="#0e2228" stroke-width="1.5" stroke-linejoin="round"/></svg>',
+};
 const fuelInBag = () => inv.filter((e) => e.id === 'fuel_can').reduce((a, e) => a + e.qty, 0);
 function coreGens(i) {
   const x = i % WW,
@@ -375,8 +394,9 @@ function openCore(i) {
   if (fg[i] !== VMON_T) return;
   const s = vmonSlots.get(i) || [],
     may = canEdit(true, i),
-    left = coreLeft(i),
-    on = left > 0,
+    paused = corePause.has(i),
+    left = coreFuelOf(i),
+    on = left > 0 && !paused,
     gens = coreGens(i),
     have = fuelInBag(),
     pct = Math.round((Math.min(left, FUEL_MAX) / FUEL_MAX) * 100);
@@ -396,13 +416,22 @@ function openCore(i) {
       <div class="fcpanel">
         <div class="fclabel"><span>POWER</span><span>${gens} Generator${gens === 1 ? '' : 's'} beside it</span></div>
         <div class="crt ${on ? 'on' : 'off'}">
-          <div class="st"><span class="dot"></span>${on ? 'POWER ON' : 'NO FUEL'}</div>
+          <div class="st"><span class="dot"></span>${on ? 'POWER ON' : paused && left > 0 ? 'PAUSED' : 'NO FUEL'}</div>
           <div class="bar"><i style="width:${pct}%"></i></div>
-          <small>${on ? fmtFuel(left) + ' of fuel left' : 'Put Fuel Cans in to start the factory'} (max ${fmtFuel(FUEL_MAX)})</small>
+          <small>${left > 0 ? fmtFuel(left) + ' of fuel ' + (paused ? 'kept (paused)' : 'left') : 'Put Fuel Cans in to start the factory'} (max ${fmtFuel(FUEL_MAX)})</small>
         </div>
         <div class="fuelrow">
           <div class="fslot" title="Fuel slot"><canvas width="64" height="64" id="fcFuel"></canvas><em>${have}</em></div>
-          ${may ? `<button type="button" class="btn" data-fuel="1">REFILL (1 Can)</button>` : '<span class="note">Only builders here can fuel it</span>'}
+          ${
+            // (owner, Dec 16 2026: "imbis na text na refill, button na box, radius 5px, fuel yung icon; tapos sa tabi
+            // nun 3 button: play, pause at reset, puro icon lang") icon buttons only (titles for the mouse / readers)
+            may
+              ? `<button type="button" class="fcb fcfuel" data-fuel="1" title="Refill: put 1 Fuel Can in" aria-label="Refill with 1 Fuel Can"><canvas width="64" height="64" id="fcFuelBtn"></canvas></button>
+                 <button type="button" class="fcb" data-play="1" title="Play: start the factory" aria-label="Play"${paused && left > 0 ? '' : ' disabled'}>${FC_ICON.play}</button>
+                 <button type="button" class="fcb" data-pause="1" title="Pause: keep the fuel, stop the factory" aria-label="Pause"${on ? '' : ' disabled'}>${FC_ICON.pause}</button>
+                 <button type="button" class="fcb fcreset" data-reset="1" title="Reset: empty the fuel" aria-label="Reset"${left > 0 ? '' : ' disabled'}>${FC_ICON.reset}</button>`
+              : '<span class="note">Only builders here can fuel it</span>'
+          }
         </div>
       </div>
       <div class="fcpanel">
@@ -415,6 +444,23 @@ function openCore(i) {
   );
   body.querySelector('#fcPic').getContext('2d').drawImage(vmonPic, 0, 0);
   drawFitted(4, 4, 56, 'fuel_can', body.querySelector('#fcFuel').getContext('2d'));
+  const fb = body.querySelector('#fcFuelBtn');
+  if (fb) drawFitted(4, 4, 56, 'fuel_can', fb.getContext('2d'));
+  const again = () => openCore(i);
+  body.querySelector('[data-play]')?.addEventListener('click', () => corePlay(i) && again());
+  body.querySelector('[data-pause]')?.addEventListener('click', () => corePauseNow(i) && again());
+  body.querySelector('[data-reset]')?.addEventListener('click', (e) => {
+    // (a second tap within 3 s: the fuel is really thrown away)
+    const b = e.currentTarget;
+    if (!b.classList.contains('sure')) {
+      b.classList.add('sure');
+      toast('Tap Reset again to empty the fuel');
+      setTimeout(() => b.classList.remove('sure'), 3000);
+      return;
+    }
+    if (coreReset(i)) toast('Factory Core emptied');
+    again();
+  });
   body.querySelectorAll('canvas[data-ic]').forEach((c) => drawFitted(4, 4, 56, s[+c.dataset.ic].id, c.getContext('2d')));
   body.querySelectorAll('[data-claim]').forEach((b) => (b.onclick = () => coreClaim(i, +b.dataset.claim)));
   body.querySelectorAll('[data-fuel]').forEach(
@@ -627,7 +673,7 @@ drawMannequins = ((prev) =>
         if (!run.puff && pull > 0.85) {
           run.puff = true;
           const [x, y] = machXY(a);
-          if (onScreenTile(x, y)) smoke(x, y, 3, 0.5); // (smoke only)
+          if (onScreenTile(x, y)) steamPuffs(x, y, 3, 0.5); // (smoke only)
         }
         g.save();
         g.translate(ox + wx * Z, oy + wy * Z);
@@ -653,7 +699,7 @@ drawMannequins = ((prev) =>
         run.k = k;
         vhPulse.set(a, now);
         const [x, y] = machXY(a);
-        if (k > 0 && k % 2 === 0 && onScreenTile(x, y)) smoke(x, y, 1, 0.35);
+        if (k > 0 && k % 2 === 0 && onScreenTile(x, y)) steamPuffs(x, y, 1, 0.35);
       }
       const ax = (a % WW) + 0.5,
         ay = ((a / WW) | 0) + 0.5,

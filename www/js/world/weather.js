@@ -400,7 +400,12 @@ function currentWeather() {
                     ? 'night'
                     : typeof WEATHER_FALL !== 'undefined' && machineOn(WEATHER_FALL)
                       ? 'fall' // (autumn.js)
-                      : null;
+                      : // (owner, Dec 15 2026: "sa snow season parang hindi nag-snow, di gaya kapag na-click mo yung snow
+                        // machine") in WINTER (seasonbush.js winterOn) a world with no machine on looks like the Snow
+                        // Machine's: snowy sky and hills, falling snow
+                        typeof winterOn === 'function' && winterOn()
+                        ? 'snow'
+                        : null;
   if (worldName !== weatherWorld) {
     // just came into this world: no flash, the loading screen covers it
     weatherWorld = worldName;

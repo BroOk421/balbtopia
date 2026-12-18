@@ -478,15 +478,21 @@ const DN_TINT_MAX = 0.32, // how strong the lights' colour gets at full night
   DN_BLOCK_LIGHT = 0.78, // (no longer used: light blocks now take DN_CHAR_LIGHT, the character's strength)
   DN_CHAR_LIGHT = 0.8; // at full night the world is multiplied by this colour (darker, a little blue)
 const DN_CV = {};
-function dnCanvas(k) {
+// (Dec 15 2026, owner: "medyo lag, pano maipalakas, lalo sa low end device") the night's light / darkness maps are
+// soft, so they are made at DN_LIGHT_SCALE of the screen (half: 4x fewer pixels to fill each frame, 1/3 on LOW / LOWEST
+// graphics) and stretched over it smoothly; the picture looks the same. s = scale (1 = full size, other users).
+const DN_LIGHT_SCALE = () => (typeof GFX !== 'undefined' && (GFX.preset === 'low' || GFX.preset === 'lowest') ? 1 / 3 : 0.5);
+function dnCanvas(k, s = 1) {
   let c = DN_CV[k];
   if (!c) c = DN_CV[k] = document.createElement('canvas');
-  if (c.width !== cv.width || c.height !== cv.height) {
-    c.width = cv.width;
-    c.height = cv.height;
+  const w = Math.max(1, Math.ceil(cv.width * s)),
+    h = Math.max(1, Math.ceil(cv.height * s));
+  if (c.width !== w || c.height !== h) {
+    c.width = w;
+    c.height = h;
   }
   const x = c.getContext('2d');
-  x.setTransform(1, 0, 0, 1, 0, 0);
+  x.setTransform(s, 0, 0, s, 0, 0);
   x.globalAlpha = 1;
   x.globalCompositeOperation = 'source-over';
   return [c, x];
@@ -540,7 +546,8 @@ function drawDayNightLight(ox, oy) {
     H = cv.height,
     seen = ([lx, ly, R]) => !(lx < -R || ly < -R || lx > W + R || ly > H + R);
   // 1. how much light at each pixel: the brightest one there (grey, black = none)
-  const [Lc, Lx] = dnCanvas('light');
+  const LS = DN_LIGHT_SCALE(),
+    [Lc, Lx] = dnCanvas('light', LS);
   Lx.fillStyle = '#000';
   Lx.fillRect(0, 0, W, H);
   // (owner: "the line where two lights meet showed; they must just combine, the same colour") each light is a soft
@@ -581,16 +588,17 @@ function drawDayNightLight(ox, oy) {
   }
   // 2. the darkness: the night colour, lifted to white where there is light (screen = night + (1 - night) * light)
   const mul = DN_NIGHT_MUL.map((v) => Math.round(255 + (v - 255) * (dark / DN_DARK))),
-    [Mc, Mx] = dnCanvas('mul');
+    [Mc, Mx] = dnCanvas('mul', LS);
   Mx.fillStyle = `rgb(${mul.join(',')})`;
   Mx.fillRect(0, 0, W, H);
   Mx.globalCompositeOperation = 'screen';
+  Mx.setTransform(1, 0, 0, 1, 0, 0); // (both maps are the same small size)
   Mx.drawImage(Lc, 0, 0);
   // 3. the lights' colour: the strongest colour at each pixel (many torches = the colour of one)
   const tinted = lights.filter((l) => l[3] && seen(l));
   let Gc = null;
   if (tinted.length) {
-    const [c, x] = dnCanvas('tint');
+    const [c, x] = dnCanvas('tint', LS);
     // the colour: see-through colour pictures laid normally (same-colour lights stay that colour, only fuller)
     x.clearRect(0, 0, W, H);
     for (const l of tinted) x.drawImage(dnSprite(l[3]), l[0] - l[2], l[1] - l[2], l[2] * 2, l[2] * 2);
@@ -599,11 +607,12 @@ function drawDayNightLight(ox, oy) {
   g.save();
   g.setTransform(1, 0, 0, 1, 0, 0);
   g.globalCompositeOperation = 'multiply';
-  g.drawImage(Mc, 0, 0);
+  g.imageSmoothingEnabled = true; // (the small maps stretched softly)
+  g.drawImage(Mc, 0, 0, W, H);
   if (Gc) {
     g.globalCompositeOperation = 'screen';
     g.globalAlpha = Math.min(DN_TINT_MAX, dark * 0.6);
-    g.drawImage(Gc, 0, 0);
+    g.drawImage(Gc, 0, 0, W, H);
   }
   g.restore();
 }

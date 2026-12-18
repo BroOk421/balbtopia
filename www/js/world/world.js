@@ -220,6 +220,72 @@ function natureWorld(name) {
     else if (u < NATURE.flower + NATURE.bush + NATURE.foliage && FOLIAGE) fg[i] = FOLIAGE;
     else if (u < NATURE.flower + NATURE.bush + NATURE.foliage + NATURE.grass) fg[i] = GRASS;
   }
+  natureExtras(name, top, nearDoor, lowest);
+}
+// (Dec 18 2026, owner: "add Dark Cave bg under the dirt, and Hanging Grass and Flower Grass to the worlds; make them
+// Common") more nature in a new world, with its own random numbers (so everything above stays the same):
+// - DARK CAVE BACKGROUND (darkcavebg.js) in a few blobs deep under the ground (behind the dirt and in the caves there),
+//   never in the top `dcTop` rows under the surface; most blobs sit on a cave so you walk into the dark.
+// - HANGING GRASS (hangspikes.js) under the ceilings of the caves (1-2 long), and in place of some trees' Hanging Vines.
+// - FLOWER GRASS in place of some of the grass tufts, on top of the ground and on the caves' floors.
+// They are all Common, and none of them is a seed in any rare recipe.
+const NATURE2 = { dark: [4, 7], darkW: [4, 8], darkH: [2, 4], dcTop: 10, onCave: 0.65, hang: 0.13, hang2: 0.4, vineSwap: 0.35, flowerG: 0.22, caveFlowerG: 0.15 };
+function natureExtras(name, top, nearDoor, lowest) {
+  const r = rnd(hashName(String(name) + ':nature2')),
+    T = (id) => (typeof ITEMS !== 'undefined' && ITEMS[id] && ITEMS[id].block) || 0,
+    HANG = T('hanging_grass'),
+    FLOWG = T('flower_grass'),
+    VINES = T('hanging_vines'),
+    GRASS_T = typeof GRASS !== 'undefined' ? GRASS : 0,
+    DARK = typeof DCB_BG !== 'undefined' ? DCB_BG : 0,
+    R = (a) => a[0] + Math.floor(r() * (a[1] - a[0] + 1)),
+    solid = (v) => v === DIRT || v === ROCK;
+  // dark cave background blobs (ragged edges)
+  if (DARK) {
+    const y0 = SURF + NATURE2.dcTop,
+      caveTiles = [];
+    for (let y = y0; y <= lowest; y++) for (let x = 0; x < WW; x++) if (fg[at(x, y)] === EMPTY && bg[at(x, y)] === 1) caveTiles.push(at(x, y));
+    for (let k = 0, n = R(NATURE2.dark); k < n; k++) {
+      let cx, cy;
+      if (caveTiles.length && r() < NATURE2.onCave) {
+        const i = caveTiles[Math.floor(r() * caveTiles.length)];
+        cx = i % WW;
+        cy = Math.floor(i / WW);
+      } else {
+        cx = Math.floor(r() * WW);
+        cy = y0 + Math.floor(r() * Math.max(1, lowest - y0));
+      }
+      const rx = R(NATURE2.darkW) + r(),
+        ry = R(NATURE2.darkH) + r();
+      for (let dy = -Math.ceil(ry); dy <= Math.ceil(ry); dy++)
+        for (let dx = -Math.ceil(rx); dx <= Math.ceil(rx); dx++) {
+          const x = cx + dx,
+            y = cy + dy;
+          if (!inW(x, y) || y < y0 || y >= WH - 6) continue;
+          const d = (dx * dx) / (rx * rx) + (dy * dy) / (ry * ry);
+          if (d > 1 + (r() - 0.5) * 0.35) continue;
+          const i = at(x, y);
+          if (bg[i] === 1 && fg[i] !== BEDROCK) bg[i] = DARK;
+        }
+    }
+  }
+  // hanging grass under the caves' ceilings
+  if (HANG)
+    for (let y = SURF + 3; y <= lowest; y++)
+      for (let x = 0; x < WW; x++) {
+        const i = at(x, y);
+        if (fg[i] !== EMPTY || !solid(fg[at(x, y - 1)]) || nearDoor(x) || r() >= NATURE2.hang) continue;
+        fg[i] = HANG;
+        const j = at(x, y + 1); // a second one under it, if there is still room to walk under
+        if (r() < NATURE2.hang2 && inW(x, y + 2) && fg[j] === EMPTY && fg[at(x, y + 2)] === EMPTY) fg[j] = HANG;
+      }
+  // hanging grass in place of some trees' vines; flower grass in place of some grass tufts
+  for (let y = 1; y <= lowest; y++)
+    for (let x = 0; x < WW; x++) {
+      const i = at(x, y);
+      if (HANG && VINES && fg[i] === VINES && y < SURF && r() < NATURE2.vineSwap) fg[i] = HANG;
+      else if (FLOWG && GRASS_T && fg[i] === GRASS_T && r() < (y < top(x) ? NATURE2.flowerG : NATURE2.caveFlowerG)) fg[i] = FLOWG;
+    }
 }
 // the main door is one tile (the MOON has none: moon.js noMainDoor, owner Nov 6 2026)
 const isDoorTile = (x, y) => x === door.x && y === door.y && !(typeof noMainDoor === 'function' && noMainDoor());
