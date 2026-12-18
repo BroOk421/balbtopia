@@ -415,7 +415,10 @@ function vcSpeaking(c) {
 drawCharacter = ((prev) =>
   function (c, ox, oy) {
     const m = prev(c, ox, oy);
-    if (!m || !c.name || c.say || !vcTalking(c)) return m;
+    // (Dec 18 2026) also over a player typing in the chat (liven.js chatTyping / `typing` from their position)
+    if (!m || !c.name || c.say || c.dead) return m;
+    const typing = !c.id && c.name === playerName ? typeof chatTyping === 'function' && chatTyping() : !!c.typing;
+    if (!vcTalking(c) && !typing) return m;
     const pic = vcHead(),
       w = pic.width * Z,
       h = pic.height * Z,

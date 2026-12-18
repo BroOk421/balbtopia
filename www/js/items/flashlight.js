@@ -100,10 +100,21 @@ function flTarget(c) {
   return Array.isArray(c.lt) ? { x: c.x + c.w / 2 + c.lt[0], y: c.y + c.h / 2 + c.lt[1] } : null;
 }
 // it never breaks or places: a press only switches it on
+// (owner, Dec 18 2026: "kapag gamit yung flashlight hindi ma click yung main door kapag nandun yung character") doors
+// still work with it in your hand: the main door you stand in (out to the lobby / the world list), a door with a
+// destination, a Question Door's list
 act = ((prev) =>
   function () {
-    if (hand === FL_ID) return;
-    return prev();
+    if (hand !== FL_ID) return prev();
+    if (P.dead || doorTrip) return;
+    const { x, y } = tileUnder();
+    if (!inW(x, y) || !inReach(x, y)) return;
+    if (typeof qdoorTap === 'function' && qdoorTap(x, y)) return;
+    if (useDoor(x, y)) return;
+    if (isDoorTile(x, y)) {
+      if (onDoor()) worldName === LOBBY_WORLD ? openWorlds() : exitToLobby();
+      else toast('Stand in the door, then click it');
+    }
   })(act);
 // on: turn to face where it points
 step = ((prev) =>

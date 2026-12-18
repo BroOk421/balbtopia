@@ -103,7 +103,7 @@ const PLAIN_COLORS = [
   ['Dark Violet', '#4a1a70', ['dark_purple_block', 'purple_wallpaper']],
 ];
 PLAIN_COLORS.forEach(([name, col, rec], k) =>
-  BG2.push({ bg: 95 + k, id: 'plain_' + name.toLowerCase().replace(' ', '_') + '_bg', name: name + ' Plain Background', rarity: 'Uncommon', col: [col, col, col], flat: true, desc: 'A plain wall in one ' + name.toLowerCase() + ', the same colour as the colour blocks.', rec }),
+  BG2.push({ bg: 95 + k, id: 'plain_' + name.toLowerCase().replace(' ', '_') + '_bg', name: name + ' Plain Background', rarity: 'Uncommon', col: [col, col, col], flat: true, square: true, desc: 'A plain wall in one ' + name.toLowerCase() + ', the same colour as the colour blocks.', rec }),
 );
 for (const n of BG2) {
   if (BGS[n.bg]) console.error('backgrounds2.js: background number used twice: ' + n.bg);
@@ -128,6 +128,17 @@ const BG2_PAINT = {
   // one flat colour (the Plain Backgrounds)
   flat(P, [c]) {
     for (let j = 0; j < 32; j++) for (let i = 0; i < 32; i++) P(i, j, c);
+  },
+  // (owner, Dec 18 2026: "yung mga color palette na color dapat hindi sila nag cocombine, tag square each tile") the
+  // colour-block-colour Plain Backgrounds (95-114) and (owner, later: "kahit yung mga dark gawin mo rin") every other
+  // flat Plain Background (61-80: the dark pastels and the greys): one square per tile, so a wall of them shows its tiles: a
+  // 1-px darker frame round the tile and a 1-px lighter line inside it at the top and left
+  square(P, [c]) {
+    const dark = hdMix(c, '#000000', 0.28),
+      light = hdMix(c, '#ffffff', 0.3);
+    for (let j = 0; j < 32; j++)
+      for (let i = 0; i < 32; i++)
+        P(i, j, i === 0 || j === 0 || i === 31 || j === 31 ? dark : (i === 1 || j === 1) && i < 31 && j < 31 ? light : c);
   },
   // a plain dark pastel wall
   plain(P, [base, hi, lo]) {
@@ -228,5 +239,5 @@ const BG2_PAINT = {
       }
   },
 };
-for (const n of BG2) HD_TEX[n.id] = (x, { P }) => (BG2_PAINT[n.id] || (n.flat ? BG2_PAINT.flat : BG2_PAINT.plain))(P, n.col);
+for (const n of BG2) HD_TEX[n.id] = (x, { P }) => (BG2_PAINT[n.id] || (n.flat ? BG2_PAINT.square : BG2_PAINT.plain))(P, n.col);
 for (const n of BG2) SHOP_ICON[n.id] = () => texCanvas(n.id);

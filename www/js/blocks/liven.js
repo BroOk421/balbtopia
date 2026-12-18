@@ -675,7 +675,24 @@ stepGates = ((prev) =>
 // Shows over a player who has the chat open (typing) or holds the wrench; gone when they close the chat / put the
 // wrench away, and while their real chat bubble shows. Pixel art, 30% see-through, small. Other players see yours:
 // `ty` in the position message (net.js), the wrench from what is in their hand.
-const chatTyping = () => inWorld && !$('dlg').hidden && !!document.getElementById('chatText');
+// (owner, Dec 18 2026: "kapag naka focus sa input sa chat lalabas yung parang chat head gaya dun sa microphone habang
+// hindi pa na enter, mawawala kapag na send na") also while the chat bar's input (#gText, globalchat.js / chatbar.js)
+// (or the HUD chat bar's #chatBarIn, hudcard.js) has the focus, until the message is sent (it shows again once you type again or click back into it). Shown as the
+// voice chat's head with its 3 dots (ui/voice.js); others see it from `ty` in the position message.
+const GTYPE_IDS = new Set(['gText', 'chatBarIn']); // the chat bar (hudcard.js) and the world chat box
+let gTypeSent = false,
+  gTypeSending = false;
+document.addEventListener('focusin', (e) => e.target && GTYPE_IDS.has(e.target.id) && (gTypeSent = false));
+document.addEventListener('input', (e) => e.target && GTYPE_IDS.has(e.target.id) && e.target.value && (gTypeSent = false));
+document.addEventListener('keydown', (e) => e.target && GTYPE_IDS.has(e.target.id) && e.key === 'Enter' && (gTypeSending = true), true);
+document.addEventListener('click', (e) => e.target && e.target.closest && e.target.closest('#gSend, #chatBarSend') && (gTypeSending = true), true);
+function gTyping() {
+  const el = document.activeElement;
+  if (!el || !GTYPE_IDS.has(el.id)) return false;
+  if (gTypeSending && !el.value) (gTypeSent = true), (gTypeSending = false); // sent: the box emptied
+  return !gTypeSent;
+}
+const chatTyping = () => inWorld && ((!$('dlg').hidden && !!document.getElementById('chatText')) || gTyping());
 const TALK_ART = [
   '....KKKKKK....',
   '..KKWWWWWWKK..',
@@ -709,7 +726,8 @@ drawCharacter = ((prev) =>
     const m = prev(c, ox, oy);
     if (!m || !c.name || c.say || c.dead) return m;
     const mine = !c.id && c.name === playerName,
-      show = c.hand === 'wrench' || c.wr || (mine ? chatTyping() : !!c.typing);
+      typing = mine ? chatTyping() : !!c.typing,
+      show = !typing && (c.hand === 'wrench' || c.wr); // (typing: voice.js draws the chat head with dots instead)
     if (show && !(typeof vcTalking === 'function' && vcTalking(c))) { // (the voice chat head replaces it, ui/voice.js)
       const pic = talkMark(),
         w = pic.width * Z,

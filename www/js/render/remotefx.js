@@ -54,9 +54,7 @@ Net.onPunchFx = (r, p) => {
   const onMe = !P.dead && p.x > P.x - 3 && p.x < P.x + P.w + 3 && p.y > P.y - 2 && p.y < P.y + P.h + 2,
     body = onMe || (Net.bodyAt && Net.bodyAt(p.x, p.y));
   if (body && body !== r) {
-    const dir = Math.sign(p.x - (r.x + r.w / 2)) || r.face || 1;
-    for (let k = 0; k < 6; k++)
-      parts.push({ x: p.x - dir * 4, y: p.y, vx: -dir * (40 + Math.random() * 90), vy: -40 - Math.random() * 120, life: 0.35, c: k % 2 ? '#fff6c8' : '#ffd23f', s: 2 });
+    // (owner, Dec 18 2026) no little squares on a hit player any more (actions.js punchPlayer)
     return;
   }
   const x = Math.floor(p.x / TS),

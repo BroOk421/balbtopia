@@ -7785,3 +7785,22 @@ pads) shows while the ~130 scripts and the pictures load; landing.js only hides 
 - Giant Ring (giant.js giantLateHooks): `act` runs with a WEAPON in the hand / Hand slot put away for that moment (all TOOLS except GIANT_KEEP_TOOLS: rods, brush, flashlight, umbrella, balloon, skateboard, wrench), so no weapon behaviour or effect (beams, 4-tile scythe sweep, flying slashes, arrows, lasers, water, sparkles) and the punch sound; hitsNeeded sees the real hand, so the weapon's breaking strength is kept. Tested: autumn/hand scythe, void cleaver, bow, laser gun, silver blade, water gun all just punch.
 - Wooden Gate (streetplat.js): always drawn as the plain gate in its tile, no slide-up and no portcullis sound; access players walk through, others are stopped (gates.js gatePass, unchanged).
 - Steam / machine smoke (machines.js steamPuffs, also vacuumhose.js, hosevalve.js): breakPuffs (the break smoke picture) instead of the old grey smoke().
+
+## Giant + visor silent, flashlight doors, square colour bgs, no hit squares, typing chat head (Dec 18 2026, build '2026-12-18 d')
+- giant.js giantLateHooks: punchSfx wrapper: an `eq` with the Giant Ring = 'punch' (no visor laser / scythe / slash / void sounds, own and others').
+- flashlight.js: its act wrapper no longer swallows every click: the main door you stand in (lobby / world list), doors with a destination and Question Doors work with the Flashlight in hand; it still never breaks / places.
+- backgrounds2.js: the colour-block Plain Backgrounds (95-114, `square: true`) paint BG2_PAINT.square: 1-px darker frame (28% black) + 1-px lighter top/left inner line (30% white), so each tile is its own square. The older flat plains (61-80) stay seamless. Their 32x32 pictures were sent to the owner (PNGs + one .aseprite with a layer each).
+- actions.js punchPlayer / remotefx.js: no little yellow squares on a hit player any more.
+- liven.js chatTyping also true while the chat bar input (#chatBarIn, hudcard.js) or #gText has the focus, until sent (Enter / send button empties it; typing or refocusing shows it again). voice.js draws its 3-dot chat head for typing players too (own: chatTyping; others: `typing` from `ty`); liven's faint bubble now only for the wrench.
+
+## Autumn Scythe leaves on others, all plain bgs square, others' break sounds (Dec 18 2026, build '2026-12-18 e')
+- wear.js stepToolFx: the ambient toolSparkles for each remote now runs with fxWho = that remote (it was null, so fxBody() = you: another player's Autumn Scythe leaves (autumn.js toolSparkles) came off YOUR body).
+- backgrounds2.js: every flat Plain Background (61-80 dark pastels + greys, too) paints BG2_PAINT.square (owner: "kahit yung mga dark gawin mo rin").
+- net.js punch broadcast: every remote hit plays its punchSfx at 0.55 (punch / break too, before only laser / slash kinds), within 12 tiles.
+
+## Update box: "New update!" with Update now / Cancel (Dec 18 2026, build '2026-12-18 f')
+- Owner: when the game updates, installed apps should find it by themselves and show New update with Update now and Cancel.
+- core/bootflow.js: bfCheckUpdate (start) no longer updates by itself: bfNewer(manifest) -> bfOfferUpdate shows #BF_UPD (".bfupd", own element + style, works on the loading screen and in the game). Update now = save the world if in one, then bfApplyUpdate (app: capacitor-updater download + set, progress in the box and on the boot bar; browser / live site: one reload). Cancel = play this version; the same version is not asked again for BF_UPD_SNOOZE 15 min (a newer one is asked at once). A browser page from the cache still gets its one quiet fresh load first (sessionStorage balbtopia.otaReload).
+- While the game is open: bfUpdWatch every BF_UPD_EVERY 3 min and when the app comes back to the front (visibilitychange; at most every 30 s) fetches ota/manifest.json and offers a newer version. Only after the boot flow ran (bfRunning), online, never in 'dev' builds.
+- An APK that is older than this build updates the old way once (it has no box); from this build on every update asks.
+- (build '2026-12-18 g', owner: "kahit dun palang sa loading page na landing page") the box is over the loading screen and the log in page too (z-index 100010, above #boot). Outside a world bfUpdWatch looks every BF_UPD_OUTSIDE 60 s (in a world every 3 min; back to the front: 30 s). Tested on the log in page.

@@ -1162,7 +1162,17 @@ function stepToolFx(dt) {
   if ((sparkT -= dt) > 0) return;
   sparkT = 0.22;
   if (!P.dead) toolSparkles(heldTool(hand), handPos(P).x, handPos(P).y - 4);
-  for (const r of Net.remotes.values()) if (!r.dead) toolSparkles(heldTool(r.hand), handPos(r).x, handPos(r).y - 4);
+  // (owner, Dec 18 2026: another player's Autumn Scythe gave YOU floating leaves) fxWho = that player while it runs,
+  // so sparkles that start from the holder's body (fxBody: the Autumn Scythe's leaves, the scythes' flames) start there
+  for (const r of Net.remotes.values()) {
+    if (r.dead) continue;
+    fxWho = r;
+    try {
+      toolSparkles(heldTool(r.hand), handPos(r).x, handPos(r).y - 4);
+    } finally {
+      fxWho = null;
+    }
+  }
 }
 
 // laser from the eyes to where you punched (drawn by render.js while the punch lasts)

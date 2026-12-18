@@ -77,8 +77,8 @@ function punchPlayer(r) {
   Net.hit(r, dir); // only they move; you stay put
   shake = Math.max(shake, 1.5);
   Native.haptic('light');
-  for (let k = 0; k < 6; k++)
-    parts.push({ x: tx - dir * 4, y: ty, vx: -dir * (40 + Math.random() * 90), vy: -40 - Math.random() * 120, life: 0.35, c: k % 2 ? '#fff6c8' : '#ffd23f', s: 2 });
+  // (owner, Dec 18 2026: "kapag na punch yung ibang player may lumalabas na mga maliliit na square ... alisin mo") no
+  // little yellow squares on a hit player any more (the others' view too: remotefx.js)
 }
 // another player punched you: fly back a bit (away from them) with a small hop
 function gotHit(p) {

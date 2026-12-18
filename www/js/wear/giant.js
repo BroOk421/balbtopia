@@ -408,6 +408,14 @@ function giantLateHooks() {
         giantReal = null;
       }
     };
+  // (owner, Dec 18 2026: "kapag suot yung giant ring yung sa laser visor tumutunog parin") a giant's hit always
+  // sounds like the punch: no Laser Visor / Laser Eyes zap, no scythe laser, blade slash or void whoosh, yours or
+  // another giant's (net.js plays only those loud kinds for others, so a giant is not heard there at all)
+  punchSfx = ((prev) =>
+    function (h, eq, ...a) {
+      if (eq && eq.ring === GIANT.id) return 'punch';
+      return prev(h, eq, ...a);
+    })(punchSfx);
   act = ((prev) =>
     function (...a) {
       return giantFist(() => prev.apply(this, a));

@@ -138,31 +138,80 @@ addEventListener('DOMContentLoaded', () => {
     bfPre = null;
   }
 });
-// true when the game is restarting into a new version (the flow stops there). fresh: ask for the manifest again
-// (after a maintenance: the early answer may be from before the update)
-async function bfCheckUpdate(fresh) {
+// (owner, Dec 18 2026: "kapag nag update yung game dapat automatic na mag update din yung ibang app na naka install,
+// may new update tapos may update now na button at cancel") a newer version is found at start AND while the game is
+// open (every BF_UPD_EVERY ms, and when the app comes back to the front): a box asks "New update" with UPDATE NOW and
+// CANCEL. Update now = download it and restart into it (the app) / one fresh load (a browser); Cancel = keep playing
+// this version (asked again for that version after BF_UPD_SNOOZE, or at once for an even newer one).
+const BF_UPD_EVERY = 3 * 60 * 1000,
+  BF_UPD_OUTSIDE = 60 * 1000,
+  BF_UPD_SNOOZE = 15 * 60 * 1000;
+let bfUpdBusy = false,
+  bfUpdNo = { build: '', t: 0 }; // the version Cancel was pressed for, and when
+// the manifest m, when it is a newer version than this one (else null)
+function bfNewer(m) {
   const build = typeof WEB_BUILD === 'string' ? WEB_BUILD : 'dev',
-    base = typeof OTA_BASE === 'string' ? OTA_BASE : '';
-  if (!base || build === 'dev') return false;
-  const m = await (!fresh && bfPre ? bfPre.man : bfManifest());
-  if (!m) return false; // no connection / no site yet: play this version
-  const mine = typeof WEB_TIME === 'number' ? WEB_TIME : 0;
-  if (!m || !m.build || m.build === build || !(m.time > mine) || !Array.isArray(m.files)) return false;
-  // (Nov 23 2026) the app opening the live site (LIVE_APP, capacitor server.url) is like a browser: no download
-  let live = false;
+    mine = typeof WEB_TIME === 'number' ? WEB_TIME : 0;
+  if (!m || !m.build || m.build === build || !(m.time > mine) || !Array.isArray(m.files)) return null;
+  return m;
+}
+const bfLiveSite = () => {
   try {
-    live = bfIsApp() && location.origin === new URL(base).origin;
-  } catch (e) {}
-  if (!bfIsApp() || live) {
+    return !bfIsApp() || location.origin === new URL(OTA_BASE).origin; // a browser, or the app opening the live site
+  } catch (e) {
+    return !bfIsApp();
+  }
+};
+// the update box (its own element: it works on the loading screen and in the game). Resolves true = Update now.
+const BF_UPD = document.createElement('div');
+BF_UPD.className = 'bfupd';
+BF_UPD.hidden = true;
+BF_UPD.innerHTML =
+  '<div class="bfupd-card"><div class="bfupd-t">New update!</div><div class="bfupd-m" id="bfUpdMsg">A new version of Balbtopia is out.</div>' +
+  '<div class="bfupd-b"><button type="button" class="btn ghost" id="bfUpdNo">Cancel</button><button type="button" class="btn" id="bfUpdGo">Update now</button></div></div>';
+document.body.appendChild(BF_UPD);
+{
+  const st = document.createElement('style');
+  st.textContent =
+    '.bfupd{position:fixed;inset:0;z-index:100010;display:flex;align-items:center;justify-content:center;background:rgba(8,6,24,.55)}' +
+    '.bfupd[hidden]{display:none}' +
+    '.bfupd-card{width:min(320px,86vw);background:#1c1440;border:2px solid #6a5ad8;border-radius:14px;padding:16px 16px 14px;color:#fff;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.5);font-family:inherit}' +
+    '.bfupd-t{font-size:19px;font-weight:800;margin-bottom:6px;color:#ffd84a}' +
+    '.bfupd-m{font-size:13px;opacity:.9;margin-bottom:14px;line-height:1.35}' +
+    '.bfupd-b{display:flex;gap:10px;justify-content:center}.bfupd-b .btn{flex:1;min-width:0}' +
+    '.bfupd.busy .bfupd-b{display:none}';
+  document.head.appendChild(st);
+}
+function bfAskUpdate() {
+  return new Promise((res) => {
+    BF_UPD.classList.remove('busy');
+    bfEl('bfUpdMsg').textContent = 'A new version of Balbtopia is out. Update now to get the newest things.';
+    BF_UPD.hidden = false;
+    bfEl('bfUpdGo').onclick = () => res(true);
+    bfEl('bfUpdNo').onclick = () => {
+      BF_UPD.hidden = true;
+      res(false);
+    };
+  });
+}
+// shows a step of the update in the box (and on the loading bar while that shows)
+function bfUpdSay(text, pct) {
+  BF_UPD.classList.add('busy');
+  BF_UPD.hidden = false;
+  bfEl('bfUpdMsg').textContent = text;
+  bfStatus(text, pct);
+}
+// gets version m and restarts into it; false = it did not work (keep playing this one)
+async function bfApplyUpdate(m) {
+  const base = typeof OTA_BASE === 'string' ? OTA_BASE : '';
+  if (bfLiveSite()) {
     // browser: the site already IS the new version; a page from the cache gets one fresh load
     const k = 'balbtopia.otaReload';
     try {
-      if (sessionStorage.getItem(k) === m.build) return false;
+      if (sessionStorage.getItem(k) === m.build && !bfUpdAsked) return false;
       sessionStorage.setItem(k, m.build);
-    } catch (e) {
-      return false;
-    }
-    bfStatus('Updating game data...', 90);
+    } catch (e) {}
+    bfUpdSay('Updating game data...', 90);
     location.reload();
     return true;
   }
@@ -172,7 +221,7 @@ async function bfCheckUpdate(fresh) {
     const cur = await U.current();
     if (cur && cur.bundle && cur.bundle.version === m.build) return false; // (already on it)
   } catch (e) {}
-  bfStatus('Downloading update... 0%', 0);
+  bfUpdSay('Downloading update... 0%', 0);
   return await new Promise((resolve) => {
     const subs = [];
     let last = Date.now(),
@@ -182,19 +231,19 @@ async function bfCheckUpdate(fresh) {
       finished = true;
       clearInterval(watch);
       subs.forEach((h) => h && h.remove && h.remove());
-      if (!restarting) bfStatus('Update failed, starting this version...', 80);
+      if (!restarting) bfUpdSay('Update failed, starting this version...', 80), setTimeout(() => (BF_UPD.hidden = true), 1800);
       resolve(restarting);
     };
     const on = (ev, fn) => Promise.resolve(U.addListener(ev, fn)).then((h) => subs.push(h)).catch(() => {});
     on('download', (e) => {
       last = Date.now();
       const p = Math.round((e && e.percent) || 0);
-      bfStatus('Downloading update... ' + p + '%', p);
+      bfUpdSay('Downloading update... ' + p + '%', p);
     });
     on('updateAvailable', async (e) => {
       const b = e && e.bundle;
       if (!b || !b.id) return end(false);
-      bfStatus('Installing update...', 100);
+      bfUpdSay('Installing update...', 100);
       try {
         await U.set({ id: b.id }); // restarts into the new version
         end(true);
@@ -208,6 +257,61 @@ async function bfCheckUpdate(fresh) {
     U.download({ url: base + 'ota/manifest.json', version: m.build, manifest: m.files }).catch(() => end(false));
   });
 }
+let bfUpdAsked = false; // Update now was pressed (a browser reloads even if it already did once for this version)
+// true when the game is restarting into a new version (the flow stops there). fresh: ask for the manifest again
+// (after a maintenance: the early answer may be from before the update)
+async function bfCheckUpdate(fresh) {
+  const build = typeof WEB_BUILD === 'string' ? WEB_BUILD : 'dev',
+    base = typeof OTA_BASE === 'string' ? OTA_BASE : '';
+  if (!base || build === 'dev') return false;
+  const m = bfNewer(await (!fresh && bfPre ? bfPre.man : bfManifest()));
+  if (!m) return false; // no connection / no site yet / up to date: play this version
+  // a browser whose page came from the cache: one quiet fresh load first (it may already be the new one)
+  if (bfLiveSite()) {
+    try {
+      if (sessionStorage.getItem('balbtopia.otaReload') !== m.build) return await bfApplyUpdate(m);
+    } catch (e) {}
+  }
+  return await bfOfferUpdate(m);
+}
+// asks with the box; true = restarting into it
+async function bfOfferUpdate(m) {
+  if (bfUpdBusy) return false;
+  if (bfUpdNo.build === m.build && Date.now() - bfUpdNo.t < BF_UPD_SNOOZE) return false;
+  bfUpdBusy = true;
+  try {
+    if (!(await bfAskUpdate())) {
+      bfUpdNo = { build: m.build, t: Date.now() };
+      return false;
+    }
+    bfUpdAsked = true;
+    // in a world: save it first
+    try {
+      if (typeof inWorld !== 'undefined' && inWorld && typeof saveWorld === 'function') saveWorld();
+    } catch (e) {}
+    const r = await bfApplyUpdate(m);
+    if (!r && !BF_UPD.classList.contains('busy')) BF_UPD.hidden = true; // (nothing to do: already on it)
+    return r;
+  } finally {
+    bfUpdBusy = false;
+  }
+}
+// while the game is open: look for a newer version now and then, and when the app comes back to the front
+let bfUpdLook = Date.now(); // (the start already looked: bfCheckUpdate)
+async function bfUpdWatch(force) {
+  if (!bfRunning || bfUpdBusy || !BF_UPD.hidden || !bfOnline()) return;
+  // (owner: "kahit dun palang sa loading page na landing page") on the loading / log in page (not in a world yet) it
+  // looks every BF_UPD_OUTSIDE; in a world every BF_UPD_EVERY; coming back to the app: at most every 30 s
+  const gap = force ? 30000 : typeof inWorld !== 'undefined' && inWorld ? BF_UPD_EVERY : BF_UPD_OUTSIDE;
+  if (Date.now() - bfUpdLook < gap - 1000) return;
+  bfUpdLook = Date.now();
+  const build = typeof WEB_BUILD === 'string' ? WEB_BUILD : 'dev';
+  if (typeof OTA_BASE !== 'string' || !OTA_BASE || build === 'dev') return;
+  const m = bfNewer(await bfManifest());
+  if (m) bfOfferUpdate(m);
+}
+setInterval(() => bfUpdWatch(false), BF_UPD_OUTSIDE);
+document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && setTimeout(() => bfUpdWatch(true), 1500));
 
 // ---------- the flow ----------
 let bfRunning = false;
