@@ -221,6 +221,13 @@ function vendBuyer(i) {
           setVend(i, { ...cur, n: cur.n - items, e: cur.e + cost });
           vendChanged(i);
           Native.haptic('medium');
+          // (owner, Dec 18 2026: "sa vend kapag bumili yan yung sfx, tapos yung world lock galing sa katawan papuntang vend
+          // tapos mawawala") his vend.mp3, and the Gold Locks (up to 3 pictures) hop from you into the machine and vanish
+          Sfx.play('vend');
+          const vx = i % WW,
+            vy = (i / WW) | 0;
+          for (let k = 0; k < Math.min(3, cost); k++)
+            flyers.push({ id: 'world_lock', qty: 1, from: () => ({ x: P.x + P.w / 2, y: P.y + P.h * 0.45 }), to: () => ({ x: vx * TS + 16, y: vy * TS + 15 }), t0: now + k * 120, dur: 650, noLabel: true, liftK: 0.45, size: 11 });
           toast('Bought ' + items.toLocaleString() + ' ' + ITEMS[v.id].name + ' for ' + cost.toLocaleString() + ' WL');
         },
       },

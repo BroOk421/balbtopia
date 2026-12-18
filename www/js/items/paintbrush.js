@@ -288,7 +288,7 @@ const brsPaintAt = (i) => {
 // was re-coloured every frame by copying it back off the block layer and blending it there (slow on phones). Now its
 // coloured picture is made ONCE into a small canvas and kept (BRS_TILE: key = block, the 8 neighbours' blocks (joins /
 // corners), its vari, size and colour), then just drawn: a painted tile now costs one drawImage a frame, like any other.
-// (An animated block holds still while painted.)
+// (Dec 18 2026: an animated block is coloured again every frame instead, so it keeps moving: brsAnimated)
 const BRS_TILE = new Map(),
   BRS_TILE_MAX = 1500;
 function brsTint(cv, n, col) {
@@ -310,6 +310,39 @@ function brsTint(cv, n, col) {
   x.drawImage(A, 0, 0);
   x.globalCompositeOperation = 'source-over';
 }
+// does block type t animate? Found once per type: drawn at three moments (the game clock `now` moved) and compared.
+const BRS_ANIM = new Map(),
+  BRS_FRAME = document.createElement('canvas');
+function brsAnimated(t, n, raw) {
+  if (BRS_ANIM.has(t)) return BRS_ANIM.get(t);
+  let anim = false;
+  const keep = now,
+    pics = [];
+  try {
+    for (const dt of [0, 173, 419, 911]) {
+      now = keep + dt;
+      const c = document.createElement('canvas');
+      c.width = c.height = n;
+      raw(c);
+      pics.push(c.getContext('2d').getImageData(0, 0, n, n).data);
+    }
+    const a = pics[0];
+    for (let k = 1; k < pics.length && !anim; k++) {
+      const d = pics[k];
+      for (let j = 0; j < a.length; j += 4)
+        if (a[j] !== d[j] || a[j + 1] !== d[j + 1] || a[j + 2] !== d[j + 2] || a[j + 3] !== d[j + 3]) {
+          anim = true;
+          break;
+        }
+    }
+  } catch (e) {
+    anim = false;
+  } finally {
+    now = keep;
+  }
+  BRS_ANIM.set(t, anim);
+  return anim;
+}
 drawTileBlock = ((prev) =>
   function (b, t, i, x, y, ox, oy, T) {
     if (!tilePaint.size || typeof BLOCK_LAYERS === 'undefined' || g !== BLOCK_LAYERS.g) return prev(b, t, i, x, y, ox, oy, T);
@@ -321,17 +354,12 @@ drawTileBlock = ((prev) =>
     const art = BLOCK[t] && BLOCK[t].art,
       holder = art === 'vend' && typeof vends !== 'undefined' ? vends : art === 'disp' && typeof displays !== 'undefined' ? displays : null,
       inside = holder ? holder.get(i) : undefined;
-    let key = t + ':' + vari[i] + ':' + n + ':' + col; // (no time in it: a painted block's picture holds still, so nothing is redrawn while you play)
-    for (let dy = -1; dy <= 1; dy++)
-      for (let dx = -1; dx <= 1; dx++) if (dx || dy) key += ',' + (inW(x + dx, y + dy) ? fg[at(x + dx, y + dy)] : -1);
-    let c = BRS_TILE.get(key);
-    if (!c) {
-      // draw the block alone on a small canvas (as the block layer, so corners / strokes come out the same), colour it
-      c = document.createElement('canvas');
-      c.width = c.height = n;
+    // draws the block alone on canvas c (as the block layer, so corners / strokes come out the same)
+    const raw = (c) => {
       const cx = c.getContext('2d'),
         G = g,
         LG = BLOCK_LAYERS.g;
+      cx.clearRect(0, 0, c.width, c.height);
       cx.imageSmoothingEnabled = G.imageSmoothingEnabled;
       g = cx;
       BLOCK_LAYERS.g = cx;
@@ -343,9 +371,28 @@ drawTileBlock = ((prev) =>
         BLOCK_LAYERS.g = LG;
         if (holder && inside !== undefined) holder.set(i, inside);
       }
+    };
+    let c;
+    if (brsAnimated(t, n, raw)) {
+      // (owner, Dec 18 2026: "kapag may animation na block hindi na gumagana yung animation") an animated block is
+      // drawn and coloured again every frame (on one reused canvas), so it keeps moving
+      c = BRS_FRAME;
+      if (c.width !== n) c.width = c.height = n;
+      raw(c);
       brsTint(c, n, col);
-      if (BRS_TILE.size >= BRS_TILE_MAX) BRS_TILE.clear();
-      BRS_TILE.set(key, c);
+    } else {
+      let key = t + ':' + vari[i] + ':' + n + ':' + col; // (no time in it: a still block's coloured picture is kept)
+      for (let dy = -1; dy <= 1; dy++)
+        for (let dx = -1; dx <= 1; dx++) if (dx || dy) key += ',' + (inW(x + dx, y + dy) ? fg[at(x + dx, y + dy)] : -1);
+      c = BRS_TILE.get(key);
+      if (!c) {
+        c = document.createElement('canvas');
+        c.width = c.height = n;
+        raw(c);
+        brsTint(c, n, col);
+        if (BRS_TILE.size >= BRS_TILE_MAX) BRS_TILE.clear();
+        BRS_TILE.set(key, c);
+      }
     }
     const px = Math.floor(ox + x * T),
       py = Math.floor(oy + y * T);

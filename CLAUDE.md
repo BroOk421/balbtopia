@@ -7820,3 +7820,12 @@ pads) shows while the ~130 scripts and the pictures load; landing.js only hides 
 - paintbrush.js drawTileBlock: a painted Vending Machine / Display Box is coloured and cached EMPTY (vends / displays entry taken out while drawing the cached picture), then its item is drawn over it uncoloured (drawVendItem / drawFitted like display.js) every time. Before, the item vanished (and a cache of it would have kept an old item).
 - hologram.js: the "FLOATING IN <world>" panel is HOLO_PANEL_K 0.6 of its old size (about the vend bubble's size).
 - Paint Brush pop-up: tapping a paint (or Remove) picks it and closes the pop-up (closeDialog). "No paint" toast now says to grow it from its seed.
+
+## Hologram panel lower, trade = a curve + trade.mp3, vend buy = vend.mp3 + Gold Locks into the machine (Dec 18 2026, build '2026-12-18 l')
+- hologram.js: the panel sits as low as the vend bubble (tipY = tile top - SIGN_LIFT, box 2 U above it; was 30 px higher).
+- Owner's sounds: art-source/sfx/vend-original.mp3, trade-original.mp3 -> assets/sfx/vend.mp3, trade.mp3 (leading silence cut, mono 128k); sound.js NAMES + VOL 0.7.
+- social.js flyItems(trade): no circling round the giver's head any more: each item arcs to the other player (the plain flyer curve, noLabel, 850 ms, 110 ms apart); Sfx 'trade' when the giver is within 14 tiles of you (both traders and watchers). drawTradeFlyer / TFLY are left unused.
+- vend.js buy: Sfx 'vend' and up to 3 Gold Lock pictures hop from your body into the machine (flyers, liftK 0.45, 650 ms) and fade.
+
+## Painted animated blocks keep moving (Dec 18 2026, build '2026-12-18 m')
+- paintbrush.js: brsAnimated(t) draws a block type at four moments (game clock `now` moved by 0 / 173 / 419 / 911 ms) and compares the pixels once (BRS_ANIM memo). Animated ones are drawn + coloured every frame on one reused canvas (BRS_FRAME); still ones keep the cached coloured picture (BRS_TILE) as before. Tested: Torch animated, Wood Block still.

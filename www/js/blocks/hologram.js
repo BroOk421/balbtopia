@@ -354,7 +354,7 @@ drawSignBubble = ((prev) =>
       x = i % WW,
       y = (i / WW) | 0,
       cx = ox + (x * TS + TS / 2) * Z,
-      tipY = oy + (y * TS - 2) * Z - 30 * Z, // over the player's head
+      tipY = oy + (y * TS - SIGN_LIFT) * Z, // (Dec 18 2026: as low as the vend bubble, it was 30 px higher)
       // (owner, Dec 18 2026: "liitan mo, gaya lang kalaki ng sa vend kapag may laman") HOLO_PANEL_K of its old size,
       // about the Vending Machine bubble's size
       U = Math.max(Z, 2.4 * gfxDpr()) * HOLO_PANEL_K,
@@ -366,7 +366,7 @@ drawSignBubble = ((prev) =>
       w = Math.max(g.measureText(title).width, ...lines.map((l) => g.measureText(l).width + ic + 3 * U)) + 10 * U,
       h = (lines.length + 1) * lh + 6 * U,
       bx = Math.max(4, Math.min(cv.width - w - 4, cx - w / 2)),
-      by = Math.max(4, tipY - h);
+      by = Math.max(4, Math.round(tipY - h - 2 * U));
     g.save();
     g.fillStyle = 'rgba(8,28,44,.82)';
     g.strokeStyle = 'rgba(62,224,255,.9)';

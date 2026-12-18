@@ -89,8 +89,12 @@ function flyItems(from, to, items, broadcast, trade) {
     b = posOf(to);
   if (!a() || !b()) return; // they aren't in this world
   if (trade) {
-    const t0 = now;
-    items.forEach((x, k) => flyers.push({ id: x.id, qty: x.qty, from: a, to: b, t0, dur: TFLY.ms + k * TFLY.gap, trade: { k, n: items.length } }));
+    // (owner, Dec 18 2026: "yung animation after ng trade ... dapat a curve lang papuntang ibang player, may tunog") the
+    // items just arc over to the other player one after the other (no circling round the head; drawTradeFlyer unused),
+    // with his trade.mp3 (heard by the two traders and anyone watching close by)
+    items.forEach((x, k) => flyers.push({ id: x.id, qty: x.qty, from: a, to: b, t0: now + k * 110, dur: 850, noLabel: true, size: 12 }));
+    const pa = a();
+    if (pa && Math.hypot(pa.x - (P.x + P.w / 2), pa.y - (P.y + P.h / 2)) < TS * 14) Sfx.play('trade');
   } else items.forEach((x, k) => flyers.push({ id: x.id, qty: x.qty, from: a, to: b, t0: now + k * 160, dur: 900 }));
   // let everyone else in the world see it too
   if (broadcast && Net.me) Net.sendFly(from === 'me' ? Net.me.id : from, to === 'me' ? Net.me.id : to, items, trade);
