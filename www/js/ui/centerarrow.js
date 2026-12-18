@@ -1,7 +1,6 @@
 // The "to the middle" arrow (owner, Dec 15 2026: "lagay ka nga isang button sa baba ng mic na may lilitaw na arrow sa
 // screen papuntang bottom center ng map, naka-direct dun sa tile na yon").
-// - A button under the Voice chat mic (#caBtn, the same look as #emoBtn / #vcBtn). Tap = on / off (kept in
-//   localStorage 'caOn'; hidden on the landing page).
+// - (Dec 18 2026) the chat command /center or /arrow (the button under the mic is gone); off by itself on the tile.
 // - While on: an arrow by your character points at the BOTTOM-CENTRE tile of the world (x = WW / 2, the row just above
 //   the bedrock floor: FLOOR_ROW - 1), with how many tiles away it is; when that tile is on screen, a bouncing arrow over
 //   it points right at it and the tile gets a yellow frame. Next to it (2 tiles or less) only the frame and the
@@ -11,76 +10,25 @@
 // ===== centerarrow =====
 const CA_RING = 58, // screen px from your character's middle to the arrow
   CA_NEAR = 2; // tiles: closer than this, no arrow by you
-let caOn = false;
-try {
-  caOn = localStorage.getItem('caOn') === '1';
-} catch (e) {}
+// (owner, Dec 18 2026: "yung arrow sa gilid alisin mo na, gawin mo na lang siyang command, tapos kapag na punta na siya
+// mismo sa tile na yun mawawala na") no button any more: the chat command /center (also /arrow) turns the arrow on
+// (again = off); it goes away by itself once your character is ON that tile (or you leave the world)
+let caOn = false,
+  caWorld = '';
 const caTarget = () => ({ x: WW >> 1, y: FLOOR_ROW - 1 });
-// the button's picture: a yellow arrow pointing down onto a little tile (13 x 13, 2 px)
-const CA_PIC_ROWS = [
-  '....kkkkk....',
-  '....kyyyk....',
-  '....kyyyk....',
-  '....kyyyk....',
-  '.kkkkyyykkkk.',
-  '.kyyyyyyyyyk.',
-  '..kyyyyyyyk..',
-  '...kyyyyyk...',
-  '....kyyyk....',
-  '.....kyk.....',
-  '..kkkkkkkkk..',
-  '..kwwwwwwwk..',
-  '..kkkkkkkkk..',
-];
-function caPic(on) {
-  const s = 2,
-    c = document.createElement('canvas');
-  c.width = c.height = 13 * s;
-  const x = c.getContext('2d');
-  CA_PIC_ROWS.forEach((row, j) =>
-    [...row].forEach((ch, i) => {
-      if (ch === '.') return;
-      x.fillStyle = ch === 'k' ? (on ? '#3a2a00' : '#0a1530') : ch === 'y' ? (on ? '#ffffff' : '#ffd23f') : on ? '#ffd23f' : '#9fc4ff';
-      x.fillRect(i * s, j * s, s, s);
-    }),
-  );
-  return c;
-}
-{
-  const st = document.createElement('style');
-  st.textContent =
-    // under the mic (#vcBtn at 54 px): 54 + 38 + 8; the emote panel moves under this one
-    '#caBtn{position:absolute;top:100%;right:0;margin-top:100px;width:38px;height:38px;padding:0;display:grid;place-content:center;cursor:pointer;' +
-    'background:linear-gradient(var(--b-dim-top,#1d3a78),var(--b-dim-bot,#132a5a));border:2px solid var(--b-edge,#0a1530);border-radius:var(--hbRad,6px);' +
-    'box-shadow:inset 0 -2px 0 rgba(0,0,0,.26);opacity:var(--hbOp,1);touch-action:manipulation}' +
-    'body.hbcol #caBtn{background:var(--hbCol) !important}' +
-    '#caBtn canvas{width:26px;height:26px;image-rendering:pixelated;display:block}' +
-    '#caBtn.on{background:linear-gradient(#ffd23f,#d89a0a) !important;border-color:#fff3c0;opacity:1}' +
-    '#emoPanel{margin-top:146px !important}' +
-    'body.landing #caBtn{display:none !important}';
-  document.head.appendChild(st);
-}
-const CA_BTN = document.createElement('button');
-CA_BTN.id = 'caBtn';
-CA_BTN.type = 'button';
-CA_BTN.setAttribute('aria-label', 'Arrow to the bottom middle of the world');
-function caMark() {
-  CA_BTN.classList.toggle('on', caOn);
-  CA_BTN.setAttribute('aria-pressed', String(caOn));
-  CA_BTN.title = caOn ? 'Arrow to the bottom middle: ON (tap to hide)' : 'Show an arrow to the bottom middle of the world';
-  CA_BTN.replaceChildren(caPic(caOn));
-}
-caMark();
-(typeof VC_BTN !== 'undefined' ? VC_BTN : EMO_BTN).after(CA_BTN);
-CA_BTN.onclick = (e) => {
-  e.stopPropagation();
-  CA_BTN.blur();
+function caCommand() {
+  if (typeof inWorld === 'undefined' || !inWorld) return toast('Go into a world first'), false;
   caOn = !caOn;
-  try {
-    localStorage.setItem('caOn', caOn ? '1' : '0');
-  } catch (e2) {}
-  caMark();
-};
+  caWorld = worldName;
+  toast(caOn ? 'Follow the arrow to the bottom middle of the world' : 'Arrow off');
+  return true;
+}
+// is your character at the target tile: its feet in it, or standing right on top of it (a solid block there)?
+function caReached(t) {
+  const fx = Math.floor((P.x + P.w / 2) / TS),
+    fy = Math.floor((P.y + P.h - 1) / TS);
+  return fx === t.x && (fy === t.y || fy === t.y - 1);
+}
 // an arrow (pointing along +x before rotating) at screen point (x, y), angle a, size s
 function caArrow(x, y, a, s, alpha) {
   g.save();
@@ -107,8 +55,16 @@ function caArrow(x, y, a, s, alpha) {
 render = ((prev) =>
   function (...a) {
     const r = prev(...a);
-    if (!caOn || typeof inWorld === 'undefined' || !inWorld || document.body.classList.contains('landing') || typeof cam === 'undefined') return r;
-    const t = caTarget(),
+    if (!caOn) return r;
+    if (typeof inWorld === 'undefined' || !inWorld || worldName !== caWorld) return (caOn = false), r; // left the world
+    if (document.body.classList.contains('landing') || typeof cam === 'undefined') return r;
+    const t = caTarget();
+    if (caReached(t)) {
+      caOn = false;
+      toast('You are there!');
+      return r;
+    }
+    const
       wx = t.x * TS + TS / 2,
       wy = t.y * TS + TS / 2,
       sx = (wx - cam.x) * Z,

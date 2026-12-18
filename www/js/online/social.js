@@ -1036,6 +1036,8 @@ function chatCommand(text) {
     if (P.dance) P.danceT = now;
     return true;
   }
+  // (Dec 18 2026) /center or /arrow: an arrow to the bottom middle tile of the world, gone once you stand on it (ui/centerarrow.js)
+  if ((cmd === 'center' || cmd === 'arrow') && typeof caCommand === 'function') return caCommand();
   // /thumbsup, /love, /omg, /sleep (emotes.js); others see them too
   if (typeof emoteCommand === 'function' && emoteCommand(cmd)) return true;
   if (cmd === 'troll') {
@@ -1052,7 +1054,7 @@ function chatCommand(text) {
   if (!CHAT_CMDS[cmd]) {
     toast(
       (cmd && cmd !== 'help' ? 'Unknown command /' + cmd + '. ' : '') +
-        'Commands: ' + Object.keys(CHAT_CMDS).map((c) => '/' + c + ' NAME').join(', ') + ', /troll, /dance, /nice, /love, /omg, /cry, /angry, /sleep' +
+        'Commands: ' + Object.keys(CHAT_CMDS).map((c) => '/' + c + ' NAME').join(', ') + ', /troll, /dance, /center, /nice, /love, /omg, /cry, /angry, /sleep' +
         (isGM() ? '. GM: /gban NAME reason, /gunban NAME, /cheats, /maint on [minutes] [message], /maint off' : ''),
     );
     return false;

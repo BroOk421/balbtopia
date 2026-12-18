@@ -7804,3 +7804,6 @@ pads) shows while the ~130 scripts and the pictures load; landing.js only hides 
 - While the game is open: bfUpdWatch every BF_UPD_EVERY 3 min and when the app comes back to the front (visibilitychange; at most every 30 s) fetches ota/manifest.json and offers a newer version. Only after the boot flow ran (bfRunning), online, never in 'dev' builds.
 - An APK that is older than this build updates the old way once (it has no box); from this build on every update asks.
 - (build '2026-12-18 g', owner: "kahit dun palang sa loading page na landing page") the box is over the loading screen and the log in page too (z-index 100010, above #boot). Outside a world bfUpdWatch looks every BF_UPD_OUTSIDE 60 s (in a world every 3 min; back to the front: 30 s). Tested on the log in page.
+
+## Center arrow: a command now, not a button (Dec 18 2026, build '2026-12-18 h')
+- Owner: remove the arrow button by the mic, make it a command, gone once you are at the tile. ui/centerarrow.js: #caBtn, its picture / style and localStorage 'caOn' are gone (the emote panel's margin override too). social.js chatCommand: /center or /arrow -> caCommand() toggles caOn (toast; only in a world; listed in the help line). render: off when you leave that world, and off with "You are there!" once caReached (feet tile = the target, or standing on top of it).
