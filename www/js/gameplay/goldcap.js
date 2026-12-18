@@ -38,11 +38,23 @@ function gcBase(id) {
   }
   return v;
 }
+// (owner, Dec 18 2026: "yung pinaka mataas na gold na makuha sa bg sa mga bg is kahit mga 13k") BACKGROUNDS: all their
+// coins are scaled by one factor so the richest background gives GC_BG_TOP per 1,000 breaks (it was ~20.6k, the
+// Factory Wall); the order between backgrounds stays the same
+const GC_BG_TOP = 13000;
+let gcBgK = null;
+function gcBgFactor() {
+  if (gcBgK !== null) return gcBgK;
+  let top = 0;
+  for (const id in ITEMS) if (ITEMS[id] && ITEMS[id].kind === 'background') top = Math.max(top, gcBase(id));
+  return (gcBgK = top > GC_BG_TOP ? GC_BG_TOP / top : 1);
+}
 function gcFactor(id) {
   if (gcMemo.has(id)) return gcMemo.get(id);
   const v = gcBase(id);
   let f = 1;
-  if (v > GC_FROM) f = Math.min(GC_TOP, GC_FROM + ((v - GC_FROM) * (GC_TOP - GC_FROM)) / (GC_OLD_TOP - GC_FROM)) / v;
+  if (ITEMS[id] && ITEMS[id].kind === 'background') f = gcBgFactor();
+  else if (v > GC_FROM) f = Math.min(GC_TOP, GC_FROM + ((v - GC_FROM) * (GC_TOP - GC_FROM)) / (GC_OLD_TOP - GC_FROM)) / v;
   gcMemo.set(id, f);
   return f;
 }

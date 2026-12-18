@@ -335,6 +335,7 @@ function holoPersonIcon(x, y, s) {
   g.fill();
 }
 // standing on it: the list in a hologram panel over it (like a Sign's bubble)
+const HOLO_PANEL_K = 0.6;
 function holoUnderPlayer() {
   const tx = Math.floor((P.x + P.w / 2) / TS);
   for (const py of [P.y + P.h - 2, P.y + P.h / 2]) {
@@ -354,7 +355,9 @@ drawSignBubble = ((prev) =>
       y = (i / WW) | 0,
       cx = ox + (x * TS + TS / 2) * Z,
       tipY = oy + (y * TS - 2) * Z - 30 * Z, // over the player's head
-      U = Math.max(Z, 2.4 * gfxDpr()),
+      // (owner, Dec 18 2026: "liitan mo, gaya lang kalaki ng sa vend kapag may laman") HOLO_PANEL_K of its old size,
+      // about the Vending Machine bubble's size
+      U = Math.max(Z, 2.4 * gfxDpr()) * HOLO_PANEL_K,
       lh = 9 * U,
       ic = 7 * U;
     g.font = `${4 * U}px "Press Start 2P", monospace`;

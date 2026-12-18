@@ -129,12 +129,26 @@ for (const [id, name] of BRS_PAINTS) {
   ITEMS[id] = {
     name,
     kind: 'paint',
-    desc: 'A can of ' + name.toLowerCase() + ' for the Paint Brush: pick it in the brush (tap the brush in your bag), then click blocks. One can paints one block. Shop, or a Stove: Glue + ' + brsName(BRS_PAINT_FROM[id]) + ' (5 cans).',
+    desc: 'A can of ' + name.toLowerCase() + ' for the Paint Brush: pick it in the brush (tap the brush in your bag), then click blocks. One can paints one block. Grows on a tree: ' + name + ' = ' + brsName(BRS_PAINT_FROM[id]) + ' + Sugar Cane. Or a Stove: Glue + ' + brsName(BRS_PAINT_FROM[id]) + ' (5 cans).',
     rarity: 'Common',
   };
   SHOP_ICON[id] = () => brsCanPic(id);
-  if (!SHOP.some((s) => s.id === id)) SHOP.push({ id, qty: BRS_PACK, gold: BRS_PACK_GOLD, cat: 'tools' });
+  // (owner, Dec 18 2026: "yung paint colors each sa shop alisin mo na, dapat farmable na lang, yung na-recipe na
+  // seedable") not sold one by one any more (the Paint Set still has them): every paint has a SEED, made by splicing
+  // its colour block's seed (BRS_PAINT_FROM) with a Sugar Cane seed (data/farming.json); its tree grows cans of it
+  const col = brsHex(BRS_PAINT[id].c);
+  ITEMS[id + '_seed'] = { name: name + ' Seed', kind: 'seed', from: id, desc: 'Plant it on top of a block to grow a ' + name + ' Tree: it gives cans of ' + name.toLowerCase() + '.', rarity: 'Common' };
+  SEED_COLOR[id] = [col, '#c8ccd6', '#ffffff'];
+  TREE_TIME[id] = 600; // (BRS_TREE_S below)
+  SEED_CHANCE[id] = 0.3;
 }
+for (let k = SHOP.length - 1; k >= 0; k--) if (BRS_PAINT[SHOP[k].id]) SHOP.splice(k, 1); // (in case another file listed one)
+// a paint tree ripens in BRS_TREE_S whatever its recipe's rarity (by rarity, Sugar Cane's would make it 2+ hours)
+const BRS_TREE_S = 600;
+treeTime = ((prev) =>
+  function (seed) {
+    return BRS_PAINT[String(seed).replace(/_seed$/, '')] ? BRS_TREE_S : prev(seed);
+  })(treeTime);
 // the Stove: cook glue / paint from what was inside when it is opened (dyes.js does the hairs the same way)
 function brsCook(i, inside) {
   const have = (id) => inside.filter((d) => d.id === id && d.qty > 0 && drops.includes(d)),
@@ -302,6 +316,11 @@ drawTileBlock = ((prev) =>
     const col = brsPaintAt(i);
     if (col === null) return prev(b, t, i, x, y, ox, oy, T);
     const n = Math.ceil(T) + 1;
+    // (owner, Dec 18 2026: "kapag nag paint sa mismong vend hindi lumilitaw yung icon ng binibenta") a Vending Machine /
+    // Display Box: only the machine is coloured (and kept); what is inside is drawn over it, uncoloured, every frame
+    const art = BLOCK[t] && BLOCK[t].art,
+      holder = art === 'vend' && typeof vends !== 'undefined' ? vends : art === 'disp' && typeof displays !== 'undefined' ? displays : null,
+      inside = holder ? holder.get(i) : undefined;
     let key = t + ':' + vari[i] + ':' + n + ':' + col; // (no time in it: a painted block's picture holds still, so nothing is redrawn while you play)
     for (let dy = -1; dy <= 1; dy++)
       for (let dx = -1; dx <= 1; dx++) if (dx || dy) key += ',' + (inW(x + dx, y + dy) ? fg[at(x + dx, y + dy)] : -1);
@@ -316,17 +335,25 @@ drawTileBlock = ((prev) =>
       cx.imageSmoothingEnabled = G.imageSmoothingEnabled;
       g = cx;
       BLOCK_LAYERS.g = cx;
+      if (holder && inside !== undefined) holder.delete(i); // (the empty machine)
       try {
         prev(b, t, i, x, y, -x * T, -y * T, T);
       } finally {
         g = G;
         BLOCK_LAYERS.g = LG;
+        if (holder && inside !== undefined) holder.set(i, inside);
       }
       brsTint(c, n, col);
       if (BRS_TILE.size >= BRS_TILE_MAX) BRS_TILE.clear();
       BRS_TILE.set(key, c);
     }
-    g.drawImage(c, Math.floor(ox + x * T), Math.floor(oy + y * T));
+    const px = Math.floor(ox + x * T),
+      py = Math.floor(oy + y * T);
+    g.drawImage(c, px, py);
+    if (inside) {
+      if (art === 'vend' && inside.id && inside.n > 0) drawVendItem(inside, px, py, T);
+      else if (art === 'disp' && typeof inside === 'string') drawFitted(px + (T * 3) / 32, py + (T * 3) / 32, (T * 26) / 32, inside);
+    }
   })(drawTileBlock);
 
 // a painted background: its picture coloured once and kept (BRS_BG: key = wall, size, colour), then drawn as usual
@@ -534,12 +561,13 @@ function openBrushPop() {
       b.appendChild(brsCanPic(id).cloneNode(false)), b.lastChild.getContext('2d').drawImage(brsCanPic(id), 0, 0);
       b.insertAdjacentHTML('beforeend', `<span>${esc(name.replace(' Paint', ''))}</span><small>x${n}</small>`);
       b.onclick = () => {
-        if (!n) return toast('You have no ' + name + ': buy some in the Shop (TOOLS)');
+        if (!n) return toast('You have no ' + name + ': grow it from a ' + name + ' Seed (' + brsName(BRS_PAINT_FROM[id]) + ' + Sugar Cane)');
         brsPaint = id;
         brsErase = false;
         brsIconRefresh();
         savePlayer();
-        draw();
+        // (owner, Dec 18 2026: "kapag nakapili na at nag click na ng isang paint dapat kusa ng mag close") picked: closes
+        closeDialog();
       };
       row.appendChild(b);
     }
@@ -550,6 +578,7 @@ function openBrushPop() {
     e.onclick = () => {
       brsErase = !brsErase;
       brsIconRefresh();
+      if (brsErase) return closeDialog(); // (Remove picked: closes too)
       draw();
     };
     row.appendChild(e);

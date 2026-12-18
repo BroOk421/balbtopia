@@ -7807,3 +7807,16 @@ pads) shows while the ~130 scripts and the pictures load; landing.js only hides 
 
 ## Center arrow: a command now, not a button (Dec 18 2026, build '2026-12-18 h')
 - Owner: remove the arrow button by the mic, make it a command, gone once you are at the tile. ui/centerarrow.js: #caBtn, its picture / style and localStorage 'caOn' are gone (the emote panel's margin override too). social.js chatCommand: /center or /arrow -> caCommand() toggles caOn (toast; only in a world; listed in the help line). render: off when you leave that world, and off with "You are there!" once caReached (feet tile = the target, or standing on top of it).
+
+## Background hits by rarity (Dec 18 2026, build '2026-12-18 i')
+- Owner: "sa mga bg kahit mga 4 sa rare, sa uncommon at common kahit mga 3". blocks.js bgHits(v): Common / Uncommon 3 punches, Rare / Epic / Legendary (BG_HITS_RARE) 4; a background's own `hits` only when higher (the two Rare Suction Hose / Intake ones were 3, now 4). Same with any tool (no tool bonus on backgrounds). Checked: 39 Common + 28 Uncommon = 3, 37 Rare + 5 Epic = 4.
+
+## Background gold cap 13k, paints farmable (not sold), pastel backgrounds square (Dec 18 2026, build '2026-12-18 j')
+- goldcap.js: BACKGROUNDS have their own factor gcBgFactor = GC_BG_TOP (13,000) / the richest background's coins per 1,000 breaks (gcBase over every background), so the top one (Factory Wall) is ~13k in the Guide and the order stays (Suction Intake ~11.8k, Plain Dark Violet ~7.8k ...). Blocks keep the 17k-23k squeeze.
+- Paints (paintbrush.js): the 20 cans are no longer sold one by one (SHOP entries gone; schema.sql shop_prices rows + keep-list entries removed: RE-RUN). The Paint Set still has them. Every paint has `<paint>_seed`; recipe = its colour block (BRS_PAINT_FROM) + Sugar Cane (data/farming.json splices + trees; keys checked free); the tree grows cans of it (default fruit count); treeTime wrapper: BRS_TREE_S 600 s for paint trees (rarity would make it 2+ h). The Stove recipe (Glue + block = 5 cans) stays. schema item_info rows for the seeds.
+- Pastel <colour> Backgrounds (33-40, art/colors.js hdSquareWall) and the Dark Pastel Backgrounds (45-52, backgrounds2.js: every BG2 without its own painter = BG2_PAINT.square) are one square per tile like the plain colours.
+
+## Painted Vending Machine shows its item, smaller Hologram panel, paint pick closes (Dec 18 2026, build '2026-12-18 k')
+- paintbrush.js drawTileBlock: a painted Vending Machine / Display Box is coloured and cached EMPTY (vends / displays entry taken out while drawing the cached picture), then its item is drawn over it uncoloured (drawVendItem / drawFitted like display.js) every time. Before, the item vanished (and a cache of it would have kept an old item).
+- hologram.js: the "FLOATING IN <world>" panel is HOLO_PANEL_K 0.6 of its old size (about the vend bubble's size).
+- Paint Brush pop-up: tapping a paint (or Remove) picks it and closes the pop-up (closeDialog). "No paint" toast now says to grow it from its seed.

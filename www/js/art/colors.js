@@ -89,4 +89,14 @@ function hdPastel(P, [base, hi, lo]) {
       P(i, j, n < 0.05 ? hdMix(base, lo, 0.35) : n > 0.96 ? hdMix(base, hi, 0.7) : base);
     }
 }
-for (const n of NEW_ITEMS) if (/^pastel_.*_bg$/.test(n.id)) HD_TEX[n.id] = (x, { P }) => hdPastel(P, n.color);
+// (owner, Dec 18 2026: "kahit yung mga pastel color dapat gaya dun sa color palette na isang tile each") one square per
+// tile like the colour Plain Backgrounds (backgrounds2.js BG2_PAINT.square): a 1-px darker frame and a 1-px lighter
+// line inside it at the top and left
+function hdSquareWall(P, c) {
+  const dark = hdMix(c, '#000000', 0.28),
+    light = hdMix(c, '#ffffff', 0.3);
+  for (let j = 0; j < 32; j++)
+    for (let i = 0; i < 32; i++)
+      P(i, j, i === 0 || j === 0 || i === 31 || j === 31 ? dark : (i === 1 || j === 1) && i < 31 && j < 31 ? light : c);
+}
+for (const n of NEW_ITEMS) if (/^pastel_.*_bg$/.test(n.id)) HD_TEX[n.id] = (x, { P }) => hdSquareWall(P, n.color[0]);

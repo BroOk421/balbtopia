@@ -394,3 +394,4 @@ function drawTreeBubble(ox, oy) {
   g.textAlign = 'left';
   g.textBaseline = 'alphabetic';
 }
+

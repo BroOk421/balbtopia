@@ -155,7 +155,7 @@ function hitBgAt(x, y, i) {
     tsHit = false;
   }
   // (owner, Nov 12 2026, build x: "pickaxes normal: no extra break on backgrounds") every background takes its
-  // `hits` (default 2; Suction Hose / Intake 3: vacuumhose.js), whatever is in your hand
+  // hits (blocks.js bgHits: Dec 18 2026, 3 for Common / Uncommon, 4 for Rare and up), whatever is in your hand
   if (bgDmg[i] >= bgHits(bg[i])) {
     const bk = BGS[bg[i]] || BGS[1];
     Sfx.play(SFX_BREAK); // (build zf)

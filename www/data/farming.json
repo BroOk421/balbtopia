@@ -1776,6 +1776,66 @@
     },
     "dark_cave_bg": {
       "growSeconds": 300
+    },
+    "red_paint": {
+      "growSeconds": 600
+    },
+    "orange_paint": {
+      "growSeconds": 600
+    },
+    "yellow_paint": {
+      "growSeconds": 600
+    },
+    "green_paint": {
+      "growSeconds": 600
+    },
+    "blue_paint": {
+      "growSeconds": 600
+    },
+    "purple_paint": {
+      "growSeconds": 600
+    },
+    "pink_paint": {
+      "growSeconds": 600
+    },
+    "white_paint": {
+      "growSeconds": 600
+    },
+    "black_paint": {
+      "growSeconds": 600
+    },
+    "brown_paint": {
+      "growSeconds": 600
+    },
+    "aqua_paint": {
+      "growSeconds": 600
+    },
+    "sky_blue_paint": {
+      "growSeconds": 600
+    },
+    "lime_paint": {
+      "growSeconds": 600
+    },
+    "dark_green_paint": {
+      "growSeconds": 600
+    },
+    "maroon_paint": {
+      "growSeconds": 600
+    },
+    "navy_paint": {
+      "growSeconds": 600
+    },
+    "gray_paint": {
+      "growSeconds": 600
+    },
+    "gold_paint": {
+      "growSeconds": 600
+    },
+    "beige_paint": {
+      "growSeconds": 600
+    },
+    "magenta_paint": {
+      "growSeconds": 600
     }
   },
   "splices": [
@@ -7565,6 +7625,186 @@
       "result": "dark_cave_bg",
       "source": "balbtopia",
       "note": "Dark Cave Background = Cave Background + Dark Cave (Balbtopia recipe, Dec 18 2026)"
+    },
+    {
+      "seeds": [
+        "red_block",
+        "sugar_cane"
+      ],
+      "result": "red_paint",
+      "source": "balbtopia",
+      "note": "Paint can tree (Dec 18 2026): its colour block + Sugar Cane"
+    },
+    {
+      "seeds": [
+        "orange_block",
+        "sugar_cane"
+      ],
+      "result": "orange_paint",
+      "source": "balbtopia",
+      "note": "Paint can tree (Dec 18 2026): its colour block + Sugar Cane"
+    },
+    {
+      "seeds": [
+        "sugar_cane",
+        "yellow_block"
+      ],
+      "result": "yellow_paint",
+      "source": "balbtopia",
+      "note": "Paint can tree (Dec 18 2026): its colour block + Sugar Cane"
+    },
+    {
+      "seeds": [
+        "green_block",
+        "sugar_cane"
+      ],
+      "result": "green_paint",
+      "source": "balbtopia",
+      "note": "Paint can tree (Dec 18 2026): its colour block + Sugar Cane"
+    },
+    {
+      "seeds": [
+        "blue_block",
+        "sugar_cane"
+      ],
+      "result": "blue_paint",
+      "source": "balbtopia",
+      "note": "Paint can tree (Dec 18 2026): its colour block + Sugar Cane"
+    },
+    {
+      "seeds": [
+        "purple_block",
+        "sugar_cane"
+      ],
+      "result": "purple_paint",
+      "source": "balbtopia",
+      "note": "Paint can tree (Dec 18 2026): its colour block + Sugar Cane"
+    },
+    {
+      "seeds": [
+        "rose",
+        "sugar_cane"
+      ],
+      "result": "pink_paint",
+      "source": "balbtopia",
+      "note": "Paint can tree (Dec 18 2026): its colour block + Sugar Cane"
+    },
+    {
+      "seeds": [
+        "sugar_cane",
+        "white_block"
+      ],
+      "result": "white_paint",
+      "source": "balbtopia",
+      "note": "Paint can tree (Dec 18 2026): its colour block + Sugar Cane"
+    },
+    {
+      "seeds": [
+        "black_block",
+        "sugar_cane"
+      ],
+      "result": "black_paint",
+      "source": "balbtopia",
+      "note": "Paint can tree (Dec 18 2026): its colour block + Sugar Cane"
+    },
+    {
+      "seeds": [
+        "brown_block",
+        "sugar_cane"
+      ],
+      "result": "brown_paint",
+      "source": "balbtopia",
+      "note": "Paint can tree (Dec 18 2026): its colour block + Sugar Cane"
+    },
+    {
+      "seeds": [
+        "aqua_block",
+        "sugar_cane"
+      ],
+      "result": "aqua_paint",
+      "source": "balbtopia",
+      "note": "Paint can tree (Dec 18 2026): its colour block + Sugar Cane"
+    },
+    {
+      "seeds": [
+        "ice",
+        "sugar_cane"
+      ],
+      "result": "sky_blue_paint",
+      "source": "balbtopia",
+      "note": "Paint can tree (Dec 18 2026): its colour block + Sugar Cane"
+    },
+    {
+      "seeds": [
+        "leaf_block",
+        "sugar_cane"
+      ],
+      "result": "lime_paint",
+      "source": "balbtopia",
+      "note": "Paint can tree (Dec 18 2026): its colour block + Sugar Cane"
+    },
+    {
+      "seeds": [
+        "dark_green_block",
+        "sugar_cane"
+      ],
+      "result": "dark_green_paint",
+      "source": "balbtopia",
+      "note": "Paint can tree (Dec 18 2026): its colour block + Sugar Cane"
+    },
+    {
+      "seeds": [
+        "dark_red_block",
+        "sugar_cane"
+      ],
+      "result": "maroon_paint",
+      "source": "balbtopia",
+      "note": "Paint can tree (Dec 18 2026): its colour block + Sugar Cane"
+    },
+    {
+      "seeds": [
+        "dark_blue_block",
+        "sugar_cane"
+      ],
+      "result": "navy_paint",
+      "source": "balbtopia",
+      "note": "Paint can tree (Dec 18 2026): its colour block + Sugar Cane"
+    },
+    {
+      "seeds": [
+        "grey_block",
+        "sugar_cane"
+      ],
+      "result": "gray_paint",
+      "source": "balbtopia",
+      "note": "Paint can tree (Dec 18 2026): its colour block + Sugar Cane"
+    },
+    {
+      "seeds": [
+        "golden_block",
+        "sugar_cane"
+      ],
+      "result": "gold_paint",
+      "source": "balbtopia",
+      "note": "Paint can tree (Dec 18 2026): its colour block + Sugar Cane"
+    },
+    {
+      "seeds": [
+        "sand",
+        "sugar_cane"
+      ],
+      "result": "beige_paint",
+      "source": "balbtopia",
+      "note": "Paint can tree (Dec 18 2026): its colour block + Sugar Cane"
+    },
+    {
+      "seeds": [
+        "dark_purple_block",
+        "sugar_cane"
+      ],
+      "result": "magenta_paint",
+      "source": "balbtopia",
+      "note": "Paint can tree (Dec 18 2026): its colour block + Sugar Cane"
     }
   ],
   "notInGameYet": [

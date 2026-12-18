@@ -2058,7 +2058,15 @@ const HD_DECO = {
 let decoFrame = (id) => (id === 'torch' ? Math.floor(now / 160) % 2 : id === 'streetlamp' ? Math.floor(now / 700) % 2 : 0);
 // the background picture for a bg[] value
 // hits a background takes to break (build x: no pickaxe bonus any more; BGS[v].hits, else 2)
-const bgHits = (v) => (BGS[v] && BGS[v].hits) || 2;
+// (owner, Dec 18 2026: "sa mga bg kahit mga 4 sa rare, sa uncommon at common kahit mga 3 lang") by the background's
+// rarity: Common / Uncommon 3 hits, Rare and rarer 4 (a background's own `hits` counts only when it is more)
+const BG_HITS_RARE = new Set(['Rare', 'Epic', 'Legendary', 'Mythic', 'Mythical', 'Exclusive', 'Divine']);
+const bgHits = (v) => {
+  const b = BGS[v];
+  if (!b) return 3;
+  const it = ITEMS[b.id];
+  return Math.max(b.hits || 0, it && BG_HITS_RARE.has(it.rarity) ? 4 : 3);
+};
 function bgImage(v) {
   const b = BGS[v];
   return !b || b.id === 'cave' ? IMG.tile_cave : texCanvas(b.id);

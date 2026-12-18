@@ -131,7 +131,8 @@ const BG2_PAINT = {
   },
   // (owner, Dec 18 2026: "yung mga color palette na color dapat hindi sila nag cocombine, tag square each tile") the
   // colour-block-colour Plain Backgrounds (95-114) and (owner, later: "kahit yung mga dark gawin mo rin") every other
-  // flat Plain Background (61-80: the dark pastels and the greys): one square per tile, so a wall of them shows its tiles: a
+  // flat Plain Background (61-80: the dark pastels and the greys) and the Dark Pastel Backgrounds (45-52, later: "kahit
+  // yung mga pastel color"): one square per tile, so a wall of them shows its tiles: a
   // 1-px darker frame round the tile and a 1-px lighter line inside it at the top and left
   square(P, [c]) {
     const dark = hdMix(c, '#000000', 0.28),
@@ -239,5 +240,5 @@ const BG2_PAINT = {
       }
   },
 };
-for (const n of BG2) HD_TEX[n.id] = (x, { P }) => (BG2_PAINT[n.id] || (n.flat ? BG2_PAINT.square : BG2_PAINT.plain))(P, n.col);
+for (const n of BG2) HD_TEX[n.id] = (x, { P }) => (BG2_PAINT[n.id] || BG2_PAINT.square)(P, n.col);
 for (const n of BG2) SHOP_ICON[n.id] = () => texCanvas(n.id);
