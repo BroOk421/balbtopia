@@ -1773,6 +1773,9 @@
     },
     "plain_dark_violet_bg": {
       "growSeconds": 300
+    },
+    "dark_cave_bg": {
+      "growSeconds": 300
     }
   },
   "splices": [
@@ -7553,6 +7556,15 @@
       "result": "plain_dark_violet_bg",
       "source": "balbtopia",
       "note": "Dark Violet Plain Background = dark_purple_block + purple_wallpaper (Balbtopia recipe, Dec 14 2026)"
+    },
+    {
+      "seeds": [
+        "cave",
+        "dark_cave"
+      ],
+      "result": "dark_cave_bg",
+      "source": "balbtopia",
+      "note": "Dark Cave Background = Cave Background + Dark Cave (Balbtopia recipe, Dec 18 2026)"
     }
   ],
   "notInGameYet": [

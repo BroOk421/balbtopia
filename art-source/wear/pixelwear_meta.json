@@ -1282,5 +1282,45 @@
    "idle"
   ],
   "top": 30
+ },
+ "silver_storm_mane": {
+  "cat": "hair",
+  "sk": false,
+  "poses": [
+   "idle"
+  ],
+  "top": 90
+ },
+ "golden_side_sweep": {
+  "cat": "hair",
+  "sk": false,
+  "poses": [
+   "idle"
+  ],
+  "top": 90
+ },
+ "golden_swept_cut": {
+  "cat": "hair",
+  "sk": false,
+  "poses": [
+   "idle"
+  ],
+  "top": 90
+ },
+ "tiny_frog_hood": {
+  "cat": "hat",
+  "sk": false,
+  "poses": [
+   "idle"
+  ],
+  "top": 42
+ },
+ "red_twin_buns": {
+  "cat": "hair",
+  "sk": false,
+  "poses": [
+   "idle"
+  ],
+  "top": 42
  }
 }

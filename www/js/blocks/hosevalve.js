@@ -84,7 +84,7 @@ function hvTurn(i, from) {
   machSound('clank', i);
   const x = i % WW,
     y = (i / WW) | 0;
-  if (onScreenTile(x, y)) smoke(x, y, 2, 0.4);
+  if (onScreenTile(x, y)) steamPuffs(x, y, 2, 0.4);
 }
 
 // ---------- picture: straight arms, the valve housing and wheel, a cap on the shut side ----------

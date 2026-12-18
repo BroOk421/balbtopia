@@ -16,6 +16,19 @@ const shadowCv = document.createElement('canvas'),
   shadowG = shadowCv.getContext('2d'),
   shadeCv = document.createElement('canvas'), // the same drawing turned black
   shadeG = shadeCv.getContext('2d');
+const SHADOW_MAX_OTHERS = 8;
+// the ids of the SHADOW_MAX_OTHERS other players nearest you (worked out once a frame)
+let shadowNearAt = -1,
+  shadowNearSet = new Set();
+function shadowNear() {
+  if (shadowNearAt === now) return shadowNearSet;
+  shadowNearAt = now;
+  const list = [];
+  for (const r of Net.remotes.values()) if (r && Number.isFinite(r.x)) list.push([Math.abs(r.x - P.x) + Math.abs(r.y - P.y), r.id]);
+  list.sort((a, b) => a[0] - b[0]);
+  shadowNearSet = new Set(list.slice(0, SHADOW_MAX_OTHERS).map((e) => e[1]));
+  return shadowNearSet;
+}
 let shadowBusy = false,
   shadowOff = null; // { x, y } while a character is drawn on the shadow canvas
 // the name tag's width without drawing it (same sums as render.js drawNameTag)
@@ -45,6 +58,9 @@ drawCharacter = ((prev) =>
   function (c, ox, oy) {
     if (!c || c.portrait || c.dead || shadowBusy || !(c.w > 0)) return prev(c, ox, oy);
     if (typeof GFX !== 'undefined' && !GFX.charShadow) return prev(c, ox, oy); // (gfx.js Character Shadow off) // (the ghost floats out of the box)
+    // (Dec 15 2026: lighter with many players) in a crowded world only you and the SHADOW_MAX_OTHERS other players
+    // nearest you get a shadow (each one is several extra passes over its box); the rest are drawn plainly
+    if (c.id && typeof Net !== 'undefined' && Net.remotes.size > SHADOW_MAX_OTHERS && !shadowNear().has(c.id)) return prev(c, ox, oy);
     const main = g,
       W = cv.width,
       H = cv.height;

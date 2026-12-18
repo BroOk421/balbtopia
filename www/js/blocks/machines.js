@@ -79,7 +79,7 @@ const MACHINES = [
   { t: SPIN_T, id: 'spin_trigger', name: 'Spin Trigger', solid: false, rec: ['electric_fan', 'steel_beam'], rarity: 'Rare', desc: 'A steel turnstile wheel. Walk through it and it spins and sends a signal DOWN into the Steam Pipe or machine right under it (only the bottom joins). Ready again 2 seconds after each pass.' },
   { t: BUTTON_T, id: 'factory_button', name: 'Factory Button', solid: false, rec: ['pressure_plate', 'steel_block'], rarity: 'Uncommon', desc: 'A big red floor button. Step on it and it sends a signal DOWN into the Steam Pipe or machine right under it (only the bottom joins). Ready again 2 seconds after each press.' },
   { t: PIPE_T, id: 'steam_pipe', name: 'Steam Pipe', rec: ['air_duct', 'steel_beam'], rarity: 'Uncommon', desc: 'A teal steel block with a big steam hose protected inside it. The hose joins the pipes and machines next to it (bends round corners, a cross where four meet) and carries signals along, tile by tile, puffing steam.' },
-  { t: CUTTER_T, id: 'factory_cutter', name: 'Factory Cutter', rec: ['saw_blade', 'steel_block'], rarity: 'Epic', desc: 'On a signal its saw blade shoots out above or below it: a ripe tree is harvested and a full ATM pays out. It does not break blocks.' },
+  { t: CUTTER_T, id: 'factory_cutter', name: 'Factory Cutter', rec: ['saw_blade', 'steel_block'], rarity: 'Epic', desc: 'On a signal its saw blade shoots out above or below it: a ripe tree is harvested, a full ATM pays out, and a block takes a punch (as many as a bare hand needs).' },
   { t: GEN_T, id: 'generator', name: 'Generator', rec: ['air_duct', 'steel_block'], rarity: 'Epic', desc: 'Put it right next to a Factory Core: while the Core has fuel (3 minutes a Fuel Can), the Generator sends a signal every 3 seconds into the Steam Pipes and machines next to it. Wrench it to see the fuel left.' },
   { t: BOOST_T, id: 'pressure_booster', name: 'Pressure Booster', rec: ['electric_fan', 'steam_pipe'], rarity: 'Rare', desc: 'A signal only runs through ' + PIPE_RANGE + ' Steam Pipes in a row. Put a Pressure Booster in the line and the signal gets its full pressure back: its rotor turns once the way the signal goes and its red light flashes.' },
   { t: FUEL_T, id: 'fuel_can', name: 'Fuel Can', solid: false, rec: ['barrel', 'lava'], rarity: 'Uncommon', desc: 'A red can of fuel for a Factory Core: put it in the Core\'s fuel slot (wrench the Core), or click the Core or a Generator next to it while holding it. One can = 3 minutes of power (the most a Core holds), then refill it.' },
@@ -610,6 +610,13 @@ const liftIconPic = (() => {
   x.drawImage(liftWheelPic, LIFT_WX - LIFT_WS / 2, LIFT_WY - LIFT_WS / 2, LIFT_WS, LIFT_WS);
   return c;
 })();
+// (owner, Dec 18 2026: "yung smoke ng steam yung luma parin dapat yung pag break na smoke") the machines' steam / smoke
+// (pipes, boosters, the Generator's exhaust, the Lift Gate, the Factory Core, the Suction Hose, the Hose Valve) is the
+// break smoke now: breakPuffs' 3 spinning puffs of his picture (actions.js); n is kept for the callers but unused, a
+// bigger power sends them a little further
+function steamPuffs(x, y, n, power) {
+  breakPuffs(x, y, 0.7 + power * 0.6);
+}
 const MACH_ICON = { factory_gate: gateIconPic, spin_trigger: spinIconPic, factory_button: buttonPics[0], steam_pipe: pipeArt(10, 0, false), factory_cutter: cutterPic, generator: genIconPic, fuel_can: fuelPic, pressure_booster: boostIconPic, lift_gate: liftIconPic };
 for (const d of MACHINES) {
   NEWART[d.id] = MACH_ICON[d.id];
@@ -734,7 +741,7 @@ function liftToggle(i) {
     if (liftAt.get(i) !== nl || fg[i] !== LIFT_T) return;
     const [x, y] = machXY(i);
     if (onScreenTile(x, y)) {
-      smoke(x, y + 0.4, 4, 0.6);
+      steamPuffs(x, y + 0.4, 4, 0.6);
       if (Math.hypot(x * TS + 16 - (P.x + P.w / 2), y * TS + 16 - (P.y + P.h / 2)) < TS * 6) shake = Math.max(shake, 3);
     }
   }, LIFT_SHAKE_MS + LIFT_DROP_MS);
@@ -824,7 +831,7 @@ function machTick() {
       if (fg[e.i] !== PIPE_T) continue;
       pipeAt.set(e.i, e.at);
       if (e.turn && typeof hvTurn === 'function') hvTurn(e.i, e.from);
-      if (onScreenTile(x, y)) smoke(x, y, 2, 0.45);
+      if (onScreenTile(x, y)) steamPuffs(x, y, 2, 0.45);
       if (now - hissT > 600) { // (steam_hiss.mp3 is ~1 s long: one per signal, not one per tile)
         hissT = now;
         machSound('hiss', e.i);
@@ -832,7 +839,7 @@ function machTick() {
     } else if (e.k === 'boost') {
       if (fg[e.i] !== BOOST_T) continue;
       boostAt.set(e.i, { t: e.at, dir: e.dir, a0: boostAngle(e.i) % (Math.PI * 2) });
-      if (onScreenTile(x, y)) smoke(x, y, 3, 0.55);
+      if (onScreenTile(x, y)) steamPuffs(x, y, 3, 0.55);
       machSound('whirr', e.i);
     } else if (e.k === 'blow') {
       if (!BLOWER_BY_T[fg[e.i]]) continue;
@@ -906,9 +913,10 @@ function cutterMayCut(j) {
 function cutterSide(x, y) {
   const sides = [-1, 1].filter((s) => inW(x, y + s) && !MACH_NET.has(fg[at(x, y + s)]));
   if (!sides.length) return 0;
-  // (Nov 20 2026: it no longer breaks blocks) a tree first, then a full ATM / Bait Basket / Fuel Tank, then empty air
+  // a tree first, then a full ATM / Bait Basket / Fuel Tank, then (Dec 16 2026, breaking again) a block it may cut,
+  // then empty air
   const full = (j) => typeof atmReady === 'function' && atmReady(j) && ((typeof isATMT === 'function' && isATMT(fg[j])) || (typeof isBaitBoxT === 'function' && isBaitBoxT(fg[j])) || (typeof isFuelTankT === 'function' && isFuelTankT(fg[j])));
-  for (const ok of [(j) => trees.has(j), full, (j) => !fg[j]]) for (const s of sides) if (ok(at(x, y + s))) return s;
+  for (const ok of [(j) => trees.has(j), full, (j) => !trees.has(j) && cutterMayCut(j), (j) => !fg[j]]) for (const s of sides) if (ok(at(x, y + s))) return s;
   return sides[0];
 }
 // a cut as one CLICK on tile (x, y): useATM and its wrappers (ATM, Bait Basket, Fuel Tank); true = it paid out.
@@ -944,8 +952,22 @@ function cutterStrike(i, actor) {
       // (owner, Nov 16 2026: "like the scythe's hopping laser, a cut counts as one click") a full ATM / Bait Basket /
       // Fuel Tank pays out, the same as clicking it; an empty one is cut like any block
     }
-    // (owner, Nov 20 2026: "it should not break blocks any more") the blade no longer punches blocks: only ripe trees
-    // and a full ATM / Bait Basket / Fuel Tank (above). (It was CUT_HITS punches per cut, cutterMayCut.)
+    else if (cutterMayCut(j)) {
+      // (owner, Dec 16 2026: "gawin mo na yung factory cutter na nakaka-break, same lang kung ilan yung pag-break kapag
+      // gamit ang hand"; and "kapag sobrang dami ng cutter hindi na niya nacu-cut yung iba, nag-a-animate pero hindi
+      // nag-cu-cut": since Nov 20 no cut broke a block at all) each cut is ONE punch of a bare hand (hitsNeeded with
+      // hand 'fist': the block's punches + HAND_EXTRA), every cutter, no limit
+      const h = hand,
+        hv = Native.haptic;
+      hand = 'fist';
+      Native.haptic = () => {};
+      try {
+        hitBlockAt(tx, ty, j);
+      } finally {
+        hand = h;
+        Native.haptic = hv;
+      }
+    }
     shake = keepShake;
   }, CUT_OUT_MS);
 }
@@ -986,6 +1008,43 @@ function genActor() {
 // runs while a Core touching it (up / right / down / left) has fuel; the Core's fuel also powers the Suction Hoses.
 const coreFuel = new Map();
 const coreLeft = (i) => (fg[i] === CORE_T ? Math.max(0, (coreFuel.get(i) || 0) - Date.now()) : 0);
+// (owner, Dec 16 2026: play / pause / reset buttons in the Core's window, vacuumhose.js openCore) a PAUSED Core keeps
+// its fuel without burning it and powers nothing: `corePause` core tile -> ms of fuel kept (saved as `cpause`, sent
+// as a 'cp' show). coreFuelOf = the fuel it holds, burning or paused.
+const corePause = new Map();
+const coreFuelOf = (i) => (fg[i] === CORE_T ? (corePause.has(i) ? corePause.get(i) : coreLeft(i)) : 0);
+function coreSync(i) {
+  if (corePause.has(i)) Net.sendShow(i, 'cp', corePause.get(i));
+  else Net.sendShow(i, 'cf', coreLeft(i));
+  saveWorld();
+}
+// play (start burning what it holds), pause (keep it), reset (empty it: the fuel is gone)
+function corePlay(i) {
+  if (fg[i] !== CORE_T || !canEdit(false, i) || !corePause.has(i)) return false;
+  const v = corePause.get(i);
+  corePause.delete(i);
+  if (v > 0) coreFuel.set(i, Date.now() + v);
+  coreSync(i);
+  machSound('chug', i);
+  return true;
+}
+function corePauseNow(i) {
+  if (fg[i] !== CORE_T || !canEdit(false, i) || corePause.has(i)) return false;
+  corePause.set(i, coreLeft(i));
+  coreFuel.delete(i);
+  coreSync(i);
+  machSound('clank', i);
+  return true;
+}
+function coreReset(i) {
+  if (fg[i] !== CORE_T || !canEdit(false, i)) return false;
+  corePause.delete(i);
+  coreFuel.delete(i);
+  Net.sendShow(i, 'cf', 0);
+  saveWorld();
+  machSound('hiss', i);
+  return true;
+}
 // the Cores touching tile i
 function coresBy(i) {
   const [x, y] = machXY(i),
@@ -1011,6 +1070,7 @@ function genTick() {
   genSlot = slot;
   if (first) return;
   for (const [i] of coreFuel) if (fg[i] !== CORE_T) coreFuel.delete(i); // broken: its fuel goes with it
+  for (const [i] of corePause) if (fg[i] !== CORE_T) corePause.delete(i);
   if (!coreFuel.size) return;
   let actor = null;
   for (let i = 0; i < fg.length; i++) {
@@ -1018,7 +1078,7 @@ function genTick() {
     if (actor === null) actor = genActor();
     machFire(i, actor);
     const [x, y] = machXY(i);
-    if (onScreenTile(x, y)) smoke(x + 0.3, y - 0.45, 3, 0.5); // the exhaust
+    if (onScreenTile(x, y)) steamPuffs(x + 0.3, y - 0.45, 3, 0.5); // the exhaust
   }
 }
 // n Fuel Cans from the bag into Core i; returns how many went in
@@ -1026,17 +1086,23 @@ function fuelCore(i, n = 1) {
   if (fg[i] !== CORE_T || !canEdit(false, i)) return 0;
   const have = inv.filter((s2) => s2.id === 'fuel_can').reduce((a, s2) => a + s2.qty, 0);
   // (3 min max: one can tops it back up to full; n is ignored, more than one never fits)
-  const put = have && coreLeft(i) < FUEL_MAX - 5000 ? 1 : 0;
+  const put = have && coreFuelOf(i) < FUEL_MAX - 5000 ? 1 : 0;
   if (!put) {
-    toast(have ? 'The Factory Core is full (' + fmtFuel(coreLeft(i)) + ' of fuel)' : 'You have no Fuel Cans');
+    toast(have ? 'The Factory Core is full (' + fmtFuel(coreFuelOf(i)) + ' of fuel)' : 'You have no Fuel Cans');
     return 0;
   }
   if (!takeItem('fuel_can', put)) return 0;
-  const until = Date.now() + Math.min(FUEL_MAX, coreLeft(i) + put * FUEL_MS);
-  coreFuel.set(i, until);
-  Net.sendShow(i, 'cf', until - Date.now());
+  if (corePause.has(i)) {
+    // paused: the can goes into what it keeps
+    corePause.set(i, Math.min(FUEL_MAX, corePause.get(i) + put * FUEL_MS));
+    Net.sendShow(i, 'cp', corePause.get(i));
+  } else {
+    const until = Date.now() + Math.min(FUEL_MAX, coreLeft(i) + put * FUEL_MS);
+    coreFuel.set(i, until);
+    Net.sendShow(i, 'cf', until - Date.now());
+  }
   const [x, y] = machXY(i);
-  smoke(x, y, 6, 0.8);
+  steamPuffs(x, y, 6, 0.8);
   machSound('chug', i);
   saveWorld();
   return put;
@@ -1048,6 +1114,8 @@ worldData = function () {
   const w = _worldDataMach();
   const c2 = [...coreFuel].filter(([i, u]) => fg[i] === CORE_T && u > Date.now()).map(([i, u]) => [i, Math.round(u)]);
   if (c2.length) w.cfuel = c2;
+  const cp = [...corePause].filter(([i, v]) => fg[i] === CORE_T && v > 0).map(([i, v]) => [i, Math.round(v)]);
+  if (cp.length) w.cpause = cp;
   const lg = [...liftAt].filter(([i, L]) => fg[i] === LIFT_T && L.open).map(([i]) => i);
   if (lg.length) w.lift = lg;
   const bo = [...blowSwitched].filter((i) => BLOWER_BY_T[fg[i]]);
@@ -1062,21 +1130,29 @@ applyWorld = function (w, skew) {
   for (const i of Array.isArray(w && w.blow) ? w.blow : []) if (Number.isInteger(i)) blowSwitched.add(i);
   for (const i of Array.isArray(w && w.lift) ? w.lift : []) if (Number.isInteger(i)) liftAt.set(i, { open: true, t: -1e9, from: 1 });
   coreFuel.clear();
+  corePause.clear();
+  for (const e of Array.isArray(w && w.cpause) ? w.cpause : []) if (Array.isArray(e) && Number.isInteger(e[0]) && +e[1] > 0) corePause.set(e[0], Math.min(FUEL_MAX, +e[1]));
   for (const e of Array.isArray(w && w.cfuel) ? w.cfuel : []) if (Array.isArray(e) && Number.isInteger(e[0]) && +e[1] > 0) coreFuel.set(e[0], Math.min(Date.now() + FUEL_MAX, +e[1] + (+skew || 0))); // (old saves held up to 24 h: cut to 3 min)
 };
 const _genWorldMach = genWorld;
 genWorld = function (...a) {
   coreFuel.clear();
+  corePause.clear();
   return _genWorldMach(...a);
 };
 const _onShowMach = Net.onShow;
 Net.onShow = (p) => {
-  if (p && (p.k === 'mx' || p.k === 'cf')) {
+  if (p && (p.k === 'mx' || p.k === 'cf' || p.k === 'cp')) {
     if (!Number.isInteger(p.i) || p.i < 0 || p.i >= fg.length) return;
     if (p.k === 'mx') {
       if (fg[p.i] === SPIN_T || fg[p.i] === BUTTON_T) machFire(p.i, false);
+    } else if (fg[p.i] === CORE_T && p.k === 'cp') {
+      // paused by someone
+      coreFuel.delete(p.i);
+      corePause.set(p.i, Math.max(0, Math.min(FUEL_MAX, +p.v || 0)));
     } else if (fg[p.i] === CORE_T) {
       const v = Math.max(0, Math.min(FUEL_MAX, +p.v || 0));
+      corePause.delete(p.i);
       if (v) coreFuel.set(p.i, Date.now() + v);
       else coreFuel.delete(p.i);
     }

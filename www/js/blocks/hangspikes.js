@@ -28,7 +28,7 @@ ITEMS.hanging_grass = {
   name: 'Hanging Grass',
   kind: 'block',
   block: HGRASS_T,
-  rarity: 'Uncommon',
+  rarity: 'Common', // (Dec 18 2026: Common, it grows in new worlds now)
   desc: 'Chunky leafy vines with little flowers, hanging down. Put them side by side and one on top of another and they join into one curtain. Hanging Grass = Grass + Hanging Vines.',
 };
 ITEMS.ice_spikes = {
@@ -51,7 +51,7 @@ SEED_COLOR.flower_grass = ['#4f9f2c', '#2f7d22', '#e8586c'];
 TREE_TIME.flower_grass = 150;
 SEED_CHANCE.flower_grass = 0.3;
 SPLICE[['grass', 'daisy'].sort().join('+')] = 'flower_grass';
-ITEMS.hanging_grass_seed = { name: 'Hanging Grass Seed', kind: 'seed', from: 'hanging_grass', desc: 'Plant it on top of a block to grow a Hanging Grass Tree.', rarity: 'Uncommon' };
+ITEMS.hanging_grass_seed = { name: 'Hanging Grass Seed', kind: 'seed', from: 'hanging_grass', desc: 'Plant it on top of a block to grow a Hanging Grass Tree.', rarity: 'Common' };
 ITEMS.ice_spikes_seed = { name: 'Ice Spikes Seed', kind: 'seed', from: 'ice_spikes', desc: 'Plant it on top of a block to grow an Ice Spikes Tree.', rarity: 'Uncommon' };
 SEED_COLOR.hanging_grass = ['#3e8a2a', '#1a4a14', '#a6ef86'];
 SEED_COLOR.ice_spikes = ['#7cc4ef', '#2f6fa8', '#d6f4ff'];
