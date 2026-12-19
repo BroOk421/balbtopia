@@ -287,14 +287,10 @@ function blockyTool(c, id, ang, top, sc, dy, s) {
     g.drawImage(pic, (-GRIP[0] * sz) / 32, (-GRIP[1] * sz) / 32, sz, sz);
   }
   g.restore();
-  // the scythes' crescent slash (scythes.js drew it from drawToolSwing, which isn't used for these any more)
-  if (c.punch && c.hand === id && typeof isScythe === 'function' && isScythe(id) && typeof scySlash === 'function' && !(typeof RIDE_PASS !== 'undefined' && RIDE_PASS === 1)) {
-    // (owner, Nov 26 2026: "on a ride the effects are buggy") on a ride this runs later, inside the noted arm with the
-    // arm's own turned / moved canvas (rides.js RIDE_ARMING): the slash then landed far off. It is noted too, and
-    // rides.js draws the noted slashes right after the arms, on the plain screen
-    if ((typeof shadowBusy !== 'undefined' && shadowBusy) || (typeof RIDE_ARMING !== 'undefined' && RIDE_ARMING)) scyFxLater.push([scySlash, { x: c.x, y: c.y, w: c.w, h: c.h, face: c.face, punch: c.punch }, s.ox, s.oy, id]);
-    else scySlash(c, s.ox, s.oy, id);
-  }
+  // the scythes' crescent slash: (Dec 20 2026) only STARTED here (scythes.js scySlashStart); it is drawn on its own
+  // timer over everything (scythes.js drawFlyers wrapper), so it no longer depends on this arm, the shadow canvas or
+  // the ride passes (and is not cut off when you move)
+  if (c.punch && c.hand === id && !c.portrait && typeof isScythe === 'function' && isScythe(id) && typeof scySlashStart === 'function') scySlashStart(c, id);
 }
 function blockyAxePic(id) {
   if (BLOCKY_AXES[id]) return BLOCKY_AXES[id];

@@ -42,6 +42,10 @@ const ZOOM_MAX = 3;
 // ---------- window ----------
 let menuTab = 'profile';
 function openMenu(tab) {
+  // (Dec 20 2026: the Email tab is Friends -> MAIL now, ui/blockmute.js)
+  if (tab === 'email') (tab = 'friends'), typeof bmSub !== 'undefined' && (bmSub = 'mail');
+  // (owner, Dec 20 2026) on the landing page the menu is Settings only (menudesign.js hides the tab column there)
+  if (document.body.classList.contains('lobbypage')) tab = 'settings';
   if (tab) menuTab = tab;
   // opening the menu: the menu button's message count goes (the Email tab keeps its own until opened)
   if (typeof dmUnseen !== 'undefined' && dmUnseen) {

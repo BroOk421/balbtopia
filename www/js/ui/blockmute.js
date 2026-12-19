@@ -71,7 +71,8 @@ vcTalking = ((prev) =>
     '.bmset{padding:10px 4px 4px}.bmset h3{font:8px var(--pixel,monospace);color:#ffd23f;margin:0;letter-spacing:1px}' +
     // (Dec 3 2026) Friends tab sub-buttons: Friends / Blocked / Muted
     '.bmsub{display:flex;gap:6px;margin:0 0 10px}.bmsub button{flex:1;font:8px var(--pixel,monospace);padding:8px 6px;border-radius:6px;border:2px solid #10285c;background:#1b3a7a;color:#9fb4dd;cursor:pointer}' +
-    '.bmsub button.on{background:linear-gradient(#4a8fe8,#2559c2);color:#fff}';
+    '.bmsub button.on{background:linear-gradient(#4a8fe8,#2559c2);color:#fff}' +
+    '.bmsub button .badge{position:static;display:inline-block;margin-left:4px;transform:none;vertical-align:middle}';
   document.head.appendChild(st);
   const mk = (id, txt, cls) => {
     const b = document.createElement('button');
@@ -138,11 +139,17 @@ friendsTab = ((prev) =>
   function (el) {
     const bar = document.createElement('div');
     bar.className = 'bmsub';
-    for (const [k, t] of [['friends', 'FRIENDS'], ['blocked', 'BLOCKED'], ['vmute', 'MUTED']]) {
+    for (const [k, t] of [['friends', 'FRIENDS'], ['blocked', 'BLOCKED'], ['vmute', 'MUTED'], ['mail', 'MAIL']]) {
       const b = document.createElement('button');
       b.type = 'button';
       b.textContent = t;
       b.className = bmSub === k ? 'on' : '';
+      if (k === 'mail') {
+        // (Dec 20 2026) the old Email tab's unread count rides on this button now
+        const n = typeof Net !== 'undefined' && Net.mail ? Net.mail.filter((m) => !m.read).length : 0,
+          u = n + (typeof dmUnread !== 'undefined' ? dmUnread : 0);
+        if (u) b.innerHTML = t + ' <b class="badge">' + (u > 9 ? '9+' : u) + '</b>';
+      }
       b.onclick = () => {
         bmSub = k;
         renderMenu();
@@ -151,6 +158,13 @@ friendsTab = ((prev) =>
     }
     if (bmSub === 'friends') {
       prev(el);
+      el.insertBefore(bar, el.firstChild);
+      return;
+    }
+    if (bmSub === 'mail') {
+      // (owner, Dec 20 2026) the inbox (social.js mailTab, was the Email tab): opening it reads the messages
+      if (typeof dmUnread !== 'undefined' && dmUnread) (dmUnread = 0), typeof updateBadge === 'function' && updateBadge();
+      mailTab(el);
       el.insertBefore(bar, el.firstChild);
       return;
     }

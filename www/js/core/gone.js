@@ -37,6 +37,8 @@ const GONE_ITEMS = new Set([
   'pencil', 'flashlight', 'sword', 'shovel',
   // code-drawn weapons (the Water Gun and Laser Gun stay: Splash Wars / asteroids)
   'katana', 'fire_sword', 'ice_sword', 'golden_sword', 'plasma_sword', 'battle_axe', 'war_hammer', 'spear', 'bolo', 'arnis_stick', 'leaf_blower', 'paper_umbrella', 'smores_staff', 'heart_bow', 'fire_wand', 'ice_wand', 'chainsaw', 'dragon_hand', 'thunder_hammer',
+  // (owner, Dec 20 2026: "delete mo na sa game yung snow owl, fox, parrot, bunny, ice dragon, green dragon")
+  'pet_snow_owl', 'pet_fox', 'pet_parrot', 'pet_bunny', 'pet_ice_dragon', 'pet_green_dragon',
 ]);
 for (const id of [...GONE_ITEMS]) GONE_ITEMS.add(id + '_seed');
 const isGone = (id) => GONE_ITEMS.has(id);

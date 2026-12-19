@@ -96,6 +96,11 @@ mdTabs();
     // (owner, Dec 13 2026: "kapag nasa lobby alisin mo yung leave at spawn ... sa mismong world lang meron") not on the
     // landing page (lobbypage.js body.lobbypage)
     'body.lobbypage #menu .tabs #exitWorld,body.lobbypage #menu .tabs #spawnTab{display:none !important}',
+    // (owner, Dec 20 2026: "kapag sa world page na mag search ka ... dapat yung mismong settings lang ... pero kapag nasa
+    // loob na ng world balik sa normal") on the landing page the menu is the Settings page alone: no tab column
+    // (openMenu opens 'settings' there, menu.js); in a world it is as before
+    'body.lobbypage #menu .tabs{display:none !important}',
+    `body.lobbypage #menu.win{width:min(calc(100vw - 24px),500px) !important;padding-right:14px !important}`,
     '#menu .tabs .mdi svg{width:20px;height:20px}',
     '#menu .tabs .badge{position:absolute;top:-5px;right:-5px}',
     // the title on a banner, the X a square button

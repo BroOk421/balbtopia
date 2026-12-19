@@ -506,7 +506,7 @@ function gotDM(p) {
   else toast(name + ': ' + text);
   Native.haptic('light');
   if (typeof toot === 'function') toot();
-  if ($('menu').hidden || menuTab !== 'email') {
+  if (!mailShown()) {
     dmUnread++;
     if ($('menu').hidden) dmUnseen++;
   }
@@ -553,7 +553,7 @@ Net.onLobby('mail_ping', (p) => {
     updateBadge();
     refreshMenu('email');
   });
-  toast('New email from ' + String(p.fn || 'someone').slice(0, 16));
+  toast('New mail from ' + String(p.fn || 'someone').slice(0, 16));
 });
 setInterval(() => {
   if (Net.online && Net.me) Net.loadMail().then(updateBadge);
@@ -893,8 +893,11 @@ function applyTrade(t, w) {
 }
 
 // ---------- menu tabs (Friends and Email) ----------
+// (owner, Dec 20 2026: "yung email sa menu dun mo na lang ilagay sa friends ... gawin mo mail na lang") Mail is a
+// button inside Friends now (FRIENDS / BLOCKED / MUTED / MAIL, ui/blockmute.js bmSub 'mail'); 'email' = that page
+const mailShown = () => !$('menu').hidden && menuTab === 'friends' && typeof bmSub !== 'undefined' && bmSub === 'mail';
 function refreshMenu(tab) {
-  if (!$('menu').hidden && menuTab === tab) renderMenu();
+  if (tab === 'email' ? mailShown() : !$('menu').hidden && menuTab === tab) renderMenu();
 }
 function friendsTab(el) {
   if (!Net.online) {
@@ -911,7 +914,7 @@ function friendsTab(el) {
     li.className = 'frow';
     li.innerHTML = `<span class="fdot ${on ? 'on' : ''}"></span><span class="fn">${esc(f.name)}</span>
       <span class="fw">${on ? (on.world ? 'in ' + esc(on.world) : 'online') : 'offline'}</span>
-      <span class="fbtns">${on ? '<button data-a="msg">Message</button>' : ''}${on && on.world && on.world !== worldName ? '<button data-a="go">Go</button>' : ''}<button data-a="mail">Email</button><button data-a="rm" aria-label="Remove friend">✕</button></span>`;
+      <span class="fbtns">${on ? '<button data-a="msg">Message</button>' : ''}${on && on.world && on.world !== worldName ? '<button data-a="go">Go</button>' : ''}<button data-a="mail">Mail</button><button data-a="rm" aria-label="Remove friend">✕</button></span>`;
     li.querySelector('[data-a="mail"]').onclick = () => composeMail(f.id, f.name);
     const m = li.querySelector('[data-a="msg"]');
     if (m) m.onclick = () => composeMessage(f.id, f.name);
@@ -934,7 +937,7 @@ function friendsTab(el) {
 let openMail = null;
 function mailTab(el) {
   if (!Net.online) {
-    el.innerHTML = `<p class="mlabel">Inbox <span>0</span></p><div class="empty"><b>Email needs online play</b>Set up Supabase (see README) to send and get email.</div>`;
+    el.innerHTML = `<p class="mlabel">Inbox <span>0</span></p><div class="empty"><b>Mail needs online play</b>Set up Supabase (see README) to send and get mail.</div>`;
     return;
   }
   el.innerHTML = `<p class="mlabel">Inbox <span>${Net.mail.length}</span></p><ul class="mlist" id="mmail"></ul>
@@ -988,7 +991,7 @@ function mailTab(el) {
     Net.loadMail().then((ok) => {
       mailTab.busy = false;
       updateBadge();
-      if (ok && !$('menu').hidden && menuTab === 'email' && el.querySelectorAll('.mrow').length !== Net.mail.length) renderMenu();
+      if (ok && mailShown() && el.querySelectorAll('.mrow').length !== Net.mail.length) renderMenu();
     });
   }
 }

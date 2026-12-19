@@ -101,7 +101,14 @@ const priceText = (v) => (v.per ? v.p.toLocaleString() + ' for 1 Gold Lock' : v.
 const sellable = (id) => ITEMS[id] && ITEMS[id].kind !== 'tool' && !ITEMS[id].key && !LOCK_TIERS.includes(id) && id !== 'vending_machine';
 
 // wrench on a machine
+// (owner, Dec 20 2026: "dapat yung character nakatayo lang sa vend sa mismong tile ... hindi lalabas yung wrench kapag
+// wala sa mismong tile") you have to stand IN the machine's tile (it is walk-through) to use it: buy or set it up
+function onVendTile(x, y) {
+  const fx = Math.floor((P.x + P.w / 2) / TS);
+  return fx === x && Math.floor(P.y / TS) <= y && Math.floor((P.y + P.h - 1) / TS) >= y;
+}
 function openVend(x, y) {
+  if (!onVendTile(x, y)) return toast('Stand on the Vending Machine to use it');
   const i = at(x, y),
     v = vends.get(i);
   // an empty machine (owner, Oct 25 2026): no Confirm / Cancel any more, the bag opens at once; tapping an item
@@ -111,6 +118,14 @@ function openVend(x, y) {
   if (!worldOwner) return toast('Lock this world with a Gold Lock to use a Vending Machine');
   if (!v || !v.id || v.n <= 0) return toast('This Vending Machine is empty');
   vendBuyer(i);
+}
+// (owner, Dec 20 2026: "Take" only; Collect = the Gold Lock picture with how many at its bottom right, like a bag
+// slot) the earnings button: a .tcell square (trade slots' look, style.css) + .vcollect
+const fmtVendQty = (n) => (n >= 1e6 ? +(n / 1e6).toFixed(1) + 'M' : n >= 1e4 ? +(n / 1e3).toFixed(1) + 'K' : String(n));
+{
+  const st = document.createElement('style');
+  st.textContent = '.vend .vcollect{width:var(--vbh,32px);height:var(--vbh,32px);flex:0 0 var(--vbh,32px);cursor:pointer;border-color:#e8b84a}.vend .vcollect:disabled{opacity:.45;cursor:default;border-color:var(--night)}.vend .vcollect:not(:disabled):hover{border-color:var(--sun)}';
+  document.head.appendChild(st);
 }
 function vendPick(i) {
   pickFromBag(
@@ -140,14 +155,13 @@ function vendOwner(i, held) {
       ${head}
       <input type="hidden" id="vItem" value="${id && have > 0 ? esc(id) : ''}">
       <div class="lfield">Put in
-        <div class="vline vwrap"><input id="vQty" class="vnum" type="number" min="1" max="${VEND_ADD}" placeholder="Qty" inputmode="numeric" ${id && have > 0 ? '' : 'disabled'} /><button class="btn" id="vAdd" type="button" ${id && have > 0 ? '' : 'disabled'}>Add</button>
-        <button class="btn ghost" id="vTake" type="button" ${v.n > 0 ? '' : 'disabled'}>${v.n > 0 ? 'Take out ' + v.n.toLocaleString() : 'Take out'}</button>
-        <button class="btn" id="vCollect" type="button" ${v.e > 0 ? '' : 'disabled'}>Collect ${v.e.toLocaleString()} WL</button></div>
+        <div class="vline vwrap"><input id="vQty" class="vnum" type="number" min="1" max="${VEND_ADD}" placeholder="Qty" inputmode="numeric" value="${id && have > 0 ? Math.max(0, Math.min(have, VEND_ADD, VEND_MAX - (v.id === id ? v.n : 0))) || '' : ''}" ${id && have > 0 ? '' : 'disabled'} /><button class="btn" id="vAdd" type="button" ${id && have > 0 ? '' : 'disabled'}>Add</button>
+        <button class="btn ghost" id="vTake" type="button" ${v.n > 0 ? '' : 'disabled'}>Take</button>
+        <button class="tcell vcollect" id="vCollect" type="button" title="Collect ${v.e.toLocaleString()} Gold Locks" aria-label="Collect ${v.e.toLocaleString()} Gold Locks" ${v.e > 0 ? '' : 'disabled'}><img src="${iconCanvas('world_lock').toDataURL()}" alt=""><b>${fmtVendQty(v.e)}</b></button></div>
       </div>
       <div class="lfield">Price
         <div class="vline"><input id="vPrice" class="vnum" type="number" min="1" placeholder="Price" value="${v.id ? v.p : ''}" inputmode="numeric" />
-        <select id="vPer"><option value="each" ${v.per ? '' : 'selected'}>WL each</option><option value="per" ${v.per ? 'selected' : ''}>for 1 WL</option></select>
-        <button class="btn" id="vSetPrice" type="button">Set</button></div>
+        <select id="vPer"><option value="each" ${v.per ? '' : 'selected'}>WL each</option><option value="per" ${v.per ? 'selected' : ''}>for 1 WL</option></select></div>
       </div>
     </div>`,
     [{ label: 'Close', cls: 'ghost', run: () => {} }],
@@ -157,7 +171,13 @@ function vendOwner(i, held) {
   if (pick) pick.onclick = () => vendPick(i);
   // holding an item: the amount box is ready to type in, and Enter adds
   const qty = body.querySelector('#vQty');
-  if (held && have > 0) setTimeout(() => qty.focus(), 0);
+  // (owner, Dec 20 2026) it is already filled with all you have of it (up to VEND_ADD), selected so typing replaces it
+  if (held && have > 0) setTimeout(() => (qty.focus(), qty.select()), 0);
+  // the Gold Lock button as tall as the buttons beside it
+  {
+    const bh = body.querySelector('#vTake').offsetHeight;
+    if (bh) body.querySelector('#vCollect').style.setProperty('--vbh', bh + 'px');
+  }
   qty.onkeydown = (e) => {
     if (e.key === 'Enter') {
       e.preventDefault();
@@ -190,12 +210,19 @@ function vendOwner(i, held) {
     save({ ...v, id, n: (v.id === id ? v.n : 0) + n });
     toast('Put in ' + n.toLocaleString() + ' ' + ITEMS[id].name);
   };
-  body.querySelector('#vSetPrice').onclick = () => {
-    const p = Math.floor(Number(body.querySelector('#vPrice').value) || 0);
+  // (owner, Dec 20 2026: "alisin mo na yung set button, gawin mo automatic") the price is saved by itself once you
+  // finish typing it (leaving the box / Enter) or pick WL each / for 1 WL
+  const setPrice = () => {
+    const p = Math.floor(Number(body.querySelector('#vPrice').value) || 0),
+      per = body.querySelector('#vPer').value === 'per';
     if (p < 1) return toast('The price must be at least 1');
-    save({ ...v, p, per: body.querySelector('#vPer').value === 'per' });
-    toast('Price set: ' + priceText(vends.get(i) || { p, per: false }));
+    if (p === v.p && per === !!v.per) return;
+    save({ ...v, p, per });
+    toast('Price set: ' + priceText(vends.get(i) || { p, per }));
   };
+  body.querySelector('#vPrice').onchange = setPrice;
+  body.querySelector('#vPrice').onkeydown = (e) => e.key === 'Enter' && body.querySelector('#vPrice').blur();
+  body.querySelector('#vPer').onchange = setPrice;
   body.querySelector('#vTake').onclick = () => {
     if (!v.id || v.n <= 0) return;
     if (!addItem(v.id, v.n)) return;
@@ -224,7 +251,6 @@ function vendBuyer(i) {
         <div class="vline"><input id="vBuy" class="vnum" type="number" min="1" max="${Math.min(maxSets, VEND_ADD)}" value="1" placeholder="Qty" inputmode="numeric" /></div>
       </label>
       <p class="dmsg" id="vTotal"></p>
-      <p class="snote">You have ${countItem('world_lock').toLocaleString()} Gold Locks.</p>
     </div>`,
     [
       { label: 'Cancel', cls: 'ghost', run: () => {} },

@@ -837,23 +837,46 @@ function scyPixMoon(wx, wy, ang, R, W, col, core, line, alpha, ox, oy, glow) {
   g.drawImage(scyPixCv, 0, 0, N, N, Math.round(ox + bx * Z), Math.round(oy + by * Z), N * Z, N * Z);
   g.restore();
 }
-function scySlash(c, ox, oy, id) {
-  const [core, col] = (SCY_LOOK[id] && SCY_LOOK[id].slash) || ['#ffffff', '#e8eaf0'],
-    S = SCY_SLASH,
-    u = Math.min(1, c.punch.t / PUNCH_TIME),
-    face = c.face || 1,
-    // from the scythe's blade in front of the body to the clicked spot (world px)
+// (owner, Dec 20 2026: "yung slash ng mga scythe kapag nag break ... ang layo ng slash papunta sa tile na clinick,
+// lalo kapag nag iba ka ng position nawawala yung effect") a slash is its own effect now: made once when a swing starts
+// (from the blade to the clicked spot; for a moment Dec 20 it stopped SCY_SLASH_REACH short, the owner wants it to
+// reach the tile) and drawn on its
+// own timer over everything (drawFlyers wrapper), so walking / jumping / the swing ending early no longer cuts it off.
+// Other players' swings make one too (their punch objects are new on every swing).
+const SCY_SLASH_MS = PUNCH_TIME * 1000 * 1.15,
+  scySeen = new WeakSet(),
+  scySlashes = [];
+function scySlashStart(c, id) {
+  if (!c.punch || scySeen.has(c.punch)) return;
+  scySeen.add(c.punch);
+  const face = c.face || 1,
     x0 = c.x + c.w / 2 + face * 8,
     y0 = c.y + c.h * 0.35,
-    x1 = c.punch.x,
-    y1 = c.punch.y,
-    ang = Math.atan2(y1 - y0, x1 - x0),
+    tx = Number.isFinite(c.punch.x) ? c.punch.x : x0 + face * 40,
+    ty = Number.isFinite(c.punch.y) ? c.punch.y : y0,
+    ang = Math.atan2(ty - y0, tx - x0);
+  // (owner, Dec 20 2026: "yung iron scythe wag mo na lagyan ng effect, smoke na lang, wag mo na lagyan ng slash") the
+  // Iron Scythe: no slash, a puff of the break smoke where it hits
+  if (id === 'hand_scythe') {
+    if (typeof breakPuffs === 'function') breakPuffs((tx - 16) / TS, (ty - 16) / TS, 0.5);
+    return;
+  }
+  // (owner, Dec 20 2026: "yung furious scythe pala dapat walang slash") the Furious Scythe: no slash (its own effects stay)
+  if (id === 'furious_scythe') return;
+  // (owner, later: "dapat napunta mismo sa pinag-breakan / na-click na tile") it flies all the way to the clicked spot
+  scySlashes.push({ x0, y0, x1: tx, y1: ty, ang, t0: now, id });
+  if (scySlashes.length > 40) scySlashes.shift();
+}
+function scySlash(sl, u, ox, oy) {
+  const [core, col] = (SCY_LOOK[sl.id] && SCY_LOOK[sl.id].slash) || ['#ffffff', '#e8eaf0'],
+    S = SCY_SLASH,
+    { x0, y0, x1, y1, ang } = sl,
     alpha = S.alpha * Math.min(1, u / 0.12) * (u < 0.8 ? 1 : 1 - (u - 0.8) / 0.2);
   if (alpha <= 0) return;
   for (let k = S.trail; k >= 0; k--) {
     // a fading trail of earlier spots behind the slash, then the slash itself
     const v = Math.max(0, u - k * 0.06),
-      e = 1 - (1 - Math.min(1, v / 0.8)) ** 2, // fast out of the blade, easing in at the block
+      e = 1 - (1 - Math.min(1, v / 0.8)) ** 2, // fast out of the blade, easing in at the end
       x = x0 + (x1 - x0) * e,
       y = y0 + (y1 - y0) * e,
       grow = S.from + (S.to - S.from) * (1 - (1 - Math.min(1, v / 0.85)) ** 2); // small -> big
@@ -864,24 +887,23 @@ function scySlash(c, ox, oy, id) {
 drawToolSwing = ((prev) =>
   function (c, cx, top, sc, ox, oy) {
     prev(c, cx, top, sc, ox, oy);
-    if (!isScythe(c.hand) || !c.punch) return;
-    if (typeof RIDE_PASS !== 'undefined' && RIDE_PASS === 1) return; // riding: pass 1 only draws what is behind the body
-    const fx = scySlash;
-    // the character is drawn on shadow.js's small canvas round its box, which would cut the effect off where it
-    // flies past it: note it and draw it on the screen right after the character (drawCharacter wrapper below)
-    if (shadowBusy) scyFxLater.push([fx, { x: c.x, y: c.y, w: c.w, h: c.h, face: c.face, punch: c.punch }, ox, oy, c.hand]);
-    else fx(c, ox, oy, c.hand);
+    if (!isScythe(c.hand) || !c.punch || c.portrait) return;
+    scySlashStart(c, c.hand);
   })(drawToolSwing);
-const scyFxLater = [];
-drawCharacter = ((prev) =>
-  function (c, ox, oy) {
-    const r = prev(c, ox, oy);
-    while (!shadowBusy && scyFxLater.length) {
-      const [fx, cc, x, y, id] = scyFxLater.shift();
-      fx(cc, x, y, id);
+drawFlyers = ((prev) =>
+  function (ox, oy, ...a) {
+    const r = prev(ox, oy, ...a);
+    for (let k = scySlashes.length - 1; k >= 0; k--) {
+      const sl = scySlashes[k],
+        u = (now - sl.t0) / SCY_SLASH_MS;
+      if (u >= 1 || u < 0) {
+        scySlashes.splice(k, 1);
+        continue;
+      }
+      scySlash(sl, u, ox, oy);
     }
     return r;
-  })(drawCharacter);
+  })(drawFlyers);
 
 // ---- Pickaxes swing like the scythes (owner, Oct 29 2026): when breaking, the pickaxe keeps the same turn in the hand
 // as a swinging scythe (handle leaning forward from the fist) and the arm swings it up and over, instead of the old

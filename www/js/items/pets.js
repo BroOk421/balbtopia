@@ -8,28 +8,23 @@
 const PETS = [
   { id: 'puppy', name: 'Puppy', move: 'walk', gold: 15000, rarity: 'Common', desc: 'A happy brown puppy.' },
   { id: 'kitten', name: 'Kitten', move: 'walk', gold: 15000, rarity: 'Common', desc: 'A little grey kitten.' },
-  { id: 'bunny', name: 'Bunny', move: 'hop', gold: 15000, rarity: 'Common', desc: 'A fluffy white bunny that hops after you.' },
   { id: 'chick', name: 'Chick', move: 'walk', gold: 15000, rarity: 'Common', desc: 'A round yellow chick.' },
   { id: 'piglet', name: 'Piglet', move: 'walk', gold: 15000, rarity: 'Common', desc: 'A pink piglet.' },
   { id: 'turtle', name: 'Turtle', move: 'walk', gold: 15000, rarity: 'Common', desc: 'A slow and steady turtle.' },
   { id: 'bee', name: 'Bee', move: 'fly', wing: 'color', gold: 15000, rarity: 'Common', desc: 'A buzzing bumblebee.' },
   { id: 'sprout_slime', name: 'Sprout Slime', move: 'hop', gold: 15000, rarity: 'Common', desc: 'A bouncy green slime with a sprout on top.' },
   { id: 'penguin', name: 'Penguin', move: 'waddle', gold: 30000, rarity: 'Rare', desc: 'A penguin that waddles after you.' },
-  { id: 'parrot', name: 'Parrot', move: 'fly', wing: 'back', gold: 30000, rarity: 'Rare', desc: 'A bright red parrot.' },
   { id: 'panda', name: 'Panda', move: 'walk', gold: 30000, rarity: 'Rare', desc: 'A chubby panda.' },
-  { id: 'fox', name: 'Fox', move: 'walk', gold: 30000, rarity: 'Rare', desc: 'An orange fox with a fluffy tail.' },
   { id: 'husky', name: 'Husky', move: 'walk', gold: 30000, rarity: 'Rare', desc: 'A grey and white husky.' },
   { id: 'arctic_fox', name: 'Arctic Fox', move: 'walk', gold: 30000, rarity: 'Rare', desc: 'A snow white fox.' },
   { id: 'bat', name: 'Bat', move: 'fly', wing: 'sides', gold: 30000, rarity: 'Rare', desc: 'A little purple bat.' },
   { id: 'jellyfish', name: 'Jellyfish', move: 'swim', gold: 30000, rarity: 'Rare', desc: 'A blue jellyfish that floats through the air.' },
   { id: 'shark', name: 'Shark', move: 'swim', gold: 30000, rarity: 'Rare', desc: 'A friendly shark that swims through the air.' },
-  { id: 'snow_owl', name: 'Snow Owl', move: 'fly', wing: 'back', gold: 30000, rarity: 'Rare', desc: 'A white owl with golden eyes.' },
   { id: 'farmer_cat', name: 'Farmer Cat', move: 'walk', gold: 30000, rarity: 'Rare', desc: 'A cat in a straw farmer hat.' },
   { id: 'lion', name: 'Lion', move: 'walk', gold: 30000, rarity: 'Rare', desc: 'A proud little lion.' },
-  { id: 'green_dragon', name: 'Green Dragon', move: 'walk', gold: 60000, rarity: 'Legendary', desc: 'A baby dragon with golden horns.' },
-  { id: 'ice_dragon', name: 'Ice Dragon', move: 'walk', gold: 60000, rarity: 'Legendary', desc: 'A baby dragon of ice.' },
   { id: 'unicorn', name: 'Unicorn', move: 'walk', gold: 60000, rarity: 'Legendary', desc: 'A unicorn with a rainbow mane.' },
   { id: 'phoenix', name: 'Phoenix', move: 'fly', wing: 'sides', gold: 60000, rarity: 'Legendary', desc: 'A blazing phoenix chick.' },
+  // (owner, Dec 20 2026: Snow Owl, Fox, Parrot, Bunny, Ice Dragon and Green Dragon removed: core/gone.js, schema.sql)
   // (owner, Nov 1 2026: Cosmic Dragon and Fire Dragon removed from the game; their pictures are still in
   // www/assets/pets/, flame_ball.png too: the flying dragons' fireballs are made from it)
   // the big ones from the owner's "Legendary Pets" sheet (art-source/pets/legendary_sheet.png, cut and animated by

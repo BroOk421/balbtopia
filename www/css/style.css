@@ -5383,9 +5383,12 @@ body.noblur .wload {
   -webkit-backdrop-filter: none;
 }
 
-/* Settings tab: its own scroll, so the window stays short (owner, Nov 23 2026) */
+/* Settings tab: its own scroll, so the window stays short (owner, Nov 23 2026); (owner, Dec 20 2026: "sagad mo yang
+   scroll bar sa baba, kagaya kapag naka desktop") as tall as the menu window's inside, so the list and its scroll bar
+   reach the window's bottom on a phone too (the window is min(84vh, --shopH) tall, winsize.js; ~96 px is the title) */
 .setscroll {
-  max-height: min(48vh, 300px);
+  height: calc(min(84vh, var(--shopH, 400px)) - 96px);
+  max-height: calc(84vh - 96px);
   overflow-y: auto;
   padding-right: 6px;
   overscroll-behavior: contain;
