@@ -7861,3 +7861,6 @@ pads) shows while the ~130 scripts and the pictures load; landing.js only hides 
 - Owner's hair3-6 / hat / hat2 / brain .aseprite -> art-source/wear/pixel/hair/dec20-hair3..6.aseprite, hat/cowboy-hat, hat/explorer-hat, hat/brain (uploads checked against existing names first). pixelwear_cut.py ITEMS + LAYER_OF (new: dec20-hair3 / -hair5 keep the hair on the visible 'hat2' layer) -> www/assets/wear/<id>/.
 - pixelwear.js: black_bowl_cut, black_spiky_ponytail, lime_spiky_ponytail, honey_spiky_ponytail (hair, Rare, not sold, top 90); cowboy_hat, explorer_hat (hat, Rare, Shop 5000, top 42); big_brain (hat, Epic, Shop 8000, hideHair, top 42). schema.sql: shop_prices + keep list for the three, item_info rows for all seven: RE-RUN.
 - (build '2026-12-20 e', owner: "yung hat kung pano yung itsura sa aseprite dapat ganun din") Cowboy Hat and Explorer Hat hide the hair too (hideHair), so they look like his .aseprite (the hat on the bare head).
+
+## FISHING crowd bots removed (Dec 20 2026, build '2026-12-20 f')
+- Owner: "alisin mo na yung mga bot sa fishing". index.html no longer loads js/events/crowd.js (the file stays in the repo, unused; the owner may delete it). Tested: FISHING has no remotes, CROWD undefined, no errors.
