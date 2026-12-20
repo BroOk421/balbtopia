@@ -116,6 +116,15 @@ const PXW_LIST = [
   // (owner, Dec 18 2026: frog.aseprite + hair.aseprite, "add mo ito sa wearable"; names / text by Claude)
   ['tiny_frog_hood', 'Tiny Frog Hood', 'hat', 'Rare', 5000, 'A snug little green frog hood with two frog eyes on top. Hides your hair.', { hideHair: true }],
   ['red_twin_buns', 'Red Twin Buns', 'hair', 'Rare', 6000, 'Bright red hair tied up in two round buns, with a side lock.'],
+  // (Dec 20 2026) the owner's hair3-6, hat, hat2 and brain .aseprite (art-source/wear/pixel/hair/dec20-hair3..6, hat/cowboy-hat,
+  // explorer-hat, brain): the hairs are not sold (PXW_SHOP_OFF), the two hats and the brain are
+  ['black_bowl_cut', 'Black Bowl Cut', 'hair', 'Rare', 6000, 'Neat black hair cut straight all round, with a short fringe.'],
+  ['black_spiky_ponytail', 'Black Spiky Ponytail', 'hair', 'Rare', 6000, 'Black hair with a short fringe and a wild spiky ponytail sticking up at the back.'],
+  ['lime_spiky_ponytail', 'Lime Spiky Ponytail', 'hair', 'Rare', 6000, 'Lime-yellow hair with a short fringe and a wild spiky ponytail sticking up at the back.'],
+  ['honey_spiky_ponytail', 'Honey Spiky Ponytail', 'hair', 'Rare', 6000, 'Honey-brown hair with a short fringe and a wild spiky ponytail sticking up at the back.'],
+  ['cowboy_hat', 'Cowboy Hat', 'hat', 'Rare', 5000, 'A brown cowboy hat with a pinched crown and a curled brim. Yeehaw! Hides your hair.', { hideHair: true }],
+  ['explorer_hat', 'Explorer Hat', 'hat', 'Rare', 5000, 'A wide-brimmed brown hat for long trips into the wild. Hides your hair.', { hideHair: true }],
+  ['big_brain', 'Big Brain', 'hat', 'Epic', 8000, 'Your brain, out in the open for everyone to see. Hides your hair.', { hideHair: true }],
   // (owner, Nov 25 2026: new.zip shirt-1..4, messy-hair; names by Claude) three black jackets with a wide flared collar
   // and coloured trim, a furry caveman top (bare skin shows: per skin tone, like all four) and a messy brown mop
   ['gold_trim_jacket', 'Gold Trim Jacket', 'shirt', 'Rare', 6000, 'A black jacket with a wide flared collar, a gold zip and gold trim.'],
@@ -248,7 +257,7 @@ const PXW_SHIRT_UNDER = new Set(['teal_aloha_shirt', 'red_aloha_shirt']);
 // (Dec 4 2026: the Goddess Dresses leave the shoulder / side bare: the bare chest under them, so the baked sando never peeks out)
 const PXW_BARE_UNDER = { goddess_dress: 'shirt', dark_goddess_dress: 'shirt', green_goddess_dress: 'shirt', pink_goddess_dress: 'shirt', red_goddess_dress: 'shirt', warrior_abs: 'shirt', six_pack_abs: 'shirt', caveman_fur: 'shirt', warrior_loincloth: 'pants' };
 // pictures taller than the frame at the top (pixelwear_meta.json "top": the afro's file has 5 more rows over the head)
-const PXW_TOP = { paper_bag: 30, smiling_paper_bag: 30, sad_paper_bag: 30, shocked_paper_bag: 30, puzzled_paper_bag: 30, blank_paper_bag: 30, evil_paper_bag: 30, pumpkin_head: 30, ninja_mask: 30, ninja_scarf: 30, dino_hood: 90, fluffy_afro: 30, silver_storm_mane: 90, golden_swept_cut: 90, golden_side_sweep: 90, tiny_frog_hood: 42, red_twin_buns: 42, banana_suit: 30, orange_suit: 30, jester_hat: 90, spartan_helmet: 90, golden_spartan_helmet: 90, golden_crown: 90, warrior_helmet: 90, frost_horns: 90, devil_horns: 90, azure_horns: 90, blackout_shades: 90, crimson_shades: 90, laser_visor: 90, emo_bangs: 90, scene_shag: 90, teal_beach_specs: 90, red_beach_specs: 90, rocket_jetpack: 48 };
+const PXW_TOP = { paper_bag: 30, smiling_paper_bag: 30, sad_paper_bag: 30, shocked_paper_bag: 30, puzzled_paper_bag: 30, blank_paper_bag: 30, evil_paper_bag: 30, pumpkin_head: 30, ninja_mask: 30, ninja_scarf: 30, dino_hood: 90, fluffy_afro: 30, silver_storm_mane: 90, golden_swept_cut: 90, golden_side_sweep: 90, tiny_frog_hood: 42, red_twin_buns: 42, black_bowl_cut: 90, black_spiky_ponytail: 90, lime_spiky_ponytail: 90, honey_spiky_ponytail: 90, cowboy_hat: 42, explorer_hat: 42, big_brain: 42, banana_suit: 30, orange_suit: 30, jester_hat: 90, spartan_helmet: 90, golden_spartan_helmet: 90, golden_crown: 90, warrior_helmet: 90, frost_horns: 90, devil_horns: 90, azure_horns: 90, blackout_shades: 90, crimson_shades: 90, laser_visor: 90, emo_bangs: 90, scene_shag: 90, teal_beach_specs: 90, red_beach_specs: 90, rocket_jetpack: 48 };
 // (Nov 26 2026) pictures wider than the usual 40 px each side (pixelwear_meta.json "side": a plume, a jester hat)
 const PXW_SIDE = { jester_hat: 18, golden_spartan_helmet: 42, spartan_helmet: 42 };
 const PXW = {}; // id -> { slot, sk }

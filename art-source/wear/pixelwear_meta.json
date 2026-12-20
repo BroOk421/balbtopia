@@ -1322,5 +1322,61 @@
    "idle"
   ],
   "top": 42
+ },
+ "black_bowl_cut": {
+  "cat": "hair",
+  "sk": false,
+  "poses": [
+   "idle"
+  ],
+  "top": 90
+ },
+ "black_spiky_ponytail": {
+  "cat": "hair",
+  "sk": false,
+  "poses": [
+   "idle"
+  ],
+  "top": 90
+ },
+ "lime_spiky_ponytail": {
+  "cat": "hair",
+  "sk": false,
+  "poses": [
+   "idle"
+  ],
+  "top": 90
+ },
+ "honey_spiky_ponytail": {
+  "cat": "hair",
+  "sk": false,
+  "poses": [
+   "idle"
+  ],
+  "top": 90
+ },
+ "cowboy_hat": {
+  "cat": "hat",
+  "sk": false,
+  "poses": [
+   "idle"
+  ],
+  "top": 42
+ },
+ "explorer_hat": {
+  "cat": "hat",
+  "sk": false,
+  "poses": [
+   "idle"
+  ],
+  "top": 42
+ },
+ "big_brain": {
+  "cat": "hat",
+  "sk": false,
+  "poses": [
+   "idle"
+  ],
+  "top": 42
  }
 }

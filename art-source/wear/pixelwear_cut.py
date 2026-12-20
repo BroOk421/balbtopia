@@ -95,6 +95,8 @@ ITEMS = {
     # (owner, Dec 18 2026: frog.aseprite + hair.aseprite, "add mo sa wearable"; saved as hat/frog2 (hat/frog is the Frog
     # Hood's) and hair/red-twin-buns; names by Claude)
     'hat/frog2.aseprite': 'tiny_frog_hood', 'hair/red-twin-buns.aseprite': 'red_twin_buns',
+    'hair/dec20-hair3.aseprite': 'black_bowl_cut', 'hair/dec20-hair4.aseprite': 'black_spiky_ponytail', 'hair/dec20-hair5.aseprite': 'lime_spiky_ponytail', 'hair/dec20-hair6.aseprite': 'honey_spiky_ponytail',
+    'hat/cowboy-hat.aseprite': 'cowboy_hat', 'hat/explorer-hat.aseprite': 'explorer_hat', 'hat/brain.aseprite': 'big_brain',
     'hair/dec16-hair1.aseprite': 'silver_storm_mane', 'hair/dec16-hair2.aseprite': 'golden_swept_cut', 'hair/dec16-hair3.aseprite': 'golden_side_sweep',
     # (owner, Nov 25 2026: new.zip) three jackets with a flared collar and a furry caveman top: their layer is 'shirt'
     # (read as 'tshirt'), the sleeves are the bare arms; and a messy brown mop of hair
@@ -413,6 +415,9 @@ def shift(a, dx, dy):
 SIDE_MAX = 11  # columns past the body each side a head piece may have (pixelwear.js draws them in its 110 px art pad)
 HAT_OPEN = {'pumpkin_head': 'inside', 'banana_suit': 'inside', 'orange_suit': 'inside', 'spartan_helmet': 'inside', 'golden_spartan_helmet': 'inside', 'warrior_helmet': 'inside', 'jester_hat': 'below'}
 HAT_EXTRA = {'spartan_helmet': ['sleeve left']}  # head pieces partly drawn on another layer (see the hat branch)
+# (Dec 20 2026) items whose piece is on a layer the usual rule does not find: dec20-hair3 / -hair5 keep the hair on a
+# visible 'hat2' layer (their 'hat' layer is hidden)
+LAYER_OF = {'black_bowl_cut': 'hat2', 'lime_spiky_ponytail': 'hat2'}
 COMBINE = {'frost_horns': ('hornset', ['horn', 'fx', 'line']), 'devil_horns': ('hornset', ['glow', 'horn', 'line']),
            'azure_horns': ('hornset', ['glow', 'horn', 'line'])}  # items made of several of his layers (in his order):
 # (the name the blended layer gets, his layers)
@@ -829,7 +834,7 @@ for f, iid in ITEMS.items():
         icon[brow_m & (icon[..., 3] > 0), :3] = mouth_col
     else:  # shades / hair / hood: drawn by WEAR_ART over the head in every pose (the head is in the same place in all)
         # (hair: the visible layer whose name starts with 'hair': girl-hair uses 'hair2', goodboy-hair 'hair2 Copy')
-        lname = ('tail' if part == 'dinotail' else 'jetpack' if cat == 'back' else 'shades' if cat == 'shades' else 'eyes' if cat == 'eye'
+        lname = LAYER_OF.get(iid) or ('tail' if part == 'dinotail' else 'jetpack' if cat == 'back' else 'shades' if cat == 'shades' else 'eyes' if cat == 'eye'
                  else next(n for n, v in L if v and n not in BODY_LAYERS and n in cels) if cat == 'stache'
                  else 'hood' if cat == 'hat' and 'hood' in cels
                  else next(n for n, v in reversed(L) if v and n not in BODY_LAYERS and n in cels) if cat == 'hat' else 'Scarf' if cat == 'scarf'
