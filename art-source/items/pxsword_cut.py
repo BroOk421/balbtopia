@@ -72,7 +72,9 @@ ITEMS = [('sword.aseprite', 'silver_blade', 'front'), ('sword-effect.aseprite', 
          # (Nov 25 2026 p) boomerang (thrown spinning like the stick), bow (its arrow is the row on top: cut apart
          # below), pamalo and bigsword-1 (held up behind the head like the Void Cleaver)
          ('boomerang.aseprite', 'wooden_boomerang', 'front'), ('bow.aseprite', 'hunter_bow', 'front'),
-         ('pamalo.aseprite', 'pamalo', 'back'), ('bigsword-1.aseprite', 'obsidian_cleaver', 'back')]
+         ('pamalo.aseprite', 'pamalo', 'back'), ('bigsword-1.aseprite', 'obsidian_cleaver', 'back'),
+         # (owner, Dec 21 2026: sword.aseprite, kept as knight-sword.aseprite: the gone Sword comes back as the Knight Sword)
+         ('knight-sword.aseprite', 'sword', 'front')]
 # rows of his canvas that belong to the item (the rest is something else: the bow file's arrow, rows 0-9)
 ROWS = {'hunter_bow': (10, None)}
 # extra pictures cut out of a file: (file, layer, rows, out name) - the Hunter's Bow's arrow (items/bow.js shoots it)

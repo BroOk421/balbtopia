@@ -75,7 +75,7 @@ scyDraw = ((prev) =>
     g.shadowColor = REAPER_SCY.glow;
     g.shadowBlur = Z * (3.2 + 1.6 * Math.sin(now / 230));
     g.drawImage(reaperScyPic(reaperScyFrame(), false), -SCY_GRIP[0] * k, -SCY_GRIP[1] * k, sz, sz);
-    noctNoteTip(g.getTransform().transformPoint(new DOMPoint((NOCT_TIP[0] - SCY_GRIP[0]) * k, (NOCT_TIP[1] - SCY_GRIP[1]) * k)));
+    noctNoteTip(g.getTransform().transformPoint(new DOMPoint((NOCT_TIP[0] - SCY_GRIP[0]) * k, (NOCT_TIP[1] - SCY_GRIP[1]) * k)), 'reaper_scythe');
     g.restore();
   })(scyDraw);
 
@@ -92,7 +92,12 @@ drawBehind = ((prev) =>
     if (c && c.name && !c.portrait) noctBody = { g, inv: g.getTransform().inverse(), c, top, t: now };
     return prev(c, top, ...rest);
   })(drawBehind);
-function noctNoteTip(pt) {
+// (owner, Dec 21 2026: "imbis na sa autumn lumalabas yung laser, kapag meron furious scythe dun lumalabas, na-try ko sa
+// mannequin") id = the scythe whose blade this is: the tip only counts for the character being drawn when that
+// character really holds that scythe. (A Mannequin is not drawn through drawBehind, so noctBody was still YOU: its
+// Furious Scythe's tip was taken as yours, and your Autumn Scythe's laser started at the mannequin.)
+function noctNoteTip(pt, id) {
+  if (id && noctBody && noctBody.c && noctTool(noctBody.c.hand, noctBody.c.equipped || noctBody.c.eq) !== id) return;
   // drawn straight on the screen canvas (riding: rides.js draws the arm and its tool there afterwards, lifted onto the
   // seat): keep the canvas point itself; drawWater turns it back with its own transform. (Bug, owner's video: riding,
   // the beam started below the blade, by the ride's lift: the body's transform didn't have it.)
@@ -147,11 +152,18 @@ function noctShoot(name, cx, cy, wx, wy, pal) {
   noctBeams.push({ n: name, x0: cx + ((wx - cx) / d) * 17, y0: cy + ((wy - cy) / d) * 17, x1: wx, y1: wy, t0: now, pal: pal || undefined });
 }
 // no crescent for these
+// the beam scythes (Nocturn, Furious, Autumn: NOCT_BEAMERS) make no crescent slash, only the beam (Dec 20 2026: the
+// slash is its own effect now, scythes.js scySlashStart / scySlash(sl, u, ox, oy); sl.id is the scythe)
 scySlash = ((prev) =>
-  function (c, ox, oy, id) {
-    if (noctBeamer(id)) return;
-    return prev(c, ox, oy, id);
+  function (sl, ...a) {
+    if (sl && noctBeamer(sl.id)) return;
+    return prev(sl, ...a);
   })(scySlash);
+scySlashStart = ((prev) =>
+  function (c, id, ...a) {
+    if (noctBeamer(id)) return; // (owner, Dec 21 2026: "yung autumn scythe wag mo lagyan ng slash, laser lang")
+    return prev(c, id, ...a);
+  })(scySlashStart);
 startPunch = ((prev) =>
   function (wx, wy) {
     const r = prev(wx, wy),
@@ -232,6 +244,18 @@ scyDraw = ((prev) =>
       g.scale(1, -1);
       g.rotate(-SCY_HANDLE_ANG);
     }
-    noctNoteTip(g.getTransform().transformPoint(new DOMPoint((FUR_TIP[0] - SCY_GRIP[0]) * k, (FUR_TIP[1] - SCY_GRIP[1]) * k)));
+    noctNoteTip(g.getTransform().transformPoint(new DOMPoint((FUR_TIP[0] - SCY_GRIP[0]) * k, (FUR_TIP[1] - SCY_GRIP[1]) * k)), 'furious_scythe');
     g.restore();
   })(scyDraw);
+// a Mannequin's scythe never notes a player's blade tip (see noctNoteTip)
+if (typeof drawMannequinAt === 'function')
+  drawMannequinAt = ((prev) =>
+    function (...a) {
+      const keep = noctBody;
+      noctBody = null;
+      try {
+        return prev(...a);
+      } finally {
+        noctBody = keep;
+      }
+    })(drawMannequinAt);

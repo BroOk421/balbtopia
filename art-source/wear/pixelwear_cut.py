@@ -97,6 +97,15 @@ ITEMS = {
     'hat/frog2.aseprite': 'tiny_frog_hood', 'hair/red-twin-buns.aseprite': 'red_twin_buns',
     'hair/dec20-hair3.aseprite': 'black_bowl_cut', 'hair/dec20-hair4.aseprite': 'black_spiky_ponytail', 'hair/dec20-hair5.aseprite': 'lime_spiky_ponytail', 'hair/dec20-hair6.aseprite': 'honey_spiky_ponytail',
     'hat/cowboy-hat.aseprite': 'cowboy_hat', 'hat/explorer-hat.aseprite': 'explorer_hat', 'hat/brain.aseprite': 'big_brain',
+    # (owner, Dec 21 2026: mining_hat.aseprite) a yellow hard hat with a lamp: lights the dark round you (wear/mininghat.js)
+    'hat/mining-hat.aseprite': 'mining_hat',
+    # (owner, Dec 21 2026: mask1 / military / clown_hair / clown_nose / sad / mouth1 / mouth2 / mask2 .aseprite, "ikaw na mag
+    # isip ng naming"; names by Claude) face pieces: his whole face as drawn (FACEFLAT: what differs from the default face,
+    # skin included, so a changed mouth / closed eye covers the old one) + a rainbow wig (his 'hair' layer)
+    'eye/cross-stitch.aseprite': 'cross_stitch_face', 'eye/camo-paint.aseprite': 'camo_face_paint',
+    'hair/clown-wig.aseprite': 'rainbow_clown_wig', 'eye/clown-nose.aseprite': 'clown_nose',
+    'eye/frown.aseprite': 'grumpy_frown', 'eye/bunny-teeth.aseprite': 'bunny_teeth',
+    'eye/little-fangs.aseprite': 'little_fangs', 'eye/scarred-eye.aseprite': 'scarred_eye',
     'hair/dec16-hair1.aseprite': 'silver_storm_mane', 'hair/dec16-hair2.aseprite': 'golden_swept_cut', 'hair/dec16-hair3.aseprite': 'golden_side_sweep',
     # (owner, Nov 25 2026: new.zip) three jackets with a flared collar and a furry caveman top: their layer is 'shirt'
     # (read as 'tshirt'), the sleeves are the bare arms; and a messy brown mop of hair
@@ -418,6 +427,12 @@ HAT_EXTRA = {'spartan_helmet': ['sleeve left']}  # head pieces partly drawn on a
 # (Dec 20 2026) items whose piece is on a layer the usual rule does not find: dec20-hair3 / -hair5 keep the hair on a
 # visible 'hat2' layer (their 'hat' layer is hidden)
 LAYER_OF = {'black_bowl_cut': 'hat2', 'lime_spiky_ponytail': 'hat2'}
+# (Dec 21 2026) face pieces cut from his whole head as drawn (all visible layers but the sleeves, rows above the neck):
+# the layer 'faceflat'; piece() keeps what differs from the default look (skin pixels too: per skin tone)
+FACEFLAT = {'cross_stitch_face', 'camo_face_paint', 'clown_nose', 'grumpy_frown', 'bunny_teeth', 'little_fangs', 'scarred_eye'}
+FACEFLAT_ROWS = 27
+for _i in FACEFLAT:
+    LAYER_OF[_i] = 'faceflat'
 COMBINE = {'frost_horns': ('hornset', ['horn', 'fx', 'line']), 'devil_horns': ('hornset', ['glow', 'horn', 'line']),
            'azure_horns': ('hornset', ['glow', 'horn', 'line'])}  # items made of several of his layers (in his order):
 # (the name the blended layer gets, his layers)
@@ -545,6 +560,10 @@ for f, iid in ITEMS.items():
         if 'tshirt' not in cels and 'shirt' in cels and f.startswith('tshirt/'):
             cels['tshirt'] = cels['shirt']  # (Nov 25 2026 files name the layer 'shirt')
     cat = f.split('/')[0]
+    if iid in FACEFLAT:
+        ff = flat(cels, L, skip=('sleeve left', 'sleeve right'))
+        ff[FACEFLAT_ROWS:] = 0
+        cels['faceflat'] = ff
     if part == 'robe':  # the robe as a shirt: costume + the mask layer's lines under the head
         cat = 'tshirt'
         t = cels['costume'].copy()

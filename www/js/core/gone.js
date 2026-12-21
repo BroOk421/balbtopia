@@ -34,11 +34,13 @@ const GONE_ITEMS = new Set([
   // (owner, Dec 3 2026: "tira mo na lang yung unicorn at husky") the Fox, Panda and T-Rex rides
   'ride_fox', 'ride_panda', 'ride_trex',
   // (owner, Dec 1 2026: "alisin mo na yung lapis at flashlight, sword at shovel gagawa ako na lang ako ng bago")
-  'pencil', 'flashlight', 'sword', 'shovel',
+  // (Dec 21 2026: the Sword is back as the Knight Sword, items/pxswords.js)
+  'pencil', 'flashlight', 'shovel',
   // code-drawn weapons (the Water Gun and Laser Gun stay: Splash Wars / asteroids)
   'katana', 'fire_sword', 'ice_sword', 'golden_sword', 'plasma_sword', 'battle_axe', 'war_hammer', 'spear', 'bolo', 'arnis_stick', 'leaf_blower', 'paper_umbrella', 'smores_staff', 'heart_bow', 'fire_wand', 'ice_wand', 'chainsaw', 'dragon_hand', 'thunder_hammer',
   // (owner, Dec 20 2026: "delete mo na sa game yung snow owl, fox, parrot, bunny, ice dragon, green dragon")
   'pet_snow_owl', 'pet_fox', 'pet_parrot', 'pet_bunny', 'pet_ice_dragon', 'pet_green_dragon',
+  'pet_arctic_fox', // (Dec 21 2026, owner)
 ]);
 for (const id of [...GONE_ITEMS]) GONE_ITEMS.add(id + '_seed');
 const isGone = (id) => GONE_ITEMS.has(id);

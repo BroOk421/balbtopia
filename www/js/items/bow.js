@@ -104,7 +104,9 @@ blockyTarget = ((prev) =>
     // na tyaka lang babalik sa pagka idle") it follows the pointer only while you hold the break down (ptr.down) or a
     // shot is going on; let go and it hangs like any held weapon again
     const mine = c.equipped === equipped && c.name === playerName,
-      to = c.punch || (mine && typeof ptr !== 'undefined' && ptr.down && Number.isFinite(ptr.x) ? ptr : null);
+      // (owner, Dec 21 2026: "kapag hindi abot ng range niya dapat hindi aangat yung bow niya ... kapag sa range niya
+      // lang tyaka lang mag postura") held down on a tile out of the bow's reach: no aiming, it keeps hanging
+      to = c.punch || (mine && typeof ptr !== 'undefined' && ptr.down && Number.isFinite(ptr.x) && inReach(Math.floor(ptr.x / TS), Math.floor(ptr.y / TS)) ? ptr : null);
     if (!to) return prev(c, s, top, sc, dy);
     const k = sc * Z,
       shX = s.cx + c.face * (BLOCKY.front[0] - FR.w / 2) * k,

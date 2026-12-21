@@ -774,7 +774,7 @@ const START_WORLD = "START";
 const CHAR_H = 41;
 const CHAR_S = CHAR_H / 56; // scale vs. the old 56px character, for arm/fist sizes
 const FOOT_SINK = 2; // pixels the feet sink into the ground so the player doesn't look like floating
-const PUNCH_TIME = 0.22; // seconds for one punch (out and back)
+const PUNCH_TIME = 0.24; // seconds for one punch (out and back). (owner, Dec 21 2026: "sobrang bilis ng animation ng mga tools kapag nag break, bagalan mo" -> his pick "Animation lang": was 0.22, now the whole gap between two hits (input.js hitGap 0.24), so the break speed stays the same)
 const PLACE_POSE = 0.5; // seconds the arm stays out after the last block you placed (classic style)
 // shoes and boots: +FEET_SPEED_BASE running speed, + FEET_SPEED_PER per point of rarity, at most +FEET_SPEED_MAX
 const FEET_SPEED_BASE = 0.1,

@@ -101,6 +101,13 @@ function drawDarkCave(ox, oy) {
       }
   const chars = [P, ...(Net.remotes ? Net.remotes.values() : [])];
   for (const c of chars) if (c && !c.dead && dcbHeldFL(c)) lights.push([(c.x + c.w / 2) / TS, (c.y + c.h / 2) / TS, DCB_FL_R]);
+  // (Dec 21 2026) a burning Hand Torch lights TH.caveR tiles round its player (items/handtorch.js)
+  // (and the Mining Hat: wear/mininghat.js) thLightOf
+  if (typeof thLightOf === 'function')
+    for (const c of chars) {
+      const l = c && !c.dead ? thLightOf(c) : null;
+      if (l) lights.push([(c.x + c.w / 2) / TS, (c.y + c.h / 2) / TS, l.cave]);
+    }
   // the flashlights' beams (where they were drawn this frame)
   const beams = [];
   if (typeof FL_LENS !== 'undefined')

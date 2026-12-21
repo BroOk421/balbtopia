@@ -16,7 +16,7 @@ const PETS = [
   { id: 'penguin', name: 'Penguin', move: 'waddle', gold: 30000, rarity: 'Rare', desc: 'A penguin that waddles after you.' },
   { id: 'panda', name: 'Panda', move: 'walk', gold: 30000, rarity: 'Rare', desc: 'A chubby panda.' },
   { id: 'husky', name: 'Husky', move: 'walk', gold: 30000, rarity: 'Rare', desc: 'A grey and white husky.' },
-  { id: 'arctic_fox', name: 'Arctic Fox', move: 'walk', gold: 30000, rarity: 'Rare', desc: 'A snow white fox.' },
+  // (Dec 21 2026, owner: "alisin mo na sa game or database yung arctic fox") the Arctic Fox is gone (core/gone.js)
   { id: 'bat', name: 'Bat', move: 'fly', wing: 'sides', gold: 30000, rarity: 'Rare', desc: 'A little purple bat.' },
   { id: 'jellyfish', name: 'Jellyfish', move: 'swim', gold: 30000, rarity: 'Rare', desc: 'A blue jellyfish that floats through the air.' },
   { id: 'shark', name: 'Shark', move: 'swim', gold: 30000, rarity: 'Rare', desc: 'A friendly shark that swims through the air.' },

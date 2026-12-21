@@ -319,19 +319,29 @@ function drawSignBubble(ox, oy) {
     U = Math.max(Z, 2.4 * gfxDpr()); // never smaller than readable, even zoomed out
   // (owner, Nov 22 2026) like the chat bubble (render.js bagBox: build j, the blue ALL button's look), white text, a bit smaller letters
   // (3.4, was 4), less padding, NO arrow under it
-  g.font = BUBBLE_FONT(4.4 * U); // (build zh: thin, black on white, render.js BAG_BOX)
+  // (owner, Dec 21 2026: "baguhin mo yung chat head ng mga sign: font bold, dark brown bg, font white") SIGN_BOX
+  // colours swapped into BAG_BOX while it is drawn, and bold letters (the chat bubble keeps its white look)
+  g.font = '700 ' + BUBBLE_FONT(4.4 * U).replace(/^\d+ /, '');
   const lines = wrapText(text, 120 * U),
     lh = 5.6 * U,
     w = Math.max(...lines.map((l) => g.measureText(l).width)) + 6 * U,
     h = lines.length * lh + 4.6 * U,
     bx = Math.max(4, Math.min(cv.width - w - 4, cx - w / 2)),
     by = tipY - h - 2 * U;
-  bagBox(bx, by, w, h, 1.6 * U, Math.max(1, 0.6 * U));
-  g.textAlign = 'left';
-  g.textBaseline = 'top';
-  lines.forEach((l, k) => bagBoxText(l, bx + 3 * U, by + 2.3 * U + k * lh + U * 0.4, U));
+  const keep = { ...BAG_BOX };
+  Object.assign(BAG_BOX, SIGN_BOX);
+  try {
+    bagBox(bx, by, w, h, 1.6 * U, Math.max(1, 0.6 * U));
+    g.textAlign = 'left';
+    g.textBaseline = 'top';
+    lines.forEach((l, k) => bagBoxText(l, bx + 3 * U, by + 2.3 * U + k * lh + U * 0.4, U));
+  } finally {
+    Object.assign(BAG_BOX, keep);
+  }
   g.textBaseline = 'alphabetic';
 }
+// the sign bubble's colours (see drawSignBubble)
+const SIGN_BOX = { top: '#5e3c22', bot: '#4a2e18', edge: '#2a1a0c', text: '#ffffff' };
 
 // ---------- wrench badges (owner, Oct 2026) ----------
 // While you hold the wrench, every block the wrench opens a pop-up for (`wrenchBlock`, actions.js) shows a small

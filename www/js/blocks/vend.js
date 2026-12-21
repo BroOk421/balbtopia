@@ -13,7 +13,7 @@ ITEMS.vending_machine = {
   name: 'Vending Machine',
   kind: 'block',
   block: VEND,
-  desc: 'Sell your items to other players for Gold Locks. Place it in your locked world, then wrench it, pick the item from your bag and set how many and the price.',
+  desc: 'Sell your items to other players for Gold Locks. Place it (a locked world, or one without a Gold Lock: then the machine is yours once you set it up), stand on it and wrench it, pick the item from your bag and set how many and the price.',
   rarity: 'Rare',
 };
 const vends = new Map(); // tile index -> { id, n (how many inside), p (price), per (true: p items for 1 WL), e (Gold Locks earned) }
@@ -24,7 +24,8 @@ const vendBusy = (i) => {
 };
 function setVend(i, v) {
   // c: how many times the owner has collected (a visitor's old copy from before a collect isn't taken: vendSaleOk)
-  if (v && (v.id || v.e)) vends.set(i, { id: v.id || null, n: v.n | 0, p: Math.max(1, v.p | 0), per: !!v.per, e: v.e | 0, c: v.c | 0 });
+  // o: (Dec 21 2026) who set it up, kept only in a world without a Gold Lock (vendMine)
+  if (v && (v.id || v.e)) vends.set(i, { id: v.id || null, n: v.n | 0, p: Math.max(1, v.p | 0), per: !!v.per, e: v.e | 0, c: v.c | 0, ...(v.o ? { o: String(v.o).slice(0, 24) } : {}) });
   else vends.delete(i);
 }
 function vendChanged(i) {
@@ -107,6 +108,15 @@ function onVendTile(x, y) {
   const fx = Math.floor((P.x + P.w / 2) / TS);
   return fx === x && Math.floor(P.y / TS) <= y && Math.floor((P.y + P.h - 1) / TS) >= y;
 }
+// (owner, Dec 21 2026: "yung sa vend di magamit kapag walang wls, dapat nakakapag lagay kahit walang wls") who may set
+// it up / fill it / collect: in a locked world the owner and co-owners (isAdmin), as before; in a world WITHOUT a Gold
+// Lock the player who set it up (o), or anyone while nobody has (a new or empty machine); everyone else buys
+function vendMine(i) {
+  if (typeof ownLobby === 'function' && ownLobby() && !isAdmin()) return false;
+  if (worldOwner) return isAdmin();
+  const v = vends.get(i);
+  return !v || !v.o || lc(v.o) === lc(playerName) || (v.n <= 0 && v.e <= 0);
+}
 function openVend(x, y) {
   if (!onVendTile(x, y)) return toast('Stand on the Vending Machine to use it');
   const i = at(x, y),
@@ -114,8 +124,7 @@ function openVend(x, y) {
   // an empty machine (owner, Oct 25 2026): no Confirm / Cancel any more, the bag opens at once; tapping an item
   // closes it and opens the machine's pop-up with that item, ready for how many and the price
   // (co-owners too: players on the access list, lock.js isAdmin)
-  if (isAdmin()) return v && (v.n > 0 || v.e > 0) ? vendOwner(i) : vendPick(i);
-  if (!worldOwner) return toast('Lock this world with a Gold Lock to use a Vending Machine');
+  if (vendMine(i)) return v && (v.n > 0 || v.e > 0) ? vendOwner(i) : vendPick(i);
   if (!v || !v.id || v.n <= 0) return toast('This Vending Machine is empty');
   vendBuyer(i);
 }
@@ -131,7 +140,7 @@ function vendPick(i) {
   pickFromBag(
     'Tap the item to sell in the Vending Machine',
     (id) => sellable(id) && countItem(id) > 0,
-    (id) => isVendT(fg[i]) && isAdmin() && vendOwner(i, id),
+    (id) => isVendT(fg[i]) && vendMine(i) && vendOwner(i, id),
     (id) => (ITEMS[id] && ITEMS[id].kind === 'tool' ? "Tools can't be sold in a Vending Machine" : "This can't be sold in a Vending Machine"),
   );
 }
@@ -186,7 +195,7 @@ function vendOwner(i, held) {
   };
   const save = (nv) => {
     const o = vends.get(i);
-    setVend(i, nv);
+    setVend(i, !worldOwner && nv && !nv.o ? { ...nv, o: playerName } : nv); // (no Gold Lock: it is yours now)
     if (vendNews(o, vends.get(i))) {
       vendFlash.set(i, now);
       Sfx.play(SFX_BREAK); // (owner: the break sound)

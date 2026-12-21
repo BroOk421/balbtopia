@@ -7864,3 +7864,65 @@ pads) shows while the ~130 scripts and the pictures load; landing.js only hides 
 
 ## FISHING crowd bots removed (Dec 20 2026, build '2026-12-20 f')
 - Owner: "alisin mo na yung mga bot sa fishing". index.html no longer loads js/events/crowd.js (the file stays in the repo, unused; the owner may delete it). Tested: FISHING has no remotes, CROWD undefined, no errors.
+
+## Scythe beam / slash fixes, blade punch extra, Wooden Gate sound (Dec 21 2026, build '2026-12-21 a')
+- reaperscythe.js: noctNoteTip(pt, id) only notes a blade tip for the character being drawn when that character really holds scythe `id` (Nocturn 'reaper_scythe' / 'furious_scythe'); drawMannequinAt runs with noctBody = null. Bug: a Mannequin isn't drawn through drawBehind, so noctBody was still you, and a Mannequin's Furious Scythe tip became yours: your Autumn Scythe's laser started at the mannequin. (Other players can't hit this: each is drawn through drawBehind with its own name.)
+- reaperscythe.js: the beam scythes (NOCT_BEAMERS: Nocturn, Furious, Autumn) make no slash: scySlashStart wrapper returns for them; the old scySlash wrapper updated to the Dec 20 signature (sl.id). Before, the Autumn Scythe got a crescent too.
+- actions.js bladeHitExtra (startPunch; net.js for others at 0.55): Silver Blade / Prism Blade (SFX_PUNCH_TOO) also play the bare-hand 'punch' and a breakPuffs puff (0.45) where the hit lands; their slash sound and sparkles stay. Not with the Giant Ring.
+- Owner's gate_sfx.mp3 -> art-source/sfx/gate-original.mp3, assets/sfx/gate.mp3 (leading silence cut, mono); sound.js 'gate' VOL 0.6. streetplat.js step wrapper: walking INTO a Wooden Gate tile plays it (you 1; others within WGATE_HEAR 12 tiles, quieter by distance), once per gate entered, WGATE_SFX_MS 700 apart per player.
+- (build '2026-12-21 b') Gate sound replaced by the owner's open-door.mp3 (art-source/sfx/open-door-original.mp3; the old one kept as gate-old-original.mp3): assets/sfx/gate.mp3 = its first 1.2 s (the door opening; the rest of the file is 2 s of silence and a closing sound), faded out.
+- Three more gates like the Wooden Gate (owner's gate1-3.ase -> art-source/tiles/golden_gate.ase, shoji_gate.ase, red_gate.ase; assets/tiles/<id>.png): streetplat.js MORE_GATES, blocks 542 Golden Gate (Uncommon, Wooden Gate + Golden Block), 543 Shoji Gate (Common, + White Block), 544 Red Gate (Common, + Red Block). NEXT FREE BLOCK: 545. gate: true (gates.js access / Open to all), plain picture (drawNewBlock wrapper), gate sound (WGATE_TS). farming.json trees + splices; schema item_info rows: RE-RUN.
+
+## Fuel Can from Fuel Jars, Harvester fuel like a Generator, Harvester bonus blocks (Dec 21 2026, build '2026-12-21 c')
+- harvfuel.js stoveCook wrapper: 10 Fuel Jars inside a Stove = 1 Fuel Can (STOVE_JARS_PER_CAN; leftovers stay). Tested: 23 jars -> 2 cans + 3 jars.
+- Harvester: fuel burns all the time you ride it (not only while moving); empty = feetSpeed 0 (it can't drive; jumping / getting off still works) and no harvesting. Only Fuel Cans fill it now (3 min each, max 15); a Fuel Jar in hand says to cook them into a can. No pause / reset.
+- Harvester picks (rideHarvest -> punchTree with harvPicking): HARV_BONUS 30% of ripe trees give 1-2 extra blocks of the tree.
+- (build '2026-12-21 d', owner: the Fuel Can must not be placed on a tile, only used) harvfuel.js act wrapper: a Fuel Can in hand on an EMPTY tile (not riding the Harvester) places nothing, only a toast saying where it goes; on a Core / Generator (machines.js) or any block it acts as before; riding the Harvester it fills it. Tested: not placed, can kept; riding: +3:00, one can used.
+- (build '2026-12-21 d') harvfuel.js: one Fuel Can at a time: the next only goes in when the fuel is used up ("Use it up first"); a Fuel Can in hand is never placed (click: Harvester fill when riding, Core / Generator via machines.js, else a toast). The FUEL gauge (#harvFuel) is gone.
+- (build '2026-12-21 e') signs.js drawSignBubble (signs, door labels, Mannequin bubbles): bold white letters on dark brown (SIGN_BOX swapped into BAG_BOX while drawing); the chat bubble and other bag boxes keep the white look.
+
+## Coloured chat text with <#hex> (Dec 21 2026, build '2026-12-21 f')
+- ui/chatcolor.js (after offline.js): in chat (and signs) <#rgb> / <#rrggbb> colours what follows until the next tag or </>. A patch on CanvasRenderingContext2D measureText / fillText handles only strings that contain such a tag (pieces drawn left to right in their colours, measured without the tags), so the chat bubble, the stacked bubble and the sign bubble work unchanged; bubbleLines / wrapText wrappers carry the colour onto wrapped lines (ccCarry). globalchat.js chat list: ccHtml (escaped text + <span style="color">). The tags count towards the chat's letter limit (80 local / 120 shout).
+
+## Vending Machine, Clear World, Door Mover in worlds without a Gold Lock (Dec 21 2026, build '2026-12-21 g')
+- vend.js vendMine(i): locked world = isAdmin (as before); no Gold Lock = the player who set it up (v.o, saved with the machine, set on the first save when worldOwner is empty), or anyone while it is empty / has no o; everyone else buys. openVend and the bag pick use it (the "Lock this world first" refusal is gone). Not in someone else's lobby.
+- shop.js ownWorldOnly: no Gold Lock (worldOwner empty) = anyone may use Clear World / Door Mover; askClearWorld's confirm checks the same. (The server already lets anyone save a world nobody owns.)
+
+## Dark Cave bg over blocks / backgrounds, 4-tile tools, blades on the back, Arctic Fox gone, torch .aseprite (Dec 21 2026, build '2026-12-21 h')
+- actions.js act (background placing): the Dark Cave Background (DCB_BG) also goes over a background already there (that one goes back to the bag) and on tiles with a block, to darken them; never on the main door, bedrock floor or unbreakable blocks.
+- wear.js myReach: TOOL_REACH laser_gun / wooden_boomerang / autumn_stick = 4 tiles (in hand, or Hand slot with the fist out); REACH 2 otherwise, the Laser Visor 3.
+- pxswords.js pxsOnBack(c): Silver / Prism Blade in the Hand slot while the hand holds an item that is not a tool (block, background, seed...) = the blade drawn on the back (drawBehind wrapper, PXS_BACK_ANG 3.7) and render.js leaves it out of the held tool (the arm places like a bare hand). With the fist: held as before.
+- Arctic Fox pet removed (pets.js, gone.js, schema.sql shop row / keep list / item_info row gone, purge list: RE-RUN).
+- Sent the owner torch_270.aseprite (the Torch's frame 1, 32x32, turned 270 degrees clockwise = flame pointing left) and torch_270_both_frames.aseprite (both flame frames as layers), from decoCanvas('torch').
+- (build '2026-12-21 i', owner: the blade should stay in its idle (sheathed on the back) and only the hand moves to place) the build-h "on the back" drawing (pxswords.js pxsOnBack + render.js) is gone again. swordpose.js swpOf / swpItem: the Silver / Prism Blade worn in the Hand slot while the hand holds an item that is not a tool counts like the bare fist: the sword sheathed on the back (sb_sheath_idle), no sword in the hand, the item stays in the hand and placing moves only the arm (never draws the sword); breaking with the fist: the old swing.
+
+## Hand Torch tool (Dec 21 2026, build '2026-12-21 j')
+- Owner's torch_hand.aseprite (32 x 35 like flashlight.aseprite; frame 0 unlit, 1 burning) -> art-source/items/torch_hand.aseprite; handtorch_cut.py -> assets/items/torch_hold.png ('torch' layer, 2 frames side by side).
+- items/handtorch.js (after flashlight.js): tool `hand_torch` "Hand Torch", Common, Shop 2500 (schema shop_prices + keep list + item_info: RE-RUN). Held like the Flashlight (picture over the front hand, turning with the arm); press and HOLD = burning (frame 1). thLit(c): you = thMineOn (pointer held, torch shown); others = flashlight's `lt` field ([0, 0] while burning, flNet wrapper). While it burns: daynight.js gives that character a TH.nightR (3.4 tiles) full-strength light circle; darkcavebg.js lights TH.caveR (4) tiles round them; a warm glow at the flame (TH_FLAMES, drawSmoke). No breaking / placing; doors still work.
+- (build '2026-12-21 k') Owner: while it burns the arm turns 270 degrees (TH.litTurn = 3*PI/2 round the shoulder) so the torch stands up, fire on top; the sleeve and the flame glow turn with it.
+
+## Knight Sword, Twin Shadow Orbs, Mining Hat (Dec 21 2026, build '2026-12-21 l')
+- Owner's sword.aseprite -> art-source/items/held/knight-sword.aseprite; pxsword_cut.py ITEMS ('sword', front) -> assets/items/held_sword.png (cut via a temp root so the other held_*.png were not rewritten). The gone `sword` is BACK (out of gone.js and the schema purge list): pxswords.js PXS.sword "Knight Sword" (Uncommon, not sold, chop like the Silver Blade, at [-24.83, 1.5]); seed + tree from wear.js TOOLS / farming.json (Death Spikes + Rock Background); Knife = Knight Sword + Iron Bars works again.
+- Owner's orb.aseprite -> art-source/wear/orb_aura.aseprite; orb_aura_cut.py -> assets/items/orb_aura.png (2 rows x 5 frames of 13 x 13) + orb_aura_icon.png. wear/orbaura.js (after fireorbit.js): aura `twin_shadow_orbs` "Twin Shadow Orbs", Legendary, Shop 200 Balb Coins; each orb loops round its spot beside the head (ORBA.loop / speed: the two at different speeds, opposite ways, never together), his 5-frame glow.
+- Owner's mining_hat.aseprite -> art-source/wear/pixel/hat/mining-hat.aseprite; pixelwear_cut.py -> assets/wear/mining_hat/; pixelwear.js `mining_hat` (hat, Rare, Shop 6000, hideHair, top 30). wear/mininghat.js wraps handtorch.js thLightOf (new: the big light round a character, read by daynight.js + darkcavebg.js): wearing it = the torch's light circle (night 3.4, Dark Cave 4 tiles).
+- schema.sql: shop_prices + keep list (mining_hat, twin_shadow_orbs), sword/sword_seed out of the gone purge, item_info rows at the end: RE-RUN.
+
+## Lava burn smoke + red, orbs to the Back slot (Dec 21 2026, build '2026-12-21 m')
+- physics.js lava burn: the new break smoke (breakPuffs, power 1.2) instead of the old smoke(); P.burnRed = BURN_RED (0.7 s). render.js passes `burn` (P), net.js sends `bn` / reads it as burn 0.85 (others). shadow.js: a burning character always goes through the off-screen picture (no shadow if the shadow would be off) and gets his shape in red over him at 0.45 x burn.
+- orbaura.js: Twin Shadow Orbs now slot 'back' + airJump (one more air jump like wings), orbs further out (ORBA.at +-17 his px, was -11.5 / 10.5); saves with it in the Aura slot are moved to Back. Schema unchanged.
+
+## Lava burn steam hiss (Dec 21 2026, build '2026-12-21 n')
+- physics.js: a lava burn plays the old sound (SFX_BURN 'ouch') AND the Steam hiss ('steam_hiss' x BURN_HISS_VOL 1.6; owner: "idagdag mo lang na tunog"). P.burnN counts burns; net.js sends it as `bc`, and a remote whose `bc` went up plays the hiss for you, quieter with distance (BURN_HEAR 14 tiles).
+
+## Slower tool swing (Dec 21 2026, build '2026-12-21 o')
+- Owner: the tools' break animation too fast. Asked: slow both / animation only / shorter arc -> he chose "Animation lang". config.js PUNCH_TIME 0.22 -> 0.24 (= hitGap / main.js actT 0.24, so a swing fills the whole gap and is never cut off; break speed unchanged).
+
+## Mining Hat art, bow aim in range only, World name in the menu title (Dec 21 2026, build '2026-12-21 p')
+- Owner's updated mining_hat.aseprite -> art-source/wear/pixel/hat/mining-hat.aseprite, re-cut (pixelwear_cut.py . mining_hat).
+- bow.js blockyTarget: you holding the break down on a tile OUT of the bow's reach (inReach) = no aiming pose, the bow keeps hanging; in reach (or a real shot) = aims as before.
+- menudesign.js: the menu title gets `World: "<name>"` (.mdworld, light blue) beside it on every tab while in a world.
+
+## Face pieces + Rainbow Clown Wig (Dec 21 2026, build '2026-12-21 q')
+- Owner's mask1 / military / clown_nose / sad / mouth1 / mouth2 / mask2 .aseprite -> art-source/wear/pixel/eye/cross-stitch, camo-paint, clown-nose, frown, bunny-teeth, little-fangs, scarred-eye; clown_hair -> hair/clown-wig. Names by Claude.
+- pixelwear_cut.py FACEFLAT: those face items are cut from his whole head as drawn (all visible layers but the sleeves, rows < 27, layer 'faceflat' via LAYER_OF), piece() keeps what differs from the default look, skin pixels included (so a changed mouth / shut eye covers the old one; skinned = per skin tone).
+- pixelwear.js: Face slot cross_stitch_face, camo_face_paint, scarred_eye (Uncommon 3000), clown_nose (Common 1500); Mustache slot grumpy_frown, bunny_teeth (Common 1500), little_fangs (Uncommon 2500); hair rainbow_clown_wig (Rare 5000). The skinned six in PXW_SKINNED; PXW_TOP 30. All in the Shop. schema.sql: shop_prices + keep list + item_info: RE-RUN.

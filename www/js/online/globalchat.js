@@ -188,7 +188,7 @@ function chatLine(m) {
     who = (n, u) => `<button class="gname${lc(n) === lc(playerName) ? ' me' : ''}" type="button" data-u="${esc(u || '')}" data-n="${esc(n)}"${m.w ? ` title="In ${esc(m.w)}"` : ''}>${esc(n)}</button>`;
   if (m.ch === 'sys') return `<li class="c-sys">${tag}${esc(m.t)}</li>`;
   const name = m.mine && m.to ? `To ${esc(m.to)}` : who(m.n, m.u) + (m.pm && !m.mine ? ' <small>(private)</small>' : '');
-  return `<li class="c-${m.ch}">${tag}${name}: ${esc(m.t)}</li>`;
+  return `<li class="c-${m.ch}">${tag}${name}: ${typeof ccHtml === 'function' ? ccHtml(m.t, esc) : esc(m.t)}</li>`; // (<#hex> colours: chatcolor.js)
 }
 const chatShown = (m) => (chatTab === 'all' || m.ch === chatTab) && (m.ch === 'sys' || m.mine || !gMuted(m.n));
 function gRender(toEnd) {
@@ -246,7 +246,7 @@ function gTick() {
     return;
   }
   span.className = 'gtick-t';
-  span.innerHTML = m.ch === 'sys' ? esc(m.t) : `<b>${esc(m.mine && m.to ? 'To ' + m.to : m.n)}:</b> ${esc(m.t)}`;
+  span.innerHTML = m.ch === 'sys' ? esc(m.t) : `<b>${esc(m.mine && m.to ? 'To ' + m.to : m.n)}:</b> ${typeof ccHtml === 'function' ? ccHtml(m.t, esc) : esc(m.t)}`;
   t.classList.remove('flash');
   void t.offsetWidth;
   t.classList.add('flash');

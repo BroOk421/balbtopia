@@ -518,7 +518,10 @@ function drawDayNightLight(ox, oy) {
   if (typeof Net !== 'undefined' && Net.remotes) for (const r of Net.remotes.values()) who.push(r);
   for (const ch of who) {
     if (!ch || ch.x === undefined) continue;
-    lights.push([ox + (ch.x + (ch.w || 0) / 2) * Z, oy + (ch.y + (ch.h || 0) * 0.45) * Z, DN_LIGHT_R * T, null, DN_CHAR_LIGHT]);
+    // (Dec 21 2026) a burning Hand Torch: a bigger, full-strength circle (items/handtorch.js)
+    // (and the Mining Hat: wear/mininghat.js) thLightOf
+    const torch = typeof thLightOf === 'function' ? thLightOf(ch) : null;
+    lights.push([ox + (ch.x + (ch.w || 0) / 2) * Z, oy + (ch.y + (ch.h || 0) * 0.45) * Z, (torch ? Math.max(DN_LIGHT_R, torch.night) : DN_LIGHT_R) * T, null, torch ? 1 : DN_CHAR_LIGHT]);
   }
   // the light blocks on (or just off) the screen
   const M = 5,

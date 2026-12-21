@@ -57,10 +57,20 @@ function petBox(c) {
 drawCharacter = ((prev) =>
   function (c, ox, oy) {
     if (!c || c.portrait || c.dead || shadowBusy || !(c.w > 0)) return prev(c, ox, oy);
-    if (typeof GFX !== 'undefined' && !GFX.charShadow) return prev(c, ox, oy); // (gfx.js Character Shadow off) // (the ghost floats out of the box)
+    // (Dec 21 2026) a character red from a lava burn (c.burn > 0) is always drawn off screen here (to tint the
+    // finished picture), with no shadow when the shadow would be off
+    const burn = c.burn > 0 ? c.burn : 0;
+    let noShade = false;
+    if (typeof GFX !== 'undefined' && !GFX.charShadow) {
+      if (!burn) return prev(c, ox, oy); // (gfx.js Character Shadow off) // (the ghost floats out of the box)
+      noShade = true;
+    }
     // (Dec 15 2026: lighter with many players) in a crowded world only you and the SHADOW_MAX_OTHERS other players
     // nearest you get a shadow (each one is several extra passes over its box); the rest are drawn plainly
-    if (c.id && typeof Net !== 'undefined' && Net.remotes.size > SHADOW_MAX_OTHERS && !shadowNear().has(c.id)) return prev(c, ox, oy);
+    if (c.id && typeof Net !== 'undefined' && Net.remotes.size > SHADOW_MAX_OTHERS && !shadowNear().has(c.id)) {
+      if (!burn) return prev(c, ox, oy);
+      noShade = true;
+    }
     const main = g,
       W = cv.width,
       H = cv.height;
@@ -161,10 +171,22 @@ drawCharacter = ((prev) =>
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.globalCompositeOperation = 'source-over';
     const base = main.globalAlpha;
-    g.globalAlpha = base * SHADOW_ALPHA * fade;
-    g.drawImage(shadeCv, 0, 0, bw, bh, x0 + dx, y0 + dy, bw, bh);
+    if (!noShade) {
+      g.globalAlpha = base * SHADOW_ALPHA * fade;
+      g.drawImage(shadeCv, 0, 0, bw, bh, x0 + dx, y0 + dy, bw, bh);
+    }
     g.globalAlpha = base * fade;
     g.drawImage(shadowCv, 0, 0, bw, bh, x0, y0, bw, bh);
+    if (burn) {
+      // (owner, Dec 21 2026: "nag rered siya para mukang napapaso") his shape in red over him, fading with c.burn
+      shadeG.globalCompositeOperation = 'copy';
+      shadeG.drawImage(shadowCv, 0, 0, bw, bh, 0, 0, bw, bh);
+      shadeG.globalCompositeOperation = 'source-in';
+      shadeG.fillStyle = 'rgb(255,40,20)';
+      shadeG.fillRect(0, 0, bw, bh);
+      g.globalAlpha = base * fade * 0.45 * burn;
+      g.drawImage(shadeCv, 0, 0, bw, bh, x0, y0, bw, bh);
+    }
     g.restore();
     for (const l of later) {
       g.save();

@@ -1191,7 +1191,13 @@ const laserBare = (h, eq) => laserFace(eq) && !laserWeapon(h, eq);
 // or break or put niya, pati yung bow") wearing the visor, with or without a weapon, you reach VISOR_REACH tiles round
 // your tile (3 = 4 tiles counting your own, the Hunter's Bow's reach; normally REACH 2) to break, place and click
 const VISOR_REACH = 3;
-const myReach = () => (laserFace(equipped) ? Math.max(REACH, VISOR_REACH) : REACH);
+// (owner, Dec 21 2026: "yung laser gun gawin mo 4 tile yung range, pati boomerang pati autumn stick") these reach
+// TOOL_REACH tiles (held in your hand, or in the Hand slot with the fist out)
+const TOOL_REACH = { laser_gun: 4, wooden_boomerang: 4, autumn_stick: 4 };
+const myReach = () => {
+  const held = typeof hand === 'undefined' ? null : hand === 'fist' || !hand ? equipped && equipped.hand : hand;
+  return Math.max(REACH, laserFace(equipped) ? VISOR_REACH : 0, TOOL_REACH[held] || 0);
+};
 // ---------- icons ----------
 const WEAR_ICON = {};
 function wearIcon(id) {

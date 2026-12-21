@@ -11,7 +11,7 @@
 // - Names, prices and rarity picked by Claude. Shop WEAR tab; schema.sql shop_prices + keep list + item_info rows.
 // Loaded after oldman.js.
 // ===== pixel wear =====
-const PXW_SKINNED = new Set(['ninja_robe', 'goddess_dress', 'dark_goddess_dress', 'green_goddess_dress', 'pink_goddess_dress', 'red_goddess_dress', 'bare_chest', 'bare_legs', 'black_button_polo', 'white_button_polo', 'charcoal_open_shirt', 'white_open_shirt', 'red_open_shirt', 'black_kung_fu_shirt', 'white_kung_fu_shirt', 'six_pack_abs', 'blank_face', 'gold_trim_jacket', 'crimson_trim_jacket', 'silver_trim_jacket', 'caveman_fur', 'warrior_abs', 'warrior_loincloth', 'teal_aloha_shirt', 'red_aloha_shirt', 'teal_board_shorts', 'red_board_shorts']);
+const PXW_SKINNED = new Set(['ninja_robe', 'goddess_dress', 'dark_goddess_dress', 'green_goddess_dress', 'pink_goddess_dress', 'red_goddess_dress', 'bare_chest', 'bare_legs', 'black_button_polo', 'white_button_polo', 'charcoal_open_shirt', 'white_open_shirt', 'red_open_shirt', 'black_kung_fu_shirt', 'white_kung_fu_shirt', 'six_pack_abs', 'blank_face', 'gold_trim_jacket', 'crimson_trim_jacket', 'silver_trim_jacket', 'caveman_fur', 'warrior_abs', 'warrior_loincloth', 'teal_aloha_shirt', 'red_aloha_shirt', 'teal_board_shorts', 'red_board_shorts', 'cross_stitch_face', 'camo_face_paint', 'scarred_eye', 'grumpy_frown', 'bunny_teeth', 'little_fangs']);
 const PXW_LIST = [
   // t-shirts
   ['midnight_tee', 'Midnight Tee', 'shirt', 'Common', 800, 'A plain dark navy t-shirt.'],
@@ -124,6 +124,20 @@ const PXW_LIST = [
   ['honey_spiky_ponytail', 'Honey Spiky Ponytail', 'hair', 'Rare', 6000, 'Honey-brown hair with a short fringe and a wild spiky ponytail sticking up at the back.'],
   ['cowboy_hat', 'Cowboy Hat', 'hat', 'Rare', 5000, 'A brown cowboy hat with a pinched crown and a curled brim. Yeehaw! Hides your hair.', { hideHair: true }],
   ['explorer_hat', 'Explorer Hat', 'hat', 'Rare', 5000, 'A wide-brimmed brown hat for long trips into the wild. Hides your hair.', { hideHair: true }],
+  // (owner, Dec 21 2026: mining_hat.aseprite; name by Claude) its lamp lights the dark round you like a burning Hand Torch
+  // (wear/mininghat.js)
+  ['mining_hat', 'Mining Hat', 'hat', 'Rare', 6000, 'A yellow hard hat with a lamp on the front. Its lamp lights up the dark all round you, at night and in a Dark Cave. Hides your hair.', { hideHair: true }],
+  // (owner, Dec 21 2026: mask1 / military / clown_hair / clown_nose / sad / mouth1 / mouth2 / mask2 .aseprite, "ikaw na mag
+  // isip ng naming"; names by Claude) face paints, a nose and a scar in the Face slot, three mouths in the Mustache slot
+  // (they change the mouth), a rainbow wig. The face ones take your skin tone (PXW_SKINNED).
+  ['cross_stitch_face', 'Cross Stitch Face', 'face', 'Uncommon', 3000, 'Little stitched X marks round your eyes and mouth.'],
+  ['camo_face_paint', 'Camo Face Paint', 'face', 'Uncommon', 3000, 'Green army stripes painted across your face. Hide in the bushes!'],
+  ['scarred_eye', 'Scarred Eye', 'face', 'Uncommon', 3000, 'An old scar down over one eye, shut for good. Tough.'],
+  ['clown_nose', 'Clown Nose', 'face', 'Common', 1500, 'A round red clown nose. Honk honk!'],
+  ['grumpy_frown', 'Grumpy Frown', 'stache', 'Common', 1500, 'A wobbly frown. Somebody woke up on the wrong side of the bed.'],
+  ['bunny_teeth', 'Bunny Teeth', 'stache', 'Common', 1500, 'A big grin with two front teeth poking out.'],
+  ['little_fangs', 'Little Fangs', 'stache', 'Uncommon', 2500, 'A smile with two tiny fangs at the corners.'],
+  ['rainbow_clown_wig', 'Rainbow Clown Wig', 'hair', 'Rare', 5000, 'Big fluffy clown hair in red, blue, green, yellow and pink.'],
   ['big_brain', 'Big Brain', 'hat', 'Epic', 8000, 'Your brain, out in the open for everyone to see. Hides your hair.', { hideHair: true }],
   // (owner, Nov 25 2026: new.zip shirt-1..4, messy-hair; names by Claude) three black jackets with a wide flared collar
   // and coloured trim, a furry caveman top (bare skin shows: per skin tone, like all four) and a messy brown mop
@@ -257,7 +271,7 @@ const PXW_SHIRT_UNDER = new Set(['teal_aloha_shirt', 'red_aloha_shirt']);
 // (Dec 4 2026: the Goddess Dresses leave the shoulder / side bare: the bare chest under them, so the baked sando never peeks out)
 const PXW_BARE_UNDER = { goddess_dress: 'shirt', dark_goddess_dress: 'shirt', green_goddess_dress: 'shirt', pink_goddess_dress: 'shirt', red_goddess_dress: 'shirt', warrior_abs: 'shirt', six_pack_abs: 'shirt', caveman_fur: 'shirt', warrior_loincloth: 'pants' };
 // pictures taller than the frame at the top (pixelwear_meta.json "top": the afro's file has 5 more rows over the head)
-const PXW_TOP = { paper_bag: 30, smiling_paper_bag: 30, sad_paper_bag: 30, shocked_paper_bag: 30, puzzled_paper_bag: 30, blank_paper_bag: 30, evil_paper_bag: 30, pumpkin_head: 30, ninja_mask: 30, ninja_scarf: 30, dino_hood: 90, fluffy_afro: 30, silver_storm_mane: 90, golden_swept_cut: 90, golden_side_sweep: 90, tiny_frog_hood: 42, red_twin_buns: 42, black_bowl_cut: 90, black_spiky_ponytail: 90, lime_spiky_ponytail: 90, honey_spiky_ponytail: 90, cowboy_hat: 42, explorer_hat: 42, big_brain: 42, banana_suit: 30, orange_suit: 30, jester_hat: 90, spartan_helmet: 90, golden_spartan_helmet: 90, golden_crown: 90, warrior_helmet: 90, frost_horns: 90, devil_horns: 90, azure_horns: 90, blackout_shades: 90, crimson_shades: 90, laser_visor: 90, emo_bangs: 90, scene_shag: 90, teal_beach_specs: 90, red_beach_specs: 90, rocket_jetpack: 48 };
+const PXW_TOP = { paper_bag: 30, smiling_paper_bag: 30, sad_paper_bag: 30, shocked_paper_bag: 30, puzzled_paper_bag: 30, blank_paper_bag: 30, evil_paper_bag: 30, pumpkin_head: 30, ninja_mask: 30, ninja_scarf: 30, dino_hood: 90, fluffy_afro: 30, silver_storm_mane: 90, golden_swept_cut: 90, golden_side_sweep: 90, tiny_frog_hood: 42, red_twin_buns: 42, black_bowl_cut: 90, black_spiky_ponytail: 90, lime_spiky_ponytail: 90, honey_spiky_ponytail: 90, cowboy_hat: 42, explorer_hat: 42, big_brain: 42, mining_hat: 30, cross_stitch_face: 30, camo_face_paint: 30, scarred_eye: 30, clown_nose: 30, grumpy_frown: 30, bunny_teeth: 30, little_fangs: 30, rainbow_clown_wig: 30, banana_suit: 30, orange_suit: 30, jester_hat: 90, spartan_helmet: 90, golden_spartan_helmet: 90, golden_crown: 90, warrior_helmet: 90, frost_horns: 90, devil_horns: 90, azure_horns: 90, blackout_shades: 90, crimson_shades: 90, laser_visor: 90, emo_bangs: 90, scene_shag: 90, teal_beach_specs: 90, red_beach_specs: 90, rocket_jetpack: 48 };
 // (Nov 26 2026) pictures wider than the usual 40 px each side (pixelwear_meta.json "side": a plume, a jester hat)
 const PXW_SIDE = { jester_hat: 18, golden_spartan_helmet: 42, spartan_helmet: 42 };
 const PXW = {}; // id -> { slot, sk }

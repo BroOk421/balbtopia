@@ -588,6 +588,7 @@ const Net = (() => {
             // heard now, the plain punch / break too, a little quieter than your own
             const sn = punchSfx(r.hand, r.equipped);
             if (sn) Sfx.play(sn, 0.55);
+            if (typeof bladeHitExtra === 'function') bladeHitExtra(r.hand, r.equipped, payload.x, payload.y, 0.55);
           }
           // the hit's effects on the block, tool sparks, the Laser Gun's beam... like your own (remotefx.js)
           if (N.onPunchFx) N.onPunchFx(r, payload);
@@ -816,6 +817,12 @@ const Net = (() => {
     r.px = p.x;
     r.py = p.y;
     r.posAt = now;
+    // (Dec 21 2026) they got burned by lava again: the steam hiss, quieter further away (BURN_HEAR tiles)
+    if ((p.bc || 0) > (r.burnN || 0) && r.burnN !== undefined) {
+      const d = Math.hypot(p.x - P.x, p.y - P.y) / TS;
+      if (d < BURN_HEAR) Sfx.play('steam_hiss', BURN_HISS_VOL * (1 - d / BURN_HEAR) * 0.8);
+    }
+    r.burnN = p.bc || 0;
     const emo = typeof emoFromNet === 'function' ? emoFromNet(p.em) : null; // /thumbsup, /love, /omg, /sleep (emotes.js)
     if (emo !== (r.emo || null)) r.emoT = now; // it (re)started: its animation runs from now
     Object.assign(r, {
@@ -833,6 +840,7 @@ const Net = (() => {
       wr: !!p.wr,
       flag: typeof isFlag === 'function' && isFlag(p.fl) ? p.fl : null, // flags.js
       hurt: p.hu ? 0.3 : 0,
+      burn: p.bn ? 0.85 : 0,
       rest: restFromNet(p.rs),
       typing: !!p.ty,
       joke: p.jk === 1 ? 'wacky' : p.jk === 2 ? 'troll' : false,
@@ -898,6 +906,8 @@ const Net = (() => {
       wr: hand === 'wrench' ? 1 : undefined, // the Wrench is selected (the little mark over the head, liven.js)
       fl: myFlag || undefined, // the player's flag (flags.js)
       hu: P.hitT > 0 ? 1 : 0, // (no blinking for lava burns, owner Nov 1 2026)
+      bn: P.burnRed > 0 ? 1 : undefined, // (Dec 21 2026) red from a lava burn (shadow.js)
+      bc: P.burnN || undefined, // (Dec 21 2026) lava burns so far: a new one = the steam hiss for those near (burnSfxNear)
       dd: P.dead ? 1 : undefined, // dead (the death animation: others start it from this if the die message was missed)
       rc: P.dead && P.rvbCd > 0 ? 1 : undefined, // dead in a Splash Wars match, counting 3 2 1 (events/rvb.js): stay gone
       rs: P.rest ? [P.rest.k, P.rest.tx, P.rest.ty] : 0, // sitting / sleeping

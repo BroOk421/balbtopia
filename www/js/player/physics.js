@@ -55,7 +55,10 @@ const SWIM_UP = -105, // px/s, the fastest you rise holding jump in water
   SWIM_SINK = 38, // px/s, the fastest you sink
   SWIM_G = 150, // px/s² pulling you down in water (was 520 to a top speed of 140)
   SWIM_DRAG = 900; // px/s² that slows a fall into the water
-const BURN_PUSH = 340, // px/s sideways when lava burns you, the way you are going
+const BURN_HISS_VOL = 1.6, // the steam hiss of a lava burn (sound.js VOL.steam_hiss 0.45 times this)
+  BURN_HEAR = 14, // tiles: how far another player's lava-burn hiss is heard (net.js)
+  BURN_RED = 0.7, // s the character stays red after a lava burn (fading)
+  BURN_PUSH = 340, // px/s sideways when lava burns you, the way you are going
   BURN_UP = 340, // px/s up (was 520: a lower, quicker hop, so the burns come one after another; 400 -> 340 with the softer gravity of Nov 19 2026, same height)
   BURN_GAP = 0.12, // s before the next burn can happen (was 0.8, then 0.35; owner: faster, burn after burn)
   CHAIN_GAP = 0.7, // s: a burn this soon after the last one is part of a chain
@@ -237,7 +240,10 @@ function step(dt) {
     if (chain && P.chainHp > 0) P.chainHp--;
     else P.hp--;
     P.healT = HEAL_TIME;
-    if (!spiky) Sfx.play(SFX_BURN); // burned by lava (build t: the death sound, core/sound.js)
+    // burned by lava (build t: the death sound, core/sound.js). (owner, Dec 21 2026: "kapag napaso yung character or
+    // mga player gawin mong katunog nung steam ... idagdag mo lang na tunog") the Steam hiss ADDED on top of it; others
+    // hear the hiss too (net.js `bc`)
+    if (!spiky) Sfx.play(SFX_BURN), Sfx.play('steam_hiss', BURN_HISS_VOL), (P.burnN = (P.burnN || 0) + 1);
     if (P.hp <= 0) return die(spiky ? 'spikes' : 'lava');
     // (owner, Nov 1 2026) a burn throws you up like a jump AND pushes you the way you are going (the key held, else
     // the way you move, else the way you face); the push holds for a moment (kbT) so it isn't steered away at once.
@@ -246,13 +252,17 @@ function step(dt) {
     P.vy = -BURN_UP;
     P.vx = d * BURN_PUSH;
     // smoke off the burned part: the head when the lava is above you, else the feet (smoke takes tile units)
-    if (typeof smoke === 'function') smoke((P.x + P.w / 2 - 16) / TS, ((headHot ? P.y + 2 : P.y + P.h - 2) - 16) / TS, 6, 0.55);
+    // (owner, Dec 21 2026: "yung old smoke parin ang nalabas, dapat yung bago, tapos nag rered siya para mukang
+    // napapaso") the new break smoke (actions.js breakPuffs), and he goes red for BURN_RED s (shadow.js tints him)
+    if (typeof breakPuffs === 'function') breakPuffs((P.x + P.w / 2 - 16) / TS, ((headHot ? P.y + 2 : P.y + P.h - 2) - 16) / TS, 1.2);
+    P.burnRed = BURN_RED;
     P.kbT = Math.max(P.kbT, 0.22);
     P.hurt = BURN_GAP;
     shake = 5;
     Native.haptic('heavy');
   }
   P.hurt = Math.max(0, P.hurt - dt);
+  P.burnRed = Math.max(0, (P.burnRed || 0) - dt);
   P.x = Math.max(0, Math.min(WW * TS - P.w, P.x));
   if (P.y > WH * TS) return die('fell');
   stepFx(dt);

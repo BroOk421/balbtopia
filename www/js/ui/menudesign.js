@@ -48,6 +48,14 @@ renderMenu = function () {
   // Spawn / Leave have no data-tab: never "selected"
   const t = $('menuTitle');
   if (t) t.innerHTML = `<span class="mdi">${menuTab === 'profile' ? MD_ICON.crown : MD_ICON[menuTab] || ''}</span>${t.textContent}`;
+  // (owner, Dec 21 2026: "sa tabi ng profile text, kahit palitan yung mismong tabs, nakalagay dun yung world name:
+  // World: "name"") beside the title on every tab, while you are in a world
+  if (t && typeof inWorld !== 'undefined' && inWorld && worldName) {
+    const w = document.createElement('span');
+    w.className = 'mdworld';
+    w.textContent = 'World: "' + worldName + '"';
+    t.appendChild(w);
+  }
   if (menuTab !== 'profile') return;
   const body = $('menuBody');
   // the character on a glowing stand
@@ -86,6 +94,7 @@ mdTabs();
     '#menu .tabs button,#menu .tabs #exitWorld,#menu .tabs #spawnTab{position:relative;flex:1 1 0;min-height:30px;max-height:56px;display:flex;align-items:center;justify-content:flex-start;gap:10px;' +
       'padding:4px 12px !important;font:11px var(--pixel) !important;letter-spacing:.5px;color:#ffffff !important;text-align:left;border-radius:9px !important;' +
       'border:2px solid #0a1638 !important;background:linear-gradient(#3f80e8,#2558bc) !important;box-shadow:inset 0 2px 0 rgba(255,255,255,.28),inset 0 -3px 0 rgba(0,0,0,.25) !important;white-space:nowrap}',
+    '#menuTitle .mdworld{margin-left:14px;font:11px var(--pixel);letter-spacing:.5px;color:#9fd4ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}',
     '#menu .tabs button:hover,#menu .tabs #exitWorld:hover,#menu .tabs #spawnTab:hover{filter:brightness(1.12)}',
     "#menu .tabs button[aria-selected='true']{background:linear-gradient(#6ab8ff,#3a86e8) !important;border-color:#e6f6ff !important;" +
       'box-shadow:0 0 0 2px #8fe0ff,0 0 12px rgba(143,224,255,.7),inset 0 2px 0 rgba(255,255,255,.4) !important}',

@@ -1836,6 +1836,15 @@
     },
     "magenta_paint": {
       "growSeconds": 600
+    },
+    "golden_gate": {
+      "growSeconds": 300
+    },
+    "shoji_gate": {
+      "growSeconds": 200
+    },
+    "red_gate": {
+      "growSeconds": 200
     }
   },
   "splices": [
@@ -7805,6 +7814,33 @@
       "result": "magenta_paint",
       "source": "balbtopia",
       "note": "Paint can tree (Dec 18 2026): its colour block + Sugar Cane"
+    },
+    {
+      "seeds": [
+        "golden_block",
+        "wooden_gate"
+      ],
+      "result": "golden_gate",
+      "source": "balbtopia",
+      "note": "Gate like the Wooden Gate (Dec 21 2026, owner gate1-3.ase)"
+    },
+    {
+      "seeds": [
+        "white_block",
+        "wooden_gate"
+      ],
+      "result": "shoji_gate",
+      "source": "balbtopia",
+      "note": "Gate like the Wooden Gate (Dec 21 2026, owner gate1-3.ase)"
+    },
+    {
+      "seeds": [
+        "red_block",
+        "wooden_gate"
+      ],
+      "result": "red_gate",
+      "source": "balbtopia",
+      "note": "Gate like the Wooden Gate (Dec 21 2026, owner gate1-3.ase)"
     }
   ],
   "notInGameYet": [

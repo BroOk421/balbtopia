@@ -18,8 +18,8 @@
 // Loaded after rodknife.js.
 // ===== pixel swords =====
 const PXS = {
-  silver_blade: { name: 'Silver Blade', rarity: 'Rare', gold: 8000, noSpin: true, at: [-26.83, 4.5], head: ['#e8e8ec', '#ffffff', '#3a3a40'], desc: 'A long, straight silver blade on a black grip.' },
-  prism_blade: { name: 'Prism Blade', rarity: 'Epic', gold: 25000, noSpin: true, at: [-28.83, 3.5], head: ['#f0ec88', '#eca8d8', '#b0b8ec'], sparkle: ['#f6ee6a', '#ff9ad8', '#a8b4ff'], desc: 'A silver blade wrapped in light that shifts yellow, pink and blue.' },
+  silver_blade: { name: 'Silver Blade', rarity: 'Rare', gold: 8000, noSpin: true, chop: true, at: [-26.83, 4.5], head: ['#e8e8ec', '#ffffff', '#3a3a40'], desc: 'A long, straight silver blade on a black grip.' },
+  prism_blade: { name: 'Prism Blade', rarity: 'Epic', gold: 25000, noSpin: true, chop: true, at: [-28.83, 3.5], head: ['#f0ec88', '#eca8d8', '#b0b8ec'], sparkle: ['#f6ee6a', '#ff9ad8', '#a8b4ff'], desc: 'A silver blade wrapped in light that shifts yellow, pink and blue.' },
   // (Nov 25 2026 c, owner's autumn-stick.aseprite) one frame, not sold: a rare Autumn Chest prize; breaking THROWS a
   // copy of it (items/autumnstick.js), so it doesn't spin in the hand (`noSpin`)
   autumn_stick: { name: 'Autumn Stick', rarity: 'Legendary', frames: 1, noShop: true, noSpin: true, at: [-18.83, 1.5], head: ['#8a5a2a', '#e87a1a', '#4a2a10'], desc: 'A forked autumn branch with red, orange and golden leaves. Breaking with it throws a spinning copy of it. A very rare prize from the Autumn Chest.' },
@@ -46,6 +46,11 @@ const PXS = {
   // held up behind the head like the Shadow Longsword; 3 frames shown only while walking (`walkAnim`); its paint
   // (held_paint_brush_paint.png, `paint`) is drawn in the player's colour (items/paintbrush.js: brsColorOf)
   paint_brush: { name: 'Paint Brush', rarity: 'Rare', gold: 15000, back: true, holdTurn: Math.PI / 6, frames: 3, walkAnim: true, paint: true, at: [-17.83, -16.5], head: ['#c8803a', '#e8e8e8', '#474747'], desc: 'A big paint brush. Pick a paint can (tap it in your bag), then click a block to paint it that colour. Paint cans are sold in the Shop.' },
+  // (owner, Dec 21 2026: sword.aseprite, "ikaw na bahala sa name sa sword ... gamitin mo sword kasi may need ata na
+  // recipe tapos walang sword") the gone Sword is back with his picture, renamed Knight Sword (id stays `sword`: the
+  // Knife's recipe and the Death Spikes + Rock Background tree in data/farming.json use it). Grows from its seed (the
+  // seed item / tree come from wear.js TOOLS like before); not sold. Chops like the Silver Blade.
+  sword: { name: 'Knight Sword', rarity: 'Uncommon', frames: 1, noShop: true, noSpin: true, chop: true, at: [-24.83, 1.5], head: ['#e8e8ec', '#f0d020', '#7a4a2a'], desc: 'A white steel sword with a golden guard and pommel on a brown grip.' },
   void_cleaver: { name: 'Void Cleaver', rarity: 'Legendary', gold: 60000, back: true, holdTurn: Math.PI / 6, frames: 16, at: [-5.83, -14.5], head: ['#4a5ae0', '#b0b8ff', '#2a1a6a'], desc: 'A huge dark cleaver held up behind your head, wrapped in crackling blue void sparks.' },
 };
 // the seeded ones: their Balbtopia recipe (keep the same as data/farming.json)
@@ -93,6 +98,9 @@ for (const [id, d] of Object.entries(PXS)) {
     return c;
   };
 }
+// (Dec 21 2026) the Knight Sword's seed (made by wear.js as 'Sword Seed') and its recipe line
+if (ITEMS.sword_seed) Object.assign(ITEMS.sword_seed, { name: 'Knight Sword Seed', desc: 'Plant it on top of a block to grow a Knight Sword Tree.', rarity: 'Uncommon' });
+ITEMS.sword.desc = PXS.sword.desc + ' Hold it in your hand. Knight Sword = Death Spikes + Rock Background.';
 const isPxs = (id) => !!id && !!PXS[id];
 // (Dec 9 2026) held UP in the back hand right now: a `back` sword, unless it is put away on the back (a sword with a
 // `stowed(c)` test: the Bound Blade, items/boundblade.js); put away, the arms are free and `stowArt` draws it on the back
@@ -108,6 +116,28 @@ const PXS_SPIN = 2;
 // iikot lang din, parang ang daming ikot") the Silver / Prism Blade are `noSpin` now: they go round once with the arm
 // (owner, Dec 14 2026: "wag mo na paikutin") no sword turns round the hand any more: it swings with the arm (blockySwing)
 const pxsSpin = (c) => 0;
+// (owner, Dec 14 2026: "yung prism blade at silver blade parang naikot parin, dapat yung blade naka-vertical nakatutok
+// sa 12 tapos pa-6 pabalik after break") the `chop` swords: each punch the arm rises IN FRONT to straight up with the
+// blade along it pointing at 12, chops down in front to hanging (blade at 6), and stays there (holding = up, down,
+// up, down: never round). PXS_CHOP: where the rise / the chop end (u of a punch).
+const PXS_CHOP = { up: 0.38, down: 0.62 };
+const pxsChopU = (c) => (c && c.punch && !c.place ? Math.max(0, Math.min(1, c.punch.t / PUNCH_TIME)) : -1);
+function pxsChopArm(u) {
+  const S = PXS_CHOP;
+  if (u < S.up) {
+    const k = u / S.up;
+    return 2 * Math.PI - Math.PI * (k < 0.5 ? 2 * k * k : 1 - 2 * (1 - k) * (1 - k));
+  }
+  if (u < S.down) return Math.PI + Math.PI * ((u - S.up) / (S.down - S.up)) ** 2;
+  return 2 * Math.PI;
+}
+// the blade along the arm while chopping (it is held pointing forward): turned PI/2 round the hand, eased in at the
+// start of the punch and back out at its end, so it does not jump
+function pxsChopTurn(c) {
+  const u = pxsChopU(c);
+  if (u < 0) return 0;
+  return (Math.PI / 2) * Math.min(1, u / 0.12, (1 - u) / 0.2);
+}
 // draws frame `now` of a sword with its grip at the hand: shoulder `sh` (118 x 215 frame px), the arm turned `ang`,
 // the hand `hy` sprite px along the arm (5.5 hanging, -5.5 raised: drawn unturned), the sword turned `spin` round the
 // hand; flip: the blade the other way (the Cleaver in the front hand points its blade forward)
@@ -151,7 +181,7 @@ const pxsCleaverHit = (c, id) => c && pxsUp(c, id) && c.punch && !c.place && !c.
 blockyTool = ((prev) =>
   function (c, id, ang, top, sc, dy, s) {
     if (!isPxs(id)) return prev(c, id, ang, top, sc, dy, s);
-    if (!PXS[id].back) pxsDraw(id, BLOCKY.front, ang, top, sc, dy, BLOCKY_HAND[1], PXS[id].noSpin ? 0 : pxsSpin(c));
+    if (!PXS[id].back) pxsDraw(id, BLOCKY.front, ang, top, sc, dy, BLOCKY_HAND[1], PXS[id].chop ? pxsChopTurn(c) : PXS[id].noSpin ? 0 : pxsSpin(c));
   })(blockyTool);
 blockySleeves = ((prev) =>
   function (c, which, top, sc, dy, s) {
@@ -174,6 +204,7 @@ const pxsHoldTurn = (id) => (PXS[id] && PXS[id].holdTurn) || 0;
 blockyTarget = ((prev) =>
   function (c, s, top, sc, dy) {
     const t = prev(c, s, top, sc, dy);
+    if (s && isPxs(s.tool) && PXS[s.tool].chop && pxsChopU(c) >= 0 && !c._swim && !c._dance) return { back: t.back, front: pxsChopArm(pxsChopU(c)), direct: true };
     if (!s || !pxsUp(c, s.tool) || c._swim || c._dance) return t;
     if (pxsCleaverHit(c, s.tool)) return { back: blockyChop(c.punch.t / PUNCH_TIME) + pxsHoldTurn(s.tool), front: 0, direct: true };
     return { ...t, back: PXS_UP + pxsHoldTurn(s.tool) };

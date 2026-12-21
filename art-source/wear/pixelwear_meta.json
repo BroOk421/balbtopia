@@ -1378,5 +1378,77 @@
    "idle"
   ],
   "top": 42
+ },
+ "mining_hat": {
+  "cat": "hat",
+  "sk": false,
+  "poses": [
+   "idle"
+  ],
+  "top": 30
+ },
+ "cross_stitch_face": {
+  "cat": "eye",
+  "sk": true,
+  "poses": [
+   "idle"
+  ],
+  "top": 30
+ },
+ "camo_face_paint": {
+  "cat": "eye",
+  "sk": true,
+  "poses": [
+   "idle"
+  ],
+  "top": 30
+ },
+ "rainbow_clown_wig": {
+  "cat": "hair",
+  "sk": false,
+  "poses": [
+   "idle"
+  ],
+  "top": 30
+ },
+ "clown_nose": {
+  "cat": "eye",
+  "sk": false,
+  "poses": [
+   "idle"
+  ],
+  "top": 30
+ },
+ "grumpy_frown": {
+  "cat": "eye",
+  "sk": true,
+  "poses": [
+   "idle"
+  ],
+  "top": 30
+ },
+ "bunny_teeth": {
+  "cat": "eye",
+  "sk": true,
+  "poses": [
+   "idle"
+  ],
+  "top": 30
+ },
+ "little_fangs": {
+  "cat": "eye",
+  "sk": true,
+  "poses": [
+   "idle"
+  ],
+  "top": 30
+ },
+ "scarred_eye": {
+  "cat": "eye",
+  "sk": true,
+  "poses": [
+   "idle"
+  ],
+  "top": 30
  }
 }

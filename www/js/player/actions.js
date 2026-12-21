@@ -38,6 +38,18 @@ function startPunch(wx, wy) {
   // (build x played the break sound on every hit; build zf, owner: "put the old break sound back": the punch / tool
   // sound on each hit again, the break sound when it breaks)
   Sfx.play(punchSfx(hand, equipped));
+  bladeHitExtra(hand, equipped, wx, wy, 1);
+}
+// (owner, Dec 21 2026: "yung pag break gamit yung silver blade or prism blade lagyan mo ng smoke or break sfx, parang kapag
+// mag break ka ng walang gamit, add mo lang wag mo alisin yung existing") with these blades every hit also gives the
+// bare-hand punch sound and a puff of the break smoke where it lands (their slash sound and sparkles stay). vol: others'
+// hits are quieter (net.js).
+const SFX_PUNCH_TOO = new Set(['silver_blade', 'prism_blade']);
+function bladeHitExtra(h, eq, wx, wy, vol) {
+  const held = h === 'fist' || !h ? (eq && eq.hand) || h : h;
+  if (!SFX_PUNCH_TOO.has(held) || (eq && typeof GIANT !== 'undefined' && eq.ring === GIANT.id)) return;
+  Sfx.play('punch', vol);
+  if (typeof breakPuffs === 'function' && Number.isFinite(wx) && Number.isFinite(wy)) breakPuffs((wx - 16) / TS, (wy - 16) / TS, 0.45);
 }
 // the sound of one hit (Dec 2 2026 x, owner: "scythe sound like laser ganon din sa nocturn scythe ... yung mga blade na
 // sword gawing sound lang blade kapag nag break ganon din sa warrior glaive"): every scythe = the laser sound, the
@@ -436,7 +448,13 @@ function act() {
     Sfx.play('pickup'); // placing sound
     if (typeof soakSponge === 'function') soakSponge(i, x, y, false); // a Sponge on water soaks it up (sponge.js)
   } else if (it.kind === 'background') {
-    if (bg[i] || isDoorTile(x, y)) return;
+    // (owner, Dec 21 2026: "yung dark cave background, napapatong parin siya sa mismong background, kahit sa block
+    // nagagamit din para matakpan") the Dark Cave Background goes over a background that is already there (that one
+    // comes back to your bag) and onto tiles with a block on them, to darken them (darkcavebg.js)
+    if (bg[i] && typeof DCB_BG !== 'undefined' && it.bg === DCB_BG && bg[i] !== DCB_BG && !isDoorTile(x, y) && !floorClosed(x, y) && !(fg[i] && BLOCK[fg[i]] && BLOCK[fg[i]].hits === Infinity)) {
+      const old = BGS[bg[i]] && BGS[bg[i]].id;
+      if (old && ITEMS[old]) giveN(old, 1);
+    } else if (bg[i] || isDoorTile(x, y)) return;
     // (owner, Dec 14 2026: "sa bedrock nakakapaglagay ng bg, nababawasan, dapat hindi nalalagyan") no background goes
     // into bedrock (or any block that can't be broken): it would be hidden there and the item gone for nothing
     if ((fg[i] && BLOCK[fg[i]] && BLOCK[fg[i]].hits === Infinity) || (typeof floorClosed === 'function' && floorClosed(x, y))) return toast("Nothing can be placed in the bedrock");

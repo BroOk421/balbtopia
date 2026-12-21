@@ -517,6 +517,9 @@ $('shopx').onclick = closeShop;
 function ownWorldOnly(what, coOk) {
   if (ownLobby()) return toast("You can't use a " + what + ' in your lobby'), false;
   if (isOwner() || (coOk && isAdmin())) return true;
+  // (owner, Dec 21 2026: "yung clear world tyaka yung door relocate, kahit walang wls gagana parin") a world without a
+  // Gold Lock: anyone may use them (anyone may build there anyway)
+  if (!worldOwner) return true;
   toast(worldOwner ? 'Only ' + worldOwner + ' can use a ' + what + ' here' : 'Lock this world with a Gold Lock first, then use the ' + what);
   return false;
 }
@@ -560,7 +563,7 @@ function askClearWorld() {
       {
         label: 'Clear it',
         run: () => {
-          if (!isOwner() || !takeItem('clear_world')) return;
+          if ((worldOwner && !isOwner()) || !takeItem('clear_world')) return;
           clearWorldTiles();
           Net.sendClear();
           shake = 8;

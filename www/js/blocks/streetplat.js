@@ -12,7 +12,7 @@
 // - Wooden Gate (block 521, id `wooden_gate`, solid like the Iron Bars, Common; owner, Dec 12 2026: door-gate.aseprite,
 //   "add mo yung function niya parang iron bar ... wooden gate ba or ikaw bahala, common or uncommon"): his light wooden
 //   door panel (assets/tiles/wooden_gate.png, art-source/tiles/door-gate.aseprite). Recipe: Door + Wooden Box.
-// Loaded after hangspikes.js (drawNewBlock / NEWART / SHOP_ICON there). NEXT FREE BLOCK: 522.
+// Loaded after hangspikes.js (drawNewBlock / NEWART / SHOP_ICON there). (Dec 21 2026: the gates at the end use 542-544.)
 // ===== streetplat =====
 const SPLAT_T = 519,
   WBOX_T = 520,
@@ -117,6 +117,100 @@ drawNewBlock = ((prev) =>
     }
     if (b.id === 'wooden_box') {
       const im = IMG.wooden_box_tile;
+      if (!im || !im.width) return;
+      const sm = g.imageSmoothingEnabled;
+      g.imageSmoothingEnabled = false;
+      g.drawImage(im, px, py, T, T);
+      g.imageSmoothingEnabled = sm;
+      return;
+    }
+    return prev(b, x, y, px, py, T);
+  })(drawNewBlock);
+
+// (owner, Dec 21 2026: "yung wooden gate lagyan mo ng sfx, pang door"; later the same day his open-door.mp3 instead:
+// its first 1.2 s, the door opening) assets/sfx/gate.mp3 plays when
+// a player walks INTO a Wooden Gate's tile (you: full; another player within WGATE_HEAR tiles: quieter). Once per
+// gate entered, and not more than once every WGATE_SFX_MS for the same player.
+const WGATE_HEAR = 12,
+  WGATE_SFX_MS = 700,
+  wgateIn = new Map(); // player key -> { i: the gate tile they are in (-1 none), t: when it last played }
+function wgateTileOf(c) {
+  const x = Math.floor((c.x + c.w / 2) / TS);
+  for (const y of [Math.floor((c.y + c.h - 2) / TS), Math.floor((c.y + c.h / 2) / TS)])
+    if (inW(x, y) && WGATE_TS.has(fg[at(x, y)])) return at(x, y);
+  return -1;
+}
+function wgateCheck(key, c, vol) {
+  const i = wgateTileOf(c),
+    st = wgateIn.get(key) || { i: -1, t: 0 };
+  if (i >= 0 && i !== st.i && now - st.t > WGATE_SFX_MS) {
+    Sfx.play('gate', vol);
+    st.t = now;
+  }
+  st.i = i;
+  wgateIn.set(key, st);
+}
+step = ((prev) =>
+  function (dt) {
+    const r = prev(dt);
+    if (typeof inWorld === 'undefined' || !inWorld) return r;
+    if (!P.dead) wgateCheck('me', P, 1);
+    if (typeof Net !== 'undefined' && Net.remotes)
+      for (const [id, o] of Net.remotes) {
+        if (!o || o.dead || o.x == null) continue;
+        const d = Math.hypot(o.x - P.x, o.y - P.y) / TS;
+        if (d > WGATE_HEAR) continue;
+        wgateCheck(id, o, 0.55 * (1 - d / WGATE_HEAR) + 0.1);
+      }
+    return r;
+  })(step);
+
+// (owner, Dec 21 2026: gate1 / gate2 / gate3 .ase, "add mo ito same sa wooden gate lang") three more gates that work
+// exactly like the Wooden Gate: solid for players without access, the owner and players with access walk through
+// (gates.js gatePass), wrench = Open to all, the plain picture in its tile (never slides up), the gate sound when a
+// player walks in (wgateTileOf: any of WGATE_TS). Pictures: assets/tiles/<id>.png (art-source/tiles/<id>.ase).
+// Blocks 542-544 (NEXT FREE BLOCK: 545).
+const MORE_GATES = [
+  // [block, id, name, rarity, recipe (with the Wooden Gate), seed colours, tree s, fx]
+  [542, 'golden_gate', 'Golden Gate', 'Uncommon', 'golden_block', ['#f0e020', '#4a4a3c', '#fff6a0'], 300, ['#f0e020', '#4a4a3c', '#fff6a0']],
+  [543, 'shoji_gate', 'Shoji Gate', 'Common', 'white_block', ['#9a7e52', '#f4f0e6', '#5e4a2e'], 200, ['#f4f0e6', '#9a7e52', '#5e4a2e']],
+  [544, 'red_gate', 'Red Gate', 'Common', 'red_block', ['#d83c1c', '#8e1e0c', '#f06a40'], 200, ['#d83c1c', '#8e1e0c', '#f06a40']],
+];
+const WGATE_TS = new Set([WGATE_T]);
+for (const [t, id, name, rarity, with2, sc, tt, fx] of MORE_GATES) {
+  if (BLOCK[t]) console.error('streetplat.js: block number used twice: ' + t);
+  BLOCK[t] = { id, name, hits: 4, art: 'deco', gate: true, fx };
+  ITEMS[id] = {
+    name,
+    kind: 'block',
+    block: t,
+    rarity,
+    desc: 'A gate like the Wooden Gate: the owner and players with access walk right through it, everyone else is stopped. Wrench it to make it open to all. ' + name + ' = Wooden Gate + ' + (ITEMS[with2] ? ITEMS[with2].name : with2) + '.',
+  };
+  ITEMS[id + '_seed'] = { name: name + ' Seed', kind: 'seed', from: id, desc: 'Plant it on top of a block to grow a ' + name + ' Tree.', rarity };
+  SEED_COLOR[id] = sc;
+  TREE_TIME[id] = tt;
+  SEED_CHANCE[id] = 0.3;
+  SPLICE[['wooden_gate', with2].sort().join('+')] = id;
+  A[id + '_tile'] = 'assets/tiles/' + id + '.png';
+  const pic = document.createElement('canvas');
+  pic.width = pic.height = 32;
+  (function paint() {
+    const im = IMG[id + '_tile'];
+    if (!im || !im.complete || !im.width) return setTimeout(paint, 300);
+    const x = pic.getContext('2d');
+    x.imageSmoothingEnabled = false;
+    x.drawImage(im, 0, 0, 32, 32, 0, 0, 32, 32);
+  })();
+  for (let f = 0; f < 4; f++) NEWART[id + ':' + f] = pic;
+  NEWART[id] = pic;
+  SHOP_ICON[id] = () => pic;
+  WGATE_TS.add(t);
+}
+drawNewBlock = ((prev) =>
+  function (b, x, y, px, py, T) {
+    if (b && MORE_GATES.some((m) => m[1] === b.id)) {
+      const im = IMG[b.id + '_tile'];
       if (!im || !im.width) return;
       const sm = g.imageSmoothingEnabled;
       g.imageSmoothingEnabled = false;

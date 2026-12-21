@@ -1085,6 +1085,7 @@ function render() {
       dead: P.dead,
       spawnT: P.spawnT,
       hurt: P.hitT > 0 ? 0.3 : 0, // (owner, Nov 1 2026) no blinking when lava burns you; only when another player hits you
+      burn: P.burnRed > 0 ? Math.min(1, P.burnRed / BURN_RED + 0.25) : 0, // (Dec 21 2026) red from a lava burn (shadow.js)
       equipped,
       name: playerName,
       flag: myFlag,
