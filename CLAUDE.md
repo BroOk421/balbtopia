@@ -7926,3 +7926,25 @@ pads) shows while the ~130 scripts and the pictures load; landing.js only hides 
 - Owner's mask1 / military / clown_nose / sad / mouth1 / mouth2 / mask2 .aseprite -> art-source/wear/pixel/eye/cross-stitch, camo-paint, clown-nose, frown, bunny-teeth, little-fangs, scarred-eye; clown_hair -> hair/clown-wig. Names by Claude.
 - pixelwear_cut.py FACEFLAT: those face items are cut from his whole head as drawn (all visible layers but the sleeves, rows < 27, layer 'faceflat' via LAYER_OF), piece() keeps what differs from the default look, skin pixels included (so a changed mouth / shut eye covers the old one; skinned = per skin tone).
 - pixelwear.js: Face slot cross_stitch_face, camo_face_paint, scarred_eye (Uncommon 3000), clown_nose (Common 1500); Mustache slot grumpy_frown, bunny_teeth (Common 1500), little_fangs (Uncommon 2500); hair rainbow_clown_wig (Rare 5000). The skinned six in PXW_SKINNED; PXW_TOP 30. All in the Shop. schema.sql: shop_prices + keep list + item_info: RE-RUN.
+
+## Mask / Mouth / new Nose slot, metal hit, torch with an item, one-orb icon (Dec 22 2026, build '2026-12-22 a')
+- wear.js SIDE_SLOTS gets 'nose' (SLOT_NAME 'Nose'); hudcard / bath / giant / display slot lists too. pixelwear.js: cross_stitch_face + camo_face_paint -> 'mask', grumpy_frown / bunny_teeth / little_fangs -> 'mouth', clown_nose -> 'nose'; PXW_ART_SLOTS + mask / mouth / nose; old saves moved by a setInterval at the end of pixelwear.js. render.js drawWorn: eq.mask art drawn under the face (glasses), then neck / mouth / stache / nose / ear.
+- actions.js: no access + a tile with a block / bg (and the Gold Lock / Red-Blue Lock denials) -> Sfx 'metal_hit' (owner's metal_hit.mp3, trimmed: art-source/sfx/metal_hit-original.mp3; VOL 0.6).
+- handtorch.js thWithItem: the torch in the Hand slot while holding a non-tool item: drawn like the held torch (same place / size, unlit), the item stays in the hand.
+- orb_aura_cut.py: orb_aura_icon.png = ONE orb (left, frame 0), centred by the bag.
+
+## Lock bubble + bold chat bubbles (Dec 22 2026, build '2026-12-22 b')
+- world/lockbubble.js (after alocks.js; written in a parallel edit, checked here): hitting a Gold Lock you don't own / a Red-Blue Lock you didn't place = a bold bubble over that lock, `This world is locked by "<owner>"` / `This area is locked by "<who>"`, 2.4 s then a 0.6 s fade; the old toasts are gone (actions.js). The metal_hit sound still plays.
+- render.js drawBubble + ui/chatstack.js: chat bubbles in bold (700).
+
+## Red / Blue Lock 100-day rule, Gold Lock inside your area, no "+1 Crystal Lock" text (Dec 22 2026, build '2026-12-22 c')
+- shop.js lockFx: no floating "+N <lock>" over the character after a double-click convert (sparkles + toast stay).
+- alockaway.js: ALOCK_AWAY_DAYS 100 (was 1000) and abandoned only while the world has NO Gold Lock (!worldOwner); schema.sql alock_abandoned >= 100 (alock_guard only runs for unlocked worlds): RE-RUN. alockLastLine(a) "Last online: today / N days ago".
+- actions.js: hitting someone's Red / Blue Lock = the lock bubble with a 2nd line "Last online: ..." (lockbubble.js draws \n lines). Placing a Gold Lock while you have your own Red / Blue Lock(s) here: only inside one of your areas (others' locks still block it, as before; client-side check only).
+
+## Pink lock bubble, no "Welcome back" (Dec 22 2026, build '2026-12-22 d')
+- lockbubble.js LKB_COL: black box, pink edge, bold pink text (was the bag-box look).
+- auth.js: no "Welcome back, <name>!" toast after logging in ("Account created!" stays for a new account).
+
+## No "GM check" toast (Dec 22 2026, build '2026-12-22 e')
+- economy.js noteHeld: no "N gold is waiting for a GM check" toast (the hold itself is unchanged, server side). "Welcome back" was already gone in build d.

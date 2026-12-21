@@ -28,7 +28,7 @@ const GIANT = {
   swing: 0.5, // walking
   place: -1.3, // placing a block: the front arm forward
   ease: 32, // (the rise of a jump is short: the arms go up fast)
-  headSlots: ['hat', 'hair', 'face', 'mask', 'mouth', 'stache', 'ear'],
+  headSlots: ['hat', 'hair', 'face', 'mask', 'mouth', 'nose', 'stache', 'ear'],
   // (owner, Dec 4 2026: "dapat lumilipad lipad ... nag floafloating siya parang rides") the giant bobs up and down all the time
   floatPx: 3.5, // game px up and down
   floatMs: 1600, // one bob

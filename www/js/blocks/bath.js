@@ -126,7 +126,7 @@ function drawBathBubble(p, ox, oy) {
   g.restore();
 }
 // ---------- taking a bath ----------
-const BATH_KEEP = ['hair', 'hat', 'face', 'mask', 'mouth', 'stache', 'ear']; // worn things that show in the bath
+const BATH_KEEP = ['hair', 'hat', 'face', 'mask', 'mouth', 'nose', 'stache', 'ear']; // worn things that show in the bath
 const BATH_MID_X = 13, // world px in the tile: the middle of the body
   BATH_TOP_Y = -6, // the top of the body picture (world px from the tile's top): the chin just over the water
   BATH_CLIP_Y = 12, // nothing of the body below this row of the tile (inside the tub)

@@ -28,7 +28,8 @@ const Wallet = (() => {
   }
   let heldSeen = 0;
   function noteHeld(w) {
-    if (w && w.held > heldSeen) toast(w.held.toLocaleString() + ' gold is waiting for a GM check (more than 10,000 in an hour)');
+    // (owner, Dec 22 2026: "yung about sa alert, alisin mo na ... lalo kapag nag log in") the held gold is still kept for
+    // the GM check (server), just no toast about it any more
     if (w) heldSeen = w.held;
   }
   // after logging in (and after a trade): the server's gold

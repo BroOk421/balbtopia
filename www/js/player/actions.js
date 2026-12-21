@@ -363,21 +363,28 @@ function act() {
     startPunch(ptr.x, ptr.y);
     // the Gold Lock: only the owner may break it, even players with access can't
     if (isLockT(fg[i]) && !isOwner()) {
-      toast('Only ' + worldOwner + ' can break this Gold Lock');
+      // (owner, Dec 22 2026) a bold bubble over the lock for 3 s (world/lockbubble.js), no toast any more
+      lockBubble(i, 'This world is locked by "' + worldOwner + '"');
       shake = Math.max(shake, 2.5);
+      Sfx.play('metal_hit'); // (Dec 22 2026)
       return;
     }
     // a Red / Blue Lock: only the player who placed it (alocks.js)
     if (isALockT(fg[i]) && !alockMine(i)) {
       const a = alocks.get(i);
-      toast('Only ' + (a ? a.o : 'its owner') + ' can break this ' + BLOCK[fg[i]].name + (typeof alockAwayNote === 'function' ? alockAwayNote(i) : ''));
+      // (Dec 22 2026, was a toast) + when its owner was last online (alockaway.js), on a second line
+      const last = a && typeof alockLastLine === 'function' ? alockLastLine(a) : '';
+      lockBubble(i, 'This area is locked by "' + (a ? a.o : 'its owner') + '"' + (last ? '\n' + last : ''));
       alockFlash(i);
       shake = Math.max(shake, 2.5);
+      Sfx.play('metal_hit'); // (Dec 22 2026)
       return;
     }
     // (owner, Nov 28 2026) Dice / Roulette / Lucky Color Block / Torch: without access you may still use them, never break them
     if (fg[i] && typeof publicUse === 'function' && publicUse(i)) return;
-    if ((fg[i] || bg[i]) && !canEdit(false, i)) return;
+    // (owner, Dec 22 2026: "yung ibang player kung hindi sila may ari ng world at walang access, kapag mag click sila sa
+    // tile na may block or bg, tutunog na parang bakal") his metal_hit.mp3 on every denied hit
+    if ((fg[i] || bg[i]) && !canEdit(false, i)) return void Sfx.play('metal_hit');
     // a Vending Machine with items or Gold Locks inside can't be broken
     if (isVendT(fg[i]) && vendBusy(i)) {
       toast('Empty the Vending Machine first (wrench it)');
@@ -424,6 +431,17 @@ function act() {
         toast("Can't lock this world: " + other.o + ' has a ' + ITEMS[other.k].name + ' here');
         alockFlash(other.at);
         return;
+      }
+      // (owner, Dec 22 2026: "kung sino nag lagay ng red/blue na yon sa world, siya lang pwede mag lagay ng world lock sa
+      // loob ng red/blue") with your own Red / Blue Lock(s) here, the Gold Lock goes inside one of your areas
+      const mine = [...alocks.values()].filter((a) => isALockT(fg[a.at]) && lc(a.o) === lc(playerName));
+      if (mine.length) {
+        const a = alockAt(i);
+        if (!a || lc(a.o) !== lc(playerName)) {
+          toast('Place the Gold Lock inside your ' + ITEMS[mine[0].k].name + "'s area");
+          for (const m of mine) alockFlash(m.at, 2200);
+          return;
+        }
       }
       worldOwner = playerName;
       setLockCfg(null);

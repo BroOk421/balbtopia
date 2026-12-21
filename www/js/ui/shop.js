@@ -88,7 +88,7 @@ function takeLocks(id, n) {
     left -= q;
   }
 }
-// sparkles all around you, a floating "+N ..." and a toast
+// sparkles all around you and a toast
 function lockFx(gotId, gotN, msg) {
   const cx = P.x + P.w / 2,
     cy = P.y + P.h / 2,
@@ -97,7 +97,8 @@ function lockFx(gotId, gotN, msg) {
     const a = (j / 26) * Math.PI * 2;
     parts.push({ x: cx, y: cy, vx: Math.cos(a) * 170, vy: Math.sin(a) * 170 - 120, life: 0.7, c: col[j % 3], s: 2 + (j % 2) });
   }
-  floats.push({ x: cx, y: P.y - 6, s: '+' + gotN + ' ' + ITEMS[gotId].name + (gotN > 1 ? 's' : ''), life: 1.6 });
+  // (owner, Dec 22 2026: "kapag double click ng 100 quantity ng wls may lumalabas na text sa taas ng character, alisin mo")
+  // no floating "+1 Crystal Lock" over you any more (the sparkles and the toast stay)
   shake = 4;
   Native.haptic('heavy');
   toast(msg);

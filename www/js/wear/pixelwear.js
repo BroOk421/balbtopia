@@ -129,14 +129,16 @@ const PXW_LIST = [
   ['mining_hat', 'Mining Hat', 'hat', 'Rare', 6000, 'A yellow hard hat with a lamp on the front. Its lamp lights up the dark all round you, at night and in a Dark Cave. Hides your hair.', { hideHair: true }],
   // (owner, Dec 21 2026: mask1 / military / clown_hair / clown_nose / sad / mouth1 / mouth2 / mask2 .aseprite, "ikaw na mag
   // isip ng naming"; names by Claude) face paints, a nose and a scar in the Face slot, three mouths in the Mustache slot
-  // (they change the mouth), a rainbow wig. The face ones take your skin tone (PXW_SKINNED).
-  ['cross_stitch_face', 'Cross Stitch Face', 'face', 'Uncommon', 3000, 'Little stitched X marks round your eyes and mouth.'],
-  ['camo_face_paint', 'Camo Face Paint', 'face', 'Uncommon', 3000, 'Green army stripes painted across your face. Hide in the bushes!'],
+  // (they change the mouth), a rainbow wig. (owner, Dec 22 2026: "yung camo face gawin mong mask tyaka cross stitch, tyaka
+  // grumpy sa mouth ... gawa ka slot para sa ilong para sa clown nose") the paints in the Mask slot, the mouths in the
+  // Mouth slot, the nose in its own new Nose slot (wear.js SIDE_SLOTS); old saves are moved (pxwSlotMove below). The face ones take your skin tone (PXW_SKINNED).
+  ['cross_stitch_face', 'Cross Stitch Face', 'mask', 'Uncommon', 3000, 'Little stitched X marks round your eyes and mouth.'],
+  ['camo_face_paint', 'Camo Face Paint', 'mask', 'Uncommon', 3000, 'Green army stripes painted across your face. Hide in the bushes!'],
   ['scarred_eye', 'Scarred Eye', 'face', 'Uncommon', 3000, 'An old scar down over one eye, shut for good. Tough.'],
-  ['clown_nose', 'Clown Nose', 'face', 'Common', 1500, 'A round red clown nose. Honk honk!'],
-  ['grumpy_frown', 'Grumpy Frown', 'stache', 'Common', 1500, 'A wobbly frown. Somebody woke up on the wrong side of the bed.'],
-  ['bunny_teeth', 'Bunny Teeth', 'stache', 'Common', 1500, 'A big grin with two front teeth poking out.'],
-  ['little_fangs', 'Little Fangs', 'stache', 'Uncommon', 2500, 'A smile with two tiny fangs at the corners.'],
+  ['clown_nose', 'Clown Nose', 'nose', 'Common', 1500, 'A round red clown nose. Honk honk!'],
+  ['grumpy_frown', 'Grumpy Frown', 'mouth', 'Common', 1500, 'A wobbly frown. Somebody woke up on the wrong side of the bed.'],
+  ['bunny_teeth', 'Bunny Teeth', 'mouth', 'Common', 1500, 'A big grin with two front teeth poking out.'],
+  ['little_fangs', 'Little Fangs', 'mouth', 'Uncommon', 2500, 'A smile with two tiny fangs at the corners.'],
   ['rainbow_clown_wig', 'Rainbow Clown Wig', 'hair', 'Rare', 5000, 'Big fluffy clown hair in red, blue, green, yellow and pink.'],
   ['big_brain', 'Big Brain', 'hat', 'Epic', 8000, 'Your brain, out in the open for everyone to see. Hides your hair.', { hideHair: true }],
   // (owner, Nov 25 2026: new.zip shirt-1..4, messy-hair; names by Claude) three black jackets with a wide flared collar
@@ -334,7 +336,7 @@ loadAssets = ((prev) =>
     }
     return r;
   })(loadAssets);
-const PXW_ART_SLOTS = ['face', 'hair', 'hat', 'neck', 'stache']; // drawn over the head as WEAR_ART (the rest change the body frame)
+const PXW_ART_SLOTS = ['face', 'hair', 'hat', 'neck', 'stache', 'mask', 'mouth', 'nose']; // (mask / mouth / nose: Dec 22 2026) // drawn over the head as WEAR_ART (the rest change the body frame)
 // face pieces that are a "blank face" instead (owner, Nov 23 2026, Blank Face: "just hide the eyes and the mouth";
 // "when jumping too, and with the emotes the mouth and eyes stay hidden"): render.js's blank-face drawing (blankFaceOn
 // -> blankFace(skin), drawn on the body in every pose: standing, walking, in the air, jumping, swimming, sitting; it
@@ -497,7 +499,7 @@ for (const [id, , slot] of PXW_LIST) if (PXW_ART_SLOTS.includes(slot)) pxwImg(id
 // hats / tall hair) is cut out round what's drawn there. The canvas is kept at that size (iconCanvas shows a picture
 // wider than 32 px with its own pixels). null while something isn't loaded yet: it's tried again a moment later.
 const PXW_ICON_Z = 3,
-  PXW_ICON_PART = { hair: 'head', face: 'head', stache: 'head', hat: 'head', neck: 'head', shirt: 'body', pants: 'legs', feet: 'legs' },
+  PXW_ICON_PART = { hair: 'head', face: 'head', stache: 'head', mask: 'head', mouth: 'head', nose: 'head', hat: 'head', neck: 'head', shirt: 'body', pants: 'legs', feet: 'legs' },
   PXW_ICON_BAND = { head: [-0.3, 0.6], body: [0.6, 0.86], legs: [0.74, 1.02] };
 const PXW_ICON_RETRY = new Set();
 function pxwIconRetry(id) {
@@ -993,3 +995,15 @@ drawTalk = ((prev) =>
     }
     return prev(c, top, sc, dy, ...a);
   })(drawTalk);
+
+// (Dec 22 2026) a save that still wears one of these in its old slot: moved to the new one (if free; else just taken
+// off, it stays in the bag)
+setInterval(() => {
+  if (typeof equipped === 'undefined' || !equipped) return;
+  for (const [old, id] of [['face', 'cross_stitch_face'], ['face', 'camo_face_paint'], ['face', 'clown_nose'], ['stache', 'grumpy_frown'], ['stache', 'bunny_teeth'], ['stache', 'little_fangs']]) {
+    if (equipped[old] !== id) continue;
+    const to = PXW[id].slot;
+    equipped[old] = null;
+    if (!equipped[to]) equipped[to] = id;
+  }
+}, 2000);

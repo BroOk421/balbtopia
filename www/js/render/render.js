@@ -475,9 +475,12 @@ function drawWorn(c, top, sc, dy = 0) {
   // (owner, Nov 25 2026 n: "with the Shifty Eyes on, /love must show only the heart eyes") eye pieces (not glasses)
   // step aside while the heart eyes are up
   const loveEyes = c.emo === 'love' && emoElapsedSafe(c) && LOVE_HIDES.has(eq.face);
+  // (Dec 22 2026) a face paint in the Mask slot (Camo Face Paint, Cross Stitch Face): under the glasses (drawWearArt
+  // skips the Blank Face, it has no art)
+  if (eq.mask && WEAR_BY_ID[eq.mask]) drawWearArt(eq.mask, top, sc, dy);
   if (eq.face && !loveEyes) drawWearArt(eq.face, top, sc, dy);
-  // mustache / beard, mouth, necklace, earring (their own slots since Oct 27 2026)
-  for (const s of ['neck', 'stache', 'mouth', 'ear']) if (eq[s] && WEAR_BY_ID[eq[s]]) drawWearArt(eq[s], top, sc, dy);
+  // mustache / beard, mouth, nose (Dec 22 2026), necklace, earring (their own slots since Oct 27 2026)
+  for (const s of ['neck', 'mouth', 'stache', 'nose', 'ear']) if (eq[s] && WEAR_BY_ID[eq[s]]) drawWearArt(eq[s], top, sc, dy);
   const hid = eq.hair;
   if (hid && ITEMS[hid]) {
     const it = ITEMS[hid];
@@ -1888,7 +1891,7 @@ function bagBoxText(t, x, y, k = Z) {
 }
 function drawBubble(text, x, y, a) {
   // (Nov 13 2026: 4 world px letters; Nov 22 2026: 3.4, less padding, the bag-slot look, still no arrow)
-  g.font = BUBBLE_FONT(4.4 * Z); // (build zh: thin, was the 3.4 pixel font)
+  g.font = '700 ' + BUBBLE_FONT(4.4 * Z).replace(/^\d+ /, ''); // (build zh: thin, was the 3.4 pixel font) (owner, Dec 22 2026: bold now)
   const lines = bubbleLines(text, CHAT_BUBBLE_W * Z),
     lh = 5 * Z,
     w = Math.max(...lines.map((l) => g.measureText(l).width)) + 6 * Z, // (build j: a little more room at the sides for the edge)

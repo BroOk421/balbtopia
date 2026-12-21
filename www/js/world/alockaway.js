@@ -10,7 +10,11 @@
 //   lock may be taken out of the world's list). Offline games (no server) never see a lock as abandoned.
 // Loaded before bgtick.js (after alocks.js and net.js).
 // ===== alockaway =====
-const ALOCK_AWAY_DAYS = 1000,
+// (owner, Dec 22 2026: "may limit na days lang ... kapag inactive ng 100 days yung may ari, pwede ng basagin ng ibang
+// player yung red/blue lock na walang world lock yung world; kapag may world lock hindi mababasag") 100 days (was
+// 1000), and only in a world WITHOUT a Gold Lock (world lock): there the world's owner decides (schema.sql alock_guard
+// runs only for unlocked worlds)
+const ALOCK_AWAY_DAYS = 100,
   ALOCK_ASK_MS = 10 * 60 * 1000;
 const alockSeen = new Map(); // lower-case owner name -> { d: days away (null = unknown), t: when asked }
 const alockOnlineNow = (n) => {
@@ -28,8 +32,14 @@ function alockDays(a) {
 }
 const alockAway = (a) => {
   const d = alockDays(a);
-  return d !== null && d >= ALOCK_AWAY_DAYS;
+  return d !== null && d >= ALOCK_AWAY_DAYS && !worldOwner;
 };
+// "Last online: today" / "Last online: 12 days ago" (the lock bubble, Dec 22 2026), or '' when not known
+function alockLastLine(a) {
+  const d = alockDays(a);
+  if (d === null) return '';
+  return 'Last online: ' + (d === 0 ? 'today' : d + (d === 1 ? ' day' : ' days') + ' ago') + (d >= ALOCK_AWAY_DAYS && !worldOwner ? ' (anyone can break it)' : '');
+}
 // " · away 12 days" for messages
 function alockAwayNote(i) {
   const d = alockDays(alocks.get(i));
@@ -81,7 +91,7 @@ openALockWin = ((prev) =>
       if (p && !$('dlg').querySelector('.alaway'))
         p.insertAdjacentHTML(
           'afterend',
-          `<p class="lstate alaway ${d >= ALOCK_AWAY_DAYS ? 'ok' : ''}">${d === 0 ? 'Owner online today' : 'Owner last online <b>' + d + (d === 1 ? ' day' : ' days') + '</b> ago'}${d >= ALOCK_AWAY_DAYS ? '<br><small>Away ' + ALOCK_AWAY_DAYS + '+ days: anyone can break this lock</small>' : '<br><small>Anyone can break it after ' + ALOCK_AWAY_DAYS + ' days away</small>'}</p>`,
+          `<p class="lstate alaway ${d >= ALOCK_AWAY_DAYS ? 'ok' : ''}">${d === 0 ? 'Owner online today' : 'Owner last online <b>' + d + (d === 1 ? ' day' : ' days') + '</b> ago'}${d >= ALOCK_AWAY_DAYS ? (worldOwner ? '<br><small>This world has a World Lock: only its owner can break this lock</small>' : '<br><small>Away ' + ALOCK_AWAY_DAYS + '+ days: anyone can break this lock</small>') : (worldOwner ? '' : '<br><small>Anyone can break it after ' + ALOCK_AWAY_DAYS + ' days away (in a world without a World Lock)</small>')}</p>`,
         );
     }
     return r;

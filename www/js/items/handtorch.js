@@ -84,6 +84,11 @@ toolSprite = ((prev) =>
   })(toolSprite);
 
 const thHeld = (c) => !!c && !c.dead && (c.hand === TH_ID || ((!c.hand || c.hand === 'fist') && !!c.equipped && c.equipped.hand === TH_ID));
+// (owner, Dec 22 2026: "yung hand torch kapag may hawak sa hand na ibang block or bg, nag iiba yung position at lumiliit
+// yung torch, dapat same sa iba na na fix natin kanina") the torch in the Hand slot while you hold a block / bg / any
+// item that isn't a tool: the torch stays drawn as when held (same place, same size, unlit) and the item stays in the
+// hand for placing (before: the small generic hand-tool picture)
+const thWithItem = (c) => !!c && !c.dead && !!c.equipped && c.equipped.hand === TH_ID && !!c.hand && c.hand !== 'fist' && c.hand !== TH_ID && c.hand !== 'wrench' && !!ITEMS[c.hand] && !(typeof heldTool === 'function' && heldTool(c.hand));
 function thMineOn() {
   return (
     typeof shownHand === 'function' && shownHand() === TH_ID && !!ptr.down && !P.dead && !P.rest &&
@@ -125,14 +130,15 @@ if (typeof flNet === 'function')
 const TH_FLAMES = new Map(); // who -> { x, y (world px), t }
 drawCharacter = ((prev) =>
   function (c, ox, oy) {
-    if (!thHeld(c)) return prev(c, ox, oy);
+    const withItem = thWithItem(c);
+    if (!thHeld(c) && !withItem) return prev(c, ox, oy);
     const hand = c.hand,
       eq = c.equipped,
       onWorld = g.canvas === cv || (typeof FADE_LAYER !== 'undefined' && !!FADE_LAYER.cv && g.canvas === FADE_LAYER.cv),
-      lit = thLit(c),
+      lit = !withItem && thLit(c),
       face = c.face || 1,
       oS = blockySleeve;
-    c.hand = 'fist';
+    if (!withItem) c.hand = 'fist';
     if (eq && eq.hand === TH_ID) c.equipped = { ...eq, hand: null };
     blockySleeve = function (skin, name, sh, ang, top, sc, dy, pc, ...rest) {
       const same = pc === c || (!!pc && pc.id === c.id && pc.name === c.name);

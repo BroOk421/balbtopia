@@ -8,9 +8,9 @@
 // mask (Oct 26 2026): things that change the head itself (Faceless Head), so hair, hats and face items still show
 // (owner, Oct 27 2026) 'face' is now EYES only (id kept for saves); mouth, mustache, necklace and earring have their own
 // slots (`SIDE_SLOTS`, shown in a second Wearing column left of the others)
-const SIDE_SLOTS = ['mouth', 'stache', 'neck', 'ear'];
+const SIDE_SLOTS = ['mouth', 'nose', 'stache', 'neck', 'ear']; // ('nose': owner Dec 22 2026, for the Clown Nose)
 const WEAR_SLOTS = ['back', 'shirt', 'pants', 'feet', 'face', 'mask', 'hair', 'hat', 'aura', ...SIDE_SLOTS];
-const SLOT_NAME = { back: 'Back', shirt: 'Shirt', pants: 'Pants', feet: 'Feet', face: 'Eyes', mask: 'Mask', mouth: 'Mouth', stache: 'Mustache', neck: 'Necklace', ear: 'Earring', hair: 'Hair', hat: 'Hat', aura: 'Aura', hand: 'Hand' };
+const SLOT_NAME = { back: 'Back', shirt: 'Shirt', pants: 'Pants', feet: 'Feet', face: 'Eyes', mask: 'Mask', mouth: 'Mouth', nose: 'Nose', stache: 'Mustache', neck: 'Necklace', ear: 'Earring', hair: 'Hair', hat: 'Hat', aura: 'Aura', hand: 'Hand' };
 // the Wearing row under the bag: every clothing slot, plus Hand (the tool you hold: pickaxes, shovel, sword...)
 const EQ_SLOTS = [...WEAR_SLOTS, 'hand'];
 for (const s of EQ_SLOTS) if (!(s in equipped)) equipped[s] = null;

@@ -244,7 +244,8 @@ function initAuth() {
       showPlayBox();
       renderBars();
       updateGold();
-      toast(authMode === 'register' ? 'Account created!' : 'Welcome back, ' + playerName + '!');
+      // (owner, Dec 22 2026: "kapag login ... may alert pa na welcome 'name', alisin mo na yun") no Welcome back toast
+      if (authMode === 'register') toast('Account created!');
     } finally {
       $('aGo').disabled = authMode === 'login' && LoginGuard.waitLeft() > 0;
     }

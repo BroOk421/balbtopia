@@ -1,7 +1,7 @@
 # (owner, Dec 21 2026: orb.aseprite, kept as orb_aura.aseprite; 40 x 40, 5 frames of 100 ms) two dark orbs with a pink
 # glow beside the head. His layers (two of each name): 'light' + 'ball_right' = the left orb (layers 0, 1) and the
 # right orb (layers 9, 10). Cut to www/assets/items/orb_aura.png: row 0 the left orb, row 1 the right one, his 5 frames
-# side by side, all in one cell size; plus orb_aura_icon.png (both orbs, frame 0). Prints where each cell's middle
+# side by side, all in one cell size; plus orb_aura_icon.png (one orb, frame 0). Prints where each cell's middle
 # is from the body's middle / bottom in his px (wear/orbaura.js ORBA.at).
 import os, sys
 import numpy as np
@@ -38,6 +38,8 @@ for k, (fr, b) in enumerate(zip(orbs, boxes)):
 sheet[sheet[..., 3] == 0] = 0
 Image.fromarray(sheet).save(os.path.join(OUT, 'orb_aura.png'))
 print('cell', cw, ch, 'frames', nf, 'body h', by - sy.min())
-ic = np.maximum(orbs[0][0], 0); both = lay(0, (0, 1, 9, 10))
-ys, xs = np.nonzero(both[..., 3] > 0)
-Image.fromarray(both[ys.min():ys.max() + 1, xs.min():xs.max() + 1]).save(os.path.join(OUT, 'orb_aura_icon.png'))
+# (owner, Dec 22 2026: "yung nasa inventory dapat isa lang na orb, tapos gitna ng slot") the icon: ONE orb (the left
+# one, frame 0), cropped to itself so the bag centres it
+one = orbs[0][0]
+ys, xs = np.nonzero(one[..., 3] > 0)
+Image.fromarray(one[ys.min():ys.max() + 1, xs.min():xs.max() + 1]).save(os.path.join(OUT, 'orb_aura_icon.png'))

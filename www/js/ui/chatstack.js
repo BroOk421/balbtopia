@@ -38,7 +38,7 @@ drawBubble = ((one) => {
   const stacked = function (text, x, y, a) {
     const log = chatStackWho;
     if (!log || log.length < 2) return one(text, x, y, a);
-    g.font = BUBBLE_FONT(4.4 * Z);
+    g.font = '700 ' + BUBBLE_FONT(4.4 * Z).replace(/^\d+ /, ''); // (owner, Dec 22 2026: "yung chat head sa chat, naka bold na rin")
     const lh = 5 * Z,
       gap = CHAT_STACK_GAP * Z,
       parts = log.map((m) => bubbleLines(m.text, CHAT_BUBBLE_W * Z));

@@ -2452,10 +2452,11 @@ returns integer language sql stable security definer set search_path = public as
   where lower(u.name) = lower(p_name)
   limit 1
 $$;
--- 1000+ days away: anyone may break the lock (alock_guard)
+-- 100+ days away (Dec 22 2026, owner: was 1000): anyone may break the lock (alock_guard; that runs only for a world
+-- WITHOUT a Gold Lock, so in a locked world the lock stays)
 create or replace function public.alock_abandoned(p_owner text)
 returns boolean language sql stable security definer set search_path = public as $$
-  select coalesce(p_owner, '') <> '' and coalesce(public.days_away(p_owner) >= 1000, false)
+  select coalesce(p_owner, '') <> '' and coalesce(public.days_away(p_owner) >= 100, false)
 $$;
 -- the game asks for the owners of the locks in a world (at most 60 names)
 create or replace function public.alock_days_away(p_names text[])

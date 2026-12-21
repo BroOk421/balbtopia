@@ -441,7 +441,7 @@ function drawMannequinAt(cx, top, eq, tx = 0, ty = 0, face = 1) {
 // on the hotbar (or a tool / weapon in the Hand slot); what it wore in that slot (the same item or another) comes back
 // to the bag. A click with the fist takes ONE item off, from the top down (Dec 3 2026).
 // the order a click with the bare hand takes things off: from the head down to the feet (owner, Dec 3 2026)
-const MANN_TOP_DOWN = ['hat', 'hair', 'mask', 'face', 'ear', 'mouth', 'stache', 'neck', 'aura', 'back', 'shirt', 'bracelet', 'ring', 'hand', 'pants', 'float', 'feet', 'pet', 'ride'];
+const MANN_TOP_DOWN = ['hat', 'hair', 'mask', 'face', 'ear', 'mouth', 'nose', 'stache', 'neck', 'aura', 'back', 'shirt', 'bracelet', 'ring', 'hand', 'pants', 'float', 'feet', 'pet', 'ride'];
 function useMannequin(x, y) {
   const i = at(x, y);
   if (!isMannT(fg[i]) || !hasAccess(playerName, i)) return false;
