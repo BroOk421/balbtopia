@@ -22,7 +22,7 @@ const B64B = [
   [239, 'magma_block', 'Magma Block', 'block', 5, 360, 'Rare', ['#ff6a1a', '#2a1410', '#ffd040'], ['#ff6a1a', '#ffd040', '#2a1410'], 'Black rock with glowing lava in its cracks. Safe to touch!', ['lava', 'cobblestone']],
   [240, 'pastel_tiles', 'Pastel Tiles', 'block', 3, 240, 'Uncommon', ['#ffb8d0', '#a8e8d0', '#d8c8ff'], ['#ffb8d0', '#a8e8d0', '#d8c8ff'], 'Glossy tiles in soft pink, mint, lilac and butter yellow.', ['ceramic_tile', 'cloud_block']],
   [241, 'treasure_chest', 'Treasure Chest', 'deco', 4, 480, 'Epic', ['#9a6232', '#ffd23f', '#5a3416'], ['#9a6232', '#ffd23f', '#5a3416'], 'A wooden chest bound in gold, with a ruby on its lock.', ['wooden_crate', 'golden_block']],
-  [242, 'baby_rattle', 'Baby Rattle', 'deco', 1, 300, 'Uncommon', ['#ff8aa8', '#8ab8ff', '#ffffff'], ['#ff8aa8', '#8ab8ff', '#ffffff'], 'A round baby rattle with stars on it.', ['lollipop', 'baby_bottle']],
+  [242, 'baby_rattle', 'Baby Rattle', 'deco', 1, 300, 'Uncommon', ['#ff8aa8', '#8ab8ff', '#ffffff'], ['#ff8aa8', '#8ab8ff', '#ffffff'], 'A round baby rattle with stars on it.', ['lollipop', 'teddy_bear']],
   [243, 'rainbow_arch', 'Rainbow', 'deco', 2, 420, 'Rare', ['#e8303e', '#ffd23f', '#2a6ad8'], ['#e8303e', '#ffd23f', '#2a6ad8'], 'A little rainbow between two clouds.', ['rainbow_block', 'cloud_block']],
   [244, 'golden_trophy', 'Golden Trophy', 'deco', 3, 420, 'Rare', ['#ffd23f', '#a8760a', '#fff4b8'], ['#ffd23f', '#fff4b8', '#a8760a'], 'A shining gold cup for a champion.', ['golden_block', 'flower_pot']],
   [245, 'snowman', 'Snowman', 'deco', 2, 300, 'Uncommon', ['#ffffff', '#a8c8e8', '#f07a1e'], ['#ffffff', '#a8c8e8', '#f07a1e'], 'A happy snowman with a carrot nose, a scarf and a top hat.', ['ice', 'white_block']],

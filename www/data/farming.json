@@ -364,9 +364,6 @@
     "streetlamp": {
       "growSeconds": 300
     },
-    "hanging_guytrap": {
-      "growSeconds": 300
-    },
     "venus_guytrap": {
       "growSeconds": 300
     },
@@ -616,17 +613,11 @@
     "baby_crib": {
       "growSeconds": 360
     },
-    "baby_bottle": {
-      "growSeconds": 240
-    },
     "teddy_bear": {
       "growSeconds": 300
     },
     "rubber_duck": {
       "growSeconds": 240
-    },
-    "crystal_cluster": {
-      "growSeconds": 420
     },
     "baby_mobile": {
       "growSeconds": 360
@@ -820,9 +811,6 @@
     "scarecrow": {
       "growSeconds": 300
     },
-    "park_bench": {
-      "growSeconds": 300
-    },
     "potted_fern": {
       "growSeconds": 240
     },
@@ -964,9 +952,6 @@
     "fruit_basket": {
       "growSeconds": 240
     },
-    "lucky_cat": {
-      "growSeconds": 360
-    },
     "snow_globe": {
       "growSeconds": 360
     },
@@ -1017,9 +1002,6 @@
     },
     "potted_monstera": {
       "growSeconds": 300
-    },
-    "unicorn_plush": {
-      "growSeconds": 360
     },
     "drum_set": {
       "growSeconds": 420
@@ -2849,15 +2831,6 @@
     },
     {
       "seeds": [
-        "magic_bacon_wallpaper",
-        "rose"
-      ],
-      "result": "hanging_guytrap",
-      "source": "classic",
-      "note": "Hanging Snap Plant = Wavy Wallpaper + Rose"
-    },
-    {
-      "seeds": [
         "daisy",
         "magic_bacon_wallpaper"
       ],
@@ -3947,15 +3920,6 @@
     },
     {
       "seeds": [
-        "glass_pane",
-        "white_block"
-      ],
-      "result": "baby_bottle",
-      "source": "balbtopia",
-      "note": "Baby Bottle = Glass Pane + White Block (Balbtopia recipe)"
-    },
-    {
-      "seeds": [
         "brown_block",
         "bubble_wrap"
       ],
@@ -3971,15 +3935,6 @@
       "result": "rubber_duck",
       "source": "balbtopia",
       "note": "Rubber Duck = Yellow Block + Water Bucket (Balbtopia recipe)"
-    },
-    {
-      "seeds": [
-        "crystal_block",
-        "rock"
-      ],
-      "result": "crystal_cluster",
-      "source": "balbtopia",
-      "note": "Crystal Cluster = Crystal Block + Rock (Balbtopia recipe)"
     },
     {
       "seeds": [
@@ -4092,11 +4047,11 @@
     {
       "seeds": [
         "lollipop",
-        "baby_bottle"
+        "teddy_bear"
       ],
       "result": "baby_rattle",
       "source": "balbtopia",
-      "note": "Baby Rattle = Lollipop + Baby Bottle (Balbtopia recipe)"
+      "note": "Baby Rattle = Lollipop + Teddy Bear (Balbtopia recipe; Dec 22 2026: the Baby Bottle is gone)"
     },
     {
       "seeds": [
@@ -4389,11 +4344,11 @@
     {
       "seeds": [
         "wooden_chair",
-        "baby_bottle"
+        "rubber_duck"
       ],
       "result": "high_chair",
       "source": "balbtopia",
-      "note": "Baby High Chair = Wooden Chair + Baby Bottle (Balbtopia recipe)"
+      "note": "Baby High Chair = Wooden Chair + Rubber Duck (Balbtopia recipe; Dec 22 2026: the Baby Bottle is gone)"
     },
     {
       "seeds": [
@@ -4559,15 +4514,6 @@
     },
     {
       "seeds": [
-        "wood_block",
-        "iron_bars"
-      ],
-      "result": "park_bench",
-      "source": "balbtopia",
-      "note": "Park Bench = Wood Block + Iron Bars (Balbtopia recipe)"
-    },
-    {
-      "seeds": [
         "flower_pot",
         "leaf_block"
       ],
@@ -4668,11 +4614,11 @@
     {
       "seeds": [
         "cloud_block",
-        "baby_bottle"
+        "white_block"
       ],
       "result": "diaper_stack",
       "source": "balbtopia",
-      "note": "Diaper Stack = Cloud Block + Baby Bottle (Balbtopia recipe)"
+      "note": "Diaper Stack = Cloud Block + White Block (Balbtopia recipe; Dec 22 2026: the Baby Bottle is gone)"
     },
     {
       "seeds": [
@@ -4811,12 +4757,12 @@
     },
     {
       "seeds": [
-        "baby_bottle",
-        "chocolate_block"
+        "chocolate_block",
+        "glass_pane"
       ],
       "result": "bubble_tea",
       "source": "balbtopia",
-      "note": "Bubble Tea = Baby Bottle + Chocolate Block (Balbtopia recipe)"
+      "note": "Bubble Tea = Chocolate Block + Glass Pane (Balbtopia recipe; Dec 22 2026: the Baby Bottle is gone)"
     },
     {
       "seeds": [
@@ -4991,15 +4937,6 @@
     },
     {
       "seeds": [
-        "piggy_bank",
-        "white_block"
-      ],
-      "result": "lucky_cat",
-      "source": "balbtopia",
-      "note": "Lucky Cat = Piggy Bank + White Block (Balbtopia recipe)"
-    },
-    {
-      "seeds": [
         "snowman",
         "glass_pane"
       ],
@@ -5150,15 +5087,6 @@
       "result": "potted_monstera",
       "source": "balbtopia",
       "note": "Monstera Plant = Potted Fern + Leaf Block (Balbtopia recipe)"
-    },
-    {
-      "seeds": [
-        "teddy_bear",
-        "rainbow_block"
-      ],
-      "result": "unicorn_plush",
-      "source": "balbtopia",
-      "note": "Unicorn Plush = Teddy Bear + Rainbow Block (Balbtopia recipe)"
     },
     {
       "seeds": [

@@ -1355,7 +1355,7 @@ insert into public.shop_prices (item, qty, gold, tracked, bc) values
   ('pet_kitten', 1, 15000, true, 0),
   ('pet_chick', 1, 15000, true, 0),
   ('pet_piglet', 1, 15000, true, 0),
-  ('pet_turtle', 1, 15000, true, 0),
+  ('pet_turtle', 1, 15000, false, 0), -- (Dec 22 2026: also caught fishing, so not Shop-only: bag_earn may give it)
   ('pet_bee', 1, 15000, true, 0),
   ('pet_sprout_slime', 1, 15000, true, 0),
   ('pet_penguin', 1, 30000, true, 0),
@@ -1363,7 +1363,7 @@ insert into public.shop_prices (item, qty, gold, tracked, bc) values
   ('pet_husky', 1, 30000, true, 0),
   ('pet_bat', 1, 30000, true, 0),
   ('pet_jellyfish', 1, 30000, true, 0),
-  ('pet_shark', 1, 30000, true, 0),
+  ('pet_shark', 1, 30000, false, 0), -- (Dec 22 2026: also caught fishing)
   ('pet_farmer_cat', 1, 30000, true, 0),
   ('pet_lion', 1, 30000, true, 0),
   ('pet_unicorn', 1, 60000, true, 0),
@@ -5714,7 +5714,10 @@ declare gone text[] := array[
     -- (Dec 20 2026, owner) the Snow Owl, Fox, Parrot, Bunny, Ice Dragon and Green Dragon pets
     'pet_snow_owl', 'pet_snow_owl_seed', 'pet_fox', 'pet_fox_seed', 'pet_parrot', 'pet_parrot_seed', 'pet_bunny', 'pet_bunny_seed', 'pet_ice_dragon', 'pet_ice_dragon_seed', 'pet_green_dragon', 'pet_green_dragon_seed',
     -- (Dec 21 2026, owner) the Arctic Fox pet
-    'pet_arctic_fox', 'pet_arctic_fox_seed'
+    'pet_arctic_fox', 'pet_arctic_fox_seed',
+    -- (Dec 22 2026, owner) the Unicorn Plush, Park Bench, Baby Bottle, Crystal Cluster and Lucky Cat blocks
+    'unicorn_plush', 'unicorn_plush_seed', 'park_bench', 'park_bench_seed', 'baby_bottle', 'baby_bottle_seed',
+    'crystal_cluster', 'crystal_cluster_seed', 'lucky_cat', 'lucky_cat_seed'
 ];
 begin
   delete from public.bag where item = any (gone);
@@ -6657,3 +6660,23 @@ on conflict (item) do update set cls = excluded.cls;
 -- (Dec 21 2026) the owner's face pieces + Rainbow Clown Wig (pixelwear.js): rarity rows. Safe to re-run.
 insert into public.item_info (item, cls) values ('cross_stitch_face', 'uncommon'), ('camo_face_paint', 'uncommon'), ('scarred_eye', 'uncommon'), ('clown_nose', 'common'), ('grumpy_frown', 'common'), ('bunny_teeth', 'common'), ('little_fangs', 'uncommon'), ('rainbow_clown_wig', 'rare')
 on conflict (item) do update set cls = excluded.cls;
+
+-- (Dec 22 2026, owner: "tira mo lang yung snap plant") the Hanging Snap Plant is gone: what bags hold of it (and of its
+-- seed) becomes Snap Plants (seeds). Safe to re-run.
+do $$
+declare pair text[];
+begin
+  foreach pair slice 1 in array array[array['hanging_guytrap', 'venus_guytrap'], array['hanging_guytrap_seed', 'venus_guytrap_seed']] loop
+    insert into public.bag (user_id, item, qty)
+    select user_id, pair[2], qty from public.bag where item = pair[1]
+    on conflict (user_id, item) do update set qty = public.bag.qty + excluded.qty;
+    delete from public.bag where item = pair[1];
+    insert into public.bag_held (user_id, item, qty)
+    select user_id, pair[2], qty from public.bag_held where item = pair[1]
+    on conflict (user_id, item) do update set qty = public.bag_held.qty + excluded.qty;
+    delete from public.bag_held where item = pair[1];
+  end loop;
+  delete from public.bag_pool where item in ('hanging_guytrap', 'hanging_guytrap_seed');
+  insert into public.item_info (item, cls) values ('hanging_guytrap', 'none'), ('hanging_guytrap_seed', 'none')
+  on conflict (item) do update set cls = 'none';
+end $$;

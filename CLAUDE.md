@@ -7948,3 +7948,11 @@ pads) shows while the ~130 scripts and the pictures load; landing.js only hides 
 
 ## No "GM check" toast (Dec 22 2026, build '2026-12-22 e')
 - economy.js noteHeld: no "N gold is waiting for a GM check" toast (the hold itself is unchanged, server side). "Welcome back" was already gone in build d.
+
+## Snap Plant only, 5 blocks gone, Turtle / Shark from fishing (Dec 22 2026, build '2026-12-22 f')
+- liven.js: a Snap Plant under a block (spikeflip.js spikeDown) is drawn as the hanging one. The Hanging Snap Plant item is gone (ITEMS / seed / SPLICE deleted, BLOCK retired); placed ones, trees, drops and Display Boxes become Snap Plants on load; schema.sql turns bag / bag_held rows of it (and its seed) into Snap Plants and sets it 'none'. Its recipe is out of config.js and farming.json. deco_d.js: the Snap Plant's stem is the hanging one's vine (same wave and leaves), rows 20-31.
+- gone.js: unicorn_plush, park_bench, baby_bottle, crystal_cluster, lucky_cat (+ seeds) gone; NEW GONE_BLOCKS: a world's tiles of gone blocks are cleared on load. Their trees + recipes out of farming.json / config.js. Recipes that used the Baby Bottle: Baby Rattle = Lollipop + Teddy Bear, Baby High Chair = Wooden Chair + Rubber Duck, Diaper Stack = Cloud Block + White Block, Bubble Tea = Chocolate Block + Glass Pane (farming.json, config.js, blocks64b/c/d/e rec). schema.sql gone purge list: RE-RUN.
+- gameplay/fishpets.js (after goldsea.js): a cast may bring up pet_turtle (70%) / pet_shark (30%): worm 0.25%, snail 0.5%, shrimp 0.75%, golden shrimp 1%. schema.sql shop_prices: both tracked = false (so bag_earn gives them).
+
+## Snap Plant kills (Dec 22 2026, build '2026-12-22 g')
+- liven.js: BLOCK[venus_guytrap].kill = true (touching it = instant death like Death Spikes, physics.js), desc updated.

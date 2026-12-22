@@ -18,7 +18,7 @@ const B64E = [
   [319, 'coconut_tree', 'Coconut Tree', 'deco', 3, 360, 'Uncommon', ['#3a9a3a', '#8a5a2a', '#6a4422'], ['#3a9a3a', '#8a5a2a', '#c89458'], 'A little coconut palm with coconuts.', ['leaf_block', 'sand']],
   [320, 'electric_fan', 'Electric Fan', 'deco', 2, 300, 'Uncommon', ['#8ab8ff', '#e0e4ea', '#2a52a0'], ['#8ab8ff', '#e0e4ea', '#2a52a0'], 'A standing electric fan. Its blades spin!', ['steel_block', 'cloud_block']],
   [321, 'rice_cooker', 'Rice Cooker', 'deco', 2, 300, 'Uncommon', ['#ffffff', '#e8303e', '#c8ccd6'], ['#ffffff', '#e8303e', '#c8ccd6'], 'A rice cooker with steam puffing out.', ['stove', 'white_block']],
-  [322, 'bubble_tea', 'Bubble Tea', 'deco', 1, 240, 'Uncommon', ['#d8b088', '#2a1a10', '#ff8aa8'], ['#d8b088', '#2a1a10', '#ff8aa8'], 'Milk tea with chewy pearls and a big straw.', ['baby_bottle', 'chocolate_block']],
+  [322, 'bubble_tea', 'Bubble Tea', 'deco', 1, 240, 'Uncommon', ['#d8b088', '#2a1a10', '#ff8aa8'], ['#d8b088', '#2a1a10', '#ff8aa8'], 'Milk tea with chewy pearls and a big straw.', ['chocolate_block', 'glass_pane']],
   [323, 'basketball_hoop', 'Basketball Hoop', 'deco', 3, 360, 'Rare', ['#f07a1e', '#ffffff', '#e8303e'], ['#f07a1e', '#ffffff', '#e8303e'], 'A hoop with a net and a white backboard.', ['steel_block', 'orange_block']],
   [324, 'cactus_pot', 'Cactus Pot', 'deco', 1, 240, 'Common', ['#4a9a3a', '#c8683a', '#ff8aa8'], ['#4a9a3a', '#ff8aa8', '#c8683a'], 'A little round cactus with a pink flower, in a clay pot. It does not prick.', ['flower_pot', 'cactus']],
   [325, 'hammock', 'Hammock', 'deco', 2, 300, 'Uncommon', ['#e8303e', '#ffd23f', '#8a5a2a'], ['#e8303e', '#ffd23f', '#8a5a2a'], 'A striped hammock tied between two bamboo poles.', ['wool_block', 'bamboo_block']],

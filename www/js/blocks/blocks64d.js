@@ -129,7 +129,7 @@ const B64D = [
   [303, 'toy_car', 'Toy Car', 'deco', 2, 300, 'Uncommon', ['#e8303e', '#2a2e36', '#8ad0ff'], ['#e8303e', '#8ad0ff', '#2a2e36'], 'A shiny red toy race car.', ['toy_block', 'red_block']],
   [304, 'balloon_bunch', 'Balloon Bunch', 'deco', 1, 300, 'Uncommon', ['#e8303e', '#ffd23f', '#4a8af0'], ['#e8303e', '#ffd23f', '#4a8af0'], 'A bunch of colourful party balloons.', ['das_red_balloon', 'rainbow_block']],
   [305, 'baby_bath', 'Baby Bath', 'deco', 2, 300, 'Uncommon', ['#8ab8ff', '#ffffff', '#ffd23f'], ['#8ab8ff', '#ffffff', '#ffd23f'], 'A little bath full of bubbles, with a rubber duck.', ['bathtub', 'rubber_duck']],
-  [306, 'diaper_stack', 'Diaper Stack', 'deco', 1, 240, 'Uncommon', ['#ffffff', '#8ab8ff', '#ffc8da'], ['#ffffff', '#8ab8ff', '#ffc8da'], 'A neat stack of fresh folded diapers.', ['cloud_block', 'baby_bottle']],
+  [306, 'diaper_stack', 'Diaper Stack', 'deco', 1, 240, 'Uncommon', ['#ffffff', '#8ab8ff', '#ffc8da'], ['#ffffff', '#8ab8ff', '#ffc8da'], 'A neat stack of fresh folded diapers.', ['cloud_block', 'white_block']],
 ];
 for (const [t, id, name, kind, hits, grow, rarity, seed, fx, desc] of B64D) {
   if (BLOCK[t]) console.error('blocks64d.js: block number used twice: ' + t);

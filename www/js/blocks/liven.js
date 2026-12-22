@@ -378,7 +378,9 @@ const LIVE_DRAW = {
   torch: drawTorch,
   seaweed: drawSeaweed,
   boombox: drawBoombox,
-  venus_guytrap: (x, y, px, py, T, i) => drawSnap(x, y, px, py, T, i, 'venus_guytrap'),
+  // (owner, Dec 22 2026: "kapag may block sa taas niya nagiging hanging snap plant siya ... tira mo lang yung snap plant")
+  // a Snap Plant under a block (and nothing under it: spikeflip.js spikeDown) is drawn as the hanging one
+  venus_guytrap: (x, y, px, py, T, i) => drawSnap(x, y, px, py, T, i, typeof spikeDown === 'function' && spikeDown(x, y) ? 'hanging_guytrap' : 'venus_guytrap'),
   hanging_guytrap: (x, y, px, py, T, i) => drawSnap(x, y, px, py, T, i, 'hanging_guytrap'),
 };
 drawNewBlock = ((prev) =>
@@ -895,4 +897,33 @@ function goldArrived(qty) {
   );
   a.onfinish = () => t.remove();
   setTimeout(() => t.remove(), 1500);
+}
+
+// (owner, Dec 22 2026) only the Snap Plant is left: the Hanging Snap Plant item is gone (no recipe, no seed, not in any
+// list), a placed one becomes a Snap Plant (it still hangs under a block), a tree of it a Snap Plant tree, and what a
+// bag held of it is turned into Snap Plants by the server (schema.sql)
+const SNAP_HANG_T = ITEMS.hanging_guytrap && ITEMS.hanging_guytrap.block,
+  SNAP_T = ITEMS.venus_guytrap && ITEMS.venus_guytrap.block;
+// (owner, Dec 22 2026: "nalimutan ko, sa snap plant kapag nadikit ka mamatay ka") touching a Snap Plant kills you at
+// once, like Death Spikes (`kill`, physics.js)
+if (SNAP_T) {
+  Object.assign(BLOCK[SNAP_T], { kill: true, hurt: undefined });
+  ITEMS.venus_guytrap.desc = ITEMS.venus_guytrap.desc.replace('A snapping plant with big jaws.', 'A snapping plant with big jaws. Touch it and it eats you! Under a block it hangs down.');
+}
+if (SNAP_HANG_T) {
+  BLOCK[SNAP_HANG_T].retired = true;
+  delete ITEMS.hanging_guytrap;
+  delete ITEMS.hanging_guytrap_seed;
+  for (const k in SPLICE) if (SPLICE[k] === 'hanging_guytrap' || k.split('+').includes('hanging_guytrap')) delete SPLICE[k];
+  applyWorld = ((prev) =>
+    function (...a) {
+      const r = prev(...a);
+      try {
+        for (let i = 0; i < fg.length; i++) if (fg[i] === SNAP_HANG_T) fg[i] = SNAP_T;
+        for (const t of trees.values()) if (t && t.seed === 'hanging_guytrap') t.seed = 'venus_guytrap';
+        if (Array.isArray(drops)) for (const d of drops) if (d && d.id === 'hanging_guytrap') d.id = 'venus_guytrap';
+        if (typeof displays !== 'undefined') for (const [i, id] of [...displays]) if (id === 'hanging_guytrap') displays.set(i, 'venus_guytrap');
+      } catch (e) {}
+      return r;
+    })(applyWorld);
 }
