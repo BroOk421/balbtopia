@@ -570,3 +570,17 @@ setInterval(async () => {
     if (ws.length && ws.every((w) => w && w.total != null && w.total > 0 && w.left === 0)) spEndNow(id);
   }
 }, SP_ALL_MS);
+// (owner, Dec 24 2026: "yung item na pa special event nawawala na ng kusa sa inventory ng mga player na nakakuha") with
+// the server bag on (online, not a GM) a picked-up event item is NOT added here: bag_sync would refuse it (a Shop-only
+// item only comes out of what players lost) and set the bag back, so it vanished. The server gives it instead
+// (Net.gmEventTake -> schema.sql gm_event_take) and the bag is fetched (Bag.pull): it shows up a moment later.
+// Returns true when it took this route (the pick-up then goes on as if added: the drop goes, flies to the bag).
+function spPick(d) {
+  const id = d ? spEvId(d.uid) : null;
+  if (id === null || typeof Bag === 'undefined' || !Bag.on() || !spOnline() || !Net.gmEventTake) return false;
+  Net.gmEventTake(id, d.uid, String(worldName || '').toUpperCase(), d.id).then((bag) => {
+    if (bag) Bag.pull();
+    else toast('Someone else got that one first');
+  });
+  return true;
+}

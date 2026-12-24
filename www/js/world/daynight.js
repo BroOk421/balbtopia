@@ -104,7 +104,8 @@ function dnMix(a, b, u) {
 const dnOn = () => !!inWorld && currentWeather() === null;
 // (Dec 3 2026) the weathers that follow the day / night cycle: no machine, Rain, Snow
 // (owner, Dec 8 2026: "yung sa autumn weather machine dapat nag gagabi rin") the Fall Machine cycles too, like Rain / Snow
-const dnCycleWx = (w) => w === null || w === 'rain' || w === 'snow' || w === 'fall' || w === 'night'; // (the Night Machine: always full night, no cycle)
+// (owner, Dec 24 2026: "yung halloween machine gawin mo din madilim gaya sa night machine") the Halloween Machine too
+const dnCycleWx = (w) => w === null || w === 'rain' || w === 'snow' || w === 'fall' || w === 'night' || w === 'halloween'; // (the Night Machine: always full night, no cycle)
 const dnLightOn = () => !!inWorld && dnCycleWx(currentWeather()); // the world's darkness / warm light
 const dnBgOn = () => dnOn(); // the day / night backdrop itself (no machine only)
 
@@ -501,7 +502,7 @@ function drawDayNightLight(ox, oy) {
   if (!dnLightOn()) return;
   const wx = currentWeather(),
     t = dnTime(),
-    isNight = wx === 'night', // (owner, Dec 3 2026: "the Night Machine dark around too, like the default night, I like its blue") its own blue backdrop, plus the default night's darkness and character / block lights, all the time
+    isNight = wx === 'night' || wx === 'halloween', // (the Halloween Machine dark like it: Dec 24 2026) // (owner, Dec 3 2026: "the Night Machine dark around too, like the default night, I like its blue") its own blue backdrop, plus the default night's darkness and character / block lights, all the time
     nightK = isNight ? 1 : dnKey(DN_NIGHT, t),
     dark = nightK * DN_DARK,
     warm = isNight ? 0 : dnKey(DN_WARM, t) * (wx === 'rain' || wx === 'snow' || wx === 'fall' ? 0.5 : 1);

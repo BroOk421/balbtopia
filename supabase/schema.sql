@@ -6680,3 +6680,56 @@ begin
   insert into public.item_info (item, cls) values ('hanging_guytrap', 'none'), ('hanging_guytrap_seed', 'none')
   on conflict (item) do update set cls = 'none';
 end $$;
+
+-- (Dec 24 2026) Big Arrow Left / Up / Down (blocks/bigarrows.js): rarity rows. Safe to re-run.
+insert into public.item_info (item, cls) values ('big_arrow_left', 'common'), ('big_arrow_left_seed', 'common'), ('big_arrow_up', 'common'), ('big_arrow_up_seed', 'common'), ('big_arrow_down', 'common'), ('big_arrow_down_seed', 'common')
+on conflict (item) do update set cls = excluded.cls;
+
+-- (Dec 24 2026) the Open Sign (blocks/opensign.js): rarity rows. Safe to re-run.
+insert into public.item_info (item, cls) values ('open_sign', 'common'), ('open_sign_seed', 'common')
+on conflict (item) do update set cls = excluded.cls;
+
+-- ---------- (Dec 24 2026) SPECIAL EVENT items reach the bag through the server ----------
+-- (owner: "yung item na pa special event nawawala ng kusa sa inventory ng mga player na nakakuha") a picked-up event
+-- item was only added in the game, then bag_sync refused it (Shop-only items only come out of bag_pool; class 'none'
+-- never) and the bag was set back to the server's: the item vanished. Now the game asks gm_event_take for each one:
+-- the event must exist, still be on (+ 15 s grace), have been placed in that world, hold that item, and that drop
+-- (its uid 'ev<id>_<n>') must not be taken yet; then +1 straight into the bag (no hourly cap, no pool) and, for a
+-- tracked item, owned_items. Per event and item, at most its amount x the worlds it was placed in. Safe to re-run.
+create table if not exists public.gm_event_taken (
+  event_id bigint not null references public.gm_events (id) on delete cascade,
+  uid text not null,
+  item text not null,
+  user_id uuid not null,
+  at timestamptz not null default now(),
+  primary key (event_id, uid)
+);
+alter table public.gm_event_taken enable row level security;
+revoke all on public.gm_event_taken from anon, authenticated;
+create or replace function public.gm_event_take(p_id bigint, p_uid text, p_world text, p_item text)
+returns jsonb language plpgsql volatile security definer set search_path = public as $$
+declare me uuid := auth.uid(); e public.gm_events; per int; nworlds int; taken int;
+begin
+  if me is null or public.my_name() is null then raise exception 'Log in first'; end if;
+  if public.is_banned() then raise exception 'This account is banned' using errcode = '42501'; end if;
+  if public.is_gm() then return null; end if; -- a GM never takes event items
+  if coalesce(p_uid, '') !~ ('^ev' || p_id || '_[0-9]{1,4}$') or coalesce(p_item, '') !~ '^[a-z0-9_]{1,40}$' then return null; end if;
+  select * into e from public.gm_events where id = p_id;
+  if not found then return null; end if;
+  if e.dur_s is not null and now() > e.created_at + make_interval(secs => e.dur_s + 15) then return null; end if;
+  if not exists (select 1 from public.gm_event_done where event_id = p_id and world = upper(coalesce(p_world, ''))) then return null; end if;
+  select coalesce(sum(public.jnum(x -> 'q')), 0)::int into per from jsonb_array_elements(e.items) x where x ->> 'id' = p_item;
+  if per <= 0 then return null; end if;
+  select count(*) into nworlds from public.gm_event_done where event_id = p_id;
+  select count(*) into taken from public.gm_event_taken where event_id = p_id and item = p_item;
+  if taken >= per * greatest(nworlds, 1) then return null; end if;
+  insert into public.gm_event_taken (event_id, uid, item, user_id) values (p_id, p_uid, p_item, me) on conflict do nothing;
+  if not found then return null; end if;
+  perform public.bag_init(me);
+  perform 1 from public.bag_meta where user_id = me for update;
+  perform public.bag_add(me, p_item, 1);
+  if public.is_tracked(p_item) then perform public.add_owned(me, p_item, 1); end if;
+  return public.bag_of(me);
+end $$;
+revoke execute on function public.gm_event_take(bigint, text, text, text) from public, anon;
+grant execute on function public.gm_event_take(bigint, text, text, text) to authenticated;

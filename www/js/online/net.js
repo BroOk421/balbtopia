@@ -823,6 +823,8 @@ const Net = (() => {
       if (d < BURN_HEAR) Sfx.play('steam_hiss', BURN_HISS_VOL * (1 - d / BURN_HEAR) * 0.8);
     }
     r.burnN = p.bc || 0;
+    netSfxNew(r, p, 'jn', 'jumpN', 'jump', NET_SFX_HEAR.jump, 0.7);
+    netSfxNew(r, p, 'dn', 'doorN', 'door', NET_SFX_HEAR.door, 0.9);
     const emo = typeof emoFromNet === 'function' ? emoFromNet(p.em) : null; // /thumbsup, /love, /omg, /sleep (emotes.js)
     if (emo !== (r.emo || null)) r.emoT = now; // it (re)started: its animation runs from now
     Object.assign(r, {
@@ -908,6 +910,10 @@ const Net = (() => {
       hu: P.hitT > 0 ? 1 : 0, // (no blinking for lava burns, owner Nov 1 2026)
       bn: P.burnRed > 0 ? 1 : undefined, // (Dec 21 2026) red from a lava burn (shadow.js)
       bc: P.burnN || undefined, // (Dec 21 2026) lava burns so far: a new one = the steam hiss for those near (burnSfxNear)
+      // (owner, Dec 24 2026: "kapag nag jump yung ibang character hindi naririnig ng ibang player, tyaka yung effects ng
+      // pag click sa pinto") jumps / door clicks so far: a new one = that sound for those near (netSfxNew)
+      jn: P.jumpN || undefined,
+      dn: P.doorN || undefined,
       dd: P.dead ? 1 : undefined, // dead (the death animation: others start it from this if the die message was missed)
       rc: P.dead && P.rvbCd > 0 ? 1 : undefined, // dead in a Splash Wars match, counting 3 2 1 (events/rvb.js): stay gone
       rs: P.rest ? [P.rest.k, P.rest.tx, P.rest.ty] : 0, // sitting / sleeping
@@ -1856,6 +1862,12 @@ const Net = (() => {
     const { error } = await sb.rpc('gm_event_result', { p_id: id, p_world: world, p_total: total == null ? -1 : total, p_left: left == null ? -1 : left });
     return !error;
   };
+  // (Dec 24 2026) a picked-up special event item goes into the bag on the server (schema.sql gm_event_take): the
+  // new bag, or null (not given: taken already, over, not this world's)
+  N.gmEventTake = async (id, uid, world, item) => {
+    const { data, error } = await sb.rpc('gm_event_take', { p_id: id, p_uid: uid, p_world: world, p_item: item });
+    return error || !data ? null : data;
+  };
   N.gmEventResults = async (id) => {
     const { data, error } = await sb.rpc('gm_event_results', { p_id: id });
     return error || !data ? null : data;
@@ -1923,3 +1935,14 @@ const Net = (() => {
   };
   return N;
 })();
+// (Dec 24 2026) another player's jump / door click: their counter (sent every packet) went up since the last one = play
+// that sound here, quieter further away (out of `hear` tiles: nothing). The first packet only notes the count.
+const NET_SFX_HEAR = { jump: 12, door: 12 };
+function netSfxNew(r, p, field, key, sfx, hear, vol) {
+  const n = p[field] || 0,
+    was = r[key];
+  r[key] = n;
+  if (was === undefined || n <= was || !(p.x >= 0)) return;
+  const d = Math.hypot(p.x - P.x, p.y - P.y) / TS;
+  if (d < hear) Sfx.play(sfx, vol * (1 - d / hear));
+}

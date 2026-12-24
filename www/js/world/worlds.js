@@ -323,8 +323,14 @@ function applyPlayer(p) {
   myFriends.length = 0;
   for (const f of p.friends || []) if (f && f.id && f.name) myFriends.push({ id: f.id, name: String(f.name).slice(0, 16) });
 }
+// (owner, Dec 24 2026: "na reset yung character ... sa gm lang naman": his level and clothes came back as new after an
+// update) `account` is set BEFORE the save is fetched from the server (auth.js signInOnline awaits it), so a save fired
+// in that gap (leaving the tab / app: visibilitychange below, the camera zoom timer ...) wrote the empty defaults over
+// the real save. Now nothing is saved until this account's save has been put on (auth.js sets playerLoaded).
+let playerLoaded = false;
 function savePlayer() {
   if (!account) return; // nobody logged in yet
+  if (!playerLoaded) return; // (its save not loaded yet: never save the empty defaults over it)
   if (Net.online) return Net.savePlayer(playerData());
   const s = store();
   s.players[account] = playerData();

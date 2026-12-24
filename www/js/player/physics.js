@@ -121,6 +121,7 @@ function step(dt) {
     P.vy = -WING_JUMP_V;
     P.rise = true;
     Sfx.play('jump');
+    P.jumpN = (P.jumpN || 0) + 1; // (others hear it: net.js `jn`, Dec 24 2026)
     jumpLines(); // straight lines down from the feet (jump.js; owner, Oct 27 2026: was a puff of feathers)
     Native.haptic('light');
   }
@@ -130,7 +131,7 @@ function step(dt) {
     if (swim) {
       Sfx.play('swim'); // a swim stroke up
       P.swimSfx = 0.85;
-    } else Sfx.play('jump');
+    } else Sfx.play('jump'), (P.jumpN = (P.jumpN || 0) + 1); // (others hear it: net.js `jn`, Dec 24 2026)
     P.buf = 0;
     P.coyote = 0;
     P.ground = false;
@@ -380,7 +381,8 @@ function stepFx(dt) {
       }
       // gold is money, not a bag item (the counter goes up when the coin reaches you); online it goes to the
       // wallet on the server (economy.js)
-      const ok = d.id === 'gold' ? (Wallet.earn(d.qty), true) : addItem(d.id, d.qty);
+      // (Dec 24 2026) a special event item with the server bag on: the server gives it (specialevent.js spPick)
+      const ok = d.id === 'gold' ? (Wallet.earn(d.qty), true) : (typeof spPick === 'function' && spPick(d)) || addItem(d.id, d.qty);
       if (ok) {
         drops.splice(k, 1);
         Net.takeDrop(d.uid);

@@ -372,15 +372,16 @@ NEW_ANIM.hanging_guytrap = [SNAP_MS, SNAP_FRAMES];
         P(1, j + 1, '#9aa0ad');
       }
     },
-    // big orange arrow pointing right
+    // big arrow pointing right. (owner, Dec 24 2026: "gawin mong red") red now (was orange); blocks/bigarrows.js turns
+    // this picture for the Left / Up / Down ones
     big_old_sideways_arrow(x, { P, R }) {
-      const O = '#5a2a04';
+      const O = '#4a0806';
       for (let j = 3; j < 29; j++)
         for (let i = 0; i < 32; i++) {
           const head = i >= 17 && Math.abs(j + 0.5 - 16) <= (31.5 - i) * 0.9,
             shaft = i < 19 && j >= 10 && j < 22;
           if (!head && !shaft) continue;
-          P(i, j, '#f07a1e');
+          P(i, j, '#e0302a');
         }
       // outline, light and shade by checking neighbours
       const inA = (i, j) =>
@@ -389,10 +390,10 @@ NEW_ANIM.hanging_guytrap = [SNAP_MS, SNAP_FRAMES];
         for (let i = 0; i < 32; i++) {
           if (!inA(i, j)) continue;
           if (!inA(i - 1, j) || !inA(i + 1, j) || !inA(i, j - 1) || !inA(i, j + 1)) P(i, j, O);
-          else if (!inA(i, j - 2) || !inA(i - 2, j)) P(i, j, '#ffad60');
-          else if (!inA(i, j + 2) || !inA(i + 2, j)) P(i, j, '#c85a10');
+          else if (!inA(i, j - 2) || !inA(i - 2, j)) P(i, j, '#ff8a7a');
+          else if (!inA(i, j + 2) || !inA(i + 2, j)) P(i, j, '#a81c16');
         }
-      for (let i = 3; i < 14; i += 4) P(i, 13, '#ffd0a0');
+      for (let i = 3; i < 14; i += 4) P(i, 13, '#ffc4bc');
     },
     // looks just like a wood block, so nobody guesses it's a way through
     secret_passage(x) {
