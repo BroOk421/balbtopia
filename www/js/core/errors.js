@@ -2,11 +2,7 @@
 // file is easy to spot. Any script error, or a game file that fails to load, shows in a small red box at the bottom
 // of the screen (tap it to close) so problems on a phone can be read and reported.
 // ===== errors =====
-<<<<<<< HEAD
-const GAME_BUILD = '2026-12-24 j';
-=======
-const GAME_BUILD = '2026-12-22 g';
->>>>>>> eb41f410928c319bd560e0a89c63569c4ee57155
+const GAME_BUILD = '2026-12-24 l';
 console.info('Balbtopia build ' + GAME_BUILD);
 (() => {
   let box = null;

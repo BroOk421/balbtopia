@@ -7956,7 +7956,6 @@ pads) shows while the ~130 scripts and the pictures load; landing.js only hides 
 
 ## Snap Plant kills (Dec 22 2026, build '2026-12-22 g')
 - liven.js: BLOCK[venus_guytrap].kill = true (touching it = instant death like Death Spikes, physics.js), desc updated.
-<<<<<<< HEAD
 
 ## Drop in a gap, silver / empty vend, vend price typing, dark Halloween, red Big Arrow + 3 more, thinner squares (Dec 24 2026, build '2026-12-24 a')
 - ui.js spawnItemDrop: the tile in front solid (solidAt) = the drop lands on your own tile (extra drops kept inside it), still `mine` (you take it only after stepping off it once).
@@ -7988,5 +7987,12 @@ pads) shows while the ~130 scripts and the pictures load; landing.js only hides 
 - NEW wear/mannride.js (after skaterides.js): drawMannequinAt wrapper: a ride is drawn by the players' ride code with a rider-less stand-in (`noBody`: render.js base drawCharacter returns at once), the Mannequin over it lifted by rideRiseOf; seated rides (horse / car / truck / harvester) hide its legs below r.seat. A pet: pets.js drawPet with its own follower key 'mann:<tile>'. Checked: car, leaf, hover skateboard, carpet, turtle pet.
 - (build '2026-12-24 i') mannride.js: the ride is drawn with the clock stopped (`now` = 0 while drawn: no hover bob / up-down). Picture rides (aserides.js kind 'ase': Red / Black Car, husky, unicorn, wheelchair ...): mannAseRide draws the back layer, the Mannequin with its hips (MANN_HIP_ROW 182) on the seat line, then the front layer over its legs, like a seated player (before: the stand-in's front layer never drew, so it stood in front of the car).
 - (build '2026-12-24 j') mannAseRide: the ride's front layer goes on just before the Mannequin's front sleeve (mannSleeve hook), so its front arm / hand lies over the car like a player's (aserides.js underHand).
-=======
->>>>>>> eb41f410928c319bd560e0a89c63569c4ee57155
+
+## Settings tab empty = merge conflict markers; others hear jumps / doors; per-build zips (Dec 24 2026, build '2026-12-24 k')
+- The owner's GitHub (origin/main c11ec6b "fix bugs", a merge) has git conflict markers (<<<<<<< / ======= / >>>>>>>) committed in www/js/core/errors.js (GAME_BUILD) and supabase/schema.sql. errors.js then fails to parse, GAME_BUILD is undefined and menu.js settingsTab throws at `Build ${GAME_BUILD}`: the Settings tab stays empty. Fixed by shipping the clean files. Before committing: `git grep -n "^<<<<<<< "` must find nothing.
+- physics.js counts jumps (P.jumpN: ground + air jumps), signs.js useDoor counts door clicks (P.doorN); net.js sends `jn` / `dn`, and netSfxNew plays 'jump' / 'door' for a remote player's new count, quieter with distance (NET_SFX_HEAR 12 tiles).
+- From this build the zip holds ONLY the files changed in that build (owner: the full cumulative zip was overwriting other files). Built from /tmp/zone; /tmp/zall still mirrors everything.
+
+## Special Event: ends when all items are taken; items on walk-through blocks (Dec 24 2026, build '2026-12-24 l')
+- specialevent.js spPassable: an event item may lie on a tile with a block you walk through (Vending Machine, decorations), never a solid block, gate, platform, lava, door or a block that hurts / kills (floor-under rule unchanged).
+- Early end: after any event item is taken (Net.takeDrop / netTake) the game reports how many are left in its world (gm_event_result left); every game that knows the event polls gm_event_results every SP_ALL_MS (6 s): all claimed worlds at 0 left = spEndNow (its end = now), and the result banner says "Every item was grabbed!". Offline: this world's count. No schema change.

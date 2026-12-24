@@ -91,12 +91,24 @@ async function spPollWorld() {
 // every item on its own random free tile (no block there; a background is fine) that has something to stand on
 // right under it (owner, Nov 26 2026: "not floating with a gap under it: on the floor itself, on top of dirt or a
 // platform"): a solid block or a platform below, not lava
+// (owner, Dec 24 2026: "yung mga item na random place, dapat nagkakaroon din ng floating item sa mga blocks na
+// nadadaanan, kahit may block like vend, basta nadaanan, wag lang sa mga platforms") a tile with a block you walk
+// through (Vending Machine, decorations ...) is free too; never a solid block, a platform, lava, or a block that hurts
+// or kills (spikes, the Snap Plant)
+const spPassable = (x, y) => {
+  const t = fg[at(x, y)];
+  if (!t) return true;
+  const b = BLOCK[t];
+  if (!b || solidAt(x, y) || b.gate || b.shut || t === LAVA || b.kill || b.hurt) return false;
+  if (typeof isPlat === 'function' && isPlat(x, y)) return false;
+  return !(typeof isDoorT === 'function' && isDoorT(t));
+};
 function spPlace(e) {
   const free = [];
   for (let y = 1; y < WH - 1; y++)
     for (let x = 1; x < WW - 1; x++) {
       const i = at(x, y);
-      if (fg[i]) continue;
+      if (!spPassable(x, y)) continue;
       const below = at(x, y + 1);
       if (!(solidAt(x, y + 1) || (typeof isPlat === 'function' && isPlat(x, y + 1))) || fg[below] === LAVA) continue;
       if (typeof door !== 'undefined' && door && door.x === x && door.y === y) continue;
@@ -218,7 +230,7 @@ async function spResults() {
     }
     const mine = spMine.get(id) || 0,
       got = Math.max(0, total - left);
-    let text = "Time's up! ";
+    let text = spAllGot.has(id) ? 'Every item was grabbed! ' : "Time's up! ";
     text += known && total ? '[' + got + ' / ' + total + '] items were grabbed.' : 'The special event is over.';
     if (mine) text += ' You got [' + mine + ']!';
     announce('special', text);
@@ -507,3 +519,54 @@ setInterval(() => {
   const dl = document.getElementById('dlg');
   if (dl && dl.hidden && dl.classList.contains('dlg-top')) dl.classList.remove('dlg-top');
 }, 300);
+// (owner, Dec 24 2026: "sa event, kapag nakuha na lahat sa special event na items ... tyaka matatapos, o yung duration")
+// the event also ends as soon as every item is taken. Each game in an event world tells the server how many are left
+// there once one is taken (left 0 when none); every game that knows the event looks every SP_ALL_MS: all its claimed
+// worlds at 0 left = its end is now (the result banner says every item was grabbed). Offline: this world's count.
+const SP_ALL_MS = 6000,
+  spAllGot = new Set();
+function spLeftHere(id) {
+  let n = 0;
+  for (const d of drops) if (spEvId(d.uid) === id) n++;
+  return n;
+}
+function spAfterTake(u) {
+  const id = spEvId(u);
+  if (id === null || !spEnds.has(id) || Date.now() >= spEnds.get(id)) return;
+  setTimeout(() => {
+    const n = spLeftHere(id);
+    if (spLocal.has(id)) {
+      spLocal.get(id).left = n;
+      if (!n) spEndNow(id);
+    }
+    if (spOnline() && Net.gmEventResult) Net.gmEventResult(id, String(worldName || '').toUpperCase(), null, n);
+  }, 300);
+}
+function spEndNow(id) {
+  if (!spEnds.has(id) || Date.now() >= spEnds.get(id)) return;
+  spAllGot.add(id);
+  spEnds.set(id, Date.now());
+}
+netTake = ((prev) =>
+  function (u, by) {
+    const r = prev(u, by);
+    spAfterTake(u);
+    return r;
+  })(netTake);
+if (typeof Net !== 'undefined' && Net.takeDrop)
+  Net.takeDrop = ((prev) =>
+    function (u, ...a) {
+      const r = prev.call(this, u, ...a);
+      spAfterTake(u);
+      return r;
+    })(Net.takeDrop);
+setInterval(async () => {
+  if (!spOnline() || !Net.gmEventResults) return;
+  const t = Date.now();
+  for (const [id, end] of spEnds) {
+    if (t >= end) continue;
+    const r = (await Net.gmEventResults(id)) || {},
+      ws = Object.values(r);
+    if (ws.length && ws.every((w) => w && w.total != null && w.total > 0 && w.left === 0)) spEndNow(id);
+  }
+}, SP_ALL_MS);
