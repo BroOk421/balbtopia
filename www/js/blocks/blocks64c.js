@@ -36,7 +36,7 @@ const B64C = [
   [272, 'telescope', 'Telescope', 'deco', 3, 360, 'Rare', ['#2a52a0', '#b8bcc6', '#ffd040'], ['#2a52a0', '#ffd040', '#b8bcc6'], 'A brass-and-blue telescope on a tripod, aimed at the stars.', ['steel_block', 'glass_pane']],
   [273, 'toy_robot', 'Toy Robot', 'deco', 3, 360, 'Rare', ['#b8bcc6', '#4a5262', '#ff4a4a'], ['#b8bcc6', '#ff4a4a', '#4a5262'], 'A tin toy robot with an antenna and glowing eyes.', ['steel_block', 'toy_block']],
   [274, 'rocking_horse', 'Rocking Horse', 'deco', 3, 360, 'Rare', ['#c88a4a', '#5a3416', '#e8303e'], ['#c88a4a', '#e8303e', '#5a3416'], 'A wooden rocking horse with a red saddle.', ['teddy_bear', 'wood_block']],
-  [275, 'high_chair', 'Baby High Chair', 'deco', 2, 300, 'Uncommon', ['#f0d4a0', '#8a5a2a', '#8ab8ff'], ['#f0d4a0', '#8ab8ff', '#8a5a2a'], 'A tall wooden baby chair with a tray.', ['wooden_chair', 'baby_bottle']],
+  [275, 'high_chair', 'Baby High Chair', 'deco', 2, 300, 'Uncommon', ['#f0d4a0', '#8a5a2a', '#8ab8ff'], ['#f0d4a0', '#8ab8ff', '#8a5a2a'], 'A tall wooden baby chair with a tray.', ['wooden_chair', 'rubber_duck']],
   [276, 'baby_stroller', 'Baby Stroller', 'deco', 3, 360, 'Rare', ['#8ab8ff', '#2a3a6a', '#ffffff'], ['#8ab8ff', '#ffffff', '#2a3a6a'], 'A baby-blue pram with a hood and big wheels.', ['baby_crib', 'steel_block']],
 ];
 for (const [t, id, name, kind, hits, grow, rarity, seed, fx, desc] of B64C) {

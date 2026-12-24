@@ -8,7 +8,7 @@ const VEND = 117,
   VEND_MAX = 20000, // how many a machine holds in all (not shown to players)
   VEND_ADD = 200; // how many can go in with one Add
 // you walk through it like a wall picture (solid: false); wrench it as before
-BLOCK[VEND] = { id: 'vending_machine', name: 'Vending Machine', hits: 5, art: 'vend', solid: false, fx: ['#c62f2a', '#9aa0ad', '#ffffff'] };
+BLOCK[VEND] = { id: 'vending_machine', name: 'Vending Machine', hits: 5, art: 'vend', solid: false, fx: ['#aeb4bf', '#e4e8ee', '#6e7480'] }; // (silver since Dec 24 2026)
 ITEMS.vending_machine = {
   name: 'Vending Machine',
   kind: 'block',
@@ -169,7 +169,7 @@ function vendOwner(i, held) {
         <button class="tcell vcollect" id="vCollect" type="button" title="Collect ${v.e.toLocaleString()} Gold Locks" aria-label="Collect ${v.e.toLocaleString()} Gold Locks" ${v.e > 0 ? '' : 'disabled'}><img src="${iconCanvas('world_lock').toDataURL()}" alt=""><b>${fmtVendQty(v.e)}</b></button></div>
       </div>
       <div class="lfield">Price
-        <div class="vline"><input id="vPrice" class="vnum" type="number" min="1" placeholder="Price" value="${v.id ? v.p : ''}" inputmode="numeric" />
+        <div class="vline"><input id="vPrice" class="vnum" type="number" min="1" max="${VEND_PRICE_MAX}" placeholder="Price" value="${v.id ? v.p : ''}" inputmode="numeric" />
         <select id="vPer"><option value="each" ${v.per ? '' : 'selected'}>WL each</option><option value="per" ${v.per ? 'selected' : ''}>for 1 WL</option></select></div>
       </div>
     </div>`,
@@ -221,8 +221,14 @@ function vendOwner(i, held) {
   };
   // (owner, Dec 20 2026: "alisin mo na yung set button, gawin mo automatic") the price is saved by itself once you
   // finish typing it (leaving the box / Enter) or pick WL each / for 1 WL
+  // (owner, Dec 24 2026: "gawin mo dun sa price 3 digits lang") up to 999: a 4th digit can't be typed
+  body.querySelector('#vPrice').oninput = (e) => {
+    const el = e.target,
+      d = String(el.value).replace(/\D/g, '').slice(0, 3);
+    if (el.value !== d) el.value = d;
+  };
   const setPrice = () => {
-    const p = Math.floor(Number(body.querySelector('#vPrice').value) || 0),
+    const p = Math.min(VEND_PRICE_MAX, Math.floor(Number(body.querySelector('#vPrice').value) || 0)),
       per = body.querySelector('#vPer').value === 'per';
     if (p < 1) return toast('The price must be at least 1');
     if (p === v.p && per === !!v.per) return;
@@ -230,7 +236,11 @@ function vendOwner(i, held) {
     toast('Price set: ' + priceText(vends.get(i) || { p, per }));
   };
   body.querySelector('#vPrice').onchange = setPrice;
-  body.querySelector('#vPrice').onkeydown = (e) => e.key === 'Enter' && body.querySelector('#vPrice').blur();
+  // (owner, Dec 24 2026: "yung input sa price ayaw malagyan ng number") an on-handler that RETURNS false cancels the key:
+  // `e.key === 'Enter' && ...` returned false for every other key, so no digit could be typed. Braces: returns nothing
+  body.querySelector('#vPrice').onkeydown = (e) => {
+    if (e.key === 'Enter') body.querySelector('#vPrice').blur();
+  };
   body.querySelector('#vPer').onchange = setPrice;
   body.querySelector('#vTake').onclick = () => {
     if (!v.id || v.n <= 0) return;
@@ -305,14 +315,15 @@ function vendBuyer(i) {
 }
 
 // ---------- drawing ----------
-// a red machine that is mostly one big glass window (the item for sale shows large inside it),
-// a glowing sign strip on top, and a tray, coin slot and button along the bottom
+// a machine that is mostly one big glass window (the item for sale shows large inside it),
+// a glowing sign strip on top, and a tray, coin slot and button along the bottom.
+// (owner, Dec 24 2026: "yung sa vend gawin mo na lang kulay, imbis na red gawin mong parang silver") silver (was red)
 const VEND_ART = ({ R, P }) => {
   R(0, 0, 16, 16, K);
-  R(1, 1, 14, 14, '#c62f2a');
-  R(1, 1, 14, 1, '#ff6a5a');
-  R(1, 1, 1, 14, '#e04a3a');
-  R(14, 1, 1, 14, '#8a1a16');
+  R(1, 1, 14, 14, '#aeb4bf');
+  R(1, 1, 14, 1, '#eef1f5');
+  R(1, 1, 1, 14, '#cfd4dc');
+  R(14, 1, 1, 14, '#6e7480');
   // sign strip
   R(3, 1, 10, 1, '#ffd23f');
   P(5, 1, '#fff4b8');
@@ -336,6 +347,9 @@ function drawVend(x, y, px, py, T) {
   g.drawImage((NEWART.vend ||= cells(VEND_ART)), px, py, T, T);
   const v = vends.get(at(x, y));
   if (v && v.id && v.n > 0) drawVendItem(v, px, py, T);
+  // (owner, Dec 24 2026: "sa loob nung vend kapag walang laman lagyan mo ng icon na pixel na walang laman") empty: a
+  // little grey pixel open box in the glass
+  else g.drawImage(vendEmptyPic(), px + T * VEND_GLASS.x, py + T * VEND_GLASS.y, T * VEND_GLASS.w, T * VEND_GLASS.h);
   // just set up: the whole machine glows white, fading back to normal
   const f = vendFlash.get(at(x, y));
   if (f !== undefined) {
@@ -348,6 +362,34 @@ function drawVend(x, y, px, py, T) {
       g.restore();
     }
   }
+}
+const VEND_PRICE_MAX = 999; // (3 digits, owner Dec 24 2026)
+// the empty sign (owner, Dec 24 2026: "palitan mo yung parang triangle na sign na may exclamation sa gitna"): a yellow
+// warning triangle with a "!" (20 x 18 px over the glass's 10 x 9 cells), transparent round it
+let VEND_EMPTY_PIC = null;
+function vendEmptyPic() {
+  if (VEND_EMPTY_PIC) return VEND_EMPTY_PIC;
+  const c = document.createElement('canvas');
+  c.width = 20;
+  c.height = 18;
+  const x = c.getContext('2d'),
+    P = (a, b, col) => ((x.fillStyle = col), x.fillRect(a, b, 1, 1));
+  const O = '#3a2a10', Y = '#ffd23f', L = '#fff08a', D = '#d89a1a';
+  // rows 3..15: the triangle widens 1 px each side per row (apex 2 px wide at x 9-10)
+  for (let j = 3; j <= 15; j++) {
+    const half = 1 + (j - 3) * 0.62,
+      a = Math.round(10 - half),
+      b = Math.round(9 + half);
+    for (let i = a; i <= b; i++) {
+      const edge = i === a || i === b || j === 15 || j === 3;
+      P(i, j, edge ? O : i <= a + 1 ? L : i >= b - 1 ? D : Y);
+    }
+  }
+  // the "!"
+  for (let j = 7; j <= 11; j++) (P(9, j, O), P(10, j, O));
+  P(9, 13, O);
+  P(10, 13, O);
+  return (VEND_EMPTY_PIC = c);
 }
 function drawVendItem(v, px, py, T) {
   // the item, as big as the glass allows (cropped to its picture, like in the Display Box)
@@ -371,7 +413,7 @@ SHOP_ICON.vending_machine = () => cells(VEND_ART);
 // Standing in front of a machine that has something in it (like a sign's bubble, signs.js): a black bubble with a
 // green border over it, the item's name in neon green and under it the price in neon yellow (priceText: "10 for 1
 // Gold Lock" / "5 Gold Locks each"). Only the Vending Machine's bubble looks like this. A sign / door bubble wins.
-const VEND_HEAD = { bg: '#000000', border: '#39ff14', name: '#39ff14', price: '#ffff33' };
+const VEND_HEAD = { bg: '#000000', border: '#39ff14', name: '#39ff14', price: '#ffff33', out: '#ff4a4a' };
 function vendUnderPlayer() {
   const tx = Math.floor((P.x + P.w / 2) / TS);
   for (const py of [P.y + P.h - 2, P.y + P.h / 2]) {
@@ -386,14 +428,17 @@ drawSignBubble = ((prev) =>
     if (P.dead || signUnderPlayer() >= 0 || doorUnderPlayer() >= 0) return;
     const i = vendUnderPlayer(),
       v = i >= 0 ? vends.get(i) : null;
-    if (!v || !v.id || !(v.n > 0) || !ITEMS[v.id]) return;
+    if (i < 0) return;
+    // (owner, Dec 24 2026: "kapag walang laman nakalagay Vending Machine, tapos sa baba out of stock") an empty
+    // machine's bubble: its name and "Out of stock" (VEND_HEAD.out)
+    const empty = !v || !v.id || !(v.n > 0) || !ITEMS[v.id];
     const x = i % WW,
       y = (i / WW) | 0,
       cx = ox + (x * TS + TS / 2) * Z,
       tipY = oy + (y * TS - SIGN_LIFT) * Z,
       U = Math.max(Z, 2.4 * gfxDpr()),
-      name = ITEMS[v.id].name,
-      price = priceText(v);
+      name = empty ? 'Vending Machine' : ITEMS[v.id].name,
+      price = empty ? 'Out of stock' : priceText(v);
     g.save();
     g.font = BUBBLE_FONT(4.4 * U);
     const lh = 5.6 * U,
@@ -414,7 +459,7 @@ drawSignBubble = ((prev) =>
     g.textBaseline = 'top';
     g.fillStyle = VEND_HEAD.name;
     g.fillText(name, bx + w / 2, by + 2.3 * U + U * 0.4);
-    g.fillStyle = VEND_HEAD.price;
+    g.fillStyle = empty ? VEND_HEAD.out : VEND_HEAD.price;
     g.fillText(price, bx + w / 2, by + 2.3 * U + lh + U * 0.4);
     g.restore();
   })(drawSignBubble);

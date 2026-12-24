@@ -220,17 +220,17 @@ function darkTile() {
   return (HD_DARKC = c);
 }
 
-// ---------- Vending Machine: red cabinet, glowing sign, big glass window (VEND_GLASS: px 6-25 x 6-23), tray and coin slot ----------
+// ---------- Vending Machine: silver cabinet (owner, Dec 24 2026; was red; then "medyo i dark mo": a darker steel), glowing sign, big glass window (VEND_GLASS: px 6-25 x 6-23), tray and coin slot ----------
 function hdVendArt() {
   return hdCanvas((x, { P, R, E }) => {
     R(0, 0, 32, 32, K);
     // cabinet, lit on the left, shaded on the right
     for (let j = 1; j < 31; j++)
-      for (let i = 1; i < 31; i++) P(i, j, i < 3 ? '#e85444' : i > 28 ? '#8a1a16' : hdNoise(i, j, 21) < 0.04 ? '#b42820' : '#c62f2a');
-    R(1, 1, 30, 1, '#ff7a6a');
-    R(1, 30, 30, 1, '#6a1410');
+      for (let i = 1; i < 31; i++) P(i, j, i < 3 ? '#b4bac4' : i > 28 ? '#4e545f' : hdNoise(i, j, 21) < 0.04 ? '#7a818d' : '#8c939f');
+    R(1, 1, 30, 1, '#cfd4db');
+    R(1, 30, 30, 1, '#3c414b');
     // sign strip on top, glowing letters
-    R(5, 1, 22, 3, '#7a1410');
+    R(5, 1, 22, 3, '#3a3f4a');
     R(6, 2, 20, 1, '#ffd23f');
     for (const i of [8, 11, 14, 17, 20, 23]) P(i, 2, '#fff4b8');
     // the glass window: outline, grey bezel, glass
@@ -255,7 +255,7 @@ function hdVendArt() {
     P(26, 27, '#4caf3a');
     P(25, 28, '#4caf3a');
     // rivets
-    for (const [i, j] of [[2, 3], [29, 3], [2, 28], [29, 28]]) P(i, j, '#ffb0a0');
+    for (const [i, j] of [[2, 3], [29, 3], [2, 28], [29, 28]]) P(i, j, '#c4cad3');
   });
 }
 NEWART.vend = hdVendArt();

@@ -41,9 +41,16 @@ const GONE_ITEMS = new Set([
   // (owner, Dec 20 2026: "delete mo na sa game yung snow owl, fox, parrot, bunny, ice dragon, green dragon")
   'pet_snow_owl', 'pet_fox', 'pet_parrot', 'pet_bunny', 'pet_ice_dragon', 'pet_green_dragon',
   'pet_arctic_fox', // (Dec 21 2026, owner)
+  // (owner, Dec 22 2026: "alisin mo na sa game yung pangit na drawing na unicorn plush ... pati yung bench ... baby
+  // bottle, crystal cluster, lucky cat") blocks: their tiles leave every world too (GONE_BLOCKS below); the recipes that
+  // used the Baby Bottle got other seeds (data/farming.json, config.js)
+  'unicorn_plush', 'park_bench', 'baby_bottle', 'crystal_cluster', 'lucky_cat',
 ]);
 for (const id of [...GONE_ITEMS]) GONE_ITEMS.add(id + '_seed');
 const isGone = (id) => GONE_ITEMS.has(id);
+// (Dec 22 2026) the block numbers of gone blocks (a world's tiles of them are cleared on load)
+const GONE_BLOCKS = new Set();
+for (const t in BLOCK) if (BLOCK[t] && isGone(BLOCK[t].id)) GONE_BLOCKS.add(+t), (BLOCK[t].retired = true);
 for (const id of GONE_ITEMS) {
   delete ITEMS[id];
   if (typeof TOOLS !== 'undefined') delete TOOLS[id];
@@ -63,6 +70,8 @@ applyWorld = ((prev) =>
       if (typeof vends !== 'undefined') for (const v of vends.values()) if (v && isGone(v.id)) Object.assign(v, { id: null, n: 0 });
       if (typeof trees !== 'undefined') for (const [i, t] of [...trees]) if (t && isGone(t.seed)) trees.delete(i);
       if (typeof manns !== 'undefined') for (const m of manns.values()) if (m) for (const sl in m) if (isGone(m[sl])) delete m[sl];
+      // (Dec 22 2026) placed tiles of a gone block are cleared
+      if (GONE_BLOCKS.size) for (let i = 0; i < fg.length; i++) if (GONE_BLOCKS.has(fg[i])) fg[i] = 0;
     } catch (e) {}
     return r;
   })(applyWorld);

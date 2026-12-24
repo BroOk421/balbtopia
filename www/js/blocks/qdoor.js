@@ -195,7 +195,10 @@ function openQDoorEdit(i) {
   body.querySelector('#qdFind').oninput = () => qdFillEdit(i);
   fixedPrefix(wIn, doorInput, add);
   fixedPrefix(idIn, doorIdInput, add);
-  body.querySelector('#qdName').onkeydown = (e) => e.key === 'Enter' && (e.preventDefault(), add());
+  // (Dec 24 2026: returning false from an on-handler cancels the key, so only act on Enter and return nothing)
+  body.querySelector('#qdName').onkeydown = (e) => {
+    if (e.key === 'Enter') e.preventDefault(), add();
+  };
   body.querySelector('#qdAdd').onclick = add;
   qdNoAutoKeys();
 }

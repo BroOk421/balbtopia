@@ -7948,3 +7948,42 @@ pads) shows while the ~130 scripts and the pictures load; landing.js only hides 
 
 ## No "GM check" toast (Dec 22 2026, build '2026-12-22 e')
 - economy.js noteHeld: no "N gold is waiting for a GM check" toast (the hold itself is unchanged, server side). "Welcome back" was already gone in build d.
+
+## Snap Plant only, 5 blocks gone, Turtle / Shark from fishing (Dec 22 2026, build '2026-12-22 f')
+- liven.js: a Snap Plant under a block (spikeflip.js spikeDown) is drawn as the hanging one. The Hanging Snap Plant item is gone (ITEMS / seed / SPLICE deleted, BLOCK retired); placed ones, trees, drops and Display Boxes become Snap Plants on load; schema.sql turns bag / bag_held rows of it (and its seed) into Snap Plants and sets it 'none'. Its recipe is out of config.js and farming.json. deco_d.js: the Snap Plant's stem is the hanging one's vine (same wave and leaves), rows 20-31.
+- gone.js: unicorn_plush, park_bench, baby_bottle, crystal_cluster, lucky_cat (+ seeds) gone; NEW GONE_BLOCKS: a world's tiles of gone blocks are cleared on load. Their trees + recipes out of farming.json / config.js. Recipes that used the Baby Bottle: Baby Rattle = Lollipop + Teddy Bear, Baby High Chair = Wooden Chair + Rubber Duck, Diaper Stack = Cloud Block + White Block, Bubble Tea = Chocolate Block + Glass Pane (farming.json, config.js, blocks64b/c/d/e rec). schema.sql gone purge list: RE-RUN.
+- gameplay/fishpets.js (after goldsea.js): a cast may bring up pet_turtle (70%) / pet_shark (30%): worm 0.25%, snail 0.5%, shrimp 0.75%, golden shrimp 1%. schema.sql shop_prices: both tracked = false (so bag_earn gives them).
+
+## Snap Plant kills (Dec 22 2026, build '2026-12-22 g')
+- liven.js: BLOCK[venus_guytrap].kill = true (touching it = instant death like Death Spikes, physics.js), desc updated.
+
+## Drop in a gap, silver / empty vend, vend price typing, dark Halloween, red Big Arrow + 3 more, thinner squares (Dec 24 2026, build '2026-12-24 a')
+- ui.js spawnItemDrop: the tile in front solid (solidAt) = the drop lands on your own tile (extra drops kept inside it), still `mine` (you take it only after stepping off it once).
+- Vending Machine silver (art/misc.js hdVendArt + vend.js VEND_ART / fx). Empty machine: a grey pixel open box in the glass (vendEmptyPic) and the bubble "Vending Machine" / "Out of stock" (VEND_HEAD.out red).
+- BUG: vend.js #vPrice onkeydown `(e) => e.key === 'Enter' && ...` RETURNED false for every other key, and an on-handler returning false cancels the key: no digits could be typed. Now braces. Same bug fixed in qdoor.js #qdName. (Rule: never write `el.onkeydown = (e) => cond && x`.)
+- daynight.js dnCycleWx / isNight + ambient.js ambIsNight: the Halloween Machine is dark like the Night Machine.
+- Big Arrow (103) red (deco_d.js, blocks.js colours). NEW blocks/bigarrows.js (after traps.js): 545 Big Arrow Left (= Big Arrow + Red Block), 546 Big Arrow Up (+ Red Balloon), 547 Big Arrow Down (+ Rock); the Big Arrow picture mirrored / turned; Common, sign. NEXT FREE BLOCK: 548. farming.json trees + splices; schema item_info: RE-RUN.
+- Square backgrounds (colors.js hdSquareWall, backgrounds2.js BG2_PAINT.square uses it): one 1-px line on the right / bottom edge only, SQUARE_LINE 0.13 darker (was a 2-px 0.28 frame + light inner line).
+
+## Vend price 3 digits, warning-sign empty icon (Dec 24 2026, build '2026-12-24 b')
+- vend.js: #vPrice keeps only 3 digits while typing (oninput), max VEND_PRICE_MAX 999 (also clamped in setPrice). The empty machine's icon (vendEmptyPic) is a yellow warning triangle with "!" (was an open box).
+
+## Darker vend, Open Sign, no pets / rides on Mannequins (Dec 24 2026, build '2026-12-24 c')
+- art/misc.js hdVendArt: a darker steel (owner "medyo i dark mo yung kulay").
+- NEW blocks/opensign.js (after ironlantern.js): block 548 `open_sign` "Open Sign", Common, Sign + Steel Beam (farming.json tree + splice; schema item_info: RE-RUN). A steel plate on the wall in the tile's middle, dark panel; ANIM_TOGGLE: OPEN blue / (bit ANIM_OFF) CLOSED red, a click switches. 3x5 letters (N 4 wide). NEXT FREE BLOCK: 549.
+- display.js Mannequin: MANN_NO_SLOTS pet / ride: can't be put on (bag pick refuses with a toast); their slots only show while an old Mannequin still holds one (to take it off).
+- (build '2026-12-24 d') Open Sign panel: dark blue (#0e1f4a) with a white border (owner: "bg dun sa mga sign dark blue, border white").
+
+## Save guard (GM character reset), Laser Gun in the Profile (Dec 24 2026, build '2026-12-24 e')
+- Owner: after an update his GM character's level and clothes were back to new. Cause not proven (no load error in tests); found a real gap: auth.js signInOnline set `account` BEFORE awaiting the server save, so any savePlayer() in that gap (visibilitychange when leaving the app, camzoom timer, ...) wrote the empty defaults over the real save. worlds.js `playerLoaded`: savePlayer does nothing until auth.js sets it (after applyPlayer online / after loadPlayer offline).
+- asteroids.js: the "Laser Gun: READY" row is gone from the top-right HUD (the Moon's Asteroid row stays); menu.js Profile stats get "Laser Gun READY / MM:SS / FIRING" (laserProfText; only if you have one worn or in the bag; updated every 0.5 s, #profLaser green when ready).
+
+## Sign bubbles dark blue (Dec 24 2026, build '2026-12-24 f')
+- signs.js SIGN_BOX: every sign's bubble is dark blue (#173a7a -> #0e2858) with a white border, white bold text (was dark brown). (Build d had put dark blue on the Open Sign only; the owner meant all signs.)
+- (build '2026-12-24 g') Owner: the white border looked bad: SIGN_BOX edge see-through (no border), dark blue stays.
+
+## Rides and pets SHOWN on Mannequins (Dec 24 2026, build '2026-12-24 h')
+- Build c's "no pets / rides on Mannequins" was a misread: the owner wants them on and drawn. display.js MANN_NO_SLOTS is empty again.
+- NEW wear/mannride.js (after skaterides.js): drawMannequinAt wrapper: a ride is drawn by the players' ride code with a rider-less stand-in (`noBody`: render.js base drawCharacter returns at once), the Mannequin over it lifted by rideRiseOf; seated rides (horse / car / truck / harvester) hide its legs below r.seat. A pet: pets.js drawPet with its own follower key 'mann:<tile>'. Checked: car, leaf, hover skateboard, carpet, turtle pet.
+- (build '2026-12-24 i') mannride.js: the ride is drawn with the clock stopped (`now` = 0 while drawn: no hover bob / up-down). Picture rides (aserides.js kind 'ase': Red / Black Car, husky, unicorn, wheelchair ...): mannAseRide draws the back layer, the Mannequin with its hips (MANN_HIP_ROW 182) on the seat line, then the front layer over its legs, like a seated player (before: the stand-in's front layer never drew, so it stood in front of the car).
+- (build '2026-12-24 j') mannAseRide: the ride's front layer goes on just before the Mannequin's front sleeve (mannSleeve hook), so its front arm / hand lies over the car like a player's (aserides.js underHand).

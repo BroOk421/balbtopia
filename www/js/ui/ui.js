@@ -962,16 +962,26 @@ function dropItem(id, q) {
 // and picked up again (it used to land past the edge, out of sight and out of reach).
 const DROP_AHEAD = 26,
   DROP_EDGE = 10;
+// (owner, Dec 24 2026: "sa isang tile meron sa left at right niya na block, tapos nasa gitna yung character, kapag nag
+// drop siya ... nakakapag drop [sa block]; dapat dun lang mismo sa kinatatayuan niya, pero hindi niya makuha yung drop
+// niya kahit nandun siya, pwera na lang kung daanan niya") the tile in front is solid: the drop stays on YOUR tile (its
+// extra drops kept inside it too), and like every bag drop of yours (`mine`) you take it only after stepping off it
 function spawnItemDrop(id, q) {
   const before = new Set(drops),
-    x0 = P.x + P.w / 2 + P.face * DROP_AHEAD,
+    cx = P.x + P.w / 2,
+    y = P.y + P.h - 10,
+    myTx = Math.floor(cx / TS),
+    aheadTx = Math.floor((cx + P.face * DROP_AHEAD) / TS),
+    walled = aheadTx !== myTx && solidAt(aheadTx, Math.floor(y / TS)),
+    x0 = walled ? cx : cx + P.face * DROP_AHEAD,
     x = Math.max(DROP_EDGE, Math.min(WW * TS - DROP_EDGE, x0)),
     edge = x !== x0;
-  spawnDrop(id, x, P.y + P.h - 10, q, 1.2, playerName, edge ? -P.face : P.face);
+  spawnDrop(id, x, y, q, 1.2, playerName, walled ? 0 : edge ? -P.face : P.face);
   for (const d of drops)
     if (!before.has(d)) {
       d.mine = true; // (local only: not picked up by you until you have stepped off it)
       if (edge) d.x = Math.max(DROP_EDGE, Math.min(WW * TS - DROP_EDGE, d.x));
+      if (walled) d.x = Math.max(myTx * TS + 6, Math.min(myTx * TS + TS - 6, d.x));
       dropOut(d); // it flies out of you to where it lands (actions.js)
     }
   savePlayer();

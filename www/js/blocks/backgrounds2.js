@@ -134,12 +134,9 @@ const BG2_PAINT = {
   // flat Plain Background (61-80: the dark pastels and the greys) and the Dark Pastel Backgrounds (45-52, later: "kahit
   // yung mga pastel color"): one square per tile, so a wall of them shows its tiles: a
   // 1-px darker frame round the tile and a 1-px lighter line inside it at the top and left
+  // (owner, Dec 24 2026: "bawasan mo nga yung pagka stroke") the same thinner line as art/colors.js hdSquareWall
   square(P, [c]) {
-    const dark = hdMix(c, '#000000', 0.28),
-      light = hdMix(c, '#ffffff', 0.3);
-    for (let j = 0; j < 32; j++)
-      for (let i = 0; i < 32; i++)
-        P(i, j, i === 0 || j === 0 || i === 31 || j === 31 ? dark : (i === 1 || j === 1) && i < 31 && j < 31 ? light : c);
+    hdSquareWall(P, c);
   },
   // a plain dark pastel wall
   plain(P, [base, hi, lo]) {

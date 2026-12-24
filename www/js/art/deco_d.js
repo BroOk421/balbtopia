@@ -274,19 +274,21 @@ NEW_ANIM.hanging_guytrap = [SNAP_MS, SNAP_FRAMES];
     // sways, the head bobs, the jaws breathe and now and then snap shut.
     venus_guytrap(x, { P, R, E }, f = 0) {
       const { a, sw, bob } = snapPose(f);
-      // stem with leaves: the top sways most
-      for (let j = 17; j < 32; j++) {
-        const o = Math.round(Math.sin(j * 0.5) * 0.8 + sw * ((31 - j) / 14));
+      // (owner, Dec 22 2026: "i same mo ng root yung snap plant sa hanging snap plant, medyo bawasan mo yung root ng snap
+      // plant, parang maliit ng konti") the stem drawn like the hanging one's vine (same wave, same leaves), a little
+      // shorter: rows 20..31 (the hanging vine's 12 rows), the top sways most
+      for (let j = 20; j < 32; j++) {
+        const o = Math.round(Math.sin((31 - j) * 0.6) + sw * ((31 - j) / 11));
         P(15 + o, j, '#1a4a16');
         P(16 + o, j, '#4caf3a');
         P(17 + o, j, '#2a6e22');
       }
-      // the leaves flutter a little
+      // the leaves (the hanging one's, mirrored up), fluttering a little
       const lf = Math.sin((f / SNAP_FRAMES) * Math.PI * 4) * 0.35;
-      for (const [cx, cy, s] of [[9, 26, -1], [23, 24, 1]]) {
-        E(cx, cy + (s > 0 ? lf : -lf), 5, 2.2, '#1a4a16');
-        E(cx, cy + (s > 0 ? lf : -lf), 4, 1.4, '#4caf3a');
-        P(cx - 2 * s, Math.round(cy + (s > 0 ? lf : -lf)), '#8fe06a');
+      for (const [cx, cy, s] of [[10, 27, -1], [22, 25, 1]]) {
+        E(cx, cy + (s > 0 ? lf : -lf), 4, 2, '#1a4a16');
+        E(cx, cy + (s > 0 ? lf : -lf), 3, 1.2, '#4caf3a');
+        P(cx - s, Math.round(cy + (s > 0 ? lf : -lf)), '#8fe06a');
       }
       // head (a little shorter while the jaws are shut)
       const hx = Math.round(sw),
@@ -370,15 +372,16 @@ NEW_ANIM.hanging_guytrap = [SNAP_MS, SNAP_FRAMES];
         P(1, j + 1, '#9aa0ad');
       }
     },
-    // big orange arrow pointing right
+    // big arrow pointing right. (owner, Dec 24 2026: "gawin mong red") red now (was orange); blocks/bigarrows.js turns
+    // this picture for the Left / Up / Down ones
     big_old_sideways_arrow(x, { P, R }) {
-      const O = '#5a2a04';
+      const O = '#4a0806';
       for (let j = 3; j < 29; j++)
         for (let i = 0; i < 32; i++) {
           const head = i >= 17 && Math.abs(j + 0.5 - 16) <= (31.5 - i) * 0.9,
             shaft = i < 19 && j >= 10 && j < 22;
           if (!head && !shaft) continue;
-          P(i, j, '#f07a1e');
+          P(i, j, '#e0302a');
         }
       // outline, light and shade by checking neighbours
       const inA = (i, j) =>
@@ -387,10 +390,10 @@ NEW_ANIM.hanging_guytrap = [SNAP_MS, SNAP_FRAMES];
         for (let i = 0; i < 32; i++) {
           if (!inA(i, j)) continue;
           if (!inA(i - 1, j) || !inA(i + 1, j) || !inA(i, j - 1) || !inA(i, j + 1)) P(i, j, O);
-          else if (!inA(i, j - 2) || !inA(i - 2, j)) P(i, j, '#ffad60');
-          else if (!inA(i, j + 2) || !inA(i + 2, j)) P(i, j, '#c85a10');
+          else if (!inA(i, j - 2) || !inA(i - 2, j)) P(i, j, '#ff8a7a');
+          else if (!inA(i, j + 2) || !inA(i + 2, j)) P(i, j, '#a81c16');
         }
-      for (let i = 3; i < 14; i += 4) P(i, 13, '#ffd0a0');
+      for (let i = 3; i < 14; i += 4) P(i, 13, '#ffc4bc');
     },
     // looks just like a wood block, so nobody guesses it's a way through
     secret_passage(x) {

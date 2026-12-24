@@ -953,7 +953,9 @@ function astHudTick() {
   const gc = document.getElementById('gchat'),
     chat = gc && (gc.hidden || gc.classList.contains('open')),
     moon = inWorld && isMoonName(worldName),
-    gun = inWorld && laserWorn(),
+    // (owner, Dec 24 2026: "eto alisin mo na rin, dapat sa profile mo na lang ilagay") no Laser Gun row up here any more:
+    // it is in the Menu's Profile (menu.js, laserProfText below)
+    gun = false,
     on = (moon || gun) && !chat;
   AST_HUD.hidden = !on;
   if (!on) return;
@@ -978,6 +980,20 @@ function astHudTick() {
   }
 }
 setInterval(astHudTick, 250);
+// the Laser Gun's state for the Profile (menu.js): '' when you have no Laser Gun (worn or in the bag)
+function laserProfText() {
+  const has = laserWorn() || (typeof countItem === 'function' && countItem(LASER_ID) > 0);
+  if (!has) return '';
+  return laserCh ? 'FIRING' : laserReady() ? 'READY' : laserClock(laserLeft());
+}
+// keeps the Profile's line up to date while the Menu is open
+setInterval(() => {
+  const el = document.getElementById('profLaser');
+  if (!el) return;
+  const t = laserProfText();
+  if (t && el.textContent !== t) el.textContent = t;
+  el.classList.toggle('ready', t === 'READY');
+}, 500);
 
 // ---------- FOSSILS from asteroids ----------
 // (chances are Claude's pick; the owner gave none)
