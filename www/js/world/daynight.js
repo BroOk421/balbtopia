@@ -410,6 +410,29 @@ drawBg = ((prev) =>
 // [glow colour, radius in tiles]; neon_* and glowing_* crystals are found by name (dnLightOf)
 const DN_LIGHTS = {
   torch: ['#ffa040', 3.6],
+  // (owner, Dec 24 2026: "yung vend lagyan mo rin ng ilaw sa gabi, maliit lang, parang yung ilaw ng torch") the same
+  // small circle as a torch
+  vending_machine: ['#cfeaff', 3.6],
+  // (owner, Dec 24 2026: "yung mga portal din, tyaka weather machine, pati lock, pati jammer") the same small circle
+  open_sign: ['#3ab4ff', 3.6], // (the neon Open Sign, blocks/opensign.js)
+  portal: ['#b080ff', 3.6],
+  plain_portal: ['#9670e6', 3.6],
+  world_lock: ['#ffd860', 3.6],
+  diamond_lock: ['#a8f0ff', 3.6],
+  black_diamond_lock: ['#c0a0ff', 3.6],
+  red_lock: ['#ff7070', 3.6],
+  blue_lock: ['#70a8ff', 3.6],
+  signal_jammer: ['#ff6060', 3.6],
+  punch_jammer: ['#ffb060', 3.6],
+  sunny_weather_machine: ['#ffe080', 3.6],
+  rain_weather_machine: ['#a0c8ff', 3.6],
+  snow_weather_machine: ['#e8f4ff', 3.6],
+  fall_weather_machine: ['#ffb060', 3.6],
+  night_weather_machine: ['#a0a8ff', 3.6],
+  desert_weather_machine: ['#ffd080', 3.6],
+  disco_weather_machine: ['#ff80ff', 3.6],
+  halloween_weather_machine: ['#ff9a30', 3.6],
+  blackout_weather_machine: ['#c0c0d0', 3.6],
   // (owner, Dec 8 2026: "yung light ng parol parang light lang din ng torch, nag cocombine lang din")
   parol: ['#ffd860', 3.6],
   lantern: ['#ffc060', 3.6],

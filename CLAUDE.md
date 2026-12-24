@@ -8009,3 +8009,11 @@ pads) shows while the ~130 scripts and the pictures load; landing.js only hides 
 
 ## Wrench: only the icon opens a player's menu (Dec 24 2026, build '2026-12-24 p')
 - net.js playerAt: only the wrench icon next to another player's name (r.wrenchHit, 4 px slack for fingers) counts, not their body, so a block behind / under a player gets the wrench. actions.js: no "use the wrench on another player" toast when clicking yourself.
+
+## Vending Machine light at night (Dec 24 2026, build '2026-12-24 q')
+- daynight.js DN_LIGHTS vending_machine (the torch's small circle: DN_BLOCK_R, character strength).
+- (build '2026-12-24 r') DN_LIGHTS also: portal, plain_portal, world / diamond / black diamond lock, red / blue lock, signal / punch jammer, all 9 weather machines (same small torch circle; a switched-off one gives none).
+
+## Open Sign is a neon sign (Dec 24 2026, build '2026-12-24 s')
+- opensign.js openSignPic: no steel plate any more: a glowing tube frame (corners cut) round the glowing word (OPEN blue / CLOSED red), two soft halo rings of its colour round every tube pixel. daynight.js DN_LIGHTS open_sign (lights the dark).
+- (build '2026-12-24 t') Open Sign: BUG it sat at the tile's bottom because opensign.js loads before blockfit.js, so its FIT_KEEP.add never ran (blockfit moved it down): 'open_sign' is now in blockfit.js's own FIT_KEEP list. Dark panel inside the neon frame (openBg #0b2442 / shutBg #420b14).
