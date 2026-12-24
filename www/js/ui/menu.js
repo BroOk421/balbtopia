@@ -93,7 +93,6 @@ function profile(el) {
           ${typeof playTimeText === 'function' ? `<dt>Time played</dt><dd>${playTimeText()}</dd>` : ''}
           <dt>Gold</dt><dd>${P.gold.toLocaleString()}</dd>
           <dt>Worlds</dt><dd>${listWorlds().length}</dd>
-          ${typeof laserProfText === 'function' && laserProfText() ? `<dt>Laser Gun</dt><dd id="profLaser" class="proflaser">${laserProfText()}</dd>` : ''}
         </dl>
       </div>
     </div>

@@ -164,8 +164,6 @@ const SLOT_NAMES = SLOT_NAME;
 // the next one. Tapping a filled slot takes that item off. No item list / Put on button any more. Closing either
 // window closes both.
 let mannAt = -1;
-// (Dec 24 2026: blocking pets / rides was a misread: the owner wants them ON the Mannequin and shown, wear/mannride.js)
-const MANN_NO_SLOTS = new Set();
 const mannOk = (id) => !!slotOf(id) && !ITEMS[id].bound && countItem(id) > 0;
 function openMannequin(x, y) {
   const i = at(x, y),
@@ -184,7 +182,7 @@ function openMannequin(x, y) {
   bagPick = {
     note: 'Tap clothes to put them on the Mannequin',
     ok: mannOk,
-    bad: (id) => (ITEMS[id] && ITEMS[id].bound ? "This can't go on a Mannequin" : MANN_NO_SLOTS.has(slotOf(id)) ? "Pets and rides can't go on a Mannequin" : 'Only clothes and tools go on a Mannequin'),
+    bad: (id) => (ITEMS[id] && ITEMS[id].bound ? "This can't go on a Mannequin" : 'Only clothes and tools go on a Mannequin'),
     cb: (id) => mannPutOn(id),
     keep: true,
     onClose: () => mannClose(true),
@@ -208,14 +206,12 @@ function mannFill(body) {
     i = mannAt,
     m = manns.get(i) || {};
   if (!box) return;
-  // (no Pet / Ride slot: only shown while an old one still holds something, so it can be taken off)
-  const slots = EQ_SLOTS.filter((s) => !MANN_NO_SLOTS.has(s) || m[s]);
-  box.innerHTML = `<div class="mslots">${slots.map(
+  box.innerHTML = `<div class="mslots">${EQ_SLOTS.map(
     (s) => `<button type="button" class="mslot${m[s] ? ' on' : ''}" data-slot="${s}" ${m[s] ? `title="Take off ${esc(ITEMS[m[s]].name)}"` : 'disabled'}>
       <div class="vpic"></div><small>${SLOT_NAMES[s]}</small>${m[s] ? '<span class="moff" aria-hidden="true">×</span>' : ''}</button>`,
   ).join('')}</div>
     <p class="mnote2">Tap clothes in your bag to dress it. Tap a slot to take it off.</p>`;
-  for (const s of slots) if (m[s]) box.querySelector(`.mslot[data-slot="${s}"] .vpic`).appendChild(shopPic(m[s]));
+  for (const s of EQ_SLOTS) if (m[s]) box.querySelector(`.mslot[data-slot="${s}"] .vpic`).appendChild(shopPic(m[s]));
   box.querySelectorAll('.mslot.on').forEach((b) => {
     b.onclick = () => {
       const sl = b.dataset.slot,
@@ -234,7 +230,6 @@ function mannPutOn(id) {
     it = ITEMS[id],
     sl = slotOf(id);
   if (i < 0 || !isMannT(fg[i]) || !it || !sl) return;
-  if (MANN_NO_SLOTS.has(sl)) return toast("Pets and rides can't go on a Mannequin");
   if (!hasAccess(playerName, i)) return toast("You can't dress this Mannequin");
   const cur = manns.get(i) || {},
     old = cur[sl];

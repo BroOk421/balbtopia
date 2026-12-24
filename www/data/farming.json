@@ -379,18 +379,6 @@
     "big_old_sideways_arrow": {
       "growSeconds": 240
     },
-    "big_arrow_left": {
-      "growSeconds": 240
-    },
-    "big_arrow_up": {
-      "growSeconds": 240
-    },
-    "big_arrow_down": {
-      "growSeconds": 240
-    },
-    "open_sign": {
-      "growSeconds": 180
-    },
     "secret_passage": {
       "growSeconds": 300
     },
@@ -7781,42 +7769,6 @@
       "result": "red_gate",
       "source": "balbtopia",
       "note": "Gate like the Wooden Gate (Dec 21 2026, owner gate1-3.ase)"
-    },
-    {
-      "seeds": [
-        "big_old_sideways_arrow",
-        "red_block"
-      ],
-      "result": "big_arrow_left",
-      "source": "balbtopia",
-      "note": "Big Arrow Left = Big Arrow + Red Block (Dec 24 2026)"
-    },
-    {
-      "seeds": [
-        "big_old_sideways_arrow",
-        "das_red_balloon"
-      ],
-      "result": "big_arrow_up",
-      "source": "balbtopia",
-      "note": "Big Arrow Up = Big Arrow + Red Balloon (Dec 24 2026)"
-    },
-    {
-      "seeds": [
-        "big_old_sideways_arrow",
-        "rock"
-      ],
-      "result": "big_arrow_down",
-      "source": "balbtopia",
-      "note": "Big Arrow Down = Big Arrow + Rock (Dec 24 2026)"
-    },
-    {
-      "seeds": [
-        "sign",
-        "steel_beam"
-      ],
-      "result": "open_sign",
-      "source": "balbtopia",
-      "note": "Open Sign = Sign + Steel Beam (Dec 24 2026)"
     }
   ],
   "notInGameYet": [

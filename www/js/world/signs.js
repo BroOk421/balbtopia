@@ -341,10 +341,7 @@ function drawSignBubble(ox, oy) {
   g.textBaseline = 'alphabetic';
 }
 // the sign bubble's colours (see drawSignBubble)
-// (owner, Dec 24 2026: "bg dun sa mga sign na dark blue, tapos yung border white ... dapat sa mga sign lahat") every
-// sign's bubble: dark blue (was dark brown), white bold text. (later: "pangit kapag may border, wag mo na lagyan") no
-// border: the edge is see-through
-const SIGN_BOX = { top: '#173a7a', bot: '#0e2858', edge: 'rgba(0,0,0,0)', text: '#ffffff' };
+const SIGN_BOX = { top: '#5e3c22', bot: '#4a2e18', edge: '#2a1a0c', text: '#ffffff' };
 
 // ---------- wrench badges (owner, Oct 2026) ----------
 // While you hold the wrench, every block the wrench opens a pop-up for (`wrenchBlock`, actions.js) shows a small

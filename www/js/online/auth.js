@@ -117,7 +117,6 @@ function signIn(id) {
   seenWorlds = [];
   loadPlayer();
   playerName = a.name; // the username is the name shown above the player
-  playerLoaded = true; // (worlds.js savePlayer: saving may start now)
   return true;
 }
 // online: load this account's save from the server; returns an error message or null
@@ -130,13 +129,11 @@ async function signInOnline() {
   }
   account = Net.me.id;
   playerName = Net.me.name;
-  playerLoaded = false;
   try {
     const p = await Net.loadPlayer();
     setWorn(null);
     seenWorlds = [];
     if (p) applyPlayer(p);
-    playerLoaded = true; // (worlds.js savePlayer: only now may a save go out, Dec 24 2026)
   } catch (e) {
     console.error(e);
     account = null;

@@ -68,7 +68,7 @@ renderMenu = function () {
     w.insertAdjacentHTML('beforeend', '<i class="mdbase"></i><i class="mdring"></i><i class="mdsp s1"></i><i class="mdsp s2"></i><i class="mdsp s3"></i>');
   }
   // the stats: an icon before each name
-  const icons = { 'Days played': 'days', 'Time played': 'time', Gold: 'gold', Worlds: 'worldsStat', 'Laser Gun': 'time' };
+  const icons = { 'Days played': 'days', 'Time played': 'time', Gold: 'gold', Worlds: 'worldsStat' };
   body.querySelectorAll('.pinfo dt').forEach((dt) => {
     const k = icons[dt.textContent.trim()];
     if (k && !dt.querySelector('.mdi')) dt.insertAdjacentHTML('afterbegin', `<span class="mdi">${MD_ICON[k]}</span>`);
@@ -94,7 +94,6 @@ mdTabs();
     '#menu .tabs button,#menu .tabs #exitWorld,#menu .tabs #spawnTab{position:relative;flex:1 1 0;min-height:30px;max-height:56px;display:flex;align-items:center;justify-content:flex-start;gap:10px;' +
       'padding:4px 12px !important;font:11px var(--pixel) !important;letter-spacing:.5px;color:#ffffff !important;text-align:left;border-radius:9px !important;' +
       'border:2px solid #0a1638 !important;background:linear-gradient(#3f80e8,#2558bc) !important;box-shadow:inset 0 2px 0 rgba(255,255,255,.28),inset 0 -3px 0 rgba(0,0,0,.25) !important;white-space:nowrap}',
-    '.pinfo dd.proflaser{color:#ffb0b8}.pinfo dd.proflaser.ready{color:#3ee07a}',
     '#menuTitle .mdworld{margin-left:14px;font:11px var(--pixel);letter-spacing:.5px;color:#9fd4ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}',
     '#menu .tabs button:hover,#menu .tabs #exitWorld:hover,#menu .tabs #spawnTab:hover{filter:brightness(1.12)}',
     "#menu .tabs button[aria-selected='true']{background:linear-gradient(#6ab8ff,#3a86e8) !important;border-color:#e6f6ff !important;" +

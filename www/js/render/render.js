@@ -604,7 +604,6 @@ function drawFaded(alpha, draw) {
 }
 // one character (you or another player): body, walk cycle, punch arm, clothing and name tag
 function drawCharacter(c, ox, oy) {
-  if (c.noBody) return; // (Dec 24 2026) a Mannequin's ride is drawn with no rider (wear/mannride.js)
   if (c.dead) return drawDead(c, ox, oy);
   if (c.rest) return drawResting(c, ox, oy); // sitting or sleeping (rest.js)
   if (swimPose(c)) return drawSwimming(c, ox, oy); // lying flat and paddling in water (gates.js)
