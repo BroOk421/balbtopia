@@ -1441,12 +1441,14 @@ const Net = (() => {
     for (const r of N.remotes.values()) if (x > r.x - 3 && x < r.x + r.w + 3 && y > r.y - 2 && y < r.y + r.h + 2) return r;
     return null;
   };
-  // the other player under a world point (for the wrench), or null
+  // the other player whose WRENCH ICON (next to the name while you hold the wrench) is under a world point, or null.
+  // (owner, Dec 24 2026: "kapag wrench sa tao, yung mismong wrench lang dapat yung clickable, hindi yung mismong player,
+  // para kapag wrench at click sa anomang block na may wrench napipindot yung mismong tile") their body no longer
+  // counts, so a block behind / under a player can be wrenched
   N.playerAt = (x, y) => {
     for (const r of N.remotes.values()) {
       const w = r.wrenchHit;
-      if (x > r.x - 4 && x < r.x + r.w + 4 && y > r.y - 14 && y < r.y + r.h + 4) return r;
-      if (w && x > w.x - 2 && x < w.x + w.s + 2 && y > w.y - 2 && y < w.y + w.s + 2) return r;
+      if (w && x > w.x - 4 && x < w.x + w.s + 4 && y > w.y - 4 && y < w.y + w.s + 4) return r; // (a little room round it for fingers)
     }
     return null;
   };
@@ -1864,9 +1866,11 @@ const Net = (() => {
   };
   // (Dec 24 2026) a picked-up special event item goes into the bag on the server (schema.sql gm_event_take): the
   // new bag, or null (not given: taken already, over, not this world's)
+  // ({ error } when the call itself failed: an old server without gm_event_take, no connection ...)
   N.gmEventTake = async (id, uid, world, item) => {
     const { data, error } = await sb.rpc('gm_event_take', { p_id: id, p_uid: uid, p_world: world, p_item: item });
-    return error || !data ? null : data;
+    if (error) return { error: error.message || String(error) };
+    return data || null;
   };
   N.gmEventResults = async (id) => {
     const { data, error } = await sb.rpc('gm_event_results', { p_id: id });

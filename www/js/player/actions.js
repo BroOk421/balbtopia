@@ -270,11 +270,11 @@ function hitBlockAt(x, y, i) {
 }
 function act() {
   if (P.dead || doorTrip) return;
-  // wrench: click another player (or the wrench next to their name) to open their player menu
+  // wrench: click the wrench next to another player's name to open their player menu (Dec 24 2026: only the icon,
+  // not their body: online/net.js playerAt)
   if (hand === 'wrench') {
     const t = tileUnder();
-    // another player comes first (owner, Oct 23 2026): someone standing on or next to a Vending Machine, door,
-    // Display Box... could not be wrenched, the block's pop-up opened instead
+    // the icon comes first (owner, Oct 23 2026)
     const who = Net.playerAt(ptr.x, ptr.y);
     if (who) return openPlayerMenu(who);
     // too far from the block: nothing opens (owner, Oct 21 2026)
@@ -297,9 +297,7 @@ function act() {
     if (inW(t.x, t.y) && typeof isBoardT === 'function' && isBoardT(fg[at(t.x, t.y)])) return openBoard(at(t.x, t.y)); // suggestions (board.js)
     if (inW(t.x, t.y) && typeof isMailboxT === 'function' && isMailboxT(fg[at(t.x, t.y)])) return openMailbox(t.x, t.y); // letters + GM updates (mailbox.js)
     if (inW(t.x, t.y) && isPianoT(fg[at(t.x, t.y)])) return openSongMaker(at(t.x, t.y), !canEdit(true, at(t.x, t.y))); // song maker (music.js; others: the small view)
-    const onSelf = ptr.x > P.x - 4 && ptr.x < P.x + P.w + 4 && ptr.y > P.y - 14 && ptr.y < P.y + P.h + 4;
-    if (onSelf)
-      toast(Net.online ? 'Use the wrench on another player' : 'The wrench works on other players (online)');
+    // (Dec 24 2026: clicking your own body says nothing any more: a body isn't a wrench target, only the icon is)
     return;
   }
   const { x, y } = tileUnder();

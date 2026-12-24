@@ -1047,7 +1047,7 @@ function render() {
   // drops and the players (owner, Oct 21 2026)
   drawSetupBadges(ox, oy, T);
   // other players in this world (online), then you on top
-  // holding the wrench: a small wrench shows next to each other player's name; click it (or them) for their menu
+  // holding the wrench: a small wrench shows next to each other player's name; click IT for their menu (only the icon)
   if (typeof Net !== 'undefined')
     for (const r of Net.remotes.values()) {
       // (Dec 15 2026: lighter with many players) someone well off the screen (more than RMT_CULL tiles past an edge,

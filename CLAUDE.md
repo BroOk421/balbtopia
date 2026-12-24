@@ -8006,3 +8006,6 @@ pads) shows while the ~130 scripts and the pictures load; landing.js only hides 
 - vend.js VEND_EARN_MAX 9999: the buy dialog only offers what still fits (room); full = "This machine is full of Gold Locks: its owner has to collect them first"; a buy that would pass it is refused. schema.sql vend_ok: a sale may not make e > 9999. Collecting the Gold Locks plays the 'vend' sound.
 - Special event: 200 items at most in all (SP.maxItems; schema post_gm_event per item 1-200, total <= 200; was 400).
 - schema.sql checked on the local Postgres (runs clean; vend_ok 9998->9999 true, 9999->10000 false): RE-RUN.
+
+## Wrench: only the icon opens a player's menu (Dec 24 2026, build '2026-12-24 p')
+- net.js playerAt: only the wrench icon next to another player's name (r.wrenchHit, 4 px slack for fingers) counts, not their body, so a block behind / under a player gets the wrench. actions.js: no "use the wrench on another player" toast when clicking yourself.
