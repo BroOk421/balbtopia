@@ -342,6 +342,8 @@ begin
   paid := public.jnum(n -> 'e') - public.jnum(o -> 'e');
   p := greatest(public.jnum(o -> 'p'), 1);
   if sold < 0 or paid < 0 or public.jnum(n -> 'n') < 0 then return false; end if;
+  -- (Dec 24 2026, owner: "4 digits, 9999 yung limit ng vend lock") a sale can't fill a machine past 9999 Gold Locks
+  if paid > 0 and public.jnum(n -> 'e') > 9999 then return false; end if;
   if coalesce(o -> 'per' = 'true'::jsonb, false) then return paid * p >= sold; end if; -- p items for 1 Gold Lock
   return paid >= sold * p; -- p Gold Locks each
 end $$;
@@ -5971,13 +5973,13 @@ begin
   if coalesce(array_length(w, 1), 0) = 0 then raise exception 'Pick at least one world' using errcode = 'P0001'; end if;
   if array_length(w, 1) > 20 then raise exception 'At most 20 worlds' using errcode = 'P0001'; end if;
   for x in select * from jsonb_array_elements(case when jsonb_typeof(p_items) = 'array' then p_items else '[]' end) loop
-    if coalesce(x ->> 'id', '') ~ '^[a-z0-9_]{1,40}$' and public.jnum(x -> 'q') between 1 and 400 then
+    if coalesce(x ->> 'id', '') ~ '^[a-z0-9_]{1,40}$' and public.jnum(x -> 'q') between 1 and 200 then -- (200 since Dec 24 2026, owner)
       it := it || jsonb_build_array(jsonb_build_object('id', x ->> 'id', 'q', public.jnum(x -> 'q')::int));
       total := total + public.jnum(x -> 'q')::int;
     end if;
   end loop;
   if jsonb_array_length(it) = 0 then raise exception 'Put at least one item in the slots' using errcode = 'P0001'; end if;
-  if total > 400 then raise exception 'At most 400 items in all' using errcode = 'P0001'; end if;
+  if total > 200 then raise exception 'At most 200 items in all' using errcode = 'P0001'; end if; -- (was 400: owner, Dec 24 2026)
   insert into public.gm_events (worlds, items, body, by_name)
   values (w, it, left(btrim(regexp_replace(coalesce(p_body, ''), '[[:cntrl:]]', ' ', 'g')), 200), public.my_name()) returning id into nid;
   return nid;

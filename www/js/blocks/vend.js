@@ -252,6 +252,7 @@ function vendOwner(i, held) {
     if (v.e <= 0 || !addItem('world_lock', v.e)) return;
     toast('Collected ' + v.e.toLocaleString() + ' Gold Locks');
     Native.haptic('medium');
+    Sfx.play('vend'); // (owner, Dec 24 2026: taking the Gold Locks out sounds like a sale too)
     save({ ...v, e: 0, c: (v.c | 0) + 1 });
   };
 }
@@ -260,7 +261,9 @@ function vendBuyer(i) {
   const v = vends.get(i),
     unit = v.per ? v.p : 1, // items per purchase
     cost1 = v.per ? 1 : v.p, // Gold Locks per purchase
-    maxSets = Math.floor(v.n / unit);
+    room = Math.floor(Math.max(0, VEND_EARN_MAX - (v.e | 0)) / cost1), // purchases that still fit under VEND_EARN_MAX
+    maxSets = Math.min(Math.floor(v.n / unit), room);
+  if (room < 1) return toast('This machine is full of Gold Locks: its owner has to collect them first');
   if (maxSets < 1) return toast('Not enough left in this machine');
   const body = dialog(
     'VENDING MACHINE',
@@ -282,6 +285,8 @@ function vendBuyer(i) {
           if (sets < 1 || sets * unit > cur.n) return toast('There are only ' + cur.n.toLocaleString() + ' left'), false;
           const items = sets * unit,
             cost = sets * cost1;
+          if ((cur.e | 0) + cost > VEND_EARN_MAX)
+            return toast('This machine can only take ' + Math.max(0, VEND_EARN_MAX - (cur.e | 0)).toLocaleString() + ' more Gold Locks'), false;
           if (countItem('world_lock') < cost) return toast('You need ' + cost.toLocaleString() + ' Gold Locks'), false;
           for (let left = cost; left > 0; ) {
             const k = Math.min(left, inv.find((s) => s.id === 'world_lock').qty);
@@ -364,6 +369,9 @@ function drawVend(x, y, px, py, T) {
   }
 }
 const VEND_PRICE_MAX = 999; // (3 digits, owner Dec 24 2026)
+// (owner, Dec 24 2026: "kapag may bumili sa vend, 4 digits, 9999 yung limit ng vend lock") a machine holds at most
+// 9999 Gold Locks of sales: buying stops there until its owner collects them (schema.sql vend_ok refuses more too)
+const VEND_EARN_MAX = 9999;
 // the empty sign (owner, Dec 24 2026: "palitan mo yung parang triangle na sign na may exclamation sa gitna"): a yellow
 // warning triangle with a "!" (20 x 18 px over the glass's 10 x 9 cells), transparent round it
 let VEND_EMPTY_PIC = null;

@@ -3,7 +3,7 @@
 // to give (blocks, wearables, tools); everything in the slots goes to RANDOM free tiles of those worlds (not in a
 // block, background is fine), floating, and players pick them up into the bag. GM only").
 // - GM: NEWS -> + ANNOUNCE -> the SPECIAL EVENT tab (or + SPECIAL): worlds (players in each, from the server's
-//   world_counts; tick them, or type a world name), SP.slots item slots (name + amount; 400 items at most in all),
+//   world_counts; tick them, or type a world name), SP.slots item slots (name + amount; 200 items at most in all since Dec 24 2026, was 400),
 //   an optional message, START.
 // - Everyone online: the SPECIAL EVENT banner (announce.js) saying where (the GM's message, or one made from the
 //   worlds). Players look every SP.pollMs.
@@ -20,7 +20,8 @@
 // game only.
 // Loaded after announcements.js.
 // ===== special event =====
-const SP = { slots: 4, maxItems: 400, pollMs: 30000, bannerLateMs: 90000, dayMs: 86400000, sendPer: 20, sendMs: 500, seenKey: 'balbtopia.spSeen' };
+// (owner, Dec 24 2026: "sa special event yung quantity gawin mo lang 200 max") 200 items at most in all (was 400)
+const SP = { slots: 4, maxItems: 200, pollMs: 30000, bannerLateMs: 90000, dayMs: 86400000, sendPer: 20, sendMs: 500, seenKey: 'balbtopia.spSeen' };
 const spSeen = (() => {
   try {
     return new Set(JSON.parse(localStorage.getItem(SP.seenKey) || '[]'));
@@ -579,6 +580,15 @@ function spPick(d) {
   const id = d ? spEvId(d.uid) : null;
   if (id === null || typeof Bag === 'undefined' || !Bag.on() || !spOnline() || !Net.gmEventTake) return false;
   Net.gmEventTake(id, d.uid, String(worldName || '').toUpperCase(), d.id).then((bag) => {
+    if (bag && bag.error) {
+      // the server call failed (gm_event_take missing = schema.sql not re-run, or no connection): the item goes in
+      // the old way so it isn't lost here, and the reason is shown / kept for the GM (window.BALB_ERRORS)
+      console.warn('[Balbtopia] gm_event_take: ' + bag.error);
+      if (window.BALB_ERRORS && window.BALB_ERRORS.length < 50) window.BALB_ERRORS.push('gm_event_take: ' + bag.error);
+      addItem(d.id, 1);
+      if (now - (spPick.errT || -1e9) > 8000) (spPick.errT = now), toast('Event item: the server could not give it (' + bag.error.slice(0, 60) + ')');
+      return;
+    }
     if (bag) Bag.pull();
     else toast('Someone else got that one first');
   });
