@@ -6680,6 +6680,7 @@ begin
   insert into public.item_info (item, cls) values ('hanging_guytrap', 'none'), ('hanging_guytrap_seed', 'none')
   on conflict (item) do update set cls = 'none';
 end $$;
+<<<<<<< HEAD
 
 -- (Dec 24 2026) Big Arrow Left / Up / Down (blocks/bigarrows.js): rarity rows. Safe to re-run.
 insert into public.item_info (item, cls) values ('big_arrow_left', 'common'), ('big_arrow_left_seed', 'common'), ('big_arrow_up', 'common'), ('big_arrow_up_seed', 'common'), ('big_arrow_down', 'common'), ('big_arrow_down_seed', 'common')
@@ -6688,3 +6689,5 @@ on conflict (item) do update set cls = excluded.cls;
 -- (Dec 24 2026) the Open Sign (blocks/opensign.js): rarity rows. Safe to re-run.
 insert into public.item_info (item, cls) values ('open_sign', 'common'), ('open_sign_seed', 'common')
 on conflict (item) do update set cls = excluded.cls;
+=======
+>>>>>>> eb41f410928c319bd560e0a89c63569c4ee57155
