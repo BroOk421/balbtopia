@@ -202,7 +202,9 @@ const Net = (() => {
         N.secure = true;
         N.me.name = data.name;
         N.gm = !!data.gm;
-        if (data.banned !== null && data.banned !== undefined) return 'This account is banned' + (data.banned ? ': ' + data.banned : '');
+        // (Dec 25 2026) banned: the login still goes through, the game shows the banned page (banpage.js) instead
+        N.ban = data.ban || (data.banned !== null && data.banned !== undefined ? { reason: data.banned, until: null } : null);
+        if (N.ban) return 'banned';
         return null;
       }
       // the function isn't on the server: an old setup, play the old way
@@ -1533,12 +1535,22 @@ const Net = (() => {
       const { data, error } = await sb.rpc('am_i_banned');
       if (error || data === null || data === undefined) return;
       clearInterval(helloTimer);
-      alert('This account is banned' + (data ? ': ' + data : ''));
-      await N.signOut();
+      helloTimer = null;
+      // (owner, Dec 25 2026: "mas ok na alert dapat sa screen") the banned page instead of a browser alert; the
+      // player leaves the world (channels dropped) but stays logged in
+      let ban = { reason: data, until: null };
       try {
-        if (typeof setSession === 'function') setSession(null);
+        const r = await sb.rpc('my_ban');
+        if (!r.error && r.data) ban = r.data;
       } catch (e) {}
-      location.reload();
+      N.ban = ban;
+      try {
+        await dropChannel(ch);
+        await dropChannel(bch);
+        ch = bch = null;
+      } catch (e) {}
+      if (typeof showBanPage === 'function') showBanPage(ban);
+      else location.reload();
     } catch (e) {}
   }
   N.gmBan = async (name, on, reason) => {
@@ -1546,6 +1558,21 @@ const Net = (() => {
       const { data, error } = await sb.rpc('gm_ban', { p_name: name, p_on: on, p_reason: reason || '' });
       if (error) return /No player/i.test(error.message) ? 'No player called "' + name + '"' : error.message;
       return data ? null : 'Something went wrong';
+    } catch (e) {
+      return 'No connection. Try again';
+    }
+  };
+  // (Dec 25 2026) GM: ban for some years (0 = permanent); null or an error message
+  N.gmBanFor = async (name, reason, years) => {
+    try {
+      const { error } = await sb.rpc('gm_ban_for', { p_name: name, p_reason: reason || '', p_years: years || 0 });
+      if (error)
+        return /Could not find|PGRST202|42883/i.test(error.message)
+          ? 'Ban lengths need the new server setup (RE-RUN schema.sql)'
+          : /No player/i.test(error.message)
+            ? 'No player called "' + name + '"'
+            : error.message;
+      return null;
     } catch (e) {
       return 'No connection. Try again';
     }

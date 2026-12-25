@@ -90,17 +90,8 @@ function takeLocks(id, n) {
 }
 // sparkles all around you and a toast
 function lockFx(gotId, gotN, msg) {
-  const cx = P.x + P.w / 2,
-    cy = P.y + P.h / 2,
-    col = BLOCK[ITEMS[gotId].block].fx || ['#ffd23f', '#fff6c8', '#c98a12'];
-  for (let j = 0; j < 26; j++) {
-    const a = (j / 26) * Math.PI * 2;
-    parts.push({ x: cx, y: cy, vx: Math.cos(a) * 170, vy: Math.sin(a) * 170 - 120, life: 0.7, c: col[j % 3], s: 2 + (j % 2) });
-  }
-  // (owner, Dec 22 2026: "kapag double click ng 100 quantity ng wls may lumalabas na text sa taas ng character, alisin mo")
-  // no floating "+1 Crystal Lock" over you any more (the sparkles and the toast stay)
-  shake = 4;
-  Native.haptic('heavy');
+  // (owner, Dec 25 2026: "alisin mo nga yung effect ... squares na kulay ng lock at yung nginig ... normal lang pag click")
+  // no coloured squares, no screen shake and no phone buzz: the lock just changes (the toast stays)
   toast(msg);
   savePlayer();
 }

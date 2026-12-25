@@ -1116,6 +1116,12 @@ function chatCommand(text) {
   askBan(o);
   return 'keep';
 }
+const GBAN_TIMES = [
+  [0, 'Permanent'],
+  [12, '12 years'],
+  [5, '5 years'],
+  [1, '1 year'],
+];
 function gmBanCommand(cmd, rest) {
   const name = String(rest[0] || '').replace(/^@/, '').trim(),
     reason = rest.slice(1).join(' ').trim().slice(0, 200) || 'Cheating';
@@ -1125,9 +1131,29 @@ function gmBanCommand(cmd, rest) {
     Net.gmBan(name, false, '').then((err) => toast(err || name + ' can play again'));
     return true;
   }
-  ask('BAN ' + name.toUpperCase() + '?', 'Ban ' + name + ' from the whole game? Reason: ' + reason, 'Ban', 'Cancel').then((yes) => {
-    if (yes) Net.gmBan(name, true, reason).then((err) => toast(err || name + ' is banned'));
-  });
+  // (owner, Dec 25 2026) pick how long: permanent, 12 / 5 / 1 years (/gunban lifts any of them, end and all)
+  const ch = GBAN_TIMES.map(([y, t], i) =>
+    `<label class="gbopt"><input type="radio" name="gbFor" value="${y}"${i === 0 ? ' checked' : ''}><span>${t}</span></label>`).join('');
+  dialog(
+    'BAN ' + name.toUpperCase() + '?',
+    `<p class="dmsg">Ban <b>${esc(name)}</b> from the whole game? They can still log in, but only see the banned page.</p>
+     <p class="mlabel">How long</p><div class="gbopts">${ch}</div>
+     <label class="lfield" for="gbWhy">Reason <input id="gbWhy" maxlength="200" value="${esc(reason)}"></label>`,
+    [
+      { label: 'Cancel', cls: 'ghost', run: () => {} },
+      {
+        label: 'Ban',
+        cls: 'danger',
+        run: async (b) => {
+          const y = +(b.querySelector('input[name=gbFor]:checked') || {}).value || 0,
+            why = (b.querySelector('#gbWhy').value || '').trim().slice(0, 200) || 'Cheating',
+            err = await Net.gmBanFor(name, why, y);
+          if (err) return toast(err), false;
+          toast(name + ' is banned ' + (y ? 'for ' + GBAN_TIMES.find((x) => x[0] === y)[1].toLowerCase() : 'permanently'));
+        },
+      },
+    ],
+  );
   return 'keep';
 }
 // other players get the same limit here too, so a changed game can't flood everyone's screen

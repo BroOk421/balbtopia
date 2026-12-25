@@ -124,6 +124,12 @@ function signIn(id) {
 async function signInOnline() {
   // the server's word first: the account's fixed name, GM, and whether it is banned
   const banned = await Net.whoami();
+  // (owner, Dec 25 2026: "dapat makapag log in pa yung character pero sa ibang page na siya kapag banned") a banned
+  // account stays logged in but only sees the banned page (banpage.js); ' ' keeps the login screen from going on
+  if (banned === 'banned' && Net.ban && typeof showBanPage === 'function') {
+    showBanPage(Net.ban);
+    return ' ';
+  }
   if (banned) {
     await Net.signOut();
     return banned;

@@ -234,7 +234,7 @@ Net.onKick = (p) => {
     P.y = Math.max(0, Math.min(WH * TS - P.h, p.y));
     P.vx = P.vy = 0;
     P.spawnT = SPAWN_FADE;
-    smoke(Math.floor((P.x + P.w / 2) / TS), Math.floor((P.y + P.h / 2) / TS), 10, 1.2);
+    // (owner, Dec 25 2026: "luma pa yung smoke kapag na pull ... alisin mo na yung smoke effect") no smoke puff
     toast(p.n + ' pulled you');
     return;
   }

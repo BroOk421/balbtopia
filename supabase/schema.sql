@@ -160,20 +160,28 @@ create table if not exists public.bans (
 );
 alter table public.bans enable row level security;
 revoke all on public.bans from anon, authenticated;
+-- (Dec 25 2026) a ban can have an end: until = null is permanent; past its end it no longer counts
+alter table public.bans add column if not exists until timestamptz;
 
 create or replace function public.is_banned()
 returns boolean language sql stable security definer set search_path = public as $$
-  select exists (select 1 from public.bans where id = auth.uid())
+  select exists (select 1 from public.bans where id = auth.uid() and (until is null or until > now()))
 $$;
 create or replace function public.am_i_banned()
 returns text language sql stable security definer set search_path = public as $$
-  select reason from public.bans where id = auth.uid()
+  select reason from public.bans where id = auth.uid() and (until is null or until > now())
+$$;
+-- (Dec 25 2026) the whole ban for the banned page: { reason, until (null = permanent), by, at } or null
+create or replace function public.my_ban()
+returns jsonb language sql stable security definer set search_path = public as $$
+  select jsonb_build_object('reason', reason, 'until', until, 'by', by_name, 'at', created_at)
+  from public.bans where id = auth.uid() and (until is null or until > now())
 $$;
 
 -- everything the game needs right after logging in, in one call: { name, gm, banned (reason or null) }
 create or replace function public.whoami()
 returns jsonb language sql stable security definer set search_path = public as $$
-  select jsonb_build_object('name', public.my_name(), 'gm', public.is_gm(), 'banned', public.am_i_banned())
+  select jsonb_build_object('name', public.my_name(), 'gm', public.is_gm(), 'banned', public.am_i_banned(), 'ban', public.my_ban())
 $$;
 
 -- GM only: ban (p_on = true) or unban a player by name
@@ -190,12 +198,24 @@ begin
   end if;
   if p_on then
     insert into public.bans (id, reason, by_name) values (uid, left(coalesce(p_reason, ''), 200), public.my_name())
-    on conflict (id) do update set reason = excluded.reason, by_name = excluded.by_name, created_at = now();
+    on conflict (id) do update set reason = excluded.reason, by_name = excluded.by_name, created_at = now(), until = null;
     return 'banned';
   end if;
   delete from public.bans where id = uid;
   return 'unbanned';
 end $$;
+-- (Dec 25 2026) GM only: ban for p_years years (null / 0 = permanent). /gunban (gm_ban off) removes it, end and all.
+create or replace function public.gm_ban_for(p_name text, p_reason text, p_years int)
+returns text language plpgsql security definer set search_path = public as $$
+begin
+  if p_years is not null and (p_years < 0 or p_years > 100) then raise exception 'Bad ban length' using errcode = 'P0001'; end if;
+  perform public.gm_ban(p_name, true, p_reason);
+  update public.bans set until = case when coalesce(p_years, 0) = 0 then null else now() + make_interval(years => p_years) end
+  where id = (select id from public.usernames where lower(name) = lower(p_name));
+  return 'banned';
+end $$;
+revoke execute on function public.gm_ban_for(text, text, int) from public, anon;
+grant execute on function public.gm_ban_for(text, text, int), public.my_ban() to authenticated;
 
 -- ---------- player saves: real name, no saving while banned, suspicious jumps logged ----------
 create table if not exists public.cheat_log (
@@ -2353,7 +2373,7 @@ begin
   select coalesce(array_agg(player_id), '{}') into ids from (
     select h.player_id from public.world_here h
     where h.at > now() - interval '75 seconds' and h.player_id <> auth.uid()
-      and not exists (select 1 from public.bans b where b.id = h.player_id)
+      and not exists (select 1 from public.bans b where b.id = h.player_id and (b.until is null or b.until > now()))
     order by (w <> '' and h.world = w) desc, random()
     limit case when gm then 100000 else shout_reach end
   ) x;
