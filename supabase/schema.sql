@@ -204,6 +204,13 @@ begin
   delete from public.bans where id = uid;
   return 'unbanned';
 end $$;
+-- (Dec 25 2026) the GM names, for the GM badge on name tags (gmbadge.js): who is a GM is no secret
+create or replace function public.gm_list()
+returns text[] language sql stable security definer set search_path = public as $$
+  select coalesce(array_agg(u.name), '{}') from public.gms g join public.usernames u on lower(u.name) = lower(g.name)
+$$;
+revoke execute on function public.gm_list() from public, anon;
+grant execute on function public.gm_list() to authenticated;
 -- (Dec 25 2026) GM only: ban for p_years years (null / 0 = permanent). /gunban (gm_ban off) removes it, end and all.
 create or replace function public.gm_ban_for(p_name text, p_reason text, p_years int)
 returns text language plpgsql security definer set search_path = public as $$
@@ -3009,6 +3016,54 @@ begin
 end $$;
 revoke execute on function public.my_subscription(), public.player_subs(uuid[]), public.gm_set_sub(text, integer) from public, anon;
 grant execute on function public.my_subscription(), public.player_subs(uuid[]), public.gm_set_sub(text, integer) to authenticated;
+-- ==================== VIP (Dec 26 2026, owner) ====================
+-- "gawa ka rin VIP, same sa GM badge ... para sa mga supporters ng laro, like nag totopup, pero dapat 10 top up para
+-- makakuha ng VIP badge". Every top-up is a row here; 10 or more = VIP (the turning VIP letters, render/vipbadge.js).
+-- Top up isn't open in the game yet: for now a GM writes them (/topup NAME note, /untopup NAME takes the last one
+-- back). When paying is added, the server function that checks a payment adds a row too (source 'google_play' ...).
+create table if not exists public.topups (
+  n bigserial primary key,
+  user_id uuid not null references auth.users (id) on delete cascade,
+  note text not null default '',
+  source text not null default 'gm',
+  by_name text,
+  at timestamptz not null default now()
+);
+create index if not exists topups_user on public.topups (user_id);
+alter table public.topups enable row level security;
+revoke all on public.topups from anon, authenticated;
+create or replace function public.vip_need() returns int language sql immutable as $$ select 10 $$;
+-- mine: { n: top-ups so far, need: how many make a VIP }
+create or replace function public.my_vip()
+returns jsonb language sql stable security definer set search_path = public as $$
+  select jsonb_build_object('n', (select count(*) from public.topups t where t.user_id = auth.uid()), 'need', public.vip_need())
+  where auth.uid() is not null
+$$;
+-- which of these players are VIPs (name tags of the players around you)
+create or replace function public.player_vips(p_ids uuid[])
+returns table (id uuid) language sql stable security definer set search_path = public as $$
+  select t.user_id from public.topups t
+  where auth.uid() is not null and t.user_id = any ((coalesce(p_ids, '{}'::uuid[]))[1:60])
+  group by t.user_id having count(*) >= public.vip_need()
+$$;
+-- GM: p_add = true writes one top-up for the player, false takes their last one back; returns their count
+create or replace function public.gm_topup(p_name text, p_add boolean, p_note text default '')
+returns int language plpgsql security definer set search_path = public as $$
+declare uid uuid; c int;
+begin
+  if not public.is_gm() then raise exception 'Only a GM can do that' using errcode = '42501'; end if;
+  select id into uid from public.usernames where lower(name) = lower(p_name);
+  if uid is null then raise exception 'No player called %', p_name; end if;
+  if p_add then
+    insert into public.topups (user_id, note, by_name) values (uid, left(coalesce(p_note, ''), 200), public.my_name());
+  else
+    delete from public.topups where n = (select max(n) from public.topups where user_id = uid);
+  end if;
+  select count(*) into c from public.topups where user_id = uid;
+  return c;
+end $$;
+revoke execute on function public.my_vip(), public.player_vips(uuid[]), public.gm_topup(text, boolean, text) from public, anon;
+grant execute on function public.my_vip(), public.player_vips(uuid[]), public.gm_topup(text, boolean, text) to authenticated;
 -- ==================== MOON EVENT (Nov 6 2026, owner) ====================
 -- Every 3 days from 5:00 PM Manila (first: Nov 7 2026), for 24 hours (build f; builds d-e: every 6 hours for 2 h), the rockets in MOONEVENT fly players to the Moons (build y: 100 rockets 0-99 to MOON1 .. MOON5; was 200 to MOON, MOON1 .. MOON9; old seat numbers are folded into 0-99 by the game)
 -- (rocket k -> Moon k / 20). One rocket per player per event, one player per rocket (the game: moonevent.js).
@@ -6709,6 +6764,12 @@ on conflict (item) do update set cls = excluded.cls;
 
 -- (Dec 24 2026) the Open Sign (blocks/opensign.js): rarity rows. Safe to re-run.
 insert into public.item_info (item, cls) values ('open_sign', 'common'), ('open_sign_seed', 'common')
+on conflict (item) do update set cls = excluded.cls;
+-- (Dec 26 2026) the Cave Spikes (blocks/hangspikes.js): rarity rows. Safe to re-run.
+insert into public.item_info (item, cls) values ('cave_spikes', 'uncommon'), ('cave_spikes_seed', 'uncommon')
+on conflict (item) do update set cls = excluded.cls;
+-- (Dec 26 2026) Grass Platform + Cave Platform (blocks/natplat.js). Safe to re-run.
+insert into public.item_info (item, cls) values ('grass_platform', 'common'), ('grass_platform_seed', 'common'), ('cave_platform', 'common'), ('cave_platform_seed', 'common')
 on conflict (item) do update set cls = excluded.cls;
 
 -- ---------- (Dec 24 2026) SPECIAL EVENT items reach the bag through the server ----------

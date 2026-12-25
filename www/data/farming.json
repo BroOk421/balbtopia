@@ -391,6 +391,15 @@
     "open_sign": {
       "growSeconds": 180
     },
+    "cave_spikes": {
+      "growSeconds": 300
+    },
+    "grass_platform": {
+      "growSeconds": 150
+    },
+    "cave_platform": {
+      "growSeconds": 150
+    },
     "secret_passage": {
       "growSeconds": 300
     },
@@ -7817,6 +7826,33 @@
       "result": "open_sign",
       "source": "balbtopia",
       "note": "Open Sign = Sign + Steel Beam (Dec 24 2026)"
+    },
+    {
+      "seeds": [
+        "cave",
+        "ice_spikes"
+      ],
+      "result": "cave_spikes",
+      "source": "balbtopia",
+      "note": "Cave Spikes = Cave Background + Ice Spikes (Dec 26 2026, hangspikes.js)"
+    },
+    {
+      "seeds": [
+        "grass",
+        "wooden_platform"
+      ],
+      "result": "grass_platform",
+      "source": "balbtopia",
+      "note": "Grass Platform = Grass + Wooden Platform (Dec 26 2026, natplat.js)"
+    },
+    {
+      "seeds": [
+        "cave",
+        "wooden_platform"
+      ],
+      "result": "cave_platform",
+      "source": "balbtopia",
+      "note": "Cave Platform = Cave Background + Wooden Platform (Dec 26 2026, natplat.js)"
     }
   ],
   "notInGameYet": [

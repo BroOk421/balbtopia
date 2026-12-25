@@ -14,6 +14,7 @@ function fallGravity() {
   return P.vy > -APEX_VY ? RISE_GRAVITY * APEX_K : RISE_GRAVITY;
 }
 // ===== physics =====
+const EDGE_PAD = 8; // world px between the player's box and the world's left / right side (Dec 26 2026)
 // prevBottom: where the feet were before this move (platforms only catch you from above)
 function collide(axis, prevBottom) {
   const x0 = Math.floor(P.x / TS),
@@ -264,7 +265,10 @@ function step(dt) {
   }
   P.hurt = Math.max(0, P.hurt - dt);
   P.burnRed = Math.max(0, (P.burnRed || 0) - dt);
-  P.x = Math.max(0, Math.min(WW * TS - P.w, P.x));
+  // (owner, Dec 26 2026: "kapag nasa dulo yung character ... may part na di siya kita, dapat ma-limit ... siguro yung dulo
+  // ng face ng character") the body is wider than its box: it stops EDGE_PAD px from the world's sides, so the whole
+  // face stays on the screen
+  P.x = Math.max(EDGE_PAD, Math.min(WW * TS - P.w - EDGE_PAD, P.x));
   if (P.y > WH * TS) return die('fell');
   stepFx(dt);
   updateRest(dt); // sit on chairs, lie down in beds (rest.js)

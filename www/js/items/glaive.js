@@ -53,7 +53,11 @@ toolSprite = ((prev) =>
     }
     return GLV_TOOL_PIC;
   })(toolSprite);
-const glvHeld = (c) => !!c && !c.dead && (c.hand === GLV_ID || ((!c.hand || c.hand === 'fist') && !!c.equipped && c.equipped.hand === GLV_ID));
+// (owner, Dec 26 2026: "yung sa warrior glaive naliit kapag nag hahawak ng ibang block ... dapat same lang sa ibang tool
+// na di naliit") worn in the Hand slot it stays the big glaive while you hold a block, a seed or the wrench too (like a
+// pickaxe stays in the hand); only another tool in the hand takes its place
+const glvHeld = (c) =>
+  !!c && !c.dead && (c.hand === GLV_ID || (!!c.equipped && c.equipped.hand === GLV_ID && (!c.hand || c.hand === 'fist' || c.hand === 'wrench' || !heldTool(c.hand))));
 drawCharacter = ((prev) =>
   function (c, ox, oy) {
     if (!glvHeld(c)) return prev(c, ox, oy);

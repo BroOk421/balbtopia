@@ -99,7 +99,15 @@ function vendSaleOk(o, n) {
   return o.per ? paid * o.p >= sold : paid >= sold * o.p;
 }
 const priceText = (v) => (v.per ? v.p.toLocaleString() + ' for 1 Gold Lock' : v.p.toLocaleString() + ' Gold Lock' + (v.p > 1 ? 's' : '') + ' each');
-const sellable = (id) => ITEMS[id] && ITEMS[id].kind !== 'tool' && !ITEMS[id].key && !LOCK_TIERS.includes(id) && id !== 'vending_machine';
+// (owner, Dec 25 2026: "sa vend gawin mo pati mga tools ... yung mga ring dapat hindi droppable or nalalagay sa vend")
+// tools may be sold now (not the wrench / fist everyone has); rings never
+const isRingItem = (id) => !!ITEMS[id] && ITEMS[id].slot === 'ring';
+const sellable = (id) =>
+  ITEMS[id] && id !== 'wrench' && id !== 'fist' && !isRingItem(id) && !ITEMS[id].key && !LOCK_TIERS.includes(id) && id !== 'vending_machine';
+// every ring can't be dropped (they are all made by now, once every script has run); still tradable
+addEventListener('load', () => {
+  for (const id in ITEMS) if (isRingItem(id)) ITEMS[id].noDrop = true;
+});
 
 // wrench on a machine
 // (owner, Dec 20 2026: "dapat yung character nakatayo lang sa vend sa mismong tile ... hindi lalabas yung wrench kapag
@@ -141,7 +149,7 @@ function vendPick(i) {
     'Tap the item to sell in the Vending Machine',
     (id) => sellable(id) && countItem(id) > 0,
     (id) => isVendT(fg[i]) && vendMine(i) && vendOwner(i, id),
-    (id) => (ITEMS[id] && ITEMS[id].kind === 'tool' ? "Tools can't be sold in a Vending Machine" : "This can't be sold in a Vending Machine"),
+    (id) => (isRingItem(id) ? "Rings can't be sold in a Vending Machine" : "This can't be sold in a Vending Machine"),
   );
 }
 function vendIcon(body, id) {

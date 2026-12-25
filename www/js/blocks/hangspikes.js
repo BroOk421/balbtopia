@@ -62,6 +62,21 @@ SEED_CHANCE.ice_spikes = 0.3;
 SPLICE[['grass', 'hanging_vines'].sort().join('+')] = 'hanging_grass';
 SPLICE[['ice', 'death_spikes'].sort().join('+')] = 'ice_spikes';
 
+// which way an Ice / Cave Spikes tile turns (its picture hangs DOWN from the top): 0 = a block above (or nothing round
+// it), PI = a block under it (points up), -PI/2 = a block on the left (points right), PI/2 = one on the right (left)
+function hsSolid(x, y) {
+  if (y < 0) return true;
+  if (x < 0 || x >= WW || y >= WH) return false;
+  const t = fg[at(x, y)];
+  return t !== EMPTY && !!BLOCK[t] && BLOCK[t].solid !== false;
+}
+function spikeTurn(x, y) {
+  if (hsSolid(x, y - 1)) return 0;
+  if (hsSolid(x, y + 1)) return Math.PI;
+  if (hsSolid(x - 1, y)) return -Math.PI / 2;
+  if (hsSolid(x + 1, y)) return Math.PI / 2;
+  return 0;
+}
 // ---------- Hanging Grass ----------
 // (owner, Dec 3 2026, with a picture: "pangit nung vine" -> chunky pixel vines like his reference) big-pixel clumps of
 // dark / mid / light green leaves hanging from the top in uneven strands, some with a yellow bud in the middle and a
@@ -132,6 +147,27 @@ const ICE_COL = { out: '#2f6fa8', mid: '#7cc4ef', light: '#b4e4fb', dark: '#5aa0
 // [centre x, length, base width]: a big one, a small one, a medium one and a medium-small one
 const ICE_SPIKES = [[6, 27, 9], [14, 11, 5], [21, 19, 7], [28, 14, 5]];
 let ICE_SPIKE_PIC = null;
+// (Dec 26 2026) the Cave Spikes: the same four points in old dark cave browns (spikePic(CAVE_SP_COL))
+const CAVE_SP_COL = { out: '#24160d', mid: '#6a4d36', light: '#8f7258', dark: '#4a3424' };
+const SPIKE_PICS = new Map();
+function spikePic(col) {
+  if (SPIKE_PICS.has(col)) return SPIKE_PICS.get(col);
+  const ICE_COL = col; // (the painter below reads ICE_COL)
+  const pic = hdCanvas((x, { P }) => {
+    for (const [cx, len, bw] of ICE_SPIKES)
+      for (let k = 0; k < len; k++) {
+        const half = Math.max(0.5, (bw / 2) * (1 - k / len)),
+          a = Math.floor(cx - half),
+          b = Math.ceil(cx + half) - 1;
+        for (let i = a; i <= b; i++) {
+          const edge = i === a || i === b || k === len - 1;
+          P(i, k, edge ? ICE_COL.out : i < cx - half / 3 ? ICE_COL.light : i > cx + half / 3 ? ICE_COL.dark : ICE_COL.mid);
+        }
+      }
+  });
+  SPIKE_PICS.set(col, pic);
+  return pic;
+}
 function iceSpikePic() {
   if (ICE_SPIKE_PIC) return ICE_SPIKE_PIC;
   return (ICE_SPIKE_PIC = hdCanvas((x, { P, R }) => {
@@ -212,12 +248,22 @@ SHOP_ICON.ice_spikes = () => iceSpikePic();
 SHOP_ICON.hanging_grass = () => hangGrassPic(0, 0);
 drawNewBlock = ((prev) =>
   function (b, x, y, px, py, T) {
-    if (b.id === 'hanging_grass' || b.id === 'ice_spikes') {
+    if (b.id === 'hanging_grass' || b.id === 'ice_spikes' || b.id === 'cave_spikes') {
       const sm = g.imageSmoothingEnabled,
-        pic = b.id === 'ice_spikes' ? iceSpikePic() : hangGrassAt(x, y);
-      if (typeof SS_STILL !== 'undefined') SS_STILL.add(pic); // (a still picture: render/seasonnature.js can give it the season's colours)
+        pic = b.id === 'ice_spikes' ? iceSpikePic() : b.id === 'cave_spikes' ? spikePic(CAVE_SP_COL) : hangGrassAt(x, y);
+      if (typeof SS_STILL !== 'undefined' && b.id !== 'cave_spikes') SS_STILL.add(pic); // (a still picture: render/seasonnature.js can give it the season's colours)
       g.imageSmoothingEnabled = false;
-      g.drawImage(pic, px, py, T, T);
+      // (owner, Dec 26 2026: "yung sa icespike gawin mo nga parang sa spike, na kapag may block pwede ma-position na left
+      // right up and down") the points face AWAY from the block they're on: a block above (or none at all) -> down, as
+      // before; a block under it -> up; one on the left -> right; one on the right -> left
+      const turn = b.id === 'hanging_grass' ? 0 : spikeTurn(x, y);
+      if (turn) {
+        g.save();
+        g.translate(px + T / 2, py + T / 2);
+        g.rotate(turn);
+        g.drawImage(pic, -T / 2, -T / 2, T, T);
+        g.restore();
+      } else g.drawImage(pic, px, py, T, T);
       g.imageSmoothingEnabled = sm;
       return;
     }
@@ -232,3 +278,30 @@ drawNewBlock = ((prev) =>
     }
     return prev(b, x, y, px, py, T);
   })(drawNewBlock);
+
+// ---------- Cave Spikes (owner, Dec 26 2026: "gawa ka pa nung ganun din spike pero pang cave, dark brown yung kulay or
+// parang luma na kulay pang cave, same lang din ng sa spike") block 549: the Ice Spikes' four points in old cave
+// browns; kills on touch and turns away from the block it's on, the same. Recipe (by Claude): Cave Background + Ice
+// Spikes, 300 s, Uncommon (farming.json too). blockfit.js FIT_KEEP lists it. NEXT FREE BLOCK: 550.
+const CAVESP_T = 549;
+if (BLOCK[CAVESP_T]) console.error('hangspikes.js: block number used twice: ' + CAVESP_T);
+BLOCK[CAVESP_T] = { id: 'cave_spikes', name: 'Cave Spikes', hits: 3, art: 'deco', solid: false, kill: true, fx: ['#6a4d36', '#8f7258', '#24160d'] };
+ITEMS.cave_spikes = {
+  name: 'Cave Spikes',
+  kind: 'block',
+  block: CAVESP_T,
+  rarity: 'Uncommon',
+  desc: 'Four old rocky spikes from a cave: one big, one small, two in between. They point away from the block they are on. Touch them and you die. Cave Spikes = Cave Background + Ice Spikes.',
+};
+ITEMS.cave_spikes_seed = { name: 'Cave Spikes Seed', kind: 'seed', from: 'cave_spikes', desc: 'Plant it on top of a block to grow a Cave Spikes Tree.', rarity: 'Uncommon' };
+SEED_COLOR.cave_spikes = ['#6a4d36', '#24160d', '#8f7258'];
+TREE_TIME.cave_spikes = 300;
+SEED_CHANCE.cave_spikes = 0.3;
+{
+  const key = ['cave', 'ice_spikes'].sort().join('+');
+  if (SPLICE[key] && SPLICE[key] !== 'cave_spikes') console.error('hangspikes.js: recipe already used: ' + key);
+  SPLICE[key] = 'cave_spikes';
+}
+for (let f = 0; f < 4; f++) NEWART['cave_spikes:' + f] = spikePic(CAVE_SP_COL);
+NEWART.cave_spikes = spikePic(CAVE_SP_COL);
+SHOP_ICON.cave_spikes = () => spikePic(CAVE_SP_COL);

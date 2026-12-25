@@ -450,8 +450,11 @@ async function enterWorldNow(name) {
     }
   }
   else if (Net.online || !loadWorld(name)) {
+    // (Dec 26 2026: the owner meant the world named CAVE, not every new world) only CAVE is made all dirt (world.js)
+    GEN_LIFT_NEXT = name === CAVE_WORLD ? GROUND_LIFT : 0;
     genWorld(name);
-    if (natureOk(name)) natureWorld(name); // (Nov 22 2026 build q: caves, water, trees, grass, flowers: world.js)
+    // (Dec 25 2026 later: these worlds are plain dirt, no caves / trees: world.js GEN_PLAIN) natureWorld no more
+    if (natureOk(name) && !GEN_PLAIN) natureWorld(name); // (Nov 22 2026 build q: caves, water, trees, grass, flowers: world.js)
     trees.clear();
     signs.clear();
     vends.clear();
@@ -467,6 +470,7 @@ async function enterWorldNow(name) {
   // (build za: the RECIPES world is no longer built: the recipes are in the Guide, ui/guide.js)
   // MOONEVENT built by the game, and every Moon built again for each Moon Event (moonevent.js)
   if (typeof moonWorldsFix === 'function') moonWorldsFix(name);
+  caveFill(); // (Dec 26 2026) the saved CAVE world: all dirt, once (world.js)
   // the GM's own lobby world: built once (lobby.js; never rebuilt while LOBBY_V stays the same)
   // (Dec 13 2026: no GM lobby world any more: buildGmLobby is unused)
   dmg.fill(0);

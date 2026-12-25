@@ -90,14 +90,24 @@ function drawDarkCave(ox, oy) {
       }
   if (!anyDark) return;
   // the lights: [x, y (tile units, centre), radius]
-  const lights = [];
+  const lights = [],
+    // (owner, Dec 26 2026: "limitahan mo yung tile light na sakop niya ... 789, 456, 123, yung 5 center"; then: "balik
+    // mo na lang sa dati yung range nung torch, pero yung sa hand torch dun mo na lang i-apply") a burning HAND TORCH
+    // lights just the 3 x 3 tiles round its player (the player's tile in the middle), fully; the Torch block as before
+    squares = [];
   if (typeof dnLightOf === 'function')
     for (let y = Math.max(0, y0 - DCB_MARGIN); y <= Math.min(WH - 1, y1 + DCB_MARGIN); y++)
       for (let x = Math.max(0, x0 - DCB_MARGIN); x <= Math.min(WW - 1, x1 + DCB_MARGIN); x++) {
         const t = fg[at(x, y)];
         if (!t) continue;
         const l = dnLightOf(t);
-        if (l) lights.push([x + 0.5, y + 0.5, l[1] + DCB_LIGHT_EXTRA]);
+        // (owner, Dec 26 2026: "kapag nakapatay yung torch, parang naka-bukas parin ... dapat kapag naka-off lilitaw yung
+        // dark cave bg") a switched-off block (ANIM_OFF, like daynight.js) lights nothing
+        if (l && typeof ANIM_OFF !== 'undefined' && vari[at(x, y)] & ANIM_OFF && typeof canStopAnim === 'function' && canStopAnim(t)) continue;
+        // (same night, again: "balik mo ulit sa ginawa mo na range, tapos apply mo na lang din sa hand torch") the Torch
+        // block lights its 3 x 3 again too
+        if (l && BLOCK[t] && BLOCK[t].id === 'torch') squares.push([x + 0.5, y + 0.5]);
+        else if (l) lights.push([x + 0.5, y + 0.5, l[1] + DCB_LIGHT_EXTRA]);
       }
   const chars = [P, ...(Net.remotes ? Net.remotes.values() : [])];
   for (const c of chars) if (c && !c.dead && dcbHeldFL(c)) lights.push([(c.x + c.w / 2) / TS, (c.y + c.h / 2) / TS, DCB_FL_R]);
@@ -106,7 +116,11 @@ function drawDarkCave(ox, oy) {
   if (typeof thLightOf === 'function')
     for (const c of chars) {
       const l = c && !c.dead ? thLightOf(c) : null;
-      if (l) lights.push([(c.x + c.w / 2) / TS, (c.y + c.h / 2) / TS, l.cave]);
+      if (!l) continue;
+      const cx = (c.x + c.w / 2) / TS,
+        cy = (c.y + c.h / 2) / TS;
+      if (typeof thLit === 'function' && thLit(c)) squares.push([Math.floor(cx) + 0.5, Math.floor(cy) + 0.5]);
+      else lights.push([cx, cy, l.cave]); // (the Mining Hat: as before)
     }
   // the flashlights' beams (where they were drawn this frame)
   const beams = [];
@@ -118,7 +132,7 @@ function drawDarkCave(ox, oy) {
         d = Math.hypot(dx, dy) || 1;
       beams.push([l.x / TS, l.y / TS, dx / d, dy / d, (typeof FL !== 'undefined' ? FL.reach : 5) + 0.5, (typeof FL !== 'undefined' ? FL.spread : 0.26) + 0.12]);
     }
-  if (lights.length || beams.length)
+  if (lights.length || beams.length || squares.length)
     for (let j = 0; j < h; j++)
       for (let i = 0; i < w; i++) {
         const k = j * w + i;
@@ -126,6 +140,7 @@ function drawDarkCave(ox, oy) {
         const cx = x0 + i + 0.5,
           cy = y0 + j + 0.5;
         let lit = 0;
+        for (const [lx, ly] of squares) if (Math.abs(cx - lx) < 1.1 && Math.abs(cy - ly) < 1.1) lit = 1;
         for (const [lx, ly, r] of lights) {
           const d = Math.hypot(cx - lx, cy - ly);
           if (d < r) lit = Math.max(lit, Math.min(1, (1 - d / r) * 1.6));

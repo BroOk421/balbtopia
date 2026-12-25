@@ -51,6 +51,10 @@ render = ((prev) =>
         Z = z;
         cam.x = mx - cv.width / 2 / Z;
         cam.y = Math.max(0, my - cv.height / 2 / Z);
+        // (owner, Dec 26 2026: "kapag nag zoom out, yung gilid nakikita yung mismong weather machine na bg") kept inside
+        // the world like main.js does, or a zoom frame showed past its left / right side
+        cam.x = Math.max(0, Math.min(WW * TS - cv.width / Z, cam.x));
+        cam.y = Math.min(Math.max(0, WH * TS - cv.height / Z), cam.y);
       }
     }
     return prev(...a);

@@ -271,9 +271,36 @@ function drawDisplayBox(x, y, px, py, T) {
   // (owner, Nov 8 2026) the item fills the whole glass, touching the frame on the left, right, top and bottom
   // (the glass is cells 3-28 of the 32-cell picture, art/misc.js DISP_PIX). Kept in proportion, so a long item
   // touches two sides and is centred between the other two.
-  const a = (T * 3) / 32,
-    s = (T * 26) / 32;
-  drawFitted(px + a, py + a, s, id);
+  // (owner, Dec 25 2026: "dapat ganyan din kalaki ng size ng mga blocks kapag nilagay sa display block, lahat kahit item
+  // or seeds") now the item is as big as a placed block: the whole tile
+  // (same night: "yung sa mga seeds i-gitna mo lang tapos maliit same sa inventory") a seed: its bag picture as it is
+  // (not cropped), small in the middle of the glass
+  if (ITEMS[id] && ITEMS[id].kind === 'seed') {
+    const s = Math.round(T * 0.6);
+    g.imageSmoothingEnabled = false;
+    g.drawImage(iconCanvas(id), Math.round(px + (T - s) / 2), Math.round(py + (T - s) / 2 - T / 32), s, s);
+    return;
+  }
+  drawFitted(px, py, T, id);
+  // (same night: "yung border nung display block gawin mo overlap dun sa mga block ... parang naging normal parin na
+  // block") the frame drawn again OVER the item, with a faint glass sheen, so it still reads as a Display Box
+  g.drawImage(dispFrameTop(), px, py, T, T);
+}
+let DISP_TOP = null;
+function dispFrameTop() {
+  if (DISP_TOP) return DISP_TOP;
+  if (typeof DISP_PIX === 'undefined' || typeof hdCanvas !== 'function') return (DISP_TOP = NEWART.disp);
+  const glass = new Set(['g', 'h', 'k', 's']);
+  return (DISP_TOP = hdCanvas((x, { P }) => {
+    DISP_PIX.rows.forEach((r, j) => {
+      for (let i = 0; i < 32; i++) {
+        const ch = r[i];
+        if (ch === 'a') continue;
+        if (!glass.has(ch)) P(i, j, DISP_PIX.pal[ch]);
+        else if (ch === 's' || (ch === 'k' && (i + j) % 7 === 0)) P(i, j, 'rgba(200,240,255,0.10)'); // the sheen
+      }
+    });
+  }));
 }
 // the Mannequin's body (owner, Nov 21 2026: "the same as the character, with hands, only gray"): his gray dummy
 // (art-source/character/mannequin.aseprite, cut by mannequin_cut.py into assets/character/mannequin/: the player's

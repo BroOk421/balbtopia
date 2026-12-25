@@ -20,6 +20,16 @@ const CORNER = {
 };
 const CORNER_ON = new Set(); // block numbers (filled the first time)
 const CORNER_STAMP = new Map(); // tile size px -> canvas with the corner pixels
+const CORNER_FRAME = []; // this frame's stamps [canvas, x, y] (render.js clears it; cornerShadowCut uses it)
+// the block shadow (render.js, drawn shifted by dx, dy) is cleared inside every cut corner, so they show the background
+function cornerShadowCut(sg, dx, dy) {
+  if (!CORNER_FRAME.length) return;
+  sg.save();
+  sg.setTransform(1, 0, 0, 1, 0, 0);
+  sg.globalCompositeOperation = 'destination-out';
+  for (const [s, x, y] of CORNER_FRAME) sg.drawImage(s, x - dx, y - dy);
+  sg.restore();
+}
 // is (art px i, j) of a 32 x 32 tile outside the rounded square? m: which corners are cut (1 top left, 2 top right,
 // 4 bottom right, 8 bottom left)
 function cornerCut(i, j, m) {
@@ -76,6 +86,7 @@ drawTileBlock = ((prev) =>
       g.globalAlpha = 1;
       g.drawImage(s, Math.floor(ox + x * T), Math.floor(oy + y * T));
       g.restore();
+      CORNER_FRAME.push([s, Math.floor(ox + x * T), Math.floor(oy + y * T)]);
     }
     return r;
   })(drawTileBlock);

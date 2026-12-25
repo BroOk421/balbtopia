@@ -10,6 +10,25 @@ const bgDmg = new Float32Array(WW * WH);
 const at = (x, y) => y * WW + x,
   inW = (x, y) => x >= 0 && y >= 0 && x < WW && y < WH;
 const SURF = 24;
+// (owner, Dec 25 2026: "fill mo pa ng dirt pataas yung wala pang dirt" -> "itaas ang lupa") a NEW world's ground starts
+// GROUND_LIFT rows higher than SURF (more dirt, less sky). SURF itself stays (the backdrops, the moon, the beach
+// and the events are placed by it); worlds already made keep their ground.
+// Only for normal new worlds: worlds.js sets GEN_LIFT_NEXT = GROUND_LIFT right before its genWorld call (a variable,
+// not an argument: many genWorld wrappers pass on only the name); the lobby, the recipes world and the event worlds
+// build on SURF as before. GROUND_TOP = the ground row of the last genWorld.
+// (owner, same night, later: "i-taas mo pa, yung reach na yung pinaka dulo, wag mo na lagyan ng puno, wag mo na
+// lagyan ng kweba, puro dirt tyaka cave bg lang") the ground now starts at row GROUND_ROW_TOP (2: the door on row 1,
+// one row of air over it), and such a world is ONLY dirt on the cave background down to the bedrock: no rock, no
+// lava, and no natureWorld (no hills, trees, caves, grass, flowers). GEN_PLAIN is set with the lift (worlds.js).
+// (Dec 26 2026: "hindi nag bago yung cave na world e, CAVE name nung world") all of this is for the world named CAVE
+// only (CAVE_WORLD); other new worlds are made as before. The CAVE already saved is filled once: caveFill below.
+const GROUND_ROW_TOP = 2,
+  GROUND_LIFT = SURF - GROUND_ROW_TOP;
+let GEN_PLAIN = false;
+const CAVE_WORLD = 'CAVE',
+  CAVE_V = 'CAVEFILL:1'; // saved in worldRV once the saved CAVE has been filled
+let GROUND_TOP = SURF,
+  GEN_LIFT_NEXT = 0;
 const door = { x: 12, y: SURF - 1 }; // main door: the tile the player stands in when entering
 function rnd(seed) {
   return () => {
@@ -24,6 +43,9 @@ function hashName(s) {
 }
 // every world name gives its own layout: rock and lava are placed randomly under the dirt
 function genWorld(name = START_WORLD) {
+  GROUND_TOP = SURF - Math.max(0, GEN_LIFT_NEXT | 0);
+  GEN_PLAIN = GEN_LIFT_NEXT > 0;
+  GEN_LIFT_NEXT = 0;
   const r = rnd(hashName(name));
   fg.fill(0);
   bg.fill(0);
@@ -31,15 +53,15 @@ function genWorld(name = START_WORLD) {
     for (let x = 0; x < WW; x++) {
       const i = at(x, y);
       vari[i] = Math.floor(r() * 3);
-      if (y < SURF) continue;
+      if (y < GROUND_TOP) continue;
       bg[i] = 1;
       if (y >= WH - 6) {
         fg[i] = BEDROCK;
         continue;
       }
       fg[i] = DIRT;
-      const depth = (y - SURF) / (WH - 6 - SURF);
-      if (y > SURF + 1 && r() < 0.035 + depth * 0.05) fg[i] = ROCK;
+      const depth = (y - GROUND_TOP) / (WH - 6 - GROUND_TOP);
+      if (y > GROUND_TOP + 1 && r() < 0.035 + depth * 0.05 && !GEN_PLAIN) fg[i] = ROCK;
     }
   // lava band above bedrock, in clumps
   for (let k = 0; k < 70; k++) {
@@ -49,7 +71,7 @@ function genWorld(name = START_WORLD) {
     for (let j = 0; j < n; j++) {
       const x = cx + Math.floor(r() * 3) - 1,
         y = cy + Math.floor(r() * 2);
-      if (inW(x, y) && y < WH - 6 && y > SURF + 6) fg[at(x, y)] = LAVA;
+      if (inW(x, y) && y < WH - 6 && y > SURF + 6 && !GEN_PLAIN) fg[at(x, y)] = LAVA;
     }
   }
   // a few rock clusters
@@ -59,13 +81,13 @@ function genWorld(name = START_WORLD) {
     for (let j = 0; j < 3; j++) {
       const x = cx + Math.floor(r() * 2),
         y = cy + Math.floor(r() * 2);
-      if (inW(x, y) && fg[at(x, y)] === DIRT) fg[at(x, y)] = ROCK;
+      if (inW(x, y) && fg[at(x, y)] === DIRT && !GEN_PLAIN) fg[at(x, y)] = ROCK;
     }
   }
   // main door on the surface, standing on bedrock (classic block-world style)
   door.x = 6 + Math.floor(r() * (WW - 12));
-  door.y = SURF - 1;
-  fg[at(door.x, SURF)] = BEDROCK;
+  door.y = GROUND_TOP - 1;
+  fg[at(door.x, GROUND_TOP)] = BEDROCK;
 }
 // NATURE in a new world (owner, Nov 22 2026 build q: "the worlds: instead of only dirt, stone and lava, add empty dirt
 // below, water, wood, hedges like trees, vines and flowers and grass; roses too"; build r: "no water after all, it's a
@@ -120,13 +142,13 @@ function natureWorld(name) {
   }
   for (let x = 0; x < WW; x++) {
     if (nearDoor(x)) lift[x] = 0;
-    for (let y = SURF - 1; y >= SURF - lift[x]; y--) {
+    for (let y = GROUND_TOP - 1; y >= GROUND_TOP - lift[x]; y--) {
       const i = at(x, y);
-      fg[i] = y > SURF - lift[x] + 1 && r() < 0.05 ? ROCK : DIRT;
+      fg[i] = y > GROUND_TOP - lift[x] + 1 && r() < 0.05 ? ROCK : DIRT;
       bg[i] = 1;
     }
   }
-  const top = (x) => SURF - lift[x]; // the row of the column's top dirt
+  const top = (x) => GROUND_TOP - lift[x]; // the row of the column's top dirt
   const dig = (x, y) => {
     if (!inW(x, y) || y < SURF + 3 || y > lowest || nearDoor(x)) return false;
     const i = at(x, y);
@@ -283,7 +305,7 @@ function natureExtras(name, top, nearDoor, lowest) {
   for (let y = 1; y <= lowest; y++)
     for (let x = 0; x < WW; x++) {
       const i = at(x, y);
-      if (HANG && VINES && fg[i] === VINES && y < SURF && r() < NATURE2.vineSwap) fg[i] = HANG;
+      if (HANG && VINES && fg[i] === VINES && y < GROUND_TOP && r() < NATURE2.vineSwap) fg[i] = HANG;
       else if (FLOWG && GRASS_T && fg[i] === GRASS_T && r() < (y < top(x) ? NATURE2.flowerG : NATURE2.caveFlowerG)) fg[i] = FLOWG;
     }
 }
@@ -334,4 +356,32 @@ function maskOf(x, y) {
   if (!n(x, y + 1)) m |= 4;
   if (!n(x - 1, y)) m |= 8;
   return m;
+}
+
+// The saved CAVE world filled once (Dec 26 2026): from row GROUND_ROW_TOP down to the bedrock, every empty tile, dirt,
+// rock, lava and nature block (trees, hedges, foliage, vines, grass, flowers, mushrooms) becomes Dirt on the cave
+// background; whatever a player placed there (locks, signs, doors, machines...) stays. The main door moves up to row
+// GROUND_ROW_TOP - 1 (on Bedrock), at the same column. Only someone who can save it does this (its owner / access /
+// a GM, or anyone while it has no lock), so everyone gets the same world; worldRV = CAVE_V marks it done.
+const CAVE_FILL_IDS = new Set(['tree_trunk', 'bush_block', 'foliage', 'hanging_vines', 'hanging_grass', 'flower_grass', 'grass', 'daisy', 'rose',
+  'poppy', 'sunflower', 'bush', 'mushroom', 'magic_mushroom', 'leaf_block', 'viney_block', 'wood_block']);
+function caveFill() {
+  if (worldName !== CAVE_WORLD || worldRV === CAVE_V) return;
+  const may = typeof isGM === 'function' && isGM() ? true : worldOwner ? typeof isAdmin === 'function' && isAdmin() : true;
+  if (!may) return;
+  const fillT = new Set([EMPTY, DIRT, ROCK, LAVA]);
+  for (const t in BLOCK) if (BLOCK[t] && CAVE_FILL_IDS.has(BLOCK[t].id)) fillT.add(+t);
+  const dark = typeof DCB_BG !== 'undefined' ? DCB_BG : -1;
+  for (let y = GROUND_ROW_TOP; y < WH - 6; y++)
+    for (let x = 0; x < WW; x++) {
+      const i = at(x, y);
+      if (fillT.has(fg[i])) fg[i] = DIRT;
+      if (!bg[i] || bg[i] === dark) bg[i] = 1;
+    }
+  // the door on top, standing on Bedrock, with air over it
+  for (let y = 0; y < GROUND_ROW_TOP; y++) if (fillT.has(fg[at(door.x, y)])) fg[at(door.x, y)] = EMPTY;
+  door.y = GROUND_ROW_TOP - 1;
+  fg[at(door.x, GROUND_ROW_TOP)] = BEDROCK;
+  if (typeof trees !== 'undefined') for (const k of [...trees.keys()]) if (fg[k] === DIRT) trees.delete(k);
+  worldRV = CAVE_V; // (enterWorldNow saves the world right after: saveWorld(true))
 }

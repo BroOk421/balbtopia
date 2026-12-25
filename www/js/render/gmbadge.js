@@ -6,7 +6,31 @@
 // ===== GM badge =====
 // (owner, same night: "pangit, dapat magkahiwalay na letter, walang box") two loose gold letters, G and M, each
 // turning on its own (a little apart, like a wave), with their thickness showing: no plate, no dark box
-const gmbName = (n) => typeof GM_USERS !== 'undefined' && !!n && GM_USERS.some((g) => g.toLowerCase() === String(n).toLowerCase());
+// (build f: "di lumilitaw yung badge") who is a GM comes from the SERVER (schema.sql gm_list, the gms table, the same
+// list isGM() trusts online), not only from GM_USERS; your own tag also asks isGM()
+let GMB_LIST = [],
+  gmbAsked = 0;
+function gmbFetch() {
+  if (gmbAsked && Date.now() - gmbAsked < 300000) return; // every 5 min at most
+  gmbAsked = Date.now();
+  try {
+    if (!(Net.online && Net.me && Net.rpc)) return void (gmbAsked = 0);
+    Net.rpc('gm_list').then((r) => {
+      if (r && !r.error && Array.isArray(r.data)) GMB_LIST = r.data.map((n) => String(n).toLowerCase());
+    });
+  } catch (e) {
+    gmbAsked = 0;
+  }
+}
+const gmbName = (n) => {
+  if (!n) return false;
+  const l = String(n).toLowerCase();
+  gmbFetch();
+  try {
+    if (typeof playerName !== 'undefined' && l === String(playerName).toLowerCase() && typeof isGM === 'function' && isGM()) return true;
+  } catch (e) {}
+  return GMB_LIST.includes(l) || (typeof GM_USERS !== 'undefined' && GM_USERS.some((g) => g.toLowerCase() === l));
+};
 const GMB_GLYPH = {
   G: ['.###.', '#...#', '#....', '#.###', '#...#', '#...#', '.###.'],
   M: ['#...#', '##.##', '#.#.#', '#.#.#', '#...#', '#...#', '#...#'],

@@ -399,7 +399,7 @@ drawTileBlock = ((prev) =>
     g.drawImage(c, px, py);
     if (inside) {
       if (art === 'vend' && inside.id && inside.n > 0) drawVendItem(inside, px, py, T);
-      else if (art === 'disp' && typeof inside === 'string') drawFitted(px + (T * 3) / 32, py + (T * 3) / 32, (T * 26) / 32, inside);
+      else if (art === 'disp' && typeof inside === 'string') drawFitted(px, py, T, inside); // (Dec 25 2026: the whole tile, as display.js)
     }
   })(drawTileBlock);
 

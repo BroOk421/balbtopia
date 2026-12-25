@@ -977,7 +977,10 @@ function render() {
       // (owner, Nov 22 2026 build s: "the stone shows the weather behind it: with a background on the tile, the
       // background must show; with none, the weather") ROCK is a round boulder on its tile: its background shows
       // behind it like behind any decoration
-      if (b && (b.sheet || b.art === 'dark') && fg[i] !== ROCK) continue;
+      // (owner, Dec 26 2026: "yung mga naka curve yung dulo ng mga blocks dapat naka png para kita parin yung bg block
+      // na nasa likod") a block with rounded corners (blockcorners.js) has its background drawn behind it too, so the
+      // cut corners show that background (the cave wall...) instead of the sky
+      if (b && (b.sheet || b.art === 'dark') && fg[i] !== ROCK && !(typeof cornerRound === 'function' && cornerRound(fg[i]))) continue;
       const px = ox + x * T,
         py = oy + y * T;
       g.drawImage(bgImage(bg[i], i), px, py, T, T); // (i: the tile, for walls with one picture per tile, mooncrystals.js)
@@ -995,6 +998,7 @@ function render() {
   BL.g.globalAlpha = 1;
   BL.g.globalCompositeOperation = 'source-over';
   BL.g.clearRect(0, 0, BL.cv.width, BL.cv.height);
+  if (typeof CORNER_FRAME !== 'undefined') CORNER_FRAME.length = 0; // (blockcorners.js: this frame's cut corners)
   BL.g.imageSmoothingEnabled = mainG.imageSmoothingEnabled;
   g = BL.g;
   try {
@@ -1024,6 +1028,10 @@ function render() {
     BL.sg.fillStyle = '#000';
     BL.sg.fillRect(0, 0, BL.sh.width, BL.sh.height);
     BL.sg.globalCompositeOperation = 'source-over';
+    // (owner, Dec 26 2026: "same parin yung curve sa bottom left, hindi nalitaw yung kulay ng bg") the block's own
+    // shadow (down and to the left) filled its bottom-left cut corner: no shadow inside the cut corners
+    if (typeof cornerShadowCut === 'function')
+      cornerShadowCut(BL.sg, Math.round((typeof SHADOW_DX === 'number' ? SHADOW_DX : -2) * Z), Math.round((typeof SHADOW_DY === 'number' ? SHADOW_DY : 2) * Z));
   }
   g.save();
   g.setTransform(1, 0, 0, 1, 0, 0);
@@ -1092,7 +1100,7 @@ function render() {
       burn: P.burnRed > 0 ? Math.min(1, P.burnRed / BURN_RED + 0.25) : 0, // (Dec 21 2026) red from a lava burn (shadow.js)
       equipped,
       name: playerName,
-      flag: myFlag,
+      flag: typeof tagSlotCode === 'function' ? tagSlotCode() : myFlag, // (Dec 25 2026: a flag or an achievement badge, tagicons.js)
       place: P.place,
       say: P.say,
       rest: P.rest,

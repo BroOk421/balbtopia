@@ -50,7 +50,8 @@ function addShot(k, x, y, tx, ty, mine) {
   }
 }
 function splash(x, y, k) {
-  if (k === 'mwater') return; // (build p, owner: "remove the box-like water effects") the Tsunami Blaster: no square bits
+  if (k === 'mwater' || k === 'water') return; // (build p, owner: "remove the box-like water effects") the Tsunami Blaster: no square bits
+  // (owner, Dec 26 2026: "sa effect nung water gun, pati yung isang water gun, alisin mo na yung square na effect") the Water Gun's too
   for (let n = 0; n < (k === 'water' ? 8 : 5); n++)
     parts.push({
       x,
@@ -195,21 +196,14 @@ drawLiveFx = ((prev) =>
             g.beginPath();
             g.arc(px, py, 1.8 * Z, 0, Math.PI * 2);
             g.stroke();
-          } else if (s.dark) {
-            // (the Tsunami Blaster: round drops, no square bits)
-            g.fillStyle = k % 3 ? '#9ec4f0' : '#3a74c8';
+          } else {
+            // round drops, no square bits (the Tsunami Blaster since build p; the Water Gun too since Dec 26 2026)
+            g.fillStyle = s.dark ? (k % 3 ? '#9ec4f0' : '#3a74c8') : k % 3 ? '#e8faff' : '#8ad0f8';
             g.beginPath();
             g.arc(px, py, sz / 2, 0, Math.PI * 2);
             g.fill();
-          } else {
-            g.fillStyle = k % 3 ? '#e8faff' : '#8ad0f8';
-            g.fillRect(px - sz / 2, py - sz / 2, sz, sz);
           }
-          // now and then a sparkle a little off the line
-          if (!s.dark && rnd() < 0.18) {
-            g.fillStyle = '#d8f4ff';
-            g.fillRect(px + (rnd() < 0.5 ? -1 : 1) * 3.5 * Z, py + (rnd() - 0.5) * 2 * Z, 0.8 * Z, 0.8 * Z);
-          }
+          rnd(); // (keeps the drops' random line the same as before the square sparkles were taken out)
         }
         g.globalAlpha = 1;
         // the teardrop

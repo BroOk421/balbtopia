@@ -139,6 +139,8 @@ function natHook(ctx) {
     if (!NAT_NOW || !still) return prev.call(this, pic, ...a);
     // softened first (softstroke.js), then the season colours on that; drawn with the plain drawImage
     const soft = typeof ssPic === 'function' && typeof SS_ON !== 'undefined' && SS_ON ? ssPic(pic) : pic;
+    // (Dec 25 2026) snowy Dirt: the few green roots in the dirt picture itself turn to dirt (the top is snow now)
+    if (NAT_NOW.dirt && NAT_NOW.look === 'snow') return (this._ssRaw || prev).call(this, natDirtNoGreen(soft), ...a);
     return (this._ssRaw || prev).call(this, natPic(soft, NAT_NOW.look, NAT_NOW.cap), ...a);
   };
 }
@@ -149,7 +151,7 @@ drawTileBlock = ((prev) =>
     if (typeof ssHook === 'function') ssHook(g); // (softstroke's hook first, so this one is outside it)
     natHook(g);
     const was = NAT_NOW;
-    NAT_NOW = { look, cap: !(y > 0 && fg[at(x, y - 1)]) };
+    NAT_NOW = { look, cap: !(y > 0 && fg[at(x, y - 1)]), dirt: t === DIRT };
     try {
       return prev(b, t, i, x, y, ox, oy, T);
     } finally {
@@ -166,3 +168,84 @@ drawAlpine = ((prev) =>
     }
     return prev(ctx, look, alpha);
   })(drawAlpine);
+
+// ---------- snowy Dirt top (owner, Dec 25 2026) ----------
+// "imbis na grass yung dirt kapag nag snow gawin mong white na kulay snow yung green": while it snows (bushSeason()
+// 'snow': Snow Machine, or winter by the calendar) the grassy top of Dirt is drawn in snow whites instead of greens,
+// the same shape (each grass shade -> a snow shade, the soft shadow on the dirt a cold grey-blue)
+const SNOW_TOP_COLS = ['#5d6c88', '#a9bad6', '#c8d6ec', '#e4edf9', '#ffffff', '#ffffff'];
+let SNOW_GRASST = null;
+function snowGrassTop(src) {
+  if (SNOW_GRASST) return SNOW_GRASST;
+  const c = document.createElement('canvas');
+  c.width = src.width;
+  c.height = src.height;
+  const x = c.getContext('2d');
+  x.drawImage(src, 0, 0);
+  const d = x.getImageData(0, 0, c.width, c.height),
+    p = d.data,
+    hex = (h) => [1, 3, 5].map((k) => parseInt(h.slice(k, k + 2), 16)),
+    from = HD_GRASS.map(hex),
+    to = SNOW_TOP_COLS.map(hex);
+  for (let k = 0; k < p.length; k += 4) {
+    if (p[k + 3] < 8) continue;
+    let best = 0,
+      bd = 1e9;
+    for (let n = 0; n < from.length; n++) {
+      const dd = (p[k] - from[n][0]) ** 2 + (p[k + 1] - from[n][1]) ** 2 + (p[k + 2] - from[n][2]) ** 2;
+      if (dd < bd) (bd = dd), (best = n);
+    }
+    if (p[k + 3] < 200) {
+      // the see-through shadow under the lip
+      p[k] = 40;
+      p[k + 1] = 52;
+      p[k + 2] = 78;
+      continue;
+    }
+    [p[k], p[k + 1], p[k + 2]] = to[best];
+  }
+  x.putImageData(d, 0, 0);
+  if (typeof SS_STILL !== 'undefined') SS_STILL.add(c);
+  return (SNOW_GRASST = c);
+}
+grassTop = ((prev) =>
+  function () {
+    const pic = prev();
+    if (typeof bushSeason !== 'function' || bushSeason() !== 'snow' || typeof HD_GRASS === 'undefined') return pic;
+    try {
+      return snowGrassTop(pic);
+    } catch (e) {
+      return pic;
+    }
+  })(grassTop);
+// the dirt picture with its leaf-green pixels made dirt brown (cached per picture)
+const NAT_DIRT_DONE = new WeakMap();
+function natDirtNoGreen(src) {
+  if (!src || !src.width || !src.height || (src instanceof HTMLImageElement && !src.complete)) return src;
+  if (NAT_DIRT_DONE.has(src)) return NAT_DIRT_DONE.get(src);
+  let out = src;
+  try {
+    const c = document.createElement('canvas');
+    c.width = src.width;
+    c.height = src.height;
+    const x = c.getContext('2d');
+    x.drawImage(src, 0, 0);
+    const d = x.getImageData(0, 0, c.width, c.height),
+      p = d.data;
+    let n = 0;
+    for (let k = 0; k < p.length; k += 4)
+      if (p[k + 3] > 10 && isLeafGreen(p[k], p[k + 1], p[k + 2])) {
+        const l = (p[k] + p[k + 1] + p[k + 2]) / 3;
+        p[k] = Math.round(70 + l * 0.35);
+        p[k + 1] = Math.round(40 + l * 0.2);
+        p[k + 2] = Math.round(24 + l * 0.1);
+        n++;
+      }
+    if (n) {
+      x.putImageData(d, 0, 0);
+      out = c;
+    }
+  } catch (e) {}
+  NAT_DIRT_DONE.set(src, out);
+  return out;
+}
