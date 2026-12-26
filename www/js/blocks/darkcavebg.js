@@ -106,7 +106,9 @@ function drawDarkCave(ox, oy) {
         if (l && typeof ANIM_OFF !== 'undefined' && vari[at(x, y)] & ANIM_OFF && typeof canStopAnim === 'function' && canStopAnim(t)) continue;
         // (same night, again: "balik mo ulit sa ginawa mo na range, tapos apply mo na lang din sa hand torch") the Torch
         // block lights its 3 x 3 again too
-        if (l && BLOCK[t] && BLOCK[t].id === 'torch') squares.push([x + 0.5, y + 0.5]);
+        // (owner, Dec 26 2026 later: "balik mo yung sa dati bago yung pinabago ko yung light, pero yung range i-same mo")
+        // the old soft light again (no round hole, no candle glow), reaching as far as the 5 x 5: DCB_TORCH_R
+        if (l && BLOCK[t] && BLOCK[t].id === 'torch') lights.push([x + 0.5, y + 0.5, DCB_TORCH_R]);
         else if (l) lights.push([x + 0.5, y + 0.5, l[1] + DCB_LIGHT_EXTRA]);
       }
   const chars = [P, ...(Net.remotes ? Net.remotes.values() : [])];
@@ -119,8 +121,9 @@ function drawDarkCave(ox, oy) {
       if (!l) continue;
       const cx = (c.x + c.w / 2) / TS,
         cy = (c.y + c.h / 2) / TS;
-      if (typeof thLit === 'function' && thLit(c)) squares.push([Math.floor(cx) + 0.5, Math.floor(cy) + 0.5]);
-      else lights.push([cx, cy, l.cave]); // (the Mining Hat: as before)
+      // (owner, Dec 26 2026 later: "gawin mo rin sa mining hat yung light, tapos i-radius mo to circle yung 789, 456, 123")
+      // the Hand Torch AND the Mining Hat: a round light over the 3 x 3 round the player (following him smoothly)
+      lights.push([cx, cy, DCB_TORCH_R]); // (Dec 26 2026 later: the old soft light, the 5 x 5's reach)
     }
   // the flashlights' beams (where they were drawn this frame)
   const beams = [];
@@ -132,7 +135,7 @@ function drawDarkCave(ox, oy) {
         d = Math.hypot(dx, dy) || 1;
       beams.push([l.x / TS, l.y / TS, dx / d, dy / d, (typeof FL !== 'undefined' ? FL.reach : 5) + 0.5, (typeof FL !== 'undefined' ? FL.spread : 0.26) + 0.12]);
     }
-  if (lights.length || beams.length || squares.length)
+  if (lights.length || beams.length)
     for (let j = 0; j < h; j++)
       for (let i = 0; i < w; i++) {
         const k = j * w + i;
@@ -140,7 +143,6 @@ function drawDarkCave(ox, oy) {
         const cx = x0 + i + 0.5,
           cy = y0 + j + 0.5;
         let lit = 0;
-        for (const [lx, ly] of squares) if (Math.abs(cx - lx) < 1.1 && Math.abs(cy - ly) < 1.1) lit = 1;
         for (const [lx, ly, r] of lights) {
           const d = Math.hypot(cx - lx, cy - ly);
           if (d < r) lit = Math.max(lit, Math.min(1, (1 - d / r) * 1.6));
@@ -168,9 +170,61 @@ function drawDarkCave(ox, oy) {
   g.save();
   g.setTransform(1, 0, 0, 1, 0, 0);
   g.imageSmoothingEnabled = true;
-  g.drawImage(DCB_CV, ox + x0 * T, oy + y0 * T, w * T, h * T);
+  if (!squares.length) g.drawImage(DCB_CV, ox + x0 * T, oy + y0 * T, w * T, h * T);
+  else {
+    // the round lights (Torch block, Hand Torch, Mining Hat): the darkness drawn at screen size first, then a soft
+    // round hole cut for each, DCB_RING tiles across its middle (covers the 3 x 3 round it), fading at its edge
+    if (DCB_SCR.width !== cv.width || DCB_SCR.height !== cv.height) {
+      DCB_SCR.width = cv.width;
+      DCB_SCR.height = cv.height;
+    }
+    const s = DCB_SCR.getContext('2d');
+    s.setTransform(1, 0, 0, 1, 0, 0);
+    s.globalCompositeOperation = 'source-over';
+    s.clearRect(0, 0, DCB_SCR.width, DCB_SCR.height);
+    s.imageSmoothingEnabled = true;
+    s.drawImage(DCB_CV, ox + x0 * T, oy + y0 * T, w * T, h * T);
+    s.globalCompositeOperation = 'destination-out';
+    for (const [lx, ly] of squares) {
+      const X = ox + lx * T,
+        Y = oy + ly * T,
+        R = DCB_RING * T,
+        gr = s.createRadialGradient(X, Y, 0, X, Y, R);
+      gr.addColorStop(0, 'rgba(0,0,0,1)');
+      gr.addColorStop(0.78, 'rgba(0,0,0,1)');
+      gr.addColorStop(1, 'rgba(0,0,0,0)');
+      s.fillStyle = gr;
+      s.beginPath();
+      s.arc(X, Y, R, 0, Math.PI * 2);
+      s.fill();
+    }
+    g.drawImage(DCB_SCR, 0, 0);
+    // (owner, Dec 26 2026: "medyo parang kulay light yung light ng torch at hand torch at mining hat, yung parang ilaw ng
+    // candle") a warm candle glow over each round light, flickering a little
+    g.globalCompositeOperation = 'lighter';
+    squares.forEach(([lx, ly], n) => {
+      const fl = 0.92 + 0.08 * Math.sin(now * 0.011 + n * 1.7) * Math.sin(now * 0.0037 + n),
+        X = ox + lx * T,
+        Y = oy + ly * T,
+        R = DCB_RING * T * fl,
+        gr = g.createRadialGradient(X, Y, 0, X, Y, R);
+      gr.addColorStop(0, `rgba(255,190,100,${0.3 * fl})`);
+      gr.addColorStop(0.45, `rgba(255,150,60,${0.17 * fl})`);
+      gr.addColorStop(1, 'rgba(255,120,40,0)');
+      g.fillStyle = gr;
+      g.beginPath();
+      g.arc(X, Y, R, 0, Math.PI * 2);
+      g.fill();
+    });
+    g.globalCompositeOperation = 'source-over';
+  }
   g.restore();
 }
+const DCB_TORCH_R = 3.1, // the Torch / Hand Torch / Mining Hat light's reach in tiles (old soft light, ~the 5 x 5)
+  DCB_SCR = document.createElement('canvas'),
+  // (owner, Dec 26 2026: "parang sobrang liit, dagdagan mo nga 1 column at 1 row, pero dapat gitna parin yung ilaw")
+  // one more tile all round: the 5 x 5, still centred on the light
+  DCB_RING = 2.75; // tiles from the middle to the light's soft edge (fully lit to ~2.15: the 5 x 5)
 drawSmoke = ((prev) =>
   function (ox, oy) {
     const r = prev(ox, oy);

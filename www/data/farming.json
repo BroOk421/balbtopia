@@ -400,6 +400,21 @@
     "cave_platform": {
       "growSeconds": 150
     },
+    "dirt_gate": {
+      "growSeconds": 200
+    },
+    "cave_pillar": {
+      "growSeconds": 300
+    },
+    "cave_ledge": {
+      "growSeconds": 200
+    },
+    "olive_cave_bg": {
+      "growSeconds": 150
+    },
+    "olive_cave_block": {
+      "growSeconds": 150
+    },
     "secret_passage": {
       "growSeconds": 300
     },
@@ -7853,6 +7868,51 @@
       "result": "cave_platform",
       "source": "balbtopia",
       "note": "Cave Platform = Cave Background + Wooden Platform (Dec 26 2026, natplat.js)"
+    },
+    {
+      "seeds": [
+        "dirt",
+        "wooden_gate"
+      ],
+      "result": "dirt_gate",
+      "source": "balbtopia",
+      "note": "Dirt Gate = Dirt + Wooden Gate (Dec 26 2026, natplat.js)"
+    },
+    {
+      "seeds": [
+        "cave_spikes",
+        "rock"
+      ],
+      "result": "cave_pillar",
+      "source": "balbtopia",
+      "note": "Cave Pillar = Cave Spikes + Rock (Dec 26 2026, natplat.js)"
+    },
+    {
+      "seeds": [
+        "cave_pillar",
+        "wooden_platform"
+      ],
+      "result": "cave_ledge",
+      "source": "balbtopia",
+      "note": "Cave Ledge = Cave Pillar + Wooden Platform (Dec 26 2026, natplat.js)"
+    },
+    {
+      "seeds": [
+        "cave",
+        "cave_pillar"
+      ],
+      "result": "olive_cave_bg",
+      "source": "balbtopia",
+      "note": "Olive Cave Background = Cave Background + Cave Pillar (Dec 26 2026, natplat.js)"
+    },
+    {
+      "seeds": [
+        "dirt",
+        "olive_cave_bg"
+      ],
+      "result": "olive_cave_block",
+      "source": "balbtopia",
+      "note": "Olive Cave Block = Dirt + Olive Cave Background (Dec 26 2026, natplat.js)"
     }
   ],
   "notInGameYet": [

@@ -6771,6 +6771,21 @@ on conflict (item) do update set cls = excluded.cls;
 -- (Dec 26 2026) Grass Platform + Cave Platform (blocks/natplat.js). Safe to re-run.
 insert into public.item_info (item, cls) values ('grass_platform', 'common'), ('grass_platform_seed', 'common'), ('cave_platform', 'common'), ('cave_platform_seed', 'common')
 on conflict (item) do update set cls = excluded.cls;
+-- (Dec 26 2026) Dirt Gate (blocks/natplat.js). Safe to re-run.
+insert into public.item_info (item, cls) values ('dirt_gate', 'uncommon'), ('dirt_gate_seed', 'uncommon')
+on conflict (item) do update set cls = excluded.cls;
+-- (Dec 26 2026) Cave Pillar (blocks/natplat.js). Safe to re-run.
+insert into public.item_info (item, cls) values ('cave_pillar', 'uncommon'), ('cave_pillar_seed', 'uncommon')
+on conflict (item) do update set cls = excluded.cls;
+-- (Dec 26 2026) Cave Ledge (blocks/natplat.js). Safe to re-run.
+insert into public.item_info (item, cls) values ('cave_ledge', 'uncommon'), ('cave_ledge_seed', 'uncommon')
+on conflict (item) do update set cls = excluded.cls;
+-- (Dec 26 2026) Olive Cave Background (blocks/natplat.js). Safe to re-run.
+insert into public.item_info (item, cls) values ('olive_cave_bg', 'common'), ('olive_cave_bg_seed', 'common')
+on conflict (item) do update set cls = excluded.cls;
+-- (Dec 26 2026) Olive Cave Block (blocks/natplat.js). Safe to re-run.
+insert into public.item_info (item, cls) values ('olive_cave_block', 'common'), ('olive_cave_block_seed', 'common')
+on conflict (item) do update set cls = excluded.cls;
 
 -- ---------- (Dec 24 2026) SPECIAL EVENT items reach the bag through the server ----------
 -- (owner: "yung item na pa special event nawawala ng kusa sa inventory ng mga player na nakakuha") a picked-up event
