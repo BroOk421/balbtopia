@@ -5794,7 +5794,11 @@ declare gone text[] := array[
     'pet_arctic_fox', 'pet_arctic_fox_seed',
     -- (Dec 22 2026, owner) the Unicorn Plush, Park Bench, Baby Bottle, Crystal Cluster and Lucky Cat blocks
     'unicorn_plush', 'unicorn_plush_seed', 'park_bench', 'park_bench_seed', 'baby_bottle', 'baby_bottle_seed',
-    'crystal_cluster', 'crystal_cluster_seed', 'lucky_cat', 'lucky_cat_seed'
+    'crystal_cluster', 'crystal_cluster_seed', 'lucky_cat', 'lucky_cat_seed',
+    -- (Dec 27 2026, owner) the old Cloud Block (same name as the fluffy one)
+    'cloudstone_block', 'cloudstone_block_seed',
+    -- (Dec 27 2026, owner) the Red Balloon block (same name as the Red Balloon tool)
+    'das_red_balloon', 'das_red_balloon_seed'
 ];
 begin
   delete from public.bag where item = any (gone);
@@ -6785,6 +6789,12 @@ insert into public.item_info (item, cls) values ('olive_cave_bg', 'common'), ('o
 on conflict (item) do update set cls = excluded.cls;
 -- (Dec 26 2026) Olive Cave Block (blocks/natplat.js). Safe to re-run.
 insert into public.item_info (item, cls) values ('olive_cave_block', 'common'), ('olive_cave_block_seed', 'common')
+on conflict (item) do update set cls = excluded.cls;
+-- (Dec 27 2026) Prism Crystal Background (blocks/natplat.js). Safe to re-run.
+insert into public.item_info (item, cls) values ('prism_crystal_bg', 'rare'), ('prism_crystal_bg_seed', 'rare')
+on conflict (item) do update set cls = excluded.cls;
+-- (Dec 27 2026) the Neon Platforms (blocks/natplat.js). Safe to re-run.
+insert into public.item_info (item, cls) values ('neon_gray_platform', 'rare'), ('neon_gray_platform_seed', 'rare'), ('neon_green_platform', 'rare'), ('neon_green_platform_seed', 'rare'), ('neon_red_platform', 'rare'), ('neon_red_platform_seed', 'rare'), ('neon_orange_platform', 'rare'), ('neon_orange_platform_seed', 'rare'), ('neon_blue_platform', 'rare'), ('neon_blue_platform_seed', 'rare'), ('neon_purple_platform', 'rare'), ('neon_purple_platform_seed', 'rare'), ('neon_yellow_platform', 'rare'), ('neon_yellow_platform_seed', 'rare'), ('neon_white_platform', 'rare'), ('neon_white_platform_seed', 'rare'), ('neon_off_platform', 'rare'), ('neon_off_platform_seed', 'rare')
 on conflict (item) do update set cls = excluded.cls;
 
 -- ---------- (Dec 24 2026) SPECIAL EVENT items reach the bag through the server ----------

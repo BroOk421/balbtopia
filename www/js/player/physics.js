@@ -306,6 +306,9 @@ function touchCheckpoint() {
   if (P.cp && P.cp.x === x && P.cp.y === y) return;
   P.cp = { x, y };
   P.cpT = now; // the tower's lamp blinks 3 times from now
+  // (owner, Dec 27 2026: "yung daisy na block, isang tunog lang kapag bumuka yung bulaklak niya") a Daisy already open
+  // (flowers2.js fl2Open) becomes your checkpoint quietly: the sound and the toast only when its flower opens
+  if (typeof fl2Open !== 'undefined' && fl2Open.has(at(x, y)) && BLOCK[fg[at(x, y)]].id === 'daisy') return;
   // (owner, Oct 31 2026: no more smoke / little squares flying out; the checkpoint just lights up)
   toast('Checkpoint!');
   // (owner, Nov 21 2026: "a sound effect when the character passes the checkpoint") only for a NEW checkpoint

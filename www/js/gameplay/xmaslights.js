@@ -162,6 +162,13 @@ function drawCeilBeams(ox, oy, T) {
         g.closePath();
         g.fill();
       };
+      // (owner, Dec 27 2026) soft round light along the beam's path, not a flat cone (daynight.js dnBeamGlow); at night
+      // the same row lights the darkness (dnBeamNote)
+      if (typeof dnBeamGlow === 'function') {
+        dnBeamGlow(cx, cy, dx, dy, r0, r1, L, dnHueRgb(s.hue), 0.22);
+        dnBeamNote('ceil' + at(x, y), cx, cy, dx, dy, r0, r1, L, ox, oy);
+        continue;
+      }
       const gr = g.createLinearGradient(cx, cy, fx, fy);
       gr.addColorStop(0, `hsla(${s.hue},100%,75%,0.55)`);
       gr.addColorStop(0.35, `hsla(${s.hue},100%,62%,0.26)`);

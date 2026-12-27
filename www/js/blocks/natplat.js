@@ -495,3 +495,142 @@ drawTileBlock = ((prev) =>
     if (t !== OLIVEBLK_T) return prev(b, t, i, x, y, ox, oy, T);
     g.drawImage(OLIVEBLK_SHEET, maskOf(x, y) * 32, 0, 32, 32, ox + x * T, oy + y * T, T, T);
   })(drawTileBlock);
+
+// ---------- Prism Crystal Background (owner, Dec 27 2026: "gawa ka ng prism crystal na bg na nag-iiba kulay, pero gawin mo
+// lang itsura ng block is parang color blocks") ----------
+// Background 117 (NEXT FREE BG: 118), id `prism_crystal_bg`: the coloured blocks' own drawing (art/colors.js
+// (first: hdColorBlock; now the colour Plain Backgrounds' flat square, hdSquareWall) in a colour that keeps turning round the rainbow (PRISMBG_SPIN ms a full
+// turn; 36 steps, each drawn once). Every tile shows the same colour at the same moment. Rare. Recipe (by Claude):
+// Ice + Rainbow Block, 300 s (Glass Pane + Rainbow Block is the Rainbow Shift Block's).
+const PRISMBG = 117,
+  PRISMBG_ID = 'prism_crystal_bg',
+  PRISMBG_SPIN = 9000,
+  PRISMBG_STEPS = 36;
+if (BGS[PRISMBG]) console.error('natplat.js: background number used twice: ' + PRISMBG);
+BGS[PRISMBG] = { id: PRISMBG_ID, fx: ['#ff6ad5', '#6ae0ff', '#ffe46a'] };
+ITEMS[PRISMBG_ID] = {
+  name: 'Prism Crystal Background',
+  kind: 'background',
+  bg: PRISMBG,
+  rarity: 'Rare',
+  desc: 'A plain colour wall like the colour backgrounds, slowly turning through every colour of the rainbow. Prism Crystal Background = Ice + Rainbow Block.',
+};
+ITEMS[PRISMBG_ID + '_seed'] = { name: 'Prism Crystal Background Seed', kind: 'seed', from: PRISMBG_ID, desc: 'Plant it on top of a block to grow a Prism Crystal Background Tree.', rarity: 'Rare' };
+SEED_COLOR[PRISMBG_ID] = ['#ff6ad5', '#6ae0ff', '#ffe46a'];
+TREE_TIME[PRISMBG_ID] = 300;
+SEED_CHANCE[PRISMBG_ID] = 0.3;
+{
+  const key = ['ice', 'rainbow_block'].sort().join('+');
+  if (SPLICE[key] && SPLICE[key] !== PRISMBG_ID) console.error('natplat.js: recipe already used: ' + key);
+  SPLICE[key] = PRISMBG_ID;
+}
+const prismHex = (h, s, l) => {
+  const f = (n) => {
+    const k = (n + h / 30) % 12,
+      a = s * Math.min(l, 1 - l);
+    return Math.round(255 * (l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1))))
+      .toString(16)
+      .padStart(2, '0');
+  };
+  return '#' + f(0) + f(8) + f(4);
+};
+const PRISMBG_PICS = [];
+function prismBgPic(k) {
+  if (PRISMBG_PICS[k]) return PRISMBG_PICS[k];
+  const h = (k * 360) / PRISMBG_STEPS;
+  // (owner: "hindi, i mean yung bg na color block, yun gawin mong itsura") the colour Plain Backgrounds' look: one flat
+  // colour with the thin square line (art/colors.js hdSquareWall), not the block's bevel
+  return (PRISMBG_PICS[k] = hdCanvas((x, { P }) => hdSquareWall(P, prismHex(h, 0.72, 0.55))));
+}
+const prismBgNow = () => prismBgPic(Math.floor(((performance.now() % PRISMBG_SPIN) / PRISMBG_SPIN) * PRISMBG_STEPS) % PRISMBG_STEPS);
+bgImage = ((prev) =>
+  function (v, ...a) {
+    return v === PRISMBG ? prismBgNow() : prev(v, ...a);
+  })(bgImage);
+SHOP_ICON[PRISMBG_ID] = () => prismBgPic(30);
+NEWART[PRISMBG_ID] = prismBgPic(30);
+
+// ---------- Neon Platforms (owner, Dec 27 2026, his picture of a long purple neon bar: "gawa ka nga ng gantong platform
+// din, i-pair mo sa mga block na ganyan, mga neon light") ----------
+// Blocks 556-564 (NEXT FREE BLOCK: 565), `neon_<colour>_platform`: a PLATFORM for each Neon block colour (cyberblocks.js
+// NEON_COLORS: Gray, Green, Red, Orange, Blue, Purple, Yellow, White, Unlit): a thin dark bar at the top of the tile
+// with the Neon block's two tubes round it (its outer tube, then its inner one), so side by side they join into one long
+// neon bar and only its two ends round off. They glow at night like the Neon blocks (daynight.js). Rare.
+// Recipe (by Claude): that Neon block + Wooden Platform, 300 s.
+const NEONPLAT = []; // [block, id, name, neon colour row]
+NEON_COLORS.forEach((c, k) => NEONPLAT.push([556 + k, c[1] + '_platform', c[2] + ' Platform', c]));
+const NEONPLAT_H = 14; // rows of the bar
+for (const [t, id, name, c] of NEONPLAT) {
+  if (BLOCK[t]) console.error('natplat.js: block number used twice: ' + t);
+  BLOCK[t] = { id, name, hits: 3, art: 'deco', solid: false, plat: true, fx: [c[3][0], c[3][1], c[5]] };
+  ITEMS[id] = {
+    name,
+    kind: 'block',
+    block: t,
+    rarity: 'Rare',
+    desc: 'A thin neon bar to stand on, the same tubes as the ' + c[2] + ' block. Side by side they join into one long bar. ' + name + ' = ' + c[2] + ' + Wooden Platform.',
+  };
+  ITEMS[id + '_seed'] = { name: name + ' Seed', kind: 'seed', from: id, desc: 'Plant it on top of a block to grow a ' + name + ' Tree.', rarity: 'Rare' };
+  SEED_COLOR[id] = [c[3][0], c[5], c[4][0]];
+  TREE_TIME[id] = 300;
+  SEED_CHANCE[id] = 0.3;
+  const key = [c[1], 'wooden_platform'].sort().join('+');
+  if (SPLICE[key] && SPLICE[key] !== id) console.error('natplat.js: recipe already used: ' + key);
+  SPLICE[key] = id;
+}
+const NEONPLAT_PICS = new Map(); // 'id:l:r' -> picture
+function neonPlatPic(id, l, r) {
+  const key = id + ':' + (l ? 1 : 0) + (r ? 1 : 0);
+  if (NEONPLAT_PICS.has(key)) return NEONPLAT_PICS.get(key);
+  const c = NEONPLAT.find((n) => n[1] === id)[3],
+    [oc, ocore, oglow] = c[3],
+    [ic, icore, iglow] = c[4],
+    panel = c[5],
+    rim = c[6],
+    H = NEONPLAT_H;
+  const pic = hdCanvas((x, { P }) => {
+    for (let j = 0; j < H; j++)
+      for (let i = 0; i < 32; i++) {
+        // rounded free ends: the corner pixels left out
+        const dl = l ? 99 : i,
+          dr = r ? 99 : 31 - i,
+          dx = Math.min(dl, dr),
+          dy = Math.min(j, H - 1 - j);
+        if (dx === 0 && dy === 0) continue;
+        const e = Math.min(dx, dy);
+        let col;
+        if (e === 0) col = rim;
+        else if (e === 1) col = hdMix(oglow, panel, 0.35); // the outer tube's glow
+        else if (e === 2) col = dy === 2 && j < H / 2 ? ocore : oc; // the outer tube (its top line brightest)
+        else if (e === 3) col = hdMix(oglow, panel, 0.5);
+        else if (e === 4) col = hdMix(iglow, panel, 0.45); // the inner tube's glow
+        else if (e === 5) col = dy === 5 && j < H / 2 ? icore : ic; // the inner tube
+        else col = panel;
+        P(i, j, col);
+      }
+  });
+  // (a plain copy: the soft-edge pass (softstroke) treats an hdCanvas picture's sides as edges, which showed as a light
+  // seam where two of them join)
+  const flat = document.createElement('canvas');
+  flat.width = pic.width;
+  flat.height = pic.height;
+  flat.getContext('2d').drawImage(pic, 0, 0);
+  NEONPLAT_PICS.set(key, flat);
+  return flat;
+}
+for (const [, id] of NEONPLAT) {
+  NEWART[id] = neonPlatPic(id, false, false);
+  SHOP_ICON[id] = () => neonPlatPic(id, false, false);
+}
+const NEONPLAT_T = new Set(NEONPLAT.map((n) => n[0]));
+drawNewBlock = ((prev) =>
+  function (b, x, y, px, py, T) {
+    if (!b || !NEONPLAT_T.has(fg[at(x, y)]) || !/_platform$/.test(b.id) || !b.id.startsWith('neon_')) return prev(b, x, y, px, py, T);
+    const t = fg[at(x, y)],
+      l = x > 0 && fg[at(x - 1, y)] === t,
+      r = x < WW - 1 && fg[at(x + 1, y)] === t,
+      sm = g.imageSmoothingEnabled;
+    g.imageSmoothingEnabled = false;
+    g.drawImage(neonPlatPic(b.id, l, r), px, py, T, T);
+    g.imageSmoothingEnabled = sm;
+  })(drawNewBlock);

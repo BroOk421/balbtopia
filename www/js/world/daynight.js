@@ -469,9 +469,12 @@ function dnLightOf(t) {
   const id = BLOCK[t] && BLOCK[t].id;
   let l = (id && DN_LIGHTS[id]) || null;
   if (!l && id) {
-    const m = /^(?:neon|glowing)_([a-z]+?)(?:_crystal)?$/.exec(id);
+    const m = /^(?:neon|glowing)_([a-z]+?)(?:_crystal|_platform)?$/.exec(id); // (_platform: natplat.js Neon Platforms, Dec 27 2026)
     if (m && m[1] !== 'off' && DN_NEON[m[1]]) l = [DN_NEON[m[1]], id.startsWith('neon') ? 2.4 : 2.6];
   }
+  // (owner, Dec 27 2026: "yung mga gate at door nga lagyan mo rin ng ilaw, same sa vend") every door and gate: a small
+  // light like the Vending Machine's (not the Dirt Gate: it must pass for plain dirt)
+  if (!l && id && id !== 'dirt_gate' && ((typeof isDoorT === 'function' && isDoorT(t)) || BLOCK[t].gate)) l = ['#ffe8b0', 3.6];
   DN_LIGHT_T.set(t, l);
   return l;
 }
@@ -493,6 +496,68 @@ function dnSprite(col) {
   x.fillRect(0, 0, 256, 256);
   return (DN_SPRITE[col] = c);
 }
+// ---------- beams: light along a straight path (Dec 27 2026) ----------
+// (owner: "yung sa spotlights ... gawin mong gaya sa circle, pero sundan mo yung pa-straight ... same mo sa flashlight,
+// baguhin mo yung mismong straight na ... line, gawin mong gaya sa circle light, pero dapat yung path ... yung
+// pa-light") a Spotlight / Ceiling Spotlight / Flashlight beam is no longer a flat, hard-edged cone: it is a row of the
+// same soft round lights as everywhere else, along its path, each a bit wider and fainter than the one before.
+// - dnBeamGlow draws it (soft coloured circles, 'lighter'); dnBeamNote remembers it (world px) for the night: at night
+//   the same row of soft circles lifts the darkness along the beam (drawDayNightLight), instead of one round light at
+//   the lamp.
+const DN_BEAMS = new Map(); // key -> { x, y (world px of the start), dx, dy, r0, r1, L (world px), t }
+function dnBeamNote(key, cx, cy, dx, dy, r0, r1, L, ox, oy) {
+  DN_BEAMS.set(key, { x: (cx - ox) / Z, y: (cy - oy) / Z, dx, dy, r0: r0 / Z, r1: r1 / Z, L: L / Z, t: performance.now() });
+}
+// the circles along a beam: [x, y, radius, strength 0..1] in the same units as given
+function dnBeamSteps(x, y, dx, dy, r0, r1, L) {
+  const out = [];
+  let d = 0;
+  while (d <= L) {
+    const u = d / Math.max(1, L),
+      r = (r0 + (r1 - r0) * u) * 1.9 + 2; // (the soft circle reaches past the beam's edge, like the round lights)
+    out.push([x + dx * d, y + dy * d, r, 1 - u * 0.9]);
+    d += Math.max(2, r * 0.55);
+  }
+  return out;
+}
+const DN_BEAM_SPR = new Map(); // 'r,g,b' -> soft round picture
+function dnBeamSprite(rgb) {
+  let c = DN_BEAM_SPR.get(rgb);
+  if (c) return c;
+  c = document.createElement('canvas');
+  c.width = c.height = 128;
+  const x = c.getContext('2d'),
+    gl = x.createRadialGradient(64, 64, 0, 64, 64, 64);
+  gl.addColorStop(0, `rgba(${rgb},1)`);
+  gl.addColorStop(0.4, `rgba(${rgb},0.7)`);
+  gl.addColorStop(0.75, `rgba(${rgb},0.22)`);
+  gl.addColorStop(1, `rgba(${rgb},0)`);
+  x.fillStyle = gl;
+  x.fillRect(0, 0, 128, 128);
+  if (DN_BEAM_SPR.size > 80) DN_BEAM_SPR.clear();
+  DN_BEAM_SPR.set(rgb, c);
+  return c;
+}
+// draws a beam as soft round light (screen px): start, way, half width at the start / end, length, colour 'r,g,b'
+function dnBeamGlow(cx, cy, dx, dy, r0, r1, L, rgb, strength = 0.2) {
+  const spr = dnBeamSprite(rgb);
+  g.save();
+  g.globalCompositeOperation = 'lighter';
+  for (const [x, y, r, a] of dnBeamSteps(cx, cy, dx, dy, r0, r1, L)) {
+    g.globalAlpha = Math.max(0, a * strength);
+    g.drawImage(spr, x - r, y - r, r * 2, r * 2);
+  }
+  g.restore();
+}
+const dnHueRgb = (h, s = 1, l = 0.68) => {
+  const f = (n) => {
+    const k = (n + h / 30) % 12,
+      a = s * Math.min(l, 1 - l);
+    return Math.round(255 * (l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1))));
+  };
+  return f(0) + ',' + f(8) + ',' + f(4);
+};
+const DN_BEAM_BLOCKS = new Set(['spotlight', 'ceiling_spotlight', 'ceiling_spotlight_right', 'ceiling_spotlight_center']);
 const DN_MAX_LIGHTS = 160; // at most this many block lights on the screen (a big lava lake)
 // (owner, Nov 21 2026: "lights must not add up, only combine, so many lights together aren't too bright; the colour of
 // many is the colour of one"; then "the line where they meet showed") one canvas for how much light (grey), one for
@@ -545,7 +610,9 @@ function drawDayNightLight(ox, oy) {
     // (Dec 21 2026) a burning Hand Torch: a bigger, full-strength circle (items/handtorch.js)
     // (and the Mining Hat: wear/mininghat.js) thLightOf
     const torch = typeof thLightOf === 'function' ? thLightOf(ch) : null;
-    lights.push([ox + (ch.x + (ch.w || 0) / 2) * Z, oy + (ch.y + (ch.h || 0) * 0.45) * Z, (torch ? Math.max(DN_LIGHT_R, torch.night) : DN_LIGHT_R) * T, null, torch ? 1 : DN_CHAR_LIGHT]);
+    // (owner, Dec 27 2026: "kapag gabi medyo malaki parin yung circle nung sa character, dapat same na sa torch kung wala
+    // siyang suot na mining hat at hand torch") without one: the size of a Torch block's light (DN_BLOCK_R)
+    lights.push([ox + (ch.x + (ch.w || 0) / 2) * Z, oy + (ch.y + (ch.h || 0) * 0.45) * Z, (torch ? Math.max(DN_LIGHT_R, torch.night) : DN_BLOCK_R) * T, null, torch ? 1 : DN_CHAR_LIGHT]);
   }
   // the light blocks on (or just off) the screen
   const M = 5,
@@ -564,11 +631,31 @@ function drawDayNightLight(ox, oy) {
       if (ty > 0 && fg[(ty - 1) * WW + tx] === tt && BLOCK[tt].id === 'streetlamp') continue;
       // (owner: "a torch clicked off, its fire gone: no light either") a switched-off block (ANIM_OFF) gives none
       if (typeof ANIM_OFF !== 'undefined' && vari[ty * WW + tx] & ANIM_OFF && typeof canStopAnim === 'function' && canStopAnim(tt)) continue;
+      if (DN_BEAM_BLOCKS.has(BLOCK[tt].id)) continue;
+      // (owner, Dec 27 2026: "yung vend kapag walang laman walang ilaw, tyaka lang magkaka-ilaw kapag meron ng laman")
+      if (BLOCK[tt].id === 'vending_machine' && typeof vends !== 'undefined') {
+        const v = vends.get(ty * WW + tx);
+        if (!v || !v.id || !(v.n > 0)) continue;
+      } // (Dec 27 2026: a spotlight lights along its beam instead: DN_BEAMS below)
       // (owner: "the lights a bit more see-through; don't animate the torch's light") steady, softer
       // (owner: "as bright as the character's, the same colour") the character's strength, no tint, a small circle
       lights.push([ox + (tx + 0.5) * T, oy + (ty + 0.5) * T, (l[1] < 2 ? DN_BLOCK_R_SMALL : DN_BLOCK_R) * T, null, DN_CHAR_LIGHT]);
       if (++n >= DN_MAX_LIGHTS) break;
     }
+  // the beams (spotlights, flashlights): their row of soft circles (noted in the last moments; old ones forgotten)
+  {
+    const tn = performance.now();
+    for (const [k, b] of DN_BEAMS) {
+      if (tn - b.t > 250) {
+        DN_BEAMS.delete(k);
+        continue;
+      }
+      for (const [x, y, r, a] of dnBeamSteps(b.x, b.y, b.dx, b.dy, b.r0, b.r1, b.L)) lights.push([ox + x * Z, oy + y * Z, r * Z, null, DN_CHAR_LIGHT * a]);
+    }
+  }
+  // (Dec 27 2026) the world's main door: the same small light as the doors
+  if (typeof door !== 'undefined' && door && !(typeof noMainDoor === 'function' && noMainDoor()))
+    lights.push([ox + (door.x + 0.5) * T, oy + (door.y + 0.5) * T, DN_BLOCK_R * T, null, DN_CHAR_LIGHT]);
   const W = cv.width,
     H = cv.height,
     seen = ([lx, ly, R]) => !(lx < -R || ly < -R || lx > W + R || ly > H + R);
@@ -587,6 +674,14 @@ function drawDayNightLight(ox, oy) {
       Lx.drawImage(wsp, l[0] - l[2], l[1] - l[2], l[2] * 2, l[2] * 2);
     }
   Lx.globalAlpha = 1;
+  // (owner, Dec 27 2026: "yung mismong isang tile lang yung nag-li-light, gaya sa vend, pero hindi circle, isang buong
+  // tile lang, walang radius") a Prism Crystal Background tile (natplat.js) lights exactly its own square
+  if (typeof PRISMBG !== 'undefined') {
+    Lx.fillStyle = '#fff';
+    for (let ty = y0; ty <= y1; ty++)
+      for (let tx = x0; tx <= x1; tx++)
+        if (bg[ty * WW + tx] === PRISMBG && !fg[ty * WW + tx]) Lx.fillRect(Math.floor(ox + tx * T), Math.floor(oy + ty * T), Math.ceil(T) + 1, Math.ceil(T) + 1);
+  }
   // the moon stays as bright as the Night Machine's (its spot, minus the mountains in front)
   if (DN_MOON_AT && DN_MOON_HOLE) {
     // (owner, Nov 21 2026: "the dirt looked see-through, the mountain showed") only the sky round the moon: every

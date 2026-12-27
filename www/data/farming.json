@@ -415,6 +415,36 @@
     "olive_cave_block": {
       "growSeconds": 150
     },
+    "prism_crystal_bg": {
+      "growSeconds": 300
+    },
+    "neon_gray_platform": {
+      "growSeconds": 300
+    },
+    "neon_green_platform": {
+      "growSeconds": 300
+    },
+    "neon_red_platform": {
+      "growSeconds": 300
+    },
+    "neon_orange_platform": {
+      "growSeconds": 300
+    },
+    "neon_blue_platform": {
+      "growSeconds": 300
+    },
+    "neon_purple_platform": {
+      "growSeconds": 300
+    },
+    "neon_yellow_platform": {
+      "growSeconds": 300
+    },
+    "neon_white_platform": {
+      "growSeconds": 300
+    },
+    "neon_off_platform": {
+      "growSeconds": 300
+    },
     "secret_passage": {
       "growSeconds": 300
     },
@@ -2624,15 +2654,6 @@
     },
     {
       "seeds": [
-        "aqua_block",
-        "dreamstone_block"
-      ],
-      "result": "cloudstone_block",
-      "source": "classic",
-      "note": "Cloud Block = Aqua Block + Sparkle Block"
-    },
-    {
-      "seeds": [
         "dreamstone_block",
         "toilet"
       ],
@@ -2642,7 +2663,7 @@
     },
     {
       "seeds": [
-        "cloudstone_block",
+        "cloud_block",
         "red_glass_block"
       ],
       "result": "clouds",
@@ -2651,7 +2672,7 @@
     },
     {
       "seeds": [
-        "cloudstone_block",
+        "cloud_block",
         "amber_glass"
       ],
       "result": "ice",
@@ -2733,7 +2754,7 @@
     {
       "seeds": [
         "bubble_wrap",
-        "cloudstone_block"
+        "cloud_block"
       ],
       "result": "checkpoint",
       "source": "classic",
@@ -2936,15 +2957,6 @@
       "result": "seaweed",
       "source": "classic",
       "note": "Seaweed = Bush + Water Bucket"
-    },
-    {
-      "seeds": [
-        "bubble_wrap",
-        "red_bricks"
-      ],
-      "result": "das_red_balloon",
-      "source": "balbtopia",
-      "note": "Red Balloon = Bubble Wrap + Red Bricks (Balbtopia recipe)"
     },
     {
       "seeds": [
@@ -4631,12 +4643,12 @@
     },
     {
       "seeds": [
-        "das_red_balloon",
+        "bubble_wrap",
         "rainbow_block"
       ],
       "result": "balloon_bunch",
       "source": "balbtopia",
-      "note": "Balloon Bunch = Red Balloon + Rainbow Block (Balbtopia recipe)"
+      "note": "Balloon Bunch = Bubble Wrap + Rainbow Block (Balbtopia recipe; Dec 27 2026: the Red Balloon block is gone)"
     },
     {
       "seeds": [
@@ -5208,11 +5220,11 @@
     {
       "seeds": [
         "wooden_platform",
-        "cloudstone_block"
+        "cloud_block"
       ],
       "result": "cloud_platform",
       "source": "balbtopia",
-      "note": "Cloud Platform = wooden_platform + cloudstone_block (Balbtopia recipe, Oct 30 2026)"
+      "note": "Cloud Platform = wooden_platform + cloud_block (Balbtopia recipe, Oct 30 2026; Dec 27 2026: the old Cloud Block is gone)"
     },
     {
       "seeds": [
@@ -5460,11 +5472,11 @@
     {
       "seeds": [
         "jelly_block",
-        "das_red_balloon"
+        "bubble_wrap"
       ],
       "result": "bounce_block",
       "source": "balbtopia",
-      "note": "bounce_block = jelly_block + das_red_balloon (Balbtopia recipe, Nov 2 2026)"
+      "note": "bounce_block = jelly_block + bubble_wrap (Balbtopia recipe, Nov 2 2026; Dec 27 2026: the Red Balloon block is gone)"
     },
     {
       "seeds": [
@@ -7818,11 +7830,11 @@
     {
       "seeds": [
         "big_old_sideways_arrow",
-        "das_red_balloon"
+        "cloud_block"
       ],
       "result": "big_arrow_up",
       "source": "balbtopia",
-      "note": "Big Arrow Up = Big Arrow + Red Balloon (Dec 24 2026)"
+      "note": "Big Arrow Up = Big Arrow + Cloud Block (Dec 24 2026; Dec 27 2026: the Red Balloon block is gone)"
     },
     {
       "seeds": [
@@ -7913,6 +7925,96 @@
       "result": "olive_cave_block",
       "source": "balbtopia",
       "note": "Olive Cave Block = Dirt + Olive Cave Background (Dec 26 2026, natplat.js)"
+    },
+    {
+      "seeds": [
+        "ice",
+        "rainbow_block"
+      ],
+      "result": "prism_crystal_bg",
+      "source": "balbtopia",
+      "note": "Prism Crystal Background = Ice + Rainbow Block (Dec 27 2026, natplat.js)"
+    },
+    {
+      "seeds": [
+        "neon_gray",
+        "wooden_platform"
+      ],
+      "result": "neon_gray_platform",
+      "source": "balbtopia",
+      "note": "Gray Neon Platform = Gray Neon + Wooden Platform (Dec 27 2026, natplat.js)"
+    },
+    {
+      "seeds": [
+        "neon_green",
+        "wooden_platform"
+      ],
+      "result": "neon_green_platform",
+      "source": "balbtopia",
+      "note": "Green Neon Platform = Green Neon + Wooden Platform (Dec 27 2026, natplat.js)"
+    },
+    {
+      "seeds": [
+        "neon_red",
+        "wooden_platform"
+      ],
+      "result": "neon_red_platform",
+      "source": "balbtopia",
+      "note": "Red Neon Platform = Red Neon + Wooden Platform (Dec 27 2026, natplat.js)"
+    },
+    {
+      "seeds": [
+        "neon_orange",
+        "wooden_platform"
+      ],
+      "result": "neon_orange_platform",
+      "source": "balbtopia",
+      "note": "Orange Neon Platform = Orange Neon + Wooden Platform (Dec 27 2026, natplat.js)"
+    },
+    {
+      "seeds": [
+        "neon_blue",
+        "wooden_platform"
+      ],
+      "result": "neon_blue_platform",
+      "source": "balbtopia",
+      "note": "Blue Neon Platform = Blue Neon + Wooden Platform (Dec 27 2026, natplat.js)"
+    },
+    {
+      "seeds": [
+        "neon_purple",
+        "wooden_platform"
+      ],
+      "result": "neon_purple_platform",
+      "source": "balbtopia",
+      "note": "Purple Neon Platform = Purple Neon + Wooden Platform (Dec 27 2026, natplat.js)"
+    },
+    {
+      "seeds": [
+        "neon_yellow",
+        "wooden_platform"
+      ],
+      "result": "neon_yellow_platform",
+      "source": "balbtopia",
+      "note": "Yellow Neon Platform = Yellow Neon + Wooden Platform (Dec 27 2026, natplat.js)"
+    },
+    {
+      "seeds": [
+        "neon_white",
+        "wooden_platform"
+      ],
+      "result": "neon_white_platform",
+      "source": "balbtopia",
+      "note": "White Neon Platform = White Neon + Wooden Platform (Dec 27 2026, natplat.js)"
+    },
+    {
+      "seeds": [
+        "neon_off",
+        "wooden_platform"
+      ],
+      "result": "neon_off_platform",
+      "source": "balbtopia",
+      "note": "Unlit Neon Platform = Unlit Neon + Wooden Platform (Dec 27 2026, natplat.js)"
     }
   ],
   "notInGameYet": [

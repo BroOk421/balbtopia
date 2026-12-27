@@ -45,6 +45,12 @@ const GONE_ITEMS = new Set([
   // bottle, crystal cluster, lucky cat") blocks: their tiles leave every world too (GONE_BLOCKS below); the recipes that
   // used the Baby Bottle got other seeds (data/farming.json, config.js)
   'unicorn_plush', 'park_bench', 'baby_bottle', 'crystal_cluster', 'lucky_cat',
+  // (owner, Dec 27 2026: "alisin mo na nga ito na block kasi may kapangalan na siya, redundant") the OLD Cloud Block
+  // (cloudstone_block, block 70); the fluffy Cloud Block (cloud_block) stays and took over its recipes (config.js)
+  'cloudstone_block',
+  // (same day, owner: "delete mo na ito") the Red Balloon BLOCK (das_red_balloon, block 107); the Red Balloon you hold
+  // (red_balloon, a tool) stays. Its recipes moved: Balloon Bunch, Bounce Block, Big Arrow Up
+  'das_red_balloon',
 ]);
 for (const id of [...GONE_ITEMS]) GONE_ITEMS.add(id + '_seed');
 const isGone = (id) => GONE_ITEMS.has(id);

@@ -222,6 +222,19 @@ function flDrawLights(ox, oy) {
       nx = -dy,
       ny = dx,
       w0 = 1.5 * s;
+    // (owner, Dec 27 2026: "same mo sa flashlight ... gawin mong gaya sa circle light, pero dapat yung path") soft round
+    // light along its path (daynight.js), and the same at night for the darkness; the lens still glows
+    if (typeof dnBeamGlow === 'function') {
+      dnBeamGlow(Lx, Ly, dx, dy, w0, half, L, FL.col, 0.24);
+      dnBeamNote('fl' + who, Lx, Ly, dx, dy, w0, half, L, ox, oy);
+      const lr0 = 7 * s,
+        lg0 = g.createRadialGradient(Lx, Ly, 0, Lx, Ly, lr0);
+      lg0.addColorStop(0, `rgba(${FL.col},0.4)`);
+      lg0.addColorStop(1, `rgba(${FL.col},0)`);
+      g.fillStyle = lg0;
+      g.fillRect(Lx - lr0, Ly - lr0, lr0 * 2, lr0 * 2);
+      continue;
+    }
     // the cone: bright at the lens, fading towards the end
     const gr = g.createLinearGradient(Lx, Ly, Ex, Ey);
     gr.addColorStop(0, `rgba(${FL.col},0.32)`);

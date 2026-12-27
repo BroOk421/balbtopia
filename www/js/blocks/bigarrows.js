@@ -6,7 +6,7 @@
 // ===== big arrows =====
 const BIG_ARROWS = [
   { t: 545, id: 'big_arrow_left', name: 'Big Arrow Left', turn: Math.PI, flip: true, rec: ['big_old_sideways_arrow', 'red_block'], way: 'left' },
-  { t: 546, id: 'big_arrow_up', name: 'Big Arrow Up', turn: -Math.PI / 2, rec: ['big_old_sideways_arrow', 'das_red_balloon'], way: 'up' },
+  { t: 546, id: 'big_arrow_up', name: 'Big Arrow Up', turn: -Math.PI / 2, rec: ['big_old_sideways_arrow', 'cloud_block'], way: 'up' }, // (Dec 27 2026: was + Red Balloon block, gone)
   { t: 547, id: 'big_arrow_down', name: 'Big Arrow Down', turn: Math.PI / 2, rec: ['big_old_sideways_arrow', 'rock'], way: 'down' },
 ];
 for (const d of BIG_ARROWS) {
