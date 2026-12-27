@@ -1450,5 +1450,79 @@
    "idle"
   ],
   "top": 30
+ },
+ "santa_hat": {
+  "cat": "hat",
+  "sk": false,
+  "poses": [
+   "idle"
+  ],
+  "top": 90
+ },
+ "santa_hair": {
+  "cat": "hair",
+  "sk": false,
+  "poses": [
+   "idle"
+  ],
+  "top": 90
+ },
+ "santa_beard": {
+  "cat": "stache",
+  "sk": false,
+  "poses": [
+   "idle"
+  ],
+  "mouth": true
+ },
+ "santa_coat": {
+  "cat": "tshirt",
+  "sk": true,
+  "poses": [
+   "idle",
+   "sit"
+  ]
+ },
+ "santa_pants": {
+  "cat": "pants",
+  "sk": false,
+  "poses": [
+   "idle",
+   "sit"
+  ]
+ },
+ "santa_boots": {
+  "cat": "shoes",
+  "sk": false,
+  "poses": [
+   "idle",
+   "sit",
+   "up",
+   "walk0",
+   "walk1"
+  ]
+ },
+ "santa_glasses": {
+  "cat": "shades",
+  "sk": false,
+  "poses": [
+   "idle"
+  ]
+ },
+ "santa_eyes": {
+  "cat": "shades",
+  "sk": true,
+  "poses": [
+   "idle"
+  ]
+ },
+ "santa_sack": {
+  "cat": "back",
+  "sk": false,
+  "poses": [
+   "idle"
+  ],
+  "side": 78,
+  "top": 90
  }
 }

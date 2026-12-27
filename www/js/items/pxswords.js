@@ -33,6 +33,10 @@ const PXS = {
   hunter_bow: { name: "Hunter's Bow", rarity: 'Epic', seed: true, noShop: true, frames: 1, noSpin: true, at: [-9.83, -0.5], head: ['#6a6a6a', '#c8c8c8', '#b0281e'], desc: 'A dark longbow. Every hit shoots an arrow, and it breaks blocks up to 5 tiles away.' },
   // (owner, Dec 8 2026: "gawin mo rin sa pamalo ... pero ibahin mo name nun wag pamalo") held turned like the Void
   // Cleaver (holdTurn); renamed Timber Club by Claude (the id stays `pamalo`: bags and saves keep it)
+  // (owner, Dec 27 2026: "yung santa gift sack gawin mo dun yan sa tools tapos pinapalo din yan") his santa_set.aseprite
+  // 'santa_socks' layer: held up on the shoulder behind the head like the Timber Club, swung at the block; every hit
+  // throws a present at it (wear/santa.js). Not sold alone: part of the Santa Set (costumesets.js `extra`)
+  santa_sack: { name: "Santa's Gift Sack", rarity: 'Legendary', noShop: true, back: true, holdTurn: Math.PI / 6, frames: 1, at: [-5.83, -18.5], head: ['#b02a2a', '#e04848', '#6a1010'], desc: 'A huge red sack of presents. Swing it at a block: a present flies at it and bursts into three more, with confetti!' },
   pamalo: { name: 'Timber Club', rarity: 'Rare', seed: true, noShop: true, back: true, holdTurn: Math.PI / 6, frames: 1, at: [-5.83, -14.5], head: ['#a8743c', '#d8a868', '#5a3a1a'], desc: 'A big round wooden club, rested on your shoulder behind your head.' },
   obsidian_cleaver: { name: 'Obsidian Cleaver', rarity: 'Epic', gold: 30000, back: true, holdTurn: Math.PI / 6, frames: 1, // (owner, Dec 8 2026: "i 10 oclock mo rin yung obsidian cleaver")
   at: [-5.83, -12.5], head: ['#2a3430', '#e8ece8', '#101410'], desc: 'A huge black stone cleaver with a bright edge, held up behind your head.' },

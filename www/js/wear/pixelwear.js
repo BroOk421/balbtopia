@@ -11,7 +11,7 @@
 // - Names, prices and rarity picked by Claude. Shop WEAR tab; schema.sql shop_prices + keep list + item_info rows.
 // Loaded after oldman.js.
 // ===== pixel wear =====
-const PXW_SKINNED = new Set(['ninja_robe', 'goddess_dress', 'dark_goddess_dress', 'green_goddess_dress', 'pink_goddess_dress', 'red_goddess_dress', 'bare_chest', 'bare_legs', 'black_button_polo', 'white_button_polo', 'charcoal_open_shirt', 'white_open_shirt', 'red_open_shirt', 'black_kung_fu_shirt', 'white_kung_fu_shirt', 'six_pack_abs', 'blank_face', 'gold_trim_jacket', 'crimson_trim_jacket', 'silver_trim_jacket', 'caveman_fur', 'warrior_abs', 'warrior_loincloth', 'teal_aloha_shirt', 'red_aloha_shirt', 'teal_board_shorts', 'red_board_shorts', 'cross_stitch_face', 'camo_face_paint', 'scarred_eye', 'grumpy_frown', 'bunny_teeth', 'little_fangs']);
+const PXW_SKINNED = new Set(['santa_coat', 'santa_glasses', 'ninja_robe', 'goddess_dress', 'dark_goddess_dress', 'green_goddess_dress', 'pink_goddess_dress', 'red_goddess_dress', 'bare_chest', 'bare_legs', 'black_button_polo', 'white_button_polo', 'charcoal_open_shirt', 'white_open_shirt', 'red_open_shirt', 'black_kung_fu_shirt', 'white_kung_fu_shirt', 'six_pack_abs', 'blank_face', 'gold_trim_jacket', 'crimson_trim_jacket', 'silver_trim_jacket', 'caveman_fur', 'warrior_abs', 'warrior_loincloth', 'teal_aloha_shirt', 'red_aloha_shirt', 'teal_board_shorts', 'red_board_shorts', 'cross_stitch_face', 'camo_face_paint', 'scarred_eye', 'grumpy_frown', 'bunny_teeth', 'little_fangs']);
 const PXW_LIST = [
   // t-shirts
   ['midnight_tee', 'Midnight Tee', 'shirt', 'Common', 800, 'A plain dark navy t-shirt.'],
@@ -243,6 +243,20 @@ const PXW_LIST = [
   ['ninja_pants', 'Ninja Pants', 'pants', 'Rare', 0, 'Black ninja pants.', { noShop: true }],
   ['ninja_tabi', 'Ninja Tabi', 'feet', 'Rare', 0, 'Ninja sandals with split toes.', { noShop: true }],
   ['ninja_scarf', 'Ninja Scarf', 'neck', 'Rare', 0, 'A red ninja scarf with its ends flying out behind.', { noShop: true }],
+  // (owner, Dec 27 2026: santa_set.aseprite, "ikaw na bahala mag name"; names by Claude) the Santa Set, one piece per
+  // layer of his file (pixelwear_cut.py). (owner, Dec 27 2026 later: "magkaiba yung itsura ... isa isahin ko muna kaya
+  // delete mo muna sa game pero yung sa effects stay mo na") the pieces are OUT of the game for now (he redraws them one by
+  // one); their art (assets/wear/santa_*) and the cut settings stay for when they come back. The Gift Sack tool and its
+  // gifts stay (pxswords.js / santa.js).
+  // (owner, Dec 28 2026: one .ase per piece, "yan isa isa mong ilagay") back in, each from its own file; the Eyes and the
+  // Glasses are two pieces now (Eyes slot / Mask slot, so both can be worn)
+  ['santa_hat', 'Santa Hat', 'hat', 'Epic', 0, 'A red Santa hat with a fluffy white trim and pompom.', { noShop: true }],
+  ['santa_hair', 'Santa Hair', 'hair', 'Epic', 0, 'Long snow-white Santa hair.', { noShop: true }],
+  ['santa_glasses', 'Santa Glasses', 'face', 'Epic', 0, "Santa's kind, twinkly eyes behind little round reading glasses.", { noShop: true }], // (Dec 28 2026: eyes + glasses in one piece again; Santa Eyes is gone)
+  ['santa_beard', 'Santa Beard', 'stache', 'Epic', 0, 'A big fluffy white Santa beard and mustache.', { noShop: true }],
+  ['santa_coat', 'Santa Coat', 'shirt', 'Epic', 0, 'A red Santa coat with white trim.', { noShop: true }],
+  ['santa_pants', 'Santa Pants', 'pants', 'Epic', 0, 'Red Santa pants with white cuffs.', { noShop: true }],
+  ['santa_boots', 'Santa Boots', 'feet', 'Epic', 0, 'Red Santa boots with white tops.', { noShop: true }],
 ];
 // ---------- the bare default character (owner, Nov 25 2026: "the default character has no sando and no pants: make
 // the blue shorts and the white sando wearables") ----------
@@ -273,7 +287,7 @@ const PXW_SHIRT_UNDER = new Set(['teal_aloha_shirt', 'red_aloha_shirt']);
 // (Dec 4 2026: the Goddess Dresses leave the shoulder / side bare: the bare chest under them, so the baked sando never peeks out)
 const PXW_BARE_UNDER = { goddess_dress: 'shirt', dark_goddess_dress: 'shirt', green_goddess_dress: 'shirt', pink_goddess_dress: 'shirt', red_goddess_dress: 'shirt', warrior_abs: 'shirt', six_pack_abs: 'shirt', caveman_fur: 'shirt', warrior_loincloth: 'pants' };
 // pictures taller than the frame at the top (pixelwear_meta.json "top": the afro's file has 5 more rows over the head)
-const PXW_TOP = { paper_bag: 30, smiling_paper_bag: 30, sad_paper_bag: 30, shocked_paper_bag: 30, puzzled_paper_bag: 30, blank_paper_bag: 30, evil_paper_bag: 30, pumpkin_head: 30, ninja_mask: 30, ninja_scarf: 30, dino_hood: 90, fluffy_afro: 30, silver_storm_mane: 90, golden_swept_cut: 90, golden_side_sweep: 90, tiny_frog_hood: 42, red_twin_buns: 42, black_bowl_cut: 90, black_spiky_ponytail: 90, lime_spiky_ponytail: 90, honey_spiky_ponytail: 90, cowboy_hat: 42, explorer_hat: 42, big_brain: 42, mining_hat: 30, cross_stitch_face: 30, camo_face_paint: 30, scarred_eye: 30, clown_nose: 30, grumpy_frown: 30, bunny_teeth: 30, little_fangs: 30, rainbow_clown_wig: 30, banana_suit: 30, orange_suit: 30, jester_hat: 90, spartan_helmet: 90, golden_spartan_helmet: 90, golden_crown: 90, warrior_helmet: 90, frost_horns: 90, devil_horns: 90, azure_horns: 90, blackout_shades: 90, crimson_shades: 90, laser_visor: 90, emo_bangs: 90, scene_shag: 90, teal_beach_specs: 90, red_beach_specs: 90, rocket_jetpack: 48 };
+const PXW_TOP = { santa_hat: 90, santa_hair: 90, paper_bag: 30, smiling_paper_bag: 30, sad_paper_bag: 30, shocked_paper_bag: 30, puzzled_paper_bag: 30, blank_paper_bag: 30, evil_paper_bag: 30, pumpkin_head: 30, ninja_mask: 30, ninja_scarf: 30, dino_hood: 90, fluffy_afro: 30, silver_storm_mane: 90, golden_swept_cut: 90, golden_side_sweep: 90, tiny_frog_hood: 42, red_twin_buns: 42, black_bowl_cut: 90, black_spiky_ponytail: 90, lime_spiky_ponytail: 90, honey_spiky_ponytail: 90, cowboy_hat: 42, explorer_hat: 42, big_brain: 42, mining_hat: 30, cross_stitch_face: 30, camo_face_paint: 30, scarred_eye: 30, clown_nose: 30, grumpy_frown: 30, bunny_teeth: 30, little_fangs: 30, rainbow_clown_wig: 30, banana_suit: 30, orange_suit: 30, jester_hat: 90, spartan_helmet: 90, golden_spartan_helmet: 90, golden_crown: 90, warrior_helmet: 90, frost_horns: 90, devil_horns: 90, azure_horns: 90, blackout_shades: 90, crimson_shades: 90, laser_visor: 90, emo_bangs: 90, scene_shag: 90, teal_beach_specs: 90, red_beach_specs: 90, rocket_jetpack: 48 };
 // (Nov 26 2026) pictures wider than the usual 40 px each side (pixelwear_meta.json "side": a plume, a jester hat)
 const PXW_SIDE = { jester_hat: 18, golden_spartan_helmet: 42, spartan_helmet: 42 };
 const PXW = {}; // id -> { slot, sk }
@@ -972,7 +986,7 @@ function pxwWornMask(eq, W, H) {
 // the bare mouth painted over in plain skin and his file's mouth on it, on the body frame's grid. Drawn on the plain
 // face (render.js calls drawTalk only there: not angry / swimming / in the air / a joke or blank face), before the
 // talking mouth (which still opens over it) and under the mustache (drawn later with the worn things).
-const PXW_STACHE_MOUTH = new Set(['handlebar_mustache', 'gentleman_mustache', 'button_mustache', 'grandpa_beard']);
+const PXW_STACHE_MOUTH = new Set(['handlebar_mustache', 'gentleman_mustache', 'button_mustache', 'grandpa_beard', 'santa_beard']);
 const PXW_MOUTH_IMG = {};
 function pxwStacheMouth(id, skin) {
   const k = 'assets/wear/' + id + '/mouth_' + (SKINS.includes(skin) ? skin : 'porcelain') + '.png';

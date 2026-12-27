@@ -195,6 +195,21 @@ ITEMS.update({
     'set/ninja.aseprite#ninjarobe': 'ninja_robe', 'set/ninja.aseprite#ninjapants': 'ninja_pants',
     'set/ninja.aseprite#ninjashoes': 'ninja_tabi', 'set/ninja.aseprite#ninjascarf': 'ninja_scarf',
     'set/ninja.aseprite#ninjamask': 'ninja_mask',
+    # (owner, Dec 27 2026: santa_set.aseprite, "add mo ito sa game ... ikaw na bahala mag name"; names by Claude) the
+    # Santa Set: hat, white hair, beard ('balbas'), coat ('shirt' + the two 'santa sleeve' layers), pants, boots, and his
+    # 'santa_socks' layer = the big gift sack slung on the back (a BACK piece reaching 13 columns past the body: WIDE,
+    # SIDE_MAX raised for this file; drawn behind the body by santa.js). His hidden 'effects' layer (the 3 gifts + the
+    # confetti) is cut by art-source/items/santa_fx_cut.py
+    # (owner, Dec 28 2026: one file per piece, set/santa/*.ase, "isa isa mong ilagay") each from its own file; the eyes
+    # and the glasses are two pieces now (Eyes slot / Mask slot)
+    'set/santa/santa-hat.ase#santahat': 'santa_hat', 'set/santa/santa-hair.ase#santahair': 'santa_hair',
+    'set/santa/santa-balbas.ase#santabeard': 'santa_beard', 'set/santa/santa-shirt.ase#santacoat': 'santa_coat',
+    'set/santa/santa-pants.ase#santapants': 'santa_pants', 'set/santa/santa-shoes.ase#santaboots': 'santa_boots',
+    'set/santa/santa-eye.ase#santaeyes': 'santa_eyes', 'set/santa/santa-glasses.ase#santaglasses': 'santa_glasses',
+    # (Dec 28 2026) the sack as he draws it on the back (not a worn item: santa.js draws it while the sack is held but
+    # not swung, PXS stowed / stowArt)
+    'set/santa/santa-sacks.ase#santasack': 'santa_sack',
+    # (the sack: a held tool since build 2026-12-27 m, www/assets/items/held_santa_sack.png = his 'santa_socks' layer cropped)
 })
 def dress_split(a, cels):
     """(owner, Dec 4 2026: "check mo yung mismong aseprite") as the file's layer order: sleeve left (the game's BACK sleeve, drawn
@@ -214,10 +229,15 @@ ONE_FRAME = {'hat/crown.aseprite': 1}  # file -> the one frame its piece is in
 # suit parts: (body layer, left sleeve layer, right sleeve layer); pants / shoes parts: their layer
 SUITS = {'dinosuit': ('dinasour_body', 'dinasour_sleeve_left', 'dinasour_sleeve_right'),
          'ninjarobe': ('ninja robe', 'ninja sleeve left', 'ninja sleeve right'),
-         'astrosuit': ('astronaut_shirt', 'astronaut_sleeveleft', 'astronaut_sleeveright')}
-LEGS = {'dinolegs': 'dinasour_legs', 'astropants': 'astronaut_pants', 'ninjapants': 'ninja pants'}
-FEET = {'dinofeet': 'dinasour_foot', 'astroshoes': 'astronaut_shoes', 'ninjashoes': 'slippers'}  # (ninja: his updated file, Dec 10 2026: 'shape' + 'slippers')
+         'astrosuit': ('astronaut_shirt', 'astronaut_sleeveleft', 'astronaut_sleeveright'),
+         'santacoat': ('shirt', 'santa sleeve left', 'santa sleeve right')}
+LEGS = {'dinolegs': 'dinasour_legs', 'astropants': 'astronaut_pants', 'ninjapants': 'ninja pants', 'santapants': 'pants'}
+FEET = {'dinofeet': 'dinasour_foot', 'astroshoes': 'astronaut_shoes', 'ninjashoes': 'slippers', 'santaboots': 'shoes'}  # (ninja: his updated file, Dec 10 2026: 'shape' + 'slippers')
 BODY_LAYERS = {'sleeve left', 'shape', 'short', 'sando', 'sleeve right', 'mouth', 'nose', 'eyes', 'eyebrows'}
+
+
+LOP = {}  # layer name -> opacity (the last file read)
+USE_LOP = [False]  # (only for the files that need it: older cuts were made without it)
 
 
 def read_frames(path):
@@ -237,6 +257,7 @@ def read_frames(path):
                 fl = struct.unpack_from('<H', b, 0)[0]
                 nl = struct.unpack_from('<H', b, 16)[0]
                 L.append((b[18:18 + nl].decode(), bool(fl & 1)))
+                LOP[b[18:18 + nl].decode()] = b[12]  # (Dec 28 2026: the layer's opacity, e.g. his see-through glasses)
             elif ct == 0x2005:
                 li, x, y, cop, c = struct.unpack_from('<HhhBH', b, 0)
                 if c in (0, 2):
@@ -248,6 +269,9 @@ def read_frames(path):
                     # frame; it was ignored, so the glow was full in every frame) the cel's opacity on its alpha
                     if cop < 255:
                         a[..., 3] = (a[..., 3].astype(int) * cop // 255).astype(np.uint8)
+                    lop = LOP.get(L[li][0], 255)
+                    if lop < 255 and USE_LOP[0]:
+                        a[..., 3] = (a[..., 3].astype(int) * lop // 255).astype(np.uint8)
                     cels[L[li][0]] = a
                 elif c == 1:
                     cels[L[li][0]] = frames[struct.unpack_from('<H', b, 16)[0]][L[li][0]]
@@ -334,9 +358,19 @@ def is_skin(a):
     return m & (a[..., 3] > 0)
 
 
+KEEP_WHOLE = set()  # (Dec 28 2026) items kept WHOLE, no pixel dropped for matching the (old, dressed) default body
+CUR = [None]
+
+
 def piece(a, under):
     """keep a piece pixel only where it differs from the bare body; returns (rgba, skin-to-show mask)"""
     a = a.copy()
+    if CUR[0] in KEEP_WHOLE:
+        # (owner, Dec 28 2026: "yung puti hindi na nakita, dapat hanggang dulo, tapos nagka skin color") the default
+        # body these were matched against still has the old white sando / shorts: their white trim matched it and was
+        # dropped, showing skin in the game
+        a[a[..., 3] == 0] = 0
+        return a, is_skin(a)
     same = (a[..., 3] > 0) & (a[..., :3] == under[..., :3]).all(axis=2) & (under[..., 3] > 0)
     a[same] = 0
     return a, is_skin(a)
@@ -426,7 +460,7 @@ HAT_OPEN = {'pumpkin_head': 'inside', 'banana_suit': 'inside', 'orange_suit': 'i
 HAT_EXTRA = {'spartan_helmet': ['sleeve left']}  # head pieces partly drawn on another layer (see the hat branch)
 # (Dec 20 2026) items whose piece is on a layer the usual rule does not find: dec20-hair3 / -hair5 keep the hair on a
 # visible 'hat2' layer (their 'hat' layer is hidden)
-LAYER_OF = {'black_bowl_cut': 'hat2', 'lime_spiky_ponytail': 'hat2'}
+LAYER_OF = {'black_bowl_cut': 'hat2', 'lime_spiky_ponytail': 'hat2', 'santa_beard': 'balbas', 'santa_sack': 'santa_socks'}
 # (Dec 21 2026) face pieces cut from his whole head as drawn (all visible layers but the sleeves, rows above the neck):
 # the layer 'faceflat'; piece() keeps what differs from the default look (skin pixels too: per skin tone)
 FACEFLAT = {'cross_stitch_face', 'camo_face_paint', 'clown_nose', 'grumpy_frown', 'bunny_teeth', 'little_fangs', 'scarred_eye'}
@@ -457,6 +491,8 @@ def combine(iid, cels):
 
 
 SIDE = [(0, 0)]  # this item's (left, right) extra columns
+HAIR_COVER = []  # (santa_hair: the extra column's pixels)
+KEEP_WHOLE.update({'santa_coat', 'santa_pants', 'santa_boots'})
 WIDE = {}  # the last aligned file's layers with those side columns ('_side': (left, right))
 
 
@@ -543,6 +579,9 @@ for f, iid in ITEMS.items():
         continue
     f, part = (f.split('#') + [None])[:2]
     SIDE[0] = (0, 0)
+    SIDE_MAX = 16 if f.startswith('set/santa') else 11  # (the Santa sack reaches 13 columns past the body)
+    CUR[0] = iid
+    USE_LOP[0] = f.startswith('set/santa/')
     if f.endswith('.png'):  # a whole figure as a PNG: the piece is what differs from the bare body
         im = np.array(Image.open(SRC + f).convert('RGBA'))
         hp = im.copy()
@@ -680,6 +719,18 @@ for f, iid in ITEMS.items():
         cat = 'back'
     elif part in SUITS:  # (Dec 2 2026) a suit: its body layer + its sleeve layers over the arm layers
         cat = 'tshirt'
+        if part == 'santacoat':
+            # (owner, Dec 27 2026: "yung santa sleeve sa left wala, di nalagay ... check mo yung santa sleeve left at
+            # sleeve left") in his file the back arm is RAISED (holding the sack up: hand on top, rows 31-38 of the
+            # aligned layers), so its cuff sat where the game's hanging arm isn't: both turned upside down onto the
+            # hanging arm (rows 38-45), as the game's arm is drawn
+            off = cels['shirt'].shape[0] - 35
+            a = np.zeros_like(cels['santa sleeve left'])
+            a[off + 23:off + 31] = cels['santa sleeve left'][off + 16:off + 24][::-1]
+            cels['santa sleeve left'] = a
+            a = np.zeros_like(cels['sleeve left'])
+            a[off:off + 35] = look['sleeve left']  # (the bare hanging arm under it)
+            cels['sleeve left'] = a
         bl, sl, sr = SUITS[part]
         cels['tshirt'] = cels[bl]
         for nm, ov in (('sleeve left', sl), ('sleeve right', sr)):
@@ -717,12 +768,60 @@ for f, iid in ITEMS.items():
         cels['Scarf'] = cels['ninja scarf']
         if 'ninja scarf' in WIDE:
             WIDE['Scarf'] = WIDE['ninja scarf']
+    elif part == 'santahat':  # (Dec 27 2026) the Santa hat: a hat over the hair (the hair shows under it)
+        cat = 'hat'
+        cels['hood'] = cels['hat']
+        if 'hat' in WIDE:
+            WIDE['hood'] = WIDE['hat']
+    elif part == 'santahair':
+        cat = 'hair'
+        # (owner, Dec 27 2026: "may guhit sa pagitan ng head at hair" / "sundan mo lang yung sa aseprite") where the
+        # front hair meets the face, the soft edges of the body picture and the hair picture leave a thin dark line in
+        # the game. The hair picture gets ONE more column there holding exactly what his file shows in that spot (the
+        # eye / the face's edge, per skin tone), so it looks like his file and the seam falls between equal colours
+        fl = flat(cels, L, skip=('hat', 'balbas', 'eyeglass', 'hair'))  # (the face as under the other Santa pieces)
+        hr = cels['hair'].copy()
+        off = hr.shape[0] - 35
+        HAIR_COVER.clear()
+        for y in range(35):
+            xs = np.where(look['shape'][y, :, 3] > 0)[0]
+            if not len(xs) or xs[0] >= 16 or xs[0] == 0:
+                continue
+            x0 = xs[0]
+            # (owner, Dec 28 2026: "bakit naka overlap yung balat ng head, kaya hindi nakita yung balbas") only beside the
+            # EYES: a face-coloured column in the hair (drawn after the beard) covered the beard's edge
+            if hr[y + off, x0 - 1, 3] and not hr[y + off, x0, 3] and fl[y + off, x0, 3] and not is_skin(fl[y + off:y + off + 1, x0:x0 + 1])[0, 0]:
+                hr[y + off, x0] = fl[y + off, x0]
+                HAIR_COVER.append((y + off, x0))
+        cels['hair'] = hr
+    elif part == 'santabeard':
+        cat = 'stache'
+    elif part == 'santaglasses':  # (Dec 28 2026) his own file: the glasses alone (Mask slot, over the eyes)
+        cat = 'shades'
+        cels['shades'] = cels['eyeglass'][-35:]
+    elif part == 'santaeyes':
+        # (Dec 27 2026) the eyes over the head: the default eyes covered with his skin, then his 'eyes' layer over them
+        # (skin pixels: per skin tone)
+        cat = 'shades'
+        off = cels['eyes'].shape[0] - 35
+        pt = np.zeros_like(cels['eyes'])
+        dm = np.zeros(pt.shape[:2], bool)
+        dm[off:off + 35] = look['eyes'][..., 3] > 0
+        pt[dm] = cels['shape'][dm]
+        for nm in ('eyes', 'eyeglass'):
+            if nm not in cels:
+                continue
+            m = cels[nm][..., 3] > 0
+            pt[m] = cels[nm][m]
+        cels['shades'] = pt[-35:]
+    elif part == 'santasack':
+        cat = 'back'
     elif part == 'hood':  # the hood: the mask layer above the shoulders, drawn like a hat
         cat = 'hat'
         m = cels['mask'].copy()
         m[HOOD_ROWS:] = 0
         cels['hood'] = m
-    if cat in ('tshirt', 'pants', 'shoes'):  # (a taller file: these only use the body's own 35 rows)
+    if cat in ('tshirt', 'pants', 'shoes') or part == 'santabeard':  # (a taller file: these only use the body's own 35 rows)
         cels = {k: v[-35:] for k, v in cels.items()}
     d = OUT + iid
     os.makedirs(d, exist_ok=True)
@@ -742,6 +841,10 @@ for f, iid in ITEMS.items():
             # file the pants layer is under the robe and fills the waist row the robe leaves open: no bare skin there
             # (it would cover the pants, the robe being drawn after them)
             tsh[bare & (cels['ninja pants'][..., 3] > 0)] = 0
+        if part == 'santacoat':
+            # (owner: "dapat naka overlap yung tshirt sa short") his coat's bottom row has a gap the pants show through:
+            # no bare skin there
+            tsh[28:][bare[28:]] = 0
         t, tsk = piece(tsh, body)
         poses['idle'] = (t, tsk)
         # sitting: the shirt above the belt (sprite rows <= 27), its sleeves where the sitting sleeves are
@@ -875,6 +978,14 @@ for f, iid in ITEMS.items():
                 WIDE[lname][m] = ext[m]
             cels[lname] = WIDE[lname][:, SIDE_MAX:SIDE_MAX + 32]
         a, ask = piece(cels[lname], tall_under(cels[lname], body))
+        if iid == 'santa_hair':  # (the cover column above is kept even where it equals the bare body)
+            for (yy, xx) in HAIR_COVER:
+                a[yy, xx] = cels[lname][yy, xx]
+            ask = is_skin(a)
+        if iid == 'santa_beard':
+            # (owner, Dec 27 2026: "yung balbas may butas, wala yun sa aseprite") the WHOLE beard: dropping the pixels
+            # that match the bare body under it left holes where the coat shows through in the game
+            a, ask = cels[lname].copy(), np.zeros(cels[lname].shape[:2], bool)
         poses['idle'] = (a, ask)
         icon = cels[lname].copy()
         if cat == 'stache' and 'mouth' in cels:
@@ -944,6 +1055,16 @@ for f, iid in ITEMS.items():
         for k in range(1, len(frames)):
             poses['idle_f%d' % k] = full(align(dict(frames[k]), f)[lname])
         icon = cels[lname].copy()
+        if part == 'santasack' and lname in WIDE:  # (the sack past the body's back: the wider layer)
+            Lx, Rx = WIDE['_side']
+            wl = WIDE[lname]
+            cols = np.where(wl[..., 3].any(axis=0))[0]
+            l_, r_ = max(0, Lx - cols.min()), max(0, cols.max() - (Lx + 31))
+            wl = wl[:, Lx - l_:Lx + 32 + r_]
+            poses = {'idle': full(wl)}
+            icon = wl.copy()
+            SIDE[0] = (int(l_), int(r_))
+            print('  ', iid, 'reaches past the body:', l_, 'left,', r_, 'right')
     if part == 'flyboots':  # the glow round the feet, every frame
         # (owner: "naputol yung glow, kumpleto dapat") his glow goes GLOW_BELOW rows under the feet: the picture is
         # the body's 35 rows + those, from the body's top (frame px; taller than the frame at the bottom)
@@ -1011,6 +1132,14 @@ for f, iid in ITEMS.items():
         meta_mouth = True
     else:
         meta_mouth = False
+    if iid == 'santa_glasses':
+        # (owner, Dec 28 2026: "walang icon sa inventory") his see-through glasses alone are almost nothing on the grey
+        # Mannequin: the icon is his whole head as drawn in santa-glasses.ase (pixelwear.js PXW_OWN_ICON)
+        hd = blend([cels[n] for n, v in L if v and n in cels and n not in ('sleeve left', 'sleeve right')])[-35:]
+        gy, gx = np.where(cels['eyeglass'][-35:][..., 3] > 0)
+        icon = np.zeros_like(hd)
+        y0_, y1_, x0_, x1_ = gy.min() - 3, gy.max() + 2, gx.min() - 2, gx.max() + 3  # (round the glasses: they show big)
+        icon[y0_:y1_, x0_:x1_] = hd[y0_:y1_, x0_:x1_]
     ys, xs = np.where(icon[..., 3] > 0)
     Image.fromarray(icon[ys.min():ys.max() + 1, xs.min():xs.max() + 1][:, ::-1]).save(d + '/icon.png')
     meta[iid] = {'cat': cat, 'sk': skinned, 'poses': sorted(poses)}

@@ -45,6 +45,7 @@ for (const [id, name, c] of [['set_teal_aloha', 'Teal Aloha Set', 'teal'], ['set
   SHOP_ICON[st.id] = () => setIcon(st.id);
   SHOP.push({ id: st.id, gold: SET_GOLD, cat: 'sets' });
 }
+// (Dec 27 2026) the Santa Set is in wear/santa.js (its sack is a pxswords.js tool, loaded later)
 // ---------- the dinosaur's tail ----------
 // His tail is on the suit's and the legs' layers, past the body's back edge. The clothes are painted into the body's
 // 118 px frame, so that part (in the pictures' 40 px side room) would be cut off: it is drawn here BEHIND the body
