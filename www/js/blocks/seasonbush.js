@@ -18,7 +18,7 @@ const WINTER_FROM = Date.parse('2026-12-05T00:00:00+08:00'),
 const winterOn = () => Date.now() >= WINTER_FROM && Date.now() < WINTER_TO;
 function bushSeason() {
   const w = typeof weatherNow !== 'undefined' ? weatherNow : null;
-  if (w === 'snow') return 'snow';
+  if (w === 'snow' || (typeof NIGHT_SNOW_W !== 'undefined' && NIGHT_SNOW_W)) return 'snow'; // (+ the Night Snow Machine, weather.js)
   if (w === 'fall') return 'fall';
   if (w === 'moon') return null;
   if (typeof autumnOn === 'function' && autumnOn()) return 'fall';

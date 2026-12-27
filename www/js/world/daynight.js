@@ -429,6 +429,7 @@ const DN_LIGHTS = {
   snow_weather_machine: ['#e8f4ff', 3.6],
   fall_weather_machine: ['#ffb060', 3.6],
   night_weather_machine: ['#a0a8ff', 3.6],
+  night_snow_weather_machine: ['#cfe4ff', 3.6],
   desert_weather_machine: ['#ffd080', 3.6],
   disco_weather_machine: ['#ff80ff', 3.6],
   halloween_weather_machine: ['#ff9a30', 3.6],
@@ -539,14 +540,67 @@ function dnBeamSprite(rgb) {
   return c;
 }
 // draws a beam as soft round light (screen px): start, way, half width at the start / end, length, colour 'r,g,b'
+// (owner, Dec 27 2026: "parang sobrang liwanag lalo na kapag nag combine ... same parin parang sa torch kapag nag tama
+// nag combine lang yung light") beams no longer ADD up ('lighter' made every overlap brighter, many spotlights = white):
+// dnBeamGlow only queues the beam; dnBeamFlush (called after a group of beams: concert.js, xmaslights.js,
+// flashlight.js) draws them all on one black picture keeping the BRIGHTEST light at each pixel ('lighten', like the
+// torches' light), then lays that once over the scene ('screen'). Where beams cross it is as bright as one beam.
+const DN_BEAM_Q = [];
 function dnBeamGlow(cx, cy, dx, dy, r0, r1, L, rgb, strength = 0.2) {
-  const spr = dnBeamSprite(rgb);
-  g.save();
-  g.globalCompositeOperation = 'lighter';
-  for (const [x, y, r, a] of dnBeamSteps(cx, cy, dx, dy, r0, r1, L)) {
-    g.globalAlpha = Math.max(0, a * strength);
-    g.drawImage(spr, x - r, y - r, r * 2, r * 2);
+  DN_BEAM_Q.push([g.getTransform(), cx, cy, dx, dy, r0, r1, L, rgb, strength]);
+}
+let DN_BEAM_CV = null;
+function dnBeamFlush() {
+  if (!DN_BEAM_Q.length) return;
+  const W = g.canvas.width,
+    H = g.canvas.height;
+  if (!DN_BEAM_CV) DN_BEAM_CV = document.createElement('canvas');
+  if (DN_BEAM_CV.width !== W || DN_BEAM_CV.height !== H) {
+    DN_BEAM_CV.width = W;
+    DN_BEAM_CV.height = H;
   }
+  const b = DN_BEAM_CV.getContext('2d');
+  // (owner: "parang sobrang bigat yung lights, medyo i-light mo pa") fainter, and only the part of the screen the
+  // beams cover is cleared and laid over (lighter work each frame)
+  const steps = [];
+  let x0 = W,
+    y0 = H,
+    x1 = 0,
+    y1 = 0;
+  for (const [m, cx, cy, dx, dy, r0, r1, L, rgb, strength] of DN_BEAM_Q) {
+    const spr = dnBeamSprite(rgb);
+    for (const [x, y, r, a] of dnBeamSteps(cx, cy, dx, dy, r0, r1, L)) {
+      const sx = m.a * x + m.c * y + m.e,
+        sy = m.b * x + m.d * y + m.f,
+        sr = r * Math.hypot(m.a, m.b);
+      x0 = Math.min(x0, sx - sr);
+      y0 = Math.min(y0, sy - sr);
+      x1 = Math.max(x1, sx + sr);
+      y1 = Math.max(y1, sy + sr);
+      steps.push([spr, sx, sy, sr, Math.max(0, Math.min(1, a * strength * 1.35))]);
+    }
+  }
+  DN_BEAM_Q.length = 0;
+  x0 = Math.max(0, Math.floor(x0));
+  y0 = Math.max(0, Math.floor(y0));
+  x1 = Math.min(W, Math.ceil(x1));
+  y1 = Math.min(H, Math.ceil(y1));
+  if (x1 <= x0 || y1 <= y0) return;
+  b.setTransform(1, 0, 0, 1, 0, 0);
+  b.globalCompositeOperation = 'source-over';
+  b.globalAlpha = 1;
+  b.fillStyle = '#000';
+  b.fillRect(x0, y0, x1 - x0, y1 - y0);
+  b.globalCompositeOperation = 'lighten';
+  for (const [spr, sx, sy, sr, al] of steps) {
+    b.globalAlpha = al;
+    b.drawImage(spr, sx - sr, sy - sr, sr * 2, sr * 2);
+  }
+  g.save();
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.globalAlpha = 1;
+  g.globalCompositeOperation = 'screen';
+  g.drawImage(DN_BEAM_CV, x0, y0, x1 - x0, y1 - y0, x0, y0, x1 - x0, y1 - y0);
   g.restore();
 }
 const dnHueRgb = (h, s = 1, l = 0.68) => {
@@ -650,7 +704,7 @@ function drawDayNightLight(ox, oy) {
         DN_BEAMS.delete(k);
         continue;
       }
-      for (const [x, y, r, a] of dnBeamSteps(b.x, b.y, b.dx, b.dy, b.r0, b.r1, b.L)) lights.push([ox + x * Z, oy + y * Z, r * Z, null, DN_CHAR_LIGHT * a]);
+      for (const [x, y, r, a] of dnBeamSteps(b.x, b.y, b.dx, b.dy, b.r0, b.r1, b.L)) lights.push([ox + x * Z, oy + y * Z, r * Z, null, DN_CHAR_LIGHT * a, 1]); // (6th: a beam circle, combined by 'lighten')
     }
   }
   // (Dec 27 2026) the world's main door: the same small light as the doors
@@ -670,9 +724,12 @@ function drawDayNightLight(ox, oy) {
   const wsp = dnSprite('#ffffff');
   for (const l of lights)
     if (seen(l)) {
-      Lx.globalAlpha = l[4];
+      // (Dec 27 2026) a beam's circles keep the brightest, not add up: crossing beams are as bright as one
+      Lx.globalCompositeOperation = l[5] ? 'lighten' : 'source-over';
+      Lx.globalAlpha = l[5] ? Math.min(1, l[4] * 1.15) : l[4];
       Lx.drawImage(wsp, l[0] - l[2], l[1] - l[2], l[2] * 2, l[2] * 2);
     }
+  Lx.globalCompositeOperation = 'source-over';
   Lx.globalAlpha = 1;
   // (owner, Dec 27 2026: "yung mismong isang tile lang yung nag-li-light, gaya sa vend, pero hindi circle, isang buong
   // tile lang, walang radius") a Prism Crystal Background tile (natplat.js) lights exactly its own square

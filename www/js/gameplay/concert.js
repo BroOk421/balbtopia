@@ -146,6 +146,7 @@ function drawSpotBeams(ox, oy, T) {
       quad(r0 * 0.45, r1 * 0.3, c);
     }
   if (any) g.restore();
+  if (typeof dnBeamFlush === 'function') dnBeamFlush(); // (the beams, combined: daynight.js)
 }
 drawSetupBadges = ((prev) =>
   function (ox, oy, T) {
@@ -733,3 +734,4 @@ drawBg = ((prev) =>
     drawNightBg();
   })(drawBg);
 SHOP.push({ id: 'night_weather_machine', gold: 10000, cat: 'world' });
+SHOP.push({ id: 'night_snow_weather_machine', gold: 10000, cat: 'world' }); // (weather.js, Dec 27 2026)

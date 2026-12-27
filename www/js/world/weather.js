@@ -350,6 +350,43 @@ HD_DECO.night_weather_machine = (x, { P, R, E }) => {
   R(14, 0, 4, 2, '#14101c');
   R(15, 0, 2, 1, '#9ad0ff');
 };
+// ---------- the Night Snow Machine (owner, Dec 27 2026: "gawa ka ng night snow machine") ----------
+// the Night Machine's whole night (its blue sky, stars, moon, mountains, the darkness and the lights: currentWeather()
+// says 'night' for it) plus the Snow Machine's snow: falling flakes in front of everything (render.js), the Dirt's
+// grassy top and the bushes in snow white (seasonbush.js bushSeason). NIGHT_SNOW_W tells them. Shop WORLD 10,000 gold.
+const WEATHER_NIGHT_SNOW = 565; // block number (permanent). NEXT FREE BLOCK: 566.
+let NIGHT_SNOW_W = false; // (set by currentWeather: the Night Snow Machine is the one running)
+BLOCK[WEATHER_NIGHT_SNOW] = { id: 'night_snow_weather_machine', name: 'Night Snow Machine', hits: 8, art: 'deco', solid: false, fx: ['#1a3a7a', '#ffffff', '#cfe4ff'] };
+ITEMS.night_snow_weather_machine = {
+  name: 'Night Snow Machine',
+  kind: 'block',
+  block: WEATHER_NIGHT_SNOW,
+  desc: 'Place it in a world for a snowy night: the calm blue night sky with its stars and moon, and snow falling over everything, the grass turned white. Punch it once to switch it off, again to switch it on.',
+  rarity: 'Epic',
+};
+DECO.night_snow_weather_machine = () => {};
+HD_DECO.night_snow_weather_machine = (x, a) => {
+  const { P, R } = a;
+  HD_DECO.night_weather_machine(x, a); // the Night Machine's globe...
+  // ...with snow-capped ridges and snowflakes
+  for (let i = 4; i < 28; i++) {
+    if (Math.hypot(i + 0.5 - 16, 21 - 14) > 11.5) continue;
+    const h = 3 + Math.round(2 * Math.sin(i * 0.55) + Math.sin(i * 1.3));
+    P(i, 22 - h, '#e8f2ff');
+  }
+  R(6, 24, 20, 2, '#e8f2ff');
+  R(7, 23, 4, 1, '#e8f2ff');
+  R(19, 23, 5, 1, '#e8f2ff');
+  for (const [sx, sy] of [[8, 8], [11, 13], [15, 10], [22, 16], [18, 4], [25, 9], [6, 17], [13, 18]]) P(sx, sy, '#ffffff');
+  for (const [sx, sy] of [[10, 9], [20, 13], [24, 20]]) {
+    P(sx, sy, '#ffffff');
+    P(sx - 1, sy, '#cfe4ff');
+    P(sx + 1, sy, '#cfe4ff');
+    P(sx, sy - 1, '#cfe4ff');
+    P(sx, sy + 1, '#cfe4ff');
+  }
+  R(15, 0, 2, 1, '#ffffff');
+};
 // the desert's layers in place of the hills (null = that layer isn't drawn); the sky, sun and clouds stay the sunset's
 const DESERT_LAY = { bg_far: 'desert_far', bg_big: 'desert_big', bg_mid: 'desert_front', bg_front: null };
 
@@ -362,7 +399,7 @@ let weatherNow = null,
 // A machine is switched off by a punch and on again by the next one (bit WEATHER_OFF of its tile's `vari`,
 // which is saved with the world and sent to everyone like the tile itself).
 const WEATHER_OFF = 4;
-const isWeatherT = (t) => t === WEATHER_SNOW || t === WEATHER_SUNNY || t === WEATHER_RAIN || t === WEATHER_DESERT || t === WEATHER_BLACKOUT || t === WEATHER_DISCO || t === WEATHER_HALLOWEEN || t === WEATHER_NIGHT || (typeof WEATHER_FALL !== 'undefined' && t === WEATHER_FALL); // (Fall Machine: autumn.js)
+const isWeatherT = (t) => t === WEATHER_SNOW || t === WEATHER_SUNNY || t === WEATHER_RAIN || t === WEATHER_DESERT || t === WEATHER_BLACKOUT || t === WEATHER_DISCO || t === WEATHER_HALLOWEEN || t === WEATHER_NIGHT || t === WEATHER_NIGHT_SNOW || (typeof WEATHER_FALL !== 'undefined' && t === WEATHER_FALL); // (Fall Machine: autumn.js)
 const machineOn = (t) => {
   for (let i = 0; i < fg.length; i++) if (fg[i] === t && !(vari[i] & WEATHER_OFF)) return true;
   return false;
@@ -379,6 +416,7 @@ function toggleWeather(i) {
   saveWorld();
 }
 function currentWeather() {
+  NIGHT_SNOW_W = false;
   // snow wins over rain, rain over sun, sun over desert (only one machine is on at a time anyway: weatherSolo)
   const w = !inWorld
     ? null
@@ -398,6 +436,8 @@ function currentWeather() {
                   ? 'halloween'
                   : machineOn(WEATHER_NIGHT)
                     ? 'night'
+                    : machineOn(WEATHER_NIGHT_SNOW)
+                    ? ((NIGHT_SNOW_W = true), 'night') // (the Night Snow Machine: the night, plus snow)
                     : typeof WEATHER_FALL !== 'undefined' && machineOn(WEATHER_FALL)
                       ? 'fall' // (autumn.js)
                       : // (owner, Dec 15 2026: "sa snow season parang hindi nag-snow, di gaya kapag na-click mo yung snow

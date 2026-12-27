@@ -271,6 +271,7 @@ function flDrawLights(ox, oy) {
     g.fillRect(Lx - lr, Ly - lr, lr * 2, lr * 2);
   }
   g.restore();
+  if (typeof dnBeamFlush === 'function') dnBeamFlush(); // (the beams, combined: daynight.js)
 }
 // for net.js: where your light points (world px from your middle), or undefined when it is off
 function flNet() {

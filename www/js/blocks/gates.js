@@ -14,7 +14,11 @@
 const WATER = 8,
   GATE_OPEN = 16;
 const GATE_SPEED = 4; // how fast a gate opens and closes (whole openings per second)
-const GATE_REACH = 10; // px around the tile that count as "walking up to it"
+// (owner, Dec 27 2026: "yung hologram gate tumataas kahit wala pa sa mismong tile, dapat sa mismong tile lang siya
+// aangat, check mo rin yung iba") a gate goes up only while you are IN its tile (at least 2 px into it), not when you
+// walk up to it or stand on top of it. Every `gate: true` block uses this: Portcullis, Iron Bars, the Hologram / Crystal
+// Gates, the Wooden and street gates, the Dirt Gate. (Was 10 px around the tile.)
+const GATE_REACH = -2; // px around the tile that count (negative: that far inside it)
 
 for (const id of ['portcullis', 'iron_bars']) if (ITEMS[id]) BLOCK[ITEMS[id].block].gate = true;
 // Death Spikes and Stalactite kill at once (Cactus still only hurts)
@@ -32,7 +36,7 @@ const gatePass = (i, name) => !!(vari[i] & GATE_OPEN) || hasAccess(name, i);
 // ---------- gate animation ----------
 const gateOpen = new Map(); // tile -> 0 (down) .. 1 (up)
 const nearTile = (c, x, y) =>
-  c.x < x * TS + TS + GATE_REACH && c.x + c.w > x * TS - GATE_REACH && c.y < y * TS + TS && c.y + c.h > y * TS - GATE_REACH;
+  c.x < x * TS + TS + GATE_REACH && c.x + c.w > x * TS - GATE_REACH && c.y < y * TS + TS + GATE_REACH && c.y + c.h > y * TS - GATE_REACH;
 function gateTarget(i) {
   const x = i % WW,
     y = (i / WW) | 0;

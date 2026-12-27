@@ -2,7 +2,7 @@
 // araw makukuha niya parin ... pop up automatic kapag hindi pa niya napindot yung claim ... 1 time lang"; the name and
 // the look were left to Claude).
 // - 7 gifts (`STARTER_GIFTS`): Pickaxe, Worm x10, Gold Lock, Fishing Rod, 5,000 gold, (Dec 1 2026: was a 2nd 5,000 gold)
-//   ONE of Seraph / Leaf / Celestial Wings, the player's pick (stwChoose), 1 Balb Coin. ONE gift per
+//   (Dec 27 2026: day 6 White Sando, day 7 = ONE of Seraph / Leaf / Celestial Wings, the player's pick (stwChoose); no Balb Coin any more). ONE gift per
 //   (Manila) day you come in; a missed day loses nothing, the next gift simply waits for your next day in the game.
 // - The pop-up (`#stwPop`) opens by itself when a gift is ready (after login and on entering a world, while unclaimed);
 //   once claimed it stays shut until the next day. The gift button under the profile (`#stwBtn`, in #hudLeft with the
@@ -20,8 +20,10 @@ const STARTER_GIFTS = [
   { kind: 'gold', n: 5000 },
   // (owner, Dec 1 2026: "yung 2 na coins na makukuha alisin mo yung isa palitan mo ng wing mamimili ng isa sa tatlo
   // kung seraph wing, leaf wing or celestial wing") day 6: pick ONE of three wings (server: claim_starter p_pick)
+  // (owner, Dec 27 2026: "gawin mo na lang jan yung pang 6 white sando tapos yung 7 wing") day 6 a White Sando; the
+  // wings pick moved to day 7 (the Grand Gift), in place of the Balb Coin
+  { kind: 'item', id: 'white_sando', n: 1 },
   { kind: 'pick', ids: ['seraph_wings', 'leaf_wings', 'celestial_wings'], n: 1 },
-  { kind: 'bc', n: 1 },
 ];
 const STW_KEY = 'balbtopia.starterWeek.';
 let stw = null, // { ok, n (claimed), last (day of the last claim), today }
@@ -193,7 +195,7 @@ function stwPic(r) {
   }, 1200);
   return box;
 }
-// day 6: choose the wings (three big buttons in the card's foot); resolves with the id, or null if closed
+// day 7: choose the wings (three big buttons in the card's foot); resolves with the id, or null if closed
 function stwChoose(r) {
   return new Promise((res) => {
     const foot = STW_POP.querySelector('.stwfoot');

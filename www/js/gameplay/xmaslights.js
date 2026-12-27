@@ -180,6 +180,7 @@ function drawCeilBeams(ox, oy, T) {
       quad(r0 * 0.45, r1 * 0.3, c);
     }
   if (any) g.restore();
+  if (typeof dnBeamFlush === 'function') dnBeamFlush(); // (the beams, combined: daynight.js)
 }
 drawSetupBadges = ((prev) =>
   function (ox, oy, T) {

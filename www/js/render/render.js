@@ -1226,7 +1226,7 @@ function render() {
   }
   // (owner, Nov 13 2026: "the snow particles over everything") the snow falls in front of the blocks, the players, the
   // drops and the particles (rain / sand / leaves stay behind the world, above)
-  if (weatherNow === 'snow') drawSnow();
+  if (weatherNow === 'snow' || (typeof NIGHT_SNOW_W !== 'undefined' && NIGHT_SNOW_W)) drawSnow(); // (+ the Night Snow Machine, weather.js)
   // the white flash when the weather changes
   drawWeatherFlash();
   // cursor square
