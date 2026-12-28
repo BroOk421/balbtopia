@@ -17,7 +17,8 @@ const GA = {
   neonMs: [2600, 3400], // a gift's neon glow cycle (each its own length and start)
   bits: 12, // confetti bits' looks (GA_BIT)
 };
-addWear({ id: GIFT_AURA, name: "Santa's Gift Aura", slot: 'back', rarity: 'Legendary', shop: true, desc: 'Presents and confetti float round you, in front and behind, each present glowing with a neon border of its own colour.' });
+// (owner, Dec 28 2026: "lagay mo sa aura slot, wag sa wing") the Aura slot (was Back)
+addWear({ id: GIFT_AURA, name: "Santa's Gift Aura", slot: 'aura', rarity: 'Legendary', shop: true, desc: 'Presents and confetti float round you, in front and behind, each present glowing with a neon border of its own colour.' });
 {
   // (in the WEAR tab right after the wings, not at the very end of the list)
   const e = { id: GIFT_AURA, gold: 50000, cat: 'wear' };
@@ -68,7 +69,15 @@ function gaNeon(i) {
   x.putImageData(d, 0, 0);
   return (GA_NEON[i] = c);
 }
-const gaWears = (c) => !!(c && c.equipped && c.equipped.back === GIFT_AURA);
+const gaWears = (c) => !!(c && c.equipped && (c.equipped.aura === GIFT_AURA || c.equipped.back === GIFT_AURA));
+// one already worn in the Back slot (before it moved) goes to the Aura slot
+setInterval(() => {
+  if (typeof equipped !== 'undefined' && equipped && equipped.back === GIFT_AURA) {
+    equipped.back = null;
+    if (!equipped.aura) equipped.aura = GIFT_AURA;
+    if (typeof savePlayer === 'function') savePlayer();
+  }
+}, 2000);
 // (owner, same night: "hindi siya umiikot, naka-vend pa-left at yung iba sa right, tapos lahat nasa likod lang pero
 // iba-ibang position, may malaki at maliit") no ring: the gifts are spread out like wings, some to the left and some to
 // the right, ALL behind the body, at their own places and sizes, each floating up and down on its own; the confetti

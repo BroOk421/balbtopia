@@ -75,7 +75,49 @@ HD_TEX.wet_sponge = (x, h) => paintSponge(x, h, true);
 SHOP_ICON.sponge = () => texCanvas('sponge');
 SHOP_ICON.wet_sponge = () => texCanvas('wet_sponge');
 
-// ---------- soaking ----------
+// (owner, Dec 28 2026: "alisin mo na yung pag naglagay ng sponge tyaka mawawala yung tubig, alisin mo na yung wet
+// sponge") the Sponge no longer soaks up water (nothing calls soakSponge now) and the Wet Sponge is gone (core/gone.js):
+// a placed Wet Sponge turns back into a Sponge when its world loads (below)
+applyWorld = ((prev) =>
+  function (...a) {
+    const r = prev(...a);
+    try {
+      for (let i = 0; i < fg.length; i++) if (fg[i] === WET_SPONGE_T) fg[i] = SPONGE_T;
+    } catch (e) {}
+    return r;
+  })(applyWorld);
+ITEMS.sponge.desc = 'A soft yellow sponge block. Sponge = Sand + Yellow Block.';
+// ---------- the Empty Bucket (Dec 28 2026; its use: gates.js useEmptyBucket) ----------
+ITEMS.empty_bucket = { name: 'Empty Bucket', kind: 'material', desc: 'A bucket with no water in it. Use it on water to scoop the water back up: it becomes a Water Bucket again.', rarity: 'Common' };
+// its picture: the Water Bucket's, with the water taken out (the blue inside turned to the bucket's dark inside)
+SHOP_ICON.empty_bucket = () => {
+  if (SHOP_ICON.empty_bucket._c) return SHOP_ICON.empty_bucket._c;
+  const src = SHOP_ICON.water_bucket ? SHOP_ICON.water_bucket() : typeof decoCanvas === 'function' ? decoCanvas('water_bucket', 0) : null;
+  if (!src || !src.width) return document.createElement('canvas');
+  const c = document.createElement('canvas');
+  c.width = src.width;
+  c.height = src.height;
+  const x = c.getContext('2d');
+  x.drawImage(src, 0, 0);
+  const d = x.getImageData(0, 0, c.width, c.height),
+    p = d.data;
+  for (let k = 0; k < p.length; k += 4) {
+    if (!p[k + 3]) continue;
+    const r = p[k],
+      gg = p[k + 1],
+      b = p[k + 2];
+    if (b > r + 35 && b > gg + 5) {
+      const l = (r + gg + b) / 3;
+      const v = Math.round(40 + l * 0.35);
+      p[k] = v;
+      p[k + 1] = v + 2;
+      p[k + 2] = v + 8;
+    }
+  }
+  x.putImageData(d, 0, 0);
+  return (SHOP_ICON.empty_bucket._c = c);
+};
+// ---------- soaking (no longer used) ----------
 // tile i (x, y): a Sponge there + water there (placed: Sponge put on water) or a bucket used on a dry Sponge
 // (bucket: true, uses one Water Bucket). Returns true when it soaked.
 function soakSponge(i, x, y, bucket) {

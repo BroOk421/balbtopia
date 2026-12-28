@@ -8091,3 +8091,131 @@ pads) shows while the ~130 scripts and the pictures load; landing.js only hides 
 - (build '2026-12-28 n') Gift Sack reach = the Laser Visor's (TOOL_REACH santa_sack = VISOR_REACH 3). The owner's game had no Gift Aura (its index.html script line was missing there): santa.js loads js/wear/giftaura.js itself when index.html doesn't. This zip carries every Santa / aura file again.
 - (build '2026-12-28 o') Bag grid fix: 'overflow: hidden' on .cell broke the grid (aspect-ratio boxes lost their height, rows piled up); the slot is clipped with clip-path: inset(0 round 4px) instead (.cell and .hb).
 - (build '2026-12-28 p') Gift Aura gifts ~1.35x bigger and spread wider; no confetti on the aura. Wearing the Gift Aura throws the sack's gifts at every swing, any hand (santa.js santaGives). (Bigger gifts / no confetti / santaGives were done in a parallel session; this build ships them.) Fix: your own worn things are the global `equipped` (P has no .equipped): santaGives / santaWears read it for P (the Hand-slot sack and the aura did nothing for you before).
+- (build '2026-12-28 q') Prism Crystal Background at night: a tile with a see-through block (stairs, table, any deco / non-solid / platform) lights too (daynight.js dnPrismSeen; it was left dark = a dark band round the stairs). (That fix was made in a parallel session; shipped here.) NEW js/blocks/metalfurn.js (after zigzagstairs.js): Steel Stairs 566, Steel Table 567, Blue Couch 568 (#08679f, only the red cloth recoloured), Steel Chair 569, Gold Chair 570 - the base pieces' own pictures recoloured shade for shade (mfRecolor), each working like its base (STAIR_TYPES in zigzagstairs.js, FACING, SEATS, table join / plat). Recipes base + Steel Block / Blue Block / Golden Block, 240 s, Uncommon. NEXT FREE BLOCK 571.
+- (build '2026-12-28 r') Hologram Sign bubble: the other signs' size and place (signs.js drawSignBubble's font / line height / padding / SIGN_LIFT), hologram look kept (cyan panel, glow, scan lines, short beam), lines centred.
+- (build '2026-12-28 s') Hologram Sign bubble: its ORIGINAL look back (owner: don't change the style); only the corner radius (1.6 U, the other signs') and the text centred both ways. Hologram Board panel title: just the world name (no 'FLOATING IN').
+- (build '2026-12-28 t') Gift Aura moved to the AURA slot (one worn in Back moves over; gaWears / santaGives read both). Owner's sounds (names by Claude; originals in art-source/sfx/*-original.mp3): glass_break (a glass block / background breaking: actions.js, sound.js sfxGlassy), gift_throw (the Gift Sack / Aura gift flying off), gift_pop (it landing: santaPop). (These edits were made in a parallel session; shipped here.)
+- (build '2026-12-28 u') EVERY ride gives one more jump in the air (rides.js rideAirJumps, was only flap rides). Neon Platforms: no inner tube (natplat.js). NEW Santa's Sleigh (ride_santa_car, Legendary, Shop RIDES 150,000; owner's santa-car.aseprite cut by aseride_cut.py 'santa-car' -> assets/rides/ride_santa_car_*; aserides.js entry flies like the broom, by -1) + js/items/santacar.js (after aserides.js): 3 reindeer from his gif (art-source/rides/reindeer.gif -> assets/rides/ride_santa_car_reindeer.png, 9 frames 39x58) running ahead at the sleigh's height, each bobbing, and reins from the rider's left hand through their collars. schema: shop_prices + keep list + item_info.
+- (build '2026-12-28 v') Santa's Sleigh (santacar.js): reindeer farther ahead (x0 -17; that one edit came from a parallel session); a wave in the air (each reindeer drawn where the sleigh will be SD_LEAD s later, the lead one first, from the sleigh's tracked up/down speed, never below its last ground); gold pickglint twinkles left behind at the hooves and runners while moving (PG_COL.sleigh); standing still every reindeer shows the gif's first (standing) frame.
+- (build '2026-12-28 w') Santa's Sleigh: standing still (not moving, not in the air) every reindeer stands in the gif's frame 0 (idle). Water: no Sponge soaking; the Wet Sponge is gone (gone.js; placed ones turn back into Sponges, sponge.js). A Water Bucket poured leaves an Empty Bucket (empty_bucket, new item, sponge.js; icon = the Water Bucket without water); an Empty Bucket used on water scoops it up into a Water Bucket (gates.js useEmptyBucket; actions.js). Glass break sound also for the Small Fish Tank / Fish Tank (sound.js sfxGlassy: fish_tank, aquarium). Night: the backdrop's bright pixels (moon, lit windows, stars) glow through the darkness (daynight.js DN_GLOW: drawBg wrapper hooked on DOMContentLoaded copies the backdrop through a threshold filter; walls / blocks cut out; added to the light map) - Halloween, Night, Night Snow and the default night.
+- (build '2026-12-28 x') Sleigh wave redone (owner: one at a time, slower): after take-off the lead reindeer starts going ahead on the sleigh's exact arc first, the others SD_STAGGER 0.16 s apart, each working up to SD_LEAD [0.12, 0.24, 0.36] s ahead and easing (SD_EASE); arc with RISE_GRAVITY / GRAVITY, P.vy for you. Reindeer light the night like a player (santacar.js SLEIGH_LIGHTS -> daynight.js lights).
+
+## 2026-12-28 y
+- Night backdrop glow (daynight.js DN_GLOW): no longer shows on players / rides / drops when zoomed. The backdrop as captured
+  (DN_CV.back) is diffed against the screen at light time; every changed pixel is cut from the glow (multiply by an
+  inverted threshold mask; the holes are filled black first).
+- Held tools: a tool held in front (not PXS .back) is drawn over the aura's front pieces too (render.js / rest.js
+  toolHeldBack) and over the Santa beard (santa.js skips its beard redraw then). Tools up behind the head (sack,
+  cleavers, blades, brush) keep the old order: beard and aura over them.
+
+## 2026-12-28 z
+- santa.js: the Santa beard/hair/hat redraw over the front sleeve is also skipped when an item holds its own thing in the
+  front hand by swapping blockySleeve for the draw (Hand Torch, Flashlight, glaive, red fist...): SANTA_SLV0 = blockySleeve
+  at window 'load'; a different one during the sleeve pass = held in front. (The lit torch showed through the beard.)
+
+## 2026-12-28 aa
+- santacar.js sleighLift: a reindeer whose hooves would go into a solid block rises over it and hovers SD_LIFT_GAP (3)
+  world px above its top (never stands on it), up to SD_LIFT_MAX (5) tiles, eased per reindeer (SD_LIFT_EASE 9) and
+  back down after. The reins / lights follow (they use the same y).
+
+## 2026-12-28 ab
+- daynight.js DN_TILE_LIT: every Plain Background (backgrounds2.js ids plain_*_bg: pastels 61+, greys 73-80, colour
+  palette 95-114; 40 in all) lights its own tile at night exactly like the Prism Crystal Background (same dnPrismSeen rule).
+- santacar.js: more sleigh sparkles (SD_SPARK_MS 70 -> 28, two each time, cap 260).
+
+## 2026-12-28 ac
+- santacar.js sleighStop: at the world's edge (or a wall taller than SD_LIFT_MAX tiles) the reindeer stop at the last
+  free spot before it and bunch up / overlap there, like a player; sleighLift ignores columns outside the world (it used
+  to see the edge as a wall and lift them 5 tiles).
+
+## 2026-12-28 ad — THE SANTA EVENT, Sock Exchange; Hologram Sign letters
+- holosign.js: the hologram bubble's size like the other signs' (pixel font 3.2 U, line 5.6 U, padding 6 / 4.6 U).
+- NEW events/santaevent.js (after giftaura.js in index.html; santa.js also loads it when index.html lacks it):
+  - A Santa event = a special event (specialevent.js machinery) whose only item is `santa_gift`. GM: the SANTA tab
+    (beside ANNOUNCEMENT / SPECIAL EVENT; openSantaEdit: worlds, gifts per world 1-200, 1-60 min, message). December:
+    games in a world ask `santa_auto(world)` every SE.autoMs (60 s, p 0.3); the server allows one every 15 min in all,
+    the same world every 2 h, needs a player there (world_here), Manila month 12; 8 + 3 x players gifts (max 30), 240 s.
+  - spPlace wrapper: gifts only on the last walk-through tile from the top of a column with a floor (open sky).
+  - Santa (SANTA_NPC: Santa Set, Gift Aura, sack, ride_santa_car, npcFly so santacar.js sleighStop skips him) flies
+    SE.alt (3) tiles over the highest ground +-2 columns, SE.speed 170 px/s, from SE.margin past the edges, up to 3 passes
+    timed from the event's created_at + 4 s (sePlan / sePos): every game shows him at the same place. Gift n leaves the
+    sack on pass n % passes as he passes its x (seDropT) and falls (SE.fallG) to its tile; gift_throw sound if in view.
+  - Gift drops are hidden from the normal draw / pickup (dropHidden wrapper), drawn in drawFlyers (santa_gifts.png, 6
+    presents, by uid). act wrapper: clicking a landed gift in reach punches it open: Net.takeDrop, santaPop (presents +
+    confetti), a `santa_stocking` drop 'sk' + gift uid (Net.sendDrop). spPick wrapper: picking the stocking calls
+    schema.sql `santa_open(event, gift uid, world)` (once per gift, until end + 120 s; odds SE_ODDS: sleigh 0.5, aura
+    0.9, sack 1.6, hair 2.5, beard 3.5, coat 5, pants 6, boots 8, socks 72 % x1-3) -> Bag.pull + toast (+ banner for a
+    rare one). GM / offline: rolled locally (GM: a look only). Stockings swept 90 s after the event's end.
+  - Sock Exchange: Dec 1 - Jan 7, Santa (SANTA_DESK) stands by the main door of every world (2-4 tiles left/right, free
+    floor; not RECIPES / SPLASHWARS / MOON*; the lobby is the landing page now) with a SOCK EXCHANGE sign when near;
+    click him (within 6 tiles) -> openSockExchange (rvb.js .spw* styles) -> schema.sql `santa_exchange(item)`. Prices
+    SE_PRICES: boots 40, pants 60, coat 80, beard 120, hair 120, sack 250, aura 400, sleigh 800 socks.
+  - Items: santa_gift / santa_stocking (retired, never in a bag), santa_sock (currency; item_info cls 'none': only the
+    server gives it). Art: art-source/items/santa/*.ase -> santa_event_cut.py -> assets/items/santa_gifts.png,
+    santa_stocking.png (the Sock uses the stocking picture).
+- schema.sql: item_info rows, santa_open, santa_exchange, santa_auto (tested on local Postgres 16: open once per gift,
+  limit per event, exchange takes socks / refuses short, auto once per world). RE-RUN.
+
+## 2026-12-28 ae — Santa's presents (owner's redo), Reindeer Antlers, new sock prices
+- Gifts no longer turn into stockings when punched. The claimer drops one of SIX presents per gift (santaevent.js
+  SE_KINDS: santa_gift_green / red / gold / tall / small / orange = santa_gifts.png cells 0-5, blocks 571-576, NEXT FREE
+  BLOCK 577). Falling: hidden as a drop (dropHidden) and drawn falling; when it lands a santaPop (confetti) once
+  (seLanded) and it floats as a normal drop. Picking it up online: schema.sql santa_take (like gm_event_take, any kind,
+  counted against the event's santa_gift amount). Each kind its own bag stack.
+- Presents are blocks (art deco, not solid, chest: true). Broken: questTick('break') tells santaevent.js which block
+  (seBroke), openChest wrapper -> online santa_unwrap(kind) (takes 1 of that kind from bag_pool = presents players
+  placed: the presents count as tracked, is_tracked extended; asks up to 5 times 1.4 s apart while the placing syncs)
+  -> Bag.pull, flyToBag, toast, rarePrizeFx + banner for sleigh / aura / sack / antlers. Offline / GM: seRoll here,
+  spawnDrop like the Autumn Chest. Odds SE_ODDS (sleigh 0.3, aura 0.6, sack 1, antlers 1.6, hair 2.5, beard 3.2, hat
+  4.5, glasses 5, coat 6.3, pants 15, boots 15, socks 45 % x 10-50).
+- Sock Exchange prices (owner: sleigh 5k, aura 4k, sack 3k, antlers 2k, hair 1k, beard 800, hat 500; rest by Claude:
+  glasses 400, coat 300, pants 200, boots 200), client SE_PRICES = schema santa_exchange.
+- NEW wearable reindeer_antlers (Reindeer Antlers, hat, noLift, Epic, not in the Shop): owner's
+  art-source/wear/pixel/set/santa/raindeer_horn.aseprite layer 'raindeer hat' (pixelwear_cut.py part 'reindeerhorns';
+  PXW_TOP 60, PXW_SIDE 6).
+- santa_stocking item gone; schema drops santa_open. schema.sql: item_info, is_tracked, santa_take, santa_unwrap,
+  santa_exchange (tested on local Postgres 16: take once per uid / event limit, place -> pool -> unwrap, empty pool null,
+  client gain of a present refused without pool, exchange). RE-RUN.
+
+## 2026-12-28 af — Santa visible again; Sock Exchange only in the world SANTA
+- BUG (build ae): seHere() used SE.stockGraceMs after it was deleted (NaN), so no event ever counted: no Santa, no
+  falling gifts. Now SE.graceMs (60 s).
+- Santa flies across the sky band of the viewer's own screen (seCam from drawFlyers; SE.skyAt 0.3 down the screen),
+  no longer over the world's highest block (roofs / tall builds hid him). His x and each gift's drop moment stay the
+  same everywhere; a gift falls from the sleigh or from the underside of the first block over its tile (seCeilY).
+- Gifts go on any free tile with a floor (owner: "dun lang sa taas" = on top of something), not only open-sky tiles.
+- Clock: schema.sql santa_now() (server ms); seSkew = server - phone, seNow() used for the flight. RE-RUN schema.sql.
+- Sock Exchange Santa: only in the world SANTA (SE_DESK_WORLD), always, by its main door; gone from the other worlds.
+
+## 2026-12-28 ag
+- santaevent.js: Santa slower (SE.speed 110, was 170); gifts fall slower (SE.fallG 200, was 560), a bit bigger
+  (0.75 tile) and leave a sparkle trail (pgGlints 'sleigh'). BUG: PG_COL.sleigh was only set once a ridden sleigh
+  sparkled (santacar.js), so the trail threw in pickglint.js pgPic: set here too.
+- The SOCK EXCHANGE sign over Santa (world SANTA) removed. The exchange's grid 4 columns (.segrid), the box 520 px.
+
+## 2026-12-28 ah
+- santaevent.js: Santa's row is fixed per event (e.seY, on a tile row): picked from your view the first time, picked
+  again only from sePos while he is off to the side AND that row is out of your view. He no longer bobs with the camera
+  when you jump (owner). Gifts fall from the same row.
+
+## 2026-12-28 ai
+- santaevent.js seGiftState: a gift drop whose event this game hasn't read yet (another game claimed it; netDrop came
+  before the poll) used to count as landed and popped onto its tile at once. Now it waits hidden while seLearn reads
+  the world's events (Net.gmEventsSince, at most every 8 s); an ordinary special event's presents (event read, not
+  Santa's: spEnds) or one still unknown after 20 s just lie there.
+
+## 2026-12-28 aj
+- Owner's riding.mp3 / laugh.mp3 (work done in a parallel session, shipped here): sound.js santa_ride (loop, seamless,
+  LOOP_VOL 0.6) + santa_laugh; santaevent.js plays the bells while Santa flies over your world (louder the nearer), the
+  laugh when the event starts and each pass as he comes into view. Originals art-source/sfx/santa_*-original.mp3.
+- Every gift you see, you see fall (owner: "dapat lahat makita, try mo 200"): a gift that left the sack while off your
+  screen stays hidden for you during the event and falls (from Santa's row / the roof over it) the first time it comes
+  into view (seFallAt per uid, seInView from seCam left/top/w/h). Tested: 200 gifts, player moved round the world:
+  52 seen falling, 0 seen lying without falling.
+
+## 2026-12-28 ak
+- Owner's video (a world full of floating platforms): gifts appeared out of nowhere: (1) aj's "falls when it first
+  comes into view" made gifts fall from the top of the screen far from Santa; (2) a gift under a platform / roof started
+  falling from that platform's underside (seCeilY). Both removed: every gift comes out of the sack as Santa passes
+  over its x and falls from his row straight to its tile, drawn over whatever is in between. Tested 200 gifts: all 174
+  that had dropped started falling within 40 px of Santa's x.

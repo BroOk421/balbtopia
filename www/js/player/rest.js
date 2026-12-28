@@ -392,9 +392,12 @@ function drawResting(c, ox, oy) {
     drawWorn(c, top, sc, 0);
     // the front sleeve (not in sit_noarm.png) with what its hand holds: the same sleeve, shoulder and angles as
     // standing; after the worn things, so a raised weapon is in front of a hood / hat / hair (like render.js)
+    // (a tool held in front goes over the aura's front pieces too, like render.js; one up behind the head does not)
+    const toolFront = !!(held && !(typeof toolHeldBack === 'function' && toolHeldBack(held)));
+    if (toolFront) drawAuraFront(c, top, sc, 0);
     if (typeof blockySleeves === 'function')
       blockySleeves(pc, 'front', top, sc, 0, { wf: 0, walking: false, punching: !!(c.punch || c.place), bj: null, cx: Math.round(cx), ox, oy, tool: held });
-    drawAuraFront(c, top, sc, 0);
+    if (!toolFront) drawAuraFront(c, top, sc, 0);
     if (!swinging && !bOwn) drawSitTool(c, body, 'sit_' + c.skin + '_' + fr + '|' + [eq.shirt, eq.pants, eq.feet].join('|'), top, k); // the held weapon / tool
     tagX = cx;
     tagY = top + nameRow(c) * sc * Z; // same height as standing (nametop.js)

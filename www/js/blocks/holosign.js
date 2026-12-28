@@ -152,12 +152,16 @@ drawSignBubble = ((prev) =>
       cx = ox + (x * TS + TS / 2) * Z,
       tipY = oy + (y * TS - 2) * Z,
       U = Math.max(Z, 2.4 * gfxDpr());
+    // (owner, Dec 28 2026: "wag mo baguhin yung style niya, ibahin mo lang radius, tapos i-center mo yung text") its own
+    // look as before; only the corners (the other signs' bubble roundness, 1.6 U) and every line centred
     g.save();
-    g.font = `${4 * U}px "Press Start 2P", monospace`;
+    // (owner, Dec 28 2026: "medyo malaki pa yung font size ... i-same mo lang size niya sa iba") the other signs' size:
+    // their line height (5.6 U) and padding (6 / 4.6 U), the pixel font at 3.2 U (about as tall and as wide as their 4.4 U letters)
+    g.font = `${3.2 * U}px "Press Start 2P", monospace`;
     const lines = wrapText(text, 120 * U),
-      lh = 7 * U,
-      w = Math.max(...lines.map((l) => g.measureText(l).width)) + 10 * U,
-      h = lines.length * lh + 8 * U,
+      lh = 5.6 * U,
+      w = Math.max(...lines.map((l) => g.measureText(l).width)) + 6 * U,
+      h = lines.length * lh + 4.6 * U,
       bx = Math.max(4, Math.min(cv.width - w - 4, cx - w / 2)),
       by = Math.max(4, tipY - h - 6 * U),
       flick = Math.random() < 0.03 ? 0.7 : 1;
@@ -168,7 +172,7 @@ drawSignBubble = ((prev) =>
     g.shadowColor = 'rgba(62,224,255,.7)';
     g.shadowBlur = 4 * U;
     g.beginPath();
-    g.roundRect(bx, by, w, h, 3 * U);
+    g.roundRect(bx, by, w, h, 1.6 * U);
     g.fill();
     g.stroke();
     g.shadowBlur = 0;
@@ -189,9 +193,11 @@ drawSignBubble = ((prev) =>
     g.fillStyle = '#e8fbff';
     g.shadowColor = 'rgba(62,224,255,.8)';
     g.shadowBlur = 2 * U;
-    g.textAlign = 'left';
-    g.textBaseline = 'top';
-    lines.forEach((l, k) => g.fillText(l, bx + 5 * U, by + 4 * U + k * lh + U * 0.5));
+    // centred both ways: each line in the middle of the panel, the block of lines in its middle top to bottom
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    const ty0 = by + (h - lines.length * lh) / 2 + lh / 2;
+    lines.forEach((l, k) => g.fillText(l, bx + w / 2, ty0 + k * lh));
     g.restore();
   })(drawSignBubble);
 

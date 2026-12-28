@@ -170,7 +170,7 @@ function hitBgAt(x, y, i) {
   // hits (blocks.js bgHits: Dec 18 2026, 3 for Common / Uncommon, 4 for Rare and up), whatever is in your hand
   if (bgDmg[i] >= bgHits(bg[i])) {
     const bk = BGS[bg[i]] || BGS[1];
-    Sfx.play(SFX_BREAK); // (build zf)
+    Sfx.play(sfxGlassy(bk.id) ? 'glass_break' : SFX_BREAK); // (build zf; Dec 28 2026: glass breaks with the owner's glass sound)
     bg[i] = 0;
     bgDmg[i] = 0;
     breakPuffs(x, y);
@@ -229,7 +229,7 @@ function hitBlockAt(x, y, i) {
     tsHit = false;
   }
   if (dmg[i] >= need) {
-    Sfx.play(SFX_BREAK); // (build zf: back to the old break sound)
+    Sfx.play(sfxGlassy(b.id) ? 'glass_break' : SFX_BREAK); // (build zf: back to the old break sound; Dec 28 2026: glass = glass_break)
     breakPuffs(x, y);
     const id = b.dropAs || b.id; // (a Wet Sponge drops like a Sponge)
     vends.delete(i);
@@ -341,6 +341,7 @@ function act() {
     it = ITEMS[hand];
   // the Water Bucket puts water on a tile (or takes it away): gates.js
   if (hand === 'water_bucket') return useWaterBucket(x, y);
+  if (hand === 'empty_bucket') return useEmptyBucket(x, y); // (Dec 28 2026: scoops water back up, gates.js)
   // trees: a seed in hand splices, anything else punches (harvest when ripe);
   // a background in hand still goes on the tile, behind the tree
   if (trees.has(i) && !(it && it.kind === 'background')) {
@@ -462,7 +463,6 @@ function act() {
     takeItem(hand);
     placeFx(x, y, it.block, true);
     Sfx.play('pickup'); // placing sound
-    if (typeof soakSponge === 'function') soakSponge(i, x, y, false); // a Sponge on water soaks it up (sponge.js)
   } else if (it.kind === 'background') {
     // (owner, Dec 21 2026: "yung dark cave background, napapatong parin siya sa mismong background, kahit sa block
     // nagagamit din para matakpan") the Dark Cave Background goes over a background that is already there (that one

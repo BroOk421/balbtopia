@@ -66,10 +66,13 @@ function santaThrow(c, x1, y1) {
     ms: Math.min(SANTA_THROW_MS[1], SANTA_THROW_MS[0] + d * 1.2),
     spin: (Math.random() < 0.5 ? -1 : 1) * santaRnd(1.5, 2.5), // turns over the flight
     t0: now,
-  });
+  });  // (owner, Dec 28 2026: his throw.mp3 as it leaves, after_throw.mp3 when it gets there: santaPop) only for throws
+  // near you (yours, or a player in view)
+  Sfx.play('gift_throw'); // (others' throws only reach here when near: Net.onPunchFx)
 }
 // the gift lands: three gifts fly off and the confetti bursts
 function santaPop(x, y) {
+  Sfx.play('gift_pop');
   const a0 = Math.random() * Math.PI * 2;
   for (let i = 0; i < 3; i++) {
     const a = a0 + (i * Math.PI * 2) / 3 + santaRnd(-0.5, 0.5),
@@ -166,6 +169,9 @@ drawFlyers = ((prev) =>
 // swinging a tool) the beard, hair and hat are laid again over the front sleeve, so the beard covers the sleeve's
 // top as in his file.
 const santaEq = (c) => (c && c.equipped) || {};
+// blockySleeve as it is once every file has loaded: a different one during a draw = something held in the front hand
+let SANTA_SLV0 = null;
+addEventListener('load', () => (SANTA_SLV0 = typeof blockySleeve === 'function' ? blockySleeve : null));
 drawWorn = ((prev) =>
   function (c, top, sc, dy = 0, ...rest) {
     const eq = santaEq(c);
@@ -185,7 +191,13 @@ drawWorn = ((prev) =>
 blockySleeves = ((prev) =>
   function (c, which, top, sc, dy, s) {
     const r = prev(c, which, top, sc, dy, s);
-    if (which !== 'front' || !c || c.punch) return r;
+    // (owner, Dec 28 2026: "yung weapon or tool dapat naka-overlap sa lahat wag lang yung kapag nasa left side") not
+    // with a tool held in front: that tool stays over the beard. A tool up behind the head (the sack) still goes under it
+    if (which !== 'front' || !c || c.punch || (s && s.tool && !toolHeldBack(s.tool))) return r;
+    // (owner, Dec 28 2026: the lit Hand Torch showed through the beard) items that hold their own thing in the front hand
+    // (Hand Torch, Flashlight, glaive, ...) set the hand to 'fist' and swap blockySleeve for the draw: that counts as a
+    // tool in front too
+    if (SANTA_SLV0 && blockySleeve !== SANTA_SLV0) return r;
     const eq = santaEq(c);
     if (eq.stache !== 'santa_beard') return r;
     const hdy = c._santaHdy !== undefined ? c._santaHdy : dy;
@@ -261,7 +273,7 @@ if (typeof HAT_KEEP_ON !== 'undefined') HAT_KEEP_ON.add('santa_hat|santa_hair');
 const santaGives = (c) => {
   if (santaWears(c)) return true;
   const eq = c === P ? equipped : c && c.equipped;
-  return !!(eq && eq.back === 'gift_aura');
+  return !!(eq && (eq.aura === 'gift_aura' || eq.back === 'gift_aura'));
 };
 // (owner, Dec 28 2026: "dapat yung effects nung sacks gumagana kahit saan niya i-pindot") every punch with the sack, on
 // a block, a background or the empty air: yours (startPunch, at the point clicked), others' (their punch message)
@@ -284,6 +296,14 @@ if (typeof Net !== 'undefined' && Net.onPunchFx)
 if (typeof TOOL_REACH !== 'undefined') TOOL_REACH[SANTA_SACK] = typeof VISOR_REACH === 'number' ? VISOR_REACH : 3;
 // (Dec 28 2026: the owner's game had no Gift Aura: its <script> line in index.html was missing there) load
 // wear/giftaura.js from here when index.html doesn't
+// (Dec 28 2026) the same for events/santaevent.js (the Santa event), after giftaura.js
+if (!document.querySelector('script[src*="santaevent.js"]'))
+  addEventListener('DOMContentLoaded', () => {
+    if (typeof SE !== 'undefined' || document.querySelector('script[src*="santaevent.js"]')) return;
+    const sc = document.createElement('script');
+    sc.src = 'js/events/santaevent.js?v=' + (typeof GAME_BUILD !== 'undefined' ? encodeURIComponent(GAME_BUILD) : '1');
+    document.head.appendChild(sc);
+  });
 if (typeof GIFT_AURA === 'undefined' && !document.querySelector('script[src*="giftaura.js"]')) {
   const sc = document.createElement('script');
   sc.src = 'js/wear/giftaura.js?v=' + (typeof GAME_BUILD !== 'undefined' ? encodeURIComponent(GAME_BUILD) : '1');

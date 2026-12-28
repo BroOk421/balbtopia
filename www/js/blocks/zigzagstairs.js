@@ -28,6 +28,8 @@ SEED_CHANCE.zigzag_stairs = 0.3;
   SPLICE[key] = 'zigzag_stairs';
 }
 FACING.add(STAIRS_T);
+// (Dec 28 2026) every kind of these stairs (metalfurn.js adds the Steel Stairs): the steps hold you the same way
+const STAIR_TYPES = new Set([STAIRS_T]);
 A.zigzag_stairs = 'assets/items/zigzag_stairs.png';
 
 // ---------- the picture ----------
@@ -53,7 +55,7 @@ drawNewBlock = ((prev) =>
 // ---------- standing on the steps ----------
 // the top of the step under world x in tile (tx, ty) (world y), or null when that tile isn't Zigzag Stairs
 function stairTopAt(wx, tx, ty) {
-  if (!inW(tx, ty) || fg[at(tx, ty)] !== STAIRS_T) return null;
+  if (!inW(tx, ty) || !STAIR_TYPES.has(fg[at(tx, ty)])) return null;
   const lx = wx - tx * TS;
   if (lx < 0 || lx >= TS) return null;
   const left = !!(vari[at(tx, ty)] & FACE_LEFT),

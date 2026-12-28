@@ -706,8 +706,13 @@ function drawCharacter(c, ox, oy) {
   drawWorn(c, top, sc, hdy);
   // the front sleeve (and the back one too while it is raised) with the tool in its hand: after the worn things, so a
   // weapon / tool raised over the head is in front of hats, hoods and hair (owner, Nov 20 2026: the Shadow Hood hid it)
+  // (owner, Dec 28 2026: "yung weapon or tool dapat naka-overlap sa lahat wag lang yung kapag nasa left side na yung
+  // kamay") a tool held in front is over everything, the aura's front pieces too (the Gift Aura's front presents); one
+  // held up behind the head (PXS .back: the sack, the cleavers, the blades, the brush) keeps the old order
+  const toolFront = !!(bsl && bsl.tool && !toolHeldBack(bsl.tool));
+  if (toolFront) drawAuraFront(c, top, sc, dy);
   if (bsl) blockySleeves(c, 'front', top, sc, dy, bsl);
-  drawAuraFront(c, top, sc, dy); // the aura's lightning, in front of everything else on the body
+  if (!toolFront) drawAuraFront(c, top, sc, dy); // the aura's lightning, in front of everything else on the body
   // the tool in the hand: the one you hold, or else the one in your Hand slot, so the pickaxe stays in
   // your hand while you hold a block, a seed or the wrench (only a swing draws it elsewhere)
   const shown = tool && c.hand !== 'wrench' ? c.hand : heldTool(eq.hand) ? eq.hand : null;
@@ -727,6 +732,8 @@ function drawCharacter(c, ox, oy) {
   if (c.say) drawBubble(c.say.text, cx, headTop - 11 * Z, Math.min(1, c.say.t * 2));
   return { cx, headTop, tagW, bald: top + 4 * sc * Z }; // bald: the top of the bare head (no hair / hat)
 }
+// a tool held up behind the head (pxswords.js: back) rather than in front of the body
+const toolHeldBack = (id) => typeof PXS !== 'undefined' && !!PXS[id] && !!PXS[id].back;
 // the arm: a punch flies out and back; after placing a block (c.place) it is simply out,
 // with the hand giving a quick shake at the start
 function drawPunch(c, cx, top, sc, ox, oy) {

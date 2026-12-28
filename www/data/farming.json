@@ -1477,6 +1477,21 @@
     "zigzag_stairs": {
       "growSeconds": 180
     },
+    "steel_stairs": {
+      "growSeconds": 240
+    },
+    "steel_table": {
+      "growSeconds": 240
+    },
+    "blue_couch": {
+      "growSeconds": 240
+    },
+    "steel_chair": {
+      "growSeconds": 240
+    },
+    "gold_chair": {
+      "growSeconds": 240
+    },
     "chain": {
       "growSeconds": 240
     },
@@ -8015,6 +8030,51 @@
       "result": "neon_off_platform",
       "source": "balbtopia",
       "note": "Unlit Neon Platform = Unlit Neon + Wooden Platform (Dec 27 2026, natplat.js)"
+    },
+    {
+      "seeds": [
+        "steel_block",
+        "zigzag_stairs"
+      ],
+      "result": "steel_stairs",
+      "source": "balbtopia",
+      "note": "Steel Stairs = Zigzag Stairs + Steel Block (Dec 28 2026, metalfurn.js)"
+    },
+    {
+      "seeds": [
+        "steel_block",
+        "wooden_table"
+      ],
+      "result": "steel_table",
+      "source": "balbtopia",
+      "note": "Steel Table = Wooden Table + Steel Block (Dec 28 2026, metalfurn.js)"
+    },
+    {
+      "seeds": [
+        "blue_block",
+        "couch"
+      ],
+      "result": "blue_couch",
+      "source": "balbtopia",
+      "note": "Blue Couch = Couch + Blue Block (Dec 28 2026, metalfurn.js)"
+    },
+    {
+      "seeds": [
+        "steel_block",
+        "wooden_chair"
+      ],
+      "result": "steel_chair",
+      "source": "balbtopia",
+      "note": "Steel Chair = Wooden Chair + Steel Block (Dec 28 2026, metalfurn.js)"
+    },
+    {
+      "seeds": [
+        "golden_block",
+        "wooden_chair"
+      ],
+      "result": "gold_chair",
+      "source": "balbtopia",
+      "note": "Gold Chair = Wooden Chair + Golden Block (Dec 28 2026, metalfurn.js)"
     }
   ],
   "notInGameYet": [

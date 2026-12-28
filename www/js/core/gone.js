@@ -51,6 +51,8 @@ const GONE_ITEMS = new Set([
   // (same day, owner: "delete mo na ito") the Red Balloon BLOCK (das_red_balloon, block 107); the Red Balloon you hold
   // (red_balloon, a tool) stays. Its recipes moved: Balloon Bunch, Bounce Block, Big Arrow Up
   'das_red_balloon',
+  // (Dec 28 2026, owner: "alisin mo na yung wet sponge") placed ones turn back into Sponges (sponge.js)
+  'wet_sponge',
 ]);
 for (const id of [...GONE_ITEMS]) GONE_ITEMS.add(id + '_seed');
 const isGone = (id) => GONE_ITEMS.has(id);

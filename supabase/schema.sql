@@ -1345,7 +1345,8 @@ insert into public.shop_prices (item, qty, gold, tracked, bc) values
   ('pumpkin_head', 1, 6000, true, 0), -- (Dec 10 2026) pixelwear.js
   ('invisible_ring', 1, 80000, true, 0), -- (Dec 10 2026) wear/invisible.js (a ring)
   ('set_ninja', 1, 20000, false, 0), -- (Dec 10 2026) costumesets.js: Ninja Set (mask, robe, pants, tabi, scarf)
-  ('gift_aura', 1, 50000, true, 0), -- (Dec 28 2026) giftaura.js: Santa's Gift Aura (Back)
+  ('gift_aura', 1, 50000, true, 0), -- (Dec 28 2026) giftaura.js: Santa's Gift Aura (Aura)
+  ('ride_santa_car', 1, 150000, true, 0), -- (Dec 28 2026) aserides.js / santacar.js: Santa's Sleigh
   ('set_santa', 1, 30000, false, 0), -- (Dec 28 2026) santa.js: Santa Set (hat, hair, glasses, beard, coat, pants, boots, gift sack)
   -- wings: deleted Nov 22 2026 b, back in build zh (Nov 23); the old prices
   ('angel_wings', 1, 0, true, 30),
@@ -1409,7 +1410,7 @@ insert into public.shop_prices (item, qty, gold, tracked, bc) values
   ('pet_jade_dragon', 1, 100000, true, 0)
 on conflict (item, qty) do update set gold = excluded.gold, tracked = excluded.tracked, bc = excluded.bc;
 -- anything no longer in the game's Shop list stops being sold
-delete from public.shop_prices where (item, qty) not in (values ('name_changer', 1), ('world_transfer', 1), ('beach_blast', 1), ('world_lock', 1), ('red_lock', 1), ('blue_lock', 1), ('atm_machine', 1), ('door_mover', 1), ('signal_jammer', 1), ('punch_jammer', 1), ('snow_weather_machine', 1), ('sunny_weather_machine', 1), ('rain_weather_machine', 1), ('desert_weather_machine', 1), ('blackout_weather_machine', 1), ('disco_weather_machine', 1), ('halloween_weather_machine', 1), ('night_weather_machine', 1), ('night_snow_weather_machine', 1), ('clear_world', 1), ('vending_machine', 1), ('item_vacuum', 1), ('coin_vacuum', 1), ('hologram_board', 1), ('hologram_sign', 1), ('shovel', 1), ('diamond_pickaxe', 1), ('black_diamond_pickaxe', 1), ('royal_silk_scarf', 1), ('prism_ring', 1), ('cloud_ring', 1), ('tiny_ring', 1), ('water_ring', 1), ('coin_ring', 1), ('twin_ring', 1), ('green_cash', 1), ('ride_horse', 1), ('ride_truck', 1), ('ride_car', 1), ('ride_harvester', 1), ('ride_carpet', 1), ('autumn_chest', 1), ('midnight_tee', 1), ('brown_tee', 1), ('gray_tee', 1), ('green_tee', 1), ('orange_tee', 1), ('pink_tee', 1), ('red_tee', 1), ('smiley_tee', 1), ('black_button_polo', 1), ('white_button_polo', 1), ('charcoal_open_shirt', 1), ('white_open_shirt', 1), ('red_open_shirt', 1), ('black_kung_fu_shirt', 1), ('white_kung_fu_shirt', 1), ('black_shorts', 1), ('blue_shorts', 1), ('lime_shorts', 1), ('orange_shorts', 1), ('red_shorts', 1), ('white_shorts', 1), ('black_sneakers', 1), ('charcoal_sneakers', 1), ('retro_sneakers', 1), ('black_flip_flops', 1), ('gray_flip_flops', 1), ('green_flip_flops', 1), ('orange_flip_flops', 1), ('red_flip_flops', 1), ('black_shades', 1), ('green_shades', 1), ('yellow_shades', 1), ('burst_fade', 1), ('wild_fade', 1), ('wild_side_part', 1), ('red_wild_fade', 1), ('red_side_part', 1), ('bob_cut', 1), ('good_boy_cut', 1), ('silver_wild_fade', 1), ('golden_bob_cut', 1), ('cloud_sole_sneakers', 1), ('shadow_hood', 1), ('shadow_robe', 1), ('gray_hoodie', 1), ('black_silk_scarf', 1), ('crimson_silk_scarf', 1), ('trucker_cap', 1), ('black_beanie', 1), ('frog_hood', 1), ('tiny_frog_hood', 1), ('cowboy_hat', 1), ('hand_torch', 1), ('mining_hat', 1), ('cross_stitch_face', 1), ('camo_face_paint', 1), ('scarred_eye', 1), ('clown_nose', 1), ('grumpy_frown', 1), ('bunny_teeth', 1), ('little_fangs', 1), ('rainbow_clown_wig', 1), ('twin_shadow_orbs', 1), ('explorer_hat', 1), ('big_brain', 1), ('six_pack_abs', 1), ('golden_aura', 1), ('red_aura', 1), ('dark_diamond_aura', 1), ('diamond_aura', 1), ('white_aura', 1), ('handlebar_mustache', 1), ('gentleman_mustache', 1), ('button_mustache', 1), ('silver_walrus_mustache', 1), ('grandpa_beard', 1), ('lumberjack_beard', 1), ('bold_eyeliner', 1), ('shifty_eyes', 1), ('brown_neat_cut', 1), ('black_neat_cut', 1), ('red_neat_cut', 1), ('black_wolf_cut', 1), ('messy_wolf_cut', 1), ('red_wolf_cut', 1), ('emo_fringe', 1), ('hime_cut', 1), ('flipped_bob', 1), ('cherry_space_buns', 1), ('professor_tufts', 1), ('frost_spikes', 1), ('onyx_shades', 1), ('blank_face', 1), ('rocker_mohawk', 1), ('fluffy_afro', 1), ('gold_trim_jacket', 1), ('crimson_trim_jacket', 1), ('silver_trim_jacket', 1), ('caveman_fur', 1), ('messy_mop', 1), ('banana_suit', 1), ('orange_suit', 1), ('jester_hat', 1), ('golden_crown', 1), ('goddess_dress', 1), ('goddess_sandals', 1), ('dark_goddess_dress', 1), ('green_goddess_dress', 1), ('pink_goddess_dress', 1), ('red_goddess_dress', 1), ('dark_goddess_sandals', 1), ('green_goddess_sandals', 1), ('pink_goddess_sandals', 1), ('red_goddess_sandals', 1), ('spartan_helmet', 1), ('golden_spartan_helmet', 1), ('smiling_mask', 1), ('warrior_helmet', 1), ('warrior_abs', 1), ('warrior_loincloth', 1), ('warrior_sandals', 1), ('blackout_shades', 1), ('crimson_shades', 1), ('wrap_shades', 1), ('ride_skateboard', 1), ('ride_flying_skateboard', 1), ('ride_fire_skateboard', 1), ('hand_flashlight', 1), ('red_fist', 1), ('ride_red_car', 1), ('ride_black_car', 1), ('ride_husky', 1), ('ride_unicorn', 1), ('emo_bangs', 1), ('scene_shag', 1), ('sky_boots', 1), ('rocket_jetpack', 1), ('silver_blade', 1), ('prism_blade', 1), ('void_cleaver', 1), ('obsidian_cleaver', 1), ('bound_blade', 1), ('shadow_longsword', 1), ('paint_brush', 1), ('set_paint', 1), ('red_balloon', 1), ('piano', 1), ('genie_teapot', 1), ('microphone', 1), ('set_astronaut', 1), ('starter_pack', 1), ('set_music', 1), ('set_dinosaur', 1), ('set_teal_aloha', 1), ('set_red_aloha', 1), ('paper_bag', 1), ('smiling_paper_bag', 1), ('sad_paper_bag', 1), ('shocked_paper_bag', 1), ('puzzled_paper_bag', 1), ('blank_paper_bag', 1), ('evil_paper_bag', 1), ('pumpkin_head', 1), ('invisible_ring', 1), ('set_ninja', 1), ('set_santa', 1), ('gift_aura', 1), ('angel_wings', 1), ('tiny_angel_wings', 1), ('tiny_devil_wings', 1), ('vampire_wings', 1), ('tiny_vampire_wings', 1), ('golden_wings', 1), ('seraph_wings', 1), ('demon_wings', 1), ('phoenix_wings', 1), ('crystal_wings', 1), ('fairy_wings', 1), ('shadow_wings', 1), ('celestial_wings', 1), ('dragon_wings', 1), ('leaf_wings', 1), ('galaxy_wings', 1), ('hero_cape', 1), ('blue_hero_cape', 1), ('forest_cape', 1), ('vampire_cape', 1), ('royal_cape', 1), ('galaxy_cape', 1), ('golden_cape', 1), ('garden_scythe', 1), ('golden_scythe', 1), ('flame_scythe', 1), ('death_scythe', 1), ('furious_scythe', 1), ('reaper_scythe', 1), ('set_fishing', 1), ('set_stage', 1), ('set_factory', 1), ('pet_puppy', 1), ('pet_kitten', 1), ('pet_chick', 1), ('pet_piglet', 1), ('pet_turtle', 1), ('pet_bee', 1), ('pet_sprout_slime', 1), ('pet_penguin', 1), ('pet_panda', 1), ('pet_husky', 1), ('pet_bat', 1), ('pet_jellyfish', 1), ('pet_shark', 1), ('pet_farmer_cat', 1), ('pet_lion', 1), ('pet_unicorn', 1), ('pet_phoenix', 1), ('pet_trex', 1), ('pet_cyborg', 1), ('pet_shadow_dragon', 1), ('pet_bone_dragon', 1), ('pet_glacier_dragon', 1), ('pet_pearl_dragon', 1), ('pet_jade_dragon', 1));
+delete from public.shop_prices where (item, qty) not in (values ('name_changer', 1), ('world_transfer', 1), ('beach_blast', 1), ('world_lock', 1), ('red_lock', 1), ('blue_lock', 1), ('atm_machine', 1), ('door_mover', 1), ('signal_jammer', 1), ('punch_jammer', 1), ('snow_weather_machine', 1), ('sunny_weather_machine', 1), ('rain_weather_machine', 1), ('desert_weather_machine', 1), ('blackout_weather_machine', 1), ('disco_weather_machine', 1), ('halloween_weather_machine', 1), ('night_weather_machine', 1), ('night_snow_weather_machine', 1), ('clear_world', 1), ('vending_machine', 1), ('item_vacuum', 1), ('coin_vacuum', 1), ('hologram_board', 1), ('hologram_sign', 1), ('shovel', 1), ('diamond_pickaxe', 1), ('black_diamond_pickaxe', 1), ('royal_silk_scarf', 1), ('prism_ring', 1), ('cloud_ring', 1), ('tiny_ring', 1), ('water_ring', 1), ('coin_ring', 1), ('twin_ring', 1), ('green_cash', 1), ('ride_horse', 1), ('ride_truck', 1), ('ride_car', 1), ('ride_harvester', 1), ('ride_carpet', 1), ('autumn_chest', 1), ('midnight_tee', 1), ('brown_tee', 1), ('gray_tee', 1), ('green_tee', 1), ('orange_tee', 1), ('pink_tee', 1), ('red_tee', 1), ('smiley_tee', 1), ('black_button_polo', 1), ('white_button_polo', 1), ('charcoal_open_shirt', 1), ('white_open_shirt', 1), ('red_open_shirt', 1), ('black_kung_fu_shirt', 1), ('white_kung_fu_shirt', 1), ('black_shorts', 1), ('blue_shorts', 1), ('lime_shorts', 1), ('orange_shorts', 1), ('red_shorts', 1), ('white_shorts', 1), ('black_sneakers', 1), ('charcoal_sneakers', 1), ('retro_sneakers', 1), ('black_flip_flops', 1), ('gray_flip_flops', 1), ('green_flip_flops', 1), ('orange_flip_flops', 1), ('red_flip_flops', 1), ('black_shades', 1), ('green_shades', 1), ('yellow_shades', 1), ('burst_fade', 1), ('wild_fade', 1), ('wild_side_part', 1), ('red_wild_fade', 1), ('red_side_part', 1), ('bob_cut', 1), ('good_boy_cut', 1), ('silver_wild_fade', 1), ('golden_bob_cut', 1), ('cloud_sole_sneakers', 1), ('shadow_hood', 1), ('shadow_robe', 1), ('gray_hoodie', 1), ('black_silk_scarf', 1), ('crimson_silk_scarf', 1), ('trucker_cap', 1), ('black_beanie', 1), ('frog_hood', 1), ('tiny_frog_hood', 1), ('cowboy_hat', 1), ('hand_torch', 1), ('mining_hat', 1), ('cross_stitch_face', 1), ('camo_face_paint', 1), ('scarred_eye', 1), ('clown_nose', 1), ('grumpy_frown', 1), ('bunny_teeth', 1), ('little_fangs', 1), ('rainbow_clown_wig', 1), ('twin_shadow_orbs', 1), ('explorer_hat', 1), ('big_brain', 1), ('six_pack_abs', 1), ('golden_aura', 1), ('red_aura', 1), ('dark_diamond_aura', 1), ('diamond_aura', 1), ('white_aura', 1), ('handlebar_mustache', 1), ('gentleman_mustache', 1), ('button_mustache', 1), ('silver_walrus_mustache', 1), ('grandpa_beard', 1), ('lumberjack_beard', 1), ('bold_eyeliner', 1), ('shifty_eyes', 1), ('brown_neat_cut', 1), ('black_neat_cut', 1), ('red_neat_cut', 1), ('black_wolf_cut', 1), ('messy_wolf_cut', 1), ('red_wolf_cut', 1), ('emo_fringe', 1), ('hime_cut', 1), ('flipped_bob', 1), ('cherry_space_buns', 1), ('professor_tufts', 1), ('frost_spikes', 1), ('onyx_shades', 1), ('blank_face', 1), ('rocker_mohawk', 1), ('fluffy_afro', 1), ('gold_trim_jacket', 1), ('crimson_trim_jacket', 1), ('silver_trim_jacket', 1), ('caveman_fur', 1), ('messy_mop', 1), ('banana_suit', 1), ('orange_suit', 1), ('jester_hat', 1), ('golden_crown', 1), ('goddess_dress', 1), ('goddess_sandals', 1), ('dark_goddess_dress', 1), ('green_goddess_dress', 1), ('pink_goddess_dress', 1), ('red_goddess_dress', 1), ('dark_goddess_sandals', 1), ('green_goddess_sandals', 1), ('pink_goddess_sandals', 1), ('red_goddess_sandals', 1), ('spartan_helmet', 1), ('golden_spartan_helmet', 1), ('smiling_mask', 1), ('warrior_helmet', 1), ('warrior_abs', 1), ('warrior_loincloth', 1), ('warrior_sandals', 1), ('blackout_shades', 1), ('crimson_shades', 1), ('wrap_shades', 1), ('ride_skateboard', 1), ('ride_flying_skateboard', 1), ('ride_fire_skateboard', 1), ('hand_flashlight', 1), ('red_fist', 1), ('ride_red_car', 1), ('ride_black_car', 1), ('ride_husky', 1), ('ride_unicorn', 1), ('emo_bangs', 1), ('scene_shag', 1), ('sky_boots', 1), ('rocket_jetpack', 1), ('silver_blade', 1), ('prism_blade', 1), ('void_cleaver', 1), ('obsidian_cleaver', 1), ('bound_blade', 1), ('shadow_longsword', 1), ('paint_brush', 1), ('set_paint', 1), ('red_balloon', 1), ('piano', 1), ('genie_teapot', 1), ('microphone', 1), ('set_astronaut', 1), ('starter_pack', 1), ('set_music', 1), ('set_dinosaur', 1), ('set_teal_aloha', 1), ('set_red_aloha', 1), ('paper_bag', 1), ('smiling_paper_bag', 1), ('sad_paper_bag', 1), ('shocked_paper_bag', 1), ('puzzled_paper_bag', 1), ('blank_paper_bag', 1), ('evil_paper_bag', 1), ('pumpkin_head', 1), ('invisible_ring', 1), ('set_ninja', 1), ('set_santa', 1), ('gift_aura', 1), ('ride_santa_car', 1), ('angel_wings', 1), ('tiny_angel_wings', 1), ('tiny_devil_wings', 1), ('vampire_wings', 1), ('tiny_vampire_wings', 1), ('golden_wings', 1), ('seraph_wings', 1), ('demon_wings', 1), ('phoenix_wings', 1), ('crystal_wings', 1), ('fairy_wings', 1), ('shadow_wings', 1), ('celestial_wings', 1), ('dragon_wings', 1), ('leaf_wings', 1), ('galaxy_wings', 1), ('hero_cape', 1), ('blue_hero_cape', 1), ('forest_cape', 1), ('vampire_cape', 1), ('royal_cape', 1), ('galaxy_cape', 1), ('golden_cape', 1), ('garden_scythe', 1), ('golden_scythe', 1), ('flame_scythe', 1), ('death_scythe', 1), ('furious_scythe', 1), ('reaper_scythe', 1), ('set_fishing', 1), ('set_stage', 1), ('set_factory', 1), ('pet_puppy', 1), ('pet_kitten', 1), ('pet_chick', 1), ('pet_piglet', 1), ('pet_turtle', 1), ('pet_bee', 1), ('pet_sprout_slime', 1), ('pet_penguin', 1), ('pet_panda', 1), ('pet_husky', 1), ('pet_bat', 1), ('pet_jellyfish', 1), ('pet_shark', 1), ('pet_farmer_cat', 1), ('pet_lion', 1), ('pet_unicorn', 1), ('pet_phoenix', 1), ('pet_trex', 1), ('pet_cyborg', 1), ('pet_shadow_dragon', 1), ('pet_bone_dragon', 1), ('pet_glacier_dragon', 1), ('pet_pearl_dragon', 1), ('pet_jade_dragon', 1));
 
 create table if not exists public.owned_items (
   player_id uuid not null references auth.users (id) on delete cascade,
@@ -6849,5 +6850,136 @@ revoke execute on function public.gm_event_take(bigint, text, text, text) from p
 grant execute on function public.gm_event_take(bigint, text, text, text) to authenticated;
 
 -- (Dec 27 2026) the Santa Set pieces (pixelwear.js; sold only as the Santa Set, shop_prices 'set_santa'). Safe to re-run.
-insert into public.item_info (item, cls) values ('santa_hat', 'epic'), ('santa_hair', 'epic'), ('santa_beard', 'epic'), ('santa_glasses', 'epic'), ('gift_aura', 'legendary'), ('santa_coat', 'epic'), ('santa_pants', 'epic'), ('santa_boots', 'epic'), ('santa_sack', 'legendary')
+insert into public.item_info (item, cls) values ('santa_hat', 'epic'), ('santa_hair', 'epic'), ('santa_beard', 'epic'), ('santa_glasses', 'epic'), ('gift_aura', 'legendary'), ('ride_santa_car', 'legendary'), ('santa_coat', 'epic'), ('santa_pants', 'epic'), ('santa_boots', 'epic'), ('santa_sack', 'legendary')
 on conflict (item) do update set cls = excluded.cls;
+
+-- (Dec 28 2026) metalfurn.js: Steel Stairs, Steel Table, Blue Couch, Steel Chair, Gold Chair (Uncommon). Safe to re-run.
+insert into public.item_info (item, cls) values ('steel_stairs', 'uncommon'), ('steel_table', 'uncommon'), ('blue_couch', 'uncommon'), ('steel_chair', 'uncommon'), ('gold_chair', 'uncommon')
+on conflict (item) do update set cls = excluded.cls;
+
+-- (Dec 28 2026) THE SANTA EVENT (events/santaevent.js). A special event whose only item is 'santa_gift' (the marker);
+-- Santa drops presents (six kinds, santa_gift_<kind>), players pick them up (santa_take), place them as blocks and
+-- break them for a prize (santa_unwrap). Safe to re-run.
+-- The Santa Sock is only ever given here and spent at the Sock Exchange: never from a save or play.
+insert into public.item_info (item, cls) values ('santa_sock', 'none'), ('santa_gift', 'none'), ('reindeer_antlers', 'epic'),
+  ('santa_gift_green', 'epic'), ('santa_gift_red', 'epic'), ('santa_gift_gold', 'epic'), ('santa_gift_tall', 'epic'), ('santa_gift_small', 'epic'), ('santa_gift_orange', 'epic')
+on conflict (item) do update set cls = excluded.cls;
+delete from public.item_info where item = 'santa_stocking';
+drop function if exists public.santa_open(bigint, text, text); -- (the first try: stockings; gone)
+-- the presents count as Shop-only (tracked): placing one (a loss) puts it in bag_pool, and only that pool gives them
+-- back (picked up again, or opened: santa_unwrap)
+create or replace function public.is_tracked(p_item text)
+returns boolean language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.shop_prices where item = p_item and tracked)
+      or exists (select 1 from public.spw_shop where item = p_item and excl)
+      or p_item in ('santa_gift_green', 'santa_gift_red', 'santa_gift_gold', 'santa_gift_tall', 'santa_gift_small', 'santa_gift_orange')
+$$;
+-- a present Santa dropped, picked up: into the bag (like gm_event_take, any of the six kinds, counted against the
+-- event's 'santa_gift' amount)
+create or replace function public.santa_take(p_id bigint, p_uid text, p_world text, p_item text)
+returns jsonb language plpgsql volatile security definer set search_path = public as $$
+declare me uuid := auth.uid(); e public.gm_events; per int; nworlds int; taken int;
+begin
+  if me is null or public.my_name() is null then raise exception 'Log in first'; end if;
+  if public.is_banned() then raise exception 'This account is banned' using errcode = '42501'; end if;
+  if public.is_gm() then return null; end if;
+  if coalesce(p_uid, '') !~ ('^ev' || p_id || '_[0-9]{1,4}$') then return null; end if;
+  if p_item not in ('santa_gift_green', 'santa_gift_red', 'santa_gift_gold', 'santa_gift_tall', 'santa_gift_small', 'santa_gift_orange') then return null; end if;
+  select * into e from public.gm_events where id = p_id;
+  if not found then return null; end if;
+  if now() > e.created_at + make_interval(secs => coalesce(e.dur_s, 180) + 15) then return null; end if;
+  if not exists (select 1 from public.gm_event_done where event_id = p_id and world = upper(coalesce(p_world, ''))) then return null; end if;
+  select coalesce(sum(public.jnum(x -> 'q')), 0)::int into per from jsonb_array_elements(e.items) x where x ->> 'id' = 'santa_gift';
+  if per <= 0 then return null; end if;
+  select count(*) into nworlds from public.gm_event_done where event_id = p_id;
+  select count(*) into taken from public.gm_event_taken where event_id = p_id and item like 'santa\_gift%';
+  if taken >= per * greatest(nworlds, 1) then return null; end if;
+  insert into public.gm_event_taken (event_id, uid, item, user_id) values (p_id, p_uid, p_item, me) on conflict do nothing;
+  if not found then return null; end if;
+  perform public.bag_init(me);
+  perform 1 from public.bag_meta where user_id = me for update;
+  perform public.bag_add(me, p_item, 1);
+  perform public.add_owned(me, p_item, 1);
+  return public.bag_of(me);
+end $$;
+-- a placed present broken: one placed present of that kind leaves the pool and a prize goes in the breaker's bag (the
+-- same odds as santaevent.js SE_ODDS). null = none placed (yet: the game asks again a few times)
+create or replace function public.santa_unwrap(p_item text)
+returns jsonb language plpgsql volatile security definer set search_path = public as $$
+declare me uuid := auth.uid(); pool bigint; r numeric; pick text; q int := 1;
+begin
+  if me is null or public.my_name() is null then raise exception 'Log in first'; end if;
+  if public.is_banned() then raise exception 'This account is banned' using errcode = '42501'; end if;
+  if p_item not in ('santa_gift_green', 'santa_gift_red', 'santa_gift_gold', 'santa_gift_tall', 'santa_gift_small', 'santa_gift_orange') then return null; end if;
+  select qty into pool from public.bag_pool where item = p_item for update;
+  if coalesce(pool, 0) < 1 then return null; end if;
+  update public.bag_pool set qty = qty - 1 where item = p_item;
+  r := random() * 100;
+  pick := case
+    when r < 0.3 then 'ride_santa_car'
+    when r < 0.9 then 'gift_aura'
+    when r < 1.9 then 'santa_sack'
+    when r < 3.5 then 'reindeer_antlers'
+    when r < 6.0 then 'santa_hair'
+    when r < 9.2 then 'santa_beard'
+    when r < 13.7 then 'santa_hat'
+    when r < 18.7 then 'santa_glasses'
+    when r < 25.0 then 'santa_coat'
+    when r < 40.0 then 'santa_pants'
+    when r < 55.0 then 'santa_boots'
+    else 'santa_sock' end;
+  if pick = 'santa_sock' then q := 10 + floor(random() * 41)::int; end if;
+  perform public.bag_init(me);
+  perform 1 from public.bag_meta where user_id = me for update;
+  perform public.bag_add(me, pick, q);
+  if public.is_tracked(pick) then perform public.add_owned(me, pick, q); end if;
+  return jsonb_build_object('got', pick, 'q', q, 'bag', public.bag_of(me));
+end $$;
+-- the Sock Exchange (Santa by the worlds' doors): Santa Socks for one piece (the same prices as santaevent.js SE_PRICES)
+create or replace function public.santa_exchange(p_item text)
+returns jsonb language plpgsql volatile security definer set search_path = public as $$
+declare me uuid := auth.uid(); price int; have bigint;
+begin
+  if me is null or public.my_name() is null then raise exception 'Log in first'; end if;
+  if public.is_banned() then raise exception 'This account is banned' using errcode = '42501'; end if;
+  price := case p_item when 'santa_boots' then 200 when 'santa_pants' then 200 when 'santa_coat' then 300 when 'santa_glasses' then 400
+    when 'santa_hat' then 500 when 'santa_beard' then 800 when 'santa_hair' then 1000 when 'reindeer_antlers' then 2000
+    when 'santa_sack' then 3000 when 'gift_aura' then 4000 when 'ride_santa_car' then 5000 end;
+  if price is null then raise exception 'Santa doesn''t trade that' using errcode = 'P0001'; end if;
+  perform public.bag_init(me);
+  perform 1 from public.bag_meta where user_id = me for update;
+  have := public.bag_qty(me, 'santa_sock');
+  if coalesce(have, 0) < price then raise exception 'Not enough Santa Socks (you have %, it takes %)', coalesce(have, 0), price using errcode = 'P0001'; end if;
+  perform public.bag_add(me, 'santa_sock', -price);
+  perform public.bag_add(me, p_item, 1);
+  if public.is_tracked(p_item) then perform public.add_owned(me, p_item, 1); end if;
+  return jsonb_build_object('got', p_item, 'bag', public.bag_of(me));
+end $$;
+-- December: Santa comes to a world by himself. Games in a world with players ask every so often; the server says yes
+-- at most once every 15 minutes in all, and to the same world at most every 2 hours. Returns the new event's id.
+create or replace function public.santa_auto(p_world text)
+returns bigint language plpgsql volatile security definer set search_path = public as $$
+declare w text := upper(coalesce(p_world, '')); n bigint; nid bigint;
+begin
+  if auth.uid() is null or public.my_name() is null or public.is_banned() then return null; end if;
+  if extract(month from now() at time zone 'Asia/Manila') <> 12 then return null; end if;
+  if w !~ '^[A-Z0-9]{1,16}$' or w in ('RECIPES', 'SPLASHWARS', 'MOONEVENT', 'MOON') then return null; end if;
+  perform pg_advisory_xact_lock(hashtext('santa_auto'));
+  select count(*) into n from public.world_here h where upper(h.world) = w and h.at > now() - interval '75 seconds';
+  if coalesce(n, 0) < 1 then return null; end if;
+  if exists (select 1 from public.gm_events where by_name = 'Santa' and created_at > now() - interval '15 minutes') then return null; end if;
+  if exists (select 1 from public.gm_events where w = any (worlds) and items @> '[{"id": "santa_gift"}]'::jsonb and created_at > now() - interval '2 hours') then return null; end if;
+  insert into public.gm_events (worlds, items, body, by_name, dur_s)
+  values (array[w], jsonb_build_array(jsonb_build_object('id', 'santa_gift', 'q', least(30, 8 + 3 * n)::int)),
+    'Santa Claus is flying over [' || w || ']! Punch his gifts when they land!', 'Santa', 240)
+  returning id into nid;
+  perform public.gm_ping();
+  return nid;
+end $$;
+-- the server's clock in ms (santaevent.js: Santa's flight is timed from the event's created_at; a phone's clock may be off)
+create or replace function public.santa_now()
+returns bigint language sql stable as $$ select floor(extract(epoch from now()) * 1000)::bigint $$;
+revoke execute on function public.santa_now() from public, anon;
+grant execute on function public.santa_now() to authenticated;
+revoke execute on function public.santa_take(bigint, text, text, text), public.santa_unwrap(text), public.santa_exchange(text), public.santa_auto(text) from public, anon;
+grant execute on function public.santa_take(bigint, text, text, text), public.santa_unwrap(text), public.santa_exchange(text), public.santa_auto(text) to authenticated;

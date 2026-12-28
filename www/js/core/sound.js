@@ -9,15 +9,23 @@
 // goes to breaking") SFX_BURN = the death sound ('ouch'), SFX_BREAK = the old burn sound ('fire'), for a block /
 // background / tree / asteroid that breaks; a tool's hit before the break still plays 'break' (actions.js startPunch)
 // (owner, build zf: "put the old break sound back") SFX_BREAK is the old 'break' sound again; the burn keeps 'ouch'
+// (owner, Dec 28 2026: "add mo ito kapag sa mga glass") a block or background of glass (its id says glass / pane /
+// window) breaks with glass_break
+// (owner, Dec 28 2026: "gawin mo rin yung sound effect ng glass sa small fish tank at fish tank kapag na-break")
+const sfxGlassy = (id) => typeof id === 'string' && /glass|pane|window|fish_tank|aquarium/.test(id);
 const SFX_BURN = 'ouch',
   SFX_BREAK = 'break';
 const Sfx = (() => {
   // (Nov 11 2026, owner's factory sounds, played by machines.js machSound, quieter with distance): steam_hiss = Steam
   // Pipes / Suction Intakes, lift_gate = a Lift Gate slamming shut, factory_gate = a Factory Gate opening (only the
   // first sound of the owner's 34 s file). Originals in art-source/sfx/*-original.mp3.
-  const NAMES = ['punch', 'break', 'jump', 'pickup', 'door', 'rain', 'ouch', 'fire', 'fireplace', 'portcullis', 'water', 'laser', 'swim', 'steam_hiss', 'lift_gate', 'factory_gate', 'checkpoint', 'bubble_pop', 'gong', 'slash', 'void_slash', 'douse', 'scythe_laser', 'vend', 'trade', 'gate', 'metal_hit'],
+  const NAMES = ['punch', 'break', 'jump', 'pickup', 'door', 'rain', 'ouch', 'fire', 'fireplace', 'portcullis', 'water', 'laser', 'swim', 'steam_hiss', 'lift_gate', 'factory_gate', 'checkpoint', 'bubble_pop', 'gong', 'slash', 'void_slash', 'douse', 'scythe_laser', 'vend', 'trade', 'gate', 'metal_hit', 'glass_break', 'gift_throw', 'gift_pop', 'santa_ride', 'santa_laugh'],
     // ouch / fire files are normalised so that with these volumes they are as loud as break / jump / door
-    VOL = { metal_hit: 0.6, gate: 0.6, vend: 0.7, trade: 0.7, punch: 0.55, break: 0.7, jump: 0.45, pickup: 0.6, door: 0.75, ouch: 0.5, fire: 0.6, portcullis: 0.7, water: 0.7, laser: 0.6, swim: 1, steam_hiss: 0.45, lift_gate: 0.8, factory_gate: 0.85, checkpoint: 0.55, bubble_pop: 0.7, gong: 0.6, slash: 0.55, void_slash: 0.65, douse: 0.7, scythe_laser: 0.6 }, // (Dec 8 2026, owner's laser.mp3 / scythe.mp3) laser = Laser Eyes / Visor and the Laser Gun (his new sound, art-source/sfx/laser-original.mp3; the old one: laser-old-original.mp3); scythe_laser = the beam scythes (scythe_laser-original.mp3) // douse: a Torch / Campfire put out (made in code: art-source/sfx/douse_make.py, Dec 8 2026) // void_slash: the Void Cleaver's flying slash (owner's alien-underworld sound, Dec 8 2026: one whoosh cut out, art-source/sfx/void_slash-original.mp3 2.60-3.35 s; its loud end lands as the slash reaches the tile) // slash: a blade swing made in code (art-source/sfx/slash_make.py, Dec 2 2026) // gong: the announcement banners (announce.js; the owner's gong, Nov 26 2026: art-source/sfx/gong-original.mp3, made louder) // bubble_pop: the owner's pop (Bubble Gum, bubblegum.js; original in art-source/sfx/bubble_pop-original.mp3) // checkpoint: a made chime (art-source/sfx/checkpoint_make.py, owner Nov 21 2026)
+    // (owner, Dec 28 2026, his breaking_glass.mp3 / throw.mp3 / after_throw.mp3; names by Claude) glass_break = a glass
+    // block / background breaking (actions.js); gift_throw / gift_pop = the Gift Sack / Gift Aura's gift flying off / landing
+    // (owner, Dec 28 2026, his riding.mp3 / laugh.mp3) santa_ride = the sleigh bells while Santa flies over (a loop,
+    // made seamless + louder: art-source/sfx/santa_ride-original.mp3), santa_laugh = his ho ho ho (santaevent.js)
+    VOL = { santa_ride: 0.6, santa_laugh: 0.8, glass_break: 0.7, gift_throw: 0.55, gift_pop: 0.6, metal_hit: 0.6, gate: 0.6, vend: 0.7, trade: 0.7, punch: 0.55, break: 0.7, jump: 0.45, pickup: 0.6, door: 0.75, ouch: 0.5, fire: 0.6, portcullis: 0.7, water: 0.7, laser: 0.6, swim: 1, steam_hiss: 0.45, lift_gate: 0.8, factory_gate: 0.85, checkpoint: 0.55, bubble_pop: 0.7, gong: 0.6, slash: 0.55, void_slash: 0.65, douse: 0.7, scythe_laser: 0.6 }, // (Dec 8 2026, owner's laser.mp3 / scythe.mp3) laser = Laser Eyes / Visor and the Laser Gun (his new sound, art-source/sfx/laser-original.mp3; the old one: laser-old-original.mp3); scythe_laser = the beam scythes (scythe_laser-original.mp3) // douse: a Torch / Campfire put out (made in code: art-source/sfx/douse_make.py, Dec 8 2026) // void_slash: the Void Cleaver's flying slash (owner's alien-underworld sound, Dec 8 2026: one whoosh cut out, art-source/sfx/void_slash-original.mp3 2.60-3.35 s; its loud end lands as the slash reaches the tile) // slash: a blade swing made in code (art-source/sfx/slash_make.py, Dec 2 2026) // gong: the announcement banners (announce.js; the owner's gong, Nov 26 2026: art-source/sfx/gong-original.mp3, made louder) // bubble_pop: the owner's pop (Bubble Gum, bubblegum.js; original in art-source/sfx/bubble_pop-original.mp3) // checkpoint: a made chime (art-source/sfx/checkpoint_make.py, owner Nov 21 2026)
     GAP = 45, // ms: the same sound never starts twice closer than this (picking up a pile, holding the punch)
     SFX_MAX = 12; // (Dec 13 2026) one-shot sounds playing at once, at most
   let playingN = 0;
@@ -102,7 +110,7 @@ const Sfx = (() => {
   // owner's 36 s bonfire made seamless the same way (33.9 s; original in art-source/sfx/bonfire-original.mp3).
   // loop(name, on, vol) is called every frame; it fades in when it starts and fades out when it stops. vol (0..1)
   // scales it while it plays (the fireplace: louder the closer you are), changing smoothly.
-  const LOOP_VOL = { rain: 0.5, fireplace: 0.9 },
+  const LOOP_VOL = { rain: 0.5, fireplace: 0.9, santa_ride: 0.6 },
     FADE = 0.6; // seconds
   const loops = {};
   function loop(n, on, vol = 1) {

@@ -205,10 +205,13 @@ ITEMS.update({
     'set/santa/santa-hat.ase#santahat': 'santa_hat', 'set/santa/santa-hair.ase#santahair': 'santa_hair',
     'set/santa/santa-balbas.ase#santabeard': 'santa_beard', 'set/santa/santa-shirt.ase#santacoat': 'santa_coat',
     'set/santa/santa-pants.ase#santapants': 'santa_pants', 'set/santa/santa-shoes.ase#santaboots': 'santa_boots',
-    'set/santa/santa-eye.ase#santaeyes': 'santa_eyes', 'set/santa/santa-glasses.ase#santaglasses': 'santa_glasses',
+    # (same night: "parehas santa glasses, alisin mo na yung isa") ONE piece again: his eyes + glasses from santa-glasses.ase
+    'set/santa/santa-glasses.ase#santaglasses': 'santa_glasses',
     # (Dec 28 2026) the sack as he draws it on the back (not a worn item: santa.js draws it while the sack is held but
     # not swung, PXS stowed / stowArt)
     'set/santa/santa-sacks.ase#santasack': 'santa_sack',
+    # (owner, Dec 28 2026: raindeer_horn.aseprite, "add mo ito sa pa-price") reindeer antlers: his 'raindeer hat' layer, a hat
+    'set/santa/raindeer_horn.aseprite#reindeerhorns': 'reindeer_antlers',
     # (the sack: a held tool since build 2026-12-27 m, www/assets/items/held_santa_sack.png = his 'santa_socks' layer cropped)
 })
 def dress_split(a, cels):
@@ -773,6 +776,11 @@ for f, iid in ITEMS.items():
         cels['hood'] = cels['hat']
         if 'hat' in WIDE:
             WIDE['hood'] = WIDE['hat']
+    elif part == 'reindeerhorns':  # (Dec 28 2026) reindeer antlers: a hat, nothing under it hidden
+        cat = 'hat'
+        cels['hood'] = cels['raindeer hat']
+        if 'raindeer hat' in WIDE:
+            WIDE['hood'] = WIDE['raindeer hat']
     elif part == 'santahair':
         cat = 'hair'
         # (owner, Dec 27 2026: "may guhit sa pagitan ng head at hair" / "sundan mo lang yung sa aseprite") where the
@@ -796,10 +804,7 @@ for f, iid in ITEMS.items():
         cels['hair'] = hr
     elif part == 'santabeard':
         cat = 'stache'
-    elif part == 'santaglasses':  # (Dec 28 2026) his own file: the glasses alone (Mask slot, over the eyes)
-        cat = 'shades'
-        cels['shades'] = cels['eyeglass'][-35:]
-    elif part == 'santaeyes':
+    elif part in ('santaeyes', 'santaglasses'):
         # (Dec 27 2026) the eyes over the head: the default eyes covered with his skin, then his 'eyes' layer over them
         # (skin pixels: per skin tone)
         cat = 'shades'
@@ -1132,14 +1137,6 @@ for f, iid in ITEMS.items():
         meta_mouth = True
     else:
         meta_mouth = False
-    if iid == 'santa_glasses':
-        # (owner, Dec 28 2026: "walang icon sa inventory") his see-through glasses alone are almost nothing on the grey
-        # Mannequin: the icon is his whole head as drawn in santa-glasses.ase (pixelwear.js PXW_OWN_ICON)
-        hd = blend([cels[n] for n, v in L if v and n in cels and n not in ('sleeve left', 'sleeve right')])[-35:]
-        gy, gx = np.where(cels['eyeglass'][-35:][..., 3] > 0)
-        icon = np.zeros_like(hd)
-        y0_, y1_, x0_, x1_ = gy.min() - 3, gy.max() + 2, gx.min() - 2, gx.max() + 3  # (round the glasses: they show big)
-        icon[y0_:y1_, x0_:x1_] = hd[y0_:y1_, x0_:x1_]
     ys, xs = np.where(icon[..., 3] > 0)
     Image.fromarray(icon[ys.min():ys.max() + 1, xs.min():xs.max() + 1][:, ::-1]).save(d + '/icon.png')
     meta[iid] = {'cat': cat, 'sk': skinned, 'poses': sorted(poses)}

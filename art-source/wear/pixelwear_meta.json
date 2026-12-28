@@ -1504,13 +1504,6 @@
  },
  "santa_glasses": {
   "cat": "shades",
-  "sk": false,
-  "poses": [
-   "idle"
-  ]
- },
- "santa_eyes": {
-  "cat": "shades",
   "sk": true,
   "poses": [
    "idle"
@@ -1524,5 +1517,14 @@
   ],
   "side": 78,
   "top": 90
+ },
+ "reindeer_antlers": {
+  "cat": "hat",
+  "sk": false,
+  "poses": [
+   "idle"
+  ],
+  "side": 6,
+  "top": 60
  }
 }

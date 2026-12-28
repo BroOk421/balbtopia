@@ -603,8 +603,7 @@ function neonPlatPic(id, l, r) {
         else if (e === 1) col = hdMix(oglow, panel, 0.35); // the outer tube's glow
         else if (e === 2) col = dy === 2 && j < H / 2 ? ocore : oc; // the outer tube (its top line brightest)
         else if (e === 3) col = hdMix(oglow, panel, 0.5);
-        else if (e === 4) col = hdMix(iglow, panel, 0.45); // the inner tube's glow
-        else if (e === 5) col = dy === 5 && j < H / 2 ? icore : ic; // the inner tube
+        // (owner, Dec 28 2026: "sa mga neon platform alisin mo na yung nasa inner na border") no inner tube: the panel
         else col = panel;
         P(i, j, col);
       }

@@ -361,7 +361,7 @@ drawSignBubble = ((prev) =>
       lh = 9 * U,
       ic = 7 * U;
     g.font = `${4 * U}px "Press Start 2P", monospace`;
-    const title = 'FLOATING IN ' + worldName,
+    const title = worldName, // (owner, Dec 28 2026: "tanggalin mo na yung words na floating in, iwan mo yung world name")
       lines = rows.length ? rows.map((r) => (r.id === 'gold' ? 'Gold' : r.id === 'players' ? 'Players' : ITEMS[r.id].name) + '  ' + r.n.toLocaleString()) : ['Put blocks / seeds in the slots (wrench)'],
       w = Math.max(g.measureText(title).width, ...lines.map((l) => g.measureText(l).width + ic + 3 * U)) + 10 * U,
       h = (lines.length + 1) * lh + 6 * U,

@@ -20,13 +20,17 @@ FILES = {'wheelchair': ['rides'], 'nimbus': ['ride'], 'parachute': ['flying', 'l
 # aserides.js hop / breath). Their 'ride' layer is after the head, so it is the front layer (under his right leg + sleeve).
 for _n in ('unicorn', 'husky'):
     FILES['ride-' + _n] = ['ride']
+# (owner, Dec 28 2026: santa-car.aseprite) Santa's sleigh: its 'santa car' layer is after the head, so it is the front
+# layer, under his right sleeve (and held weapon)
+FILES['santa-car'] = ['santa car']
 # (owner, Nov 28 2026: "sa nimbus dapat yung hand nasa harap tyaka yung weapon naka overlap sa nimbus") rides whose
 # front layer goes UNDER the rider's front sleeve and held weapon (aserides.js `underHand`): his 'sleeve right' is
 # left out when working out what of the ride shows, so the broom runs on under the hand
-UNDER_HAND = {'nimbus', 'ride-unicorn', 'ride-husky'}  # (owner, Dec 3 2026: the hand with the weapon always on top)
+UNDER_HAND = {'nimbus', 'ride-unicorn', 'ride-husky', 'santa-car'}  # (owner, Dec 3 2026: the hand with the weapon always on top)
 IDS = {'wheelchair': 'ride_wheelchair', 'nimbus': 'ride_nimbus', 'parachute': 'ride_parachute'}
 for _n in ('unicorn', 'husky'):
     IDS['ride-' + _n] = 'ride_' + _n
+IDS['santa-car'] = 'ride_santa_car'
 # walking feet: (rows of leg lifted, rows it is lifted by)
 WALK = {'ride-unicorn': (6, 2), 'ride-husky': (6, 2)}
 NEAR_LEG = {'ride-unicorn', 'ride-husky'}

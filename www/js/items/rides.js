@@ -1668,8 +1668,9 @@ feetSpeed = function () {
   // (`fixed`: the ride's own speed whatever the shoes; the Harvester drives slowly, owner Oct 31 2026)
   return r && rideLocal() ? (r.fixed ? r.speed : Math.max(s, r.speed)) : s;
 };
-// one more jump in the air on a ride that flaps (physics.js asks)
+// one more jump in the air on a ride (physics.js asks): (owner, Dec 28 2026: "gawin mo sa mga rides 2 jumps din, same
+// sa wings") EVERY ride now, not only the ones that flap
 function rideAirJumps() {
   const r = RIDE_BY_ID[rideIdOf(equipped)];
-  return r && r.flap && rideLocal() ? WING_JUMPS : 0;
+  return r && rideLocal() ? WING_JUMPS : 0;
 }

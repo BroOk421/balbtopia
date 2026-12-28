@@ -116,14 +116,33 @@ function useWaterBucket(x, y) {
   const i = at(x, y);
   if (!canEdit(false, i)) return;
   if (isDoorTile(x, y)) return toast("Can't put water on the main door");
-  if (hasWater(i)) return toast('There is water here already (a Sponge takes it away)');
-  if (typeof soakSponge === 'function' && soakSponge(i, x, y, true)) return;
+  // (owner, Dec 28 2026: "alisin mo na yung pag naglagay ng sponge tyaka mawawala yung tubig ... kapag nilagay sa tile,
+  // mag-separate yung may tubig na bucket sa walang bucket ... para pag-click ulit ng empty bucket sa water, magkakaroon
+  // ng tubig, babalik sa water bucket") no Sponge soaking any more; each Water Bucket poured leaves an Empty Bucket in
+  // your bag (its own stack), and an Empty Bucket used on water scoops it back up into a Water Bucket (useEmptyBucket)
+  if (hasWater(i)) return toast('There is water here already (an Empty Bucket scoops it up)');
   if (fg[i] && BLOCK[fg[i]].solid !== false && !isGateT(fg[i])) return toast('Water only goes where nothing solid is');
+  if (!isGM() && typeof roomFor === 'function' && !roomFor('empty_bucket', 1) && inv.filter((s) => s.id === 'water_bucket').reduce((a, s) => a + s.qty, 0) > 1) return toast('Make room in your bag for the Empty Bucket first');
   vari[i] |= WATER;
   takeItem('water_bucket');
+  addItem('empty_bucket', 1);
   splash(x, y, 14);
   Sfx.play('water'); // water.mp3: the owner's splash, silence cut off (original in art-source/sfx)
   startPlace(x * TS + 16, y * TS + 16);
+}
+// the Empty Bucket on a water tile: the water goes, the bucket is a Water Bucket again
+function useEmptyBucket(x, y) {
+  const i = at(x, y);
+  if (!canEdit(false, i)) return;
+  if (!hasWater(i)) return toast('Use the Empty Bucket on water to fill it');
+  if (!isGM() && typeof roomFor === 'function' && !roomFor('water_bucket', 1) && inv.filter((s) => s.id === 'empty_bucket').reduce((a, s) => a + s.qty, 0) > 1) return toast('Make room in your bag for the Water Bucket first');
+  vari[i] &= ~WATER;
+  takeItem('empty_bucket');
+  addItem('water_bucket', 1);
+  splash(x, y, 10);
+  Sfx.play('water', 0.6);
+  startPlace(x * TS + 16, y * TS + 16);
+  if (typeof saveWorld === 'function') saveWorld();
 }
 function splash(x, y, n) {
   for (let k = 0; k < n; k++)

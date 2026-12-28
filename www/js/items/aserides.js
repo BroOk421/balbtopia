@@ -29,6 +29,10 @@ const ASE_RIDES = [
   // rides, the rider seated on them. One frame each: frames: stand, lift one pair of feet, stand, lift the other (the walk
   // the small pets have, cut by aseride_cut.py WALK; plays while moving or in the air, like the cars). In the Shop's rides.
   { id: 'ride_husky', underHand: true, name: 'Husky', speed: 1.5, hover: 0, bob: 0, frames: 4, stride: 3.2, rarity: 'Epic', shop: 40000, w: 60, h: 50, bx: 13, by: 9, low: 49, high: 16, desc: 'A grey husky who bounds ahead with you on its back.' },
+  // (owner, Dec 28 2026: santa-car.aseprite + a running reindeer gif) Santa's sleigh: it flies like the broom (hover, bob),
+  // three reindeer run ahead of it on reins held in the rider's left hand (santacar.js). by -1: his body sits one row
+  // higher in the file than the cut tool can say (its head is at the file's row 6)
+  { id: 'ride_santa_car', name: "Santa's Sleigh", underHand: true, speed: 1.5, flap: true, hover: 14, bob: 1.2, rarity: 'Legendary', shop: 150000, w: 70, h: 50, bx: 14, by: -1, low: 45, high: 6, desc: "Santa's red and gold sleigh, pulled through the air by three reindeer. Flies, faster, one more jump in the air." },
   { id: 'ride_unicorn', underHand: true, name: 'Unicorn', speed: 1.45, hover: 0, bob: 0, frames: 4, stride: 3.2, rarity: 'Legendary', shop: 100000, w: 60, h: 50, bx: 13, by: 9, low: 47, high: 16, desc: 'A white unicorn with a golden horn that canters with you on its back.' },
 ];
 const ASE_WALK = new Map(); // rider name -> { x, ph, t }: the animal rides' walk by distance

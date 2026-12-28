@@ -640,6 +640,43 @@ function dnCanvas(k, s = 1) {
   x.globalCompositeOperation = 'source-over';
   return [c, x];
 }
+// ---------- the backdrop's own lights at night (owner, Dec 28 2026: "dito sa halloween, diba gabi, gawin mo parin na
+// maliwanag yung moon at yung mga bahay; ganun din gawin mo sa snow night or night, basta pag nag-gabi") ----------
+// Right after the backdrop is drawn (every drawBg wrapper done: hooked once all scripts are in), while it is night, its
+// BRIGHT pixels (the moon, the lit windows, the stars) are copied onto a small grey map (DN_GLOW: a filter keeps only
+// what is bright); drawDayNightLight adds that map to the light map, so the darkness leaves them glowing. Background
+// walls and blocks in front are cut out of it first (like the moon's spot), so nothing in the world glows.
+const DN_GLOW_FILTER = 'grayscale(1) brightness(1.08) contrast(5)', // (lum ~100 and below -> black, ~150 and up -> white)
+  DN_GLOW_ALPHA = 0.9;
+let DN_GLOW_T = -1; // the frame (now) the map was made
+addEventListener('DOMContentLoaded', () => {
+  drawBg = ((prev) =>
+    function (...a) {
+      const r = prev(...a);
+      try {
+        if (inWorld && dnLightOn()) {
+          const wx = currentWeather(),
+            nightK = wx === 'night' || wx === 'halloween' ? 1 : dnKey(DN_NIGHT, dnTime());
+          if (nightK > 0.05) {
+            const [c, x] = dnCanvas('glow', DN_LIGHT_SCALE());
+            x.setTransform(1, 0, 0, 1, 0, 0);
+            x.clearRect(0, 0, c.width, c.height);
+            x.filter = DN_GLOW_FILTER;
+            x.drawImage(cv, 0, 0, c.width, c.height);
+            x.filter = 'none';
+            const [bc, bx] = dnCanvas('back', DN_LIGHT_SCALE());
+            bx.setTransform(1, 0, 0, 1, 0, 0);
+            bx.drawImage(cv, 0, 0, bc.width, bc.height); // (as it was: to see later what has been drawn over it)
+            DN_GLOW_T = now;
+            DN_GLOW_K = nightK;
+          }
+        }
+      } catch (e) {}
+      return r;
+    })(drawBg);
+});
+let DN_GLOW_K = 0;
+const DN_TILE_LIT = new Set(); // background numbers lit tile by tile like the Prism Crystal Background
 function drawDayNightLight(ox, oy) {
   if (!dnLightOn()) return;
   const wx = currentWeather(),
@@ -668,6 +705,8 @@ function drawDayNightLight(ox, oy) {
     // siyang suot na mining hat at hand torch") without one: the size of a Torch block's light (DN_BLOCK_R)
     lights.push([ox + (ch.x + (ch.w || 0) / 2) * Z, oy + (ch.y + (ch.h || 0) * 0.45) * Z, (torch ? Math.max(DN_LIGHT_R, torch.night) : DN_BLOCK_R) * T, null, torch ? 1 : DN_CHAR_LIGHT]);
   }
+  // (Dec 28 2026) Santa's Sleigh's reindeer light like a player (santacar.js SLEIGH_LIGHTS, drawn this frame)
+  if (typeof SLEIGH_LIGHTS !== 'undefined') for (const [lx, ly, lt] of SLEIGH_LIGHTS) if (lt === now) lights.push([lx, ly, DN_BLOCK_R * TS * Z, null, DN_CHAR_LIGHT]);
   // the light blocks on (or just off) the screen
   const M = 5,
     x0 = Math.max(0, Math.floor(cam.x / TS) - M),
@@ -733,11 +772,71 @@ function drawDayNightLight(ox, oy) {
   Lx.globalAlpha = 1;
   // (owner, Dec 27 2026: "yung mismong isang tile lang yung nag-li-light, gaya sa vend, pero hindi circle, isang buong
   // tile lang, walang radius") a Prism Crystal Background tile (natplat.js) lights exactly its own square
+  // (owner, Dec 28 2026: "nagkakaroon ng shadow ... kapag sa prism na bg") a tile with a see-through block in front
+  // (stairs, a table, a platform, any deco or non-solid block) lights too: before, only a tile with NO block did, so
+  // the wall showing round such a block stayed dark, a dark band along the stairs
+  // (owner, Dec 28 2026: "yung mga palette color tyaka mga plain color gawin mo na rin na isang tile may ilaw parang sa
+  // prism crystal bg") every Plain Background (backgrounds2.js: the pastels, the greys and the colour-palette ones)
+  // lights its own tile the same way
+  if (!DN_TILE_LIT.size && typeof BG2 !== 'undefined') for (const n of BG2) if (/^plain_.*_bg$/.test(n.id)) DN_TILE_LIT.add(n.bg);
+  const dnPrismSeen = (f) => {
+    if (!f) return true;
+    const b = BLOCK[f];
+    return !b || !b.solid || !!b.plat || b.art === 'deco' || !!b.gate || !!b.front;
+  };
   if (typeof PRISMBG !== 'undefined') {
     Lx.fillStyle = '#fff';
     for (let ty = y0; ty <= y1; ty++)
       for (let tx = x0; tx <= x1; tx++)
-        if (bg[ty * WW + tx] === PRISMBG && !fg[ty * WW + tx]) Lx.fillRect(Math.floor(ox + tx * T), Math.floor(oy + ty * T), Math.ceil(T) + 1, Math.ceil(T) + 1);
+        if ((bg[ty * WW + tx] === PRISMBG || DN_TILE_LIT.has(bg[ty * WW + tx])) && dnPrismSeen(fg[ty * WW + tx])) Lx.fillRect(Math.floor(ox + tx * T), Math.floor(oy + ty * T), Math.ceil(T) + 1, Math.ceil(T) + 1);
+  }
+  // the backdrop's own lights (DN_GLOW above), the world's walls and blocks cut out of them
+  if (DN_GLOW_T === now && DN_CV.glow) {
+    const [Gc, Gx] = dnCanvas('glow', LS);
+    Gx.globalCompositeOperation = 'destination-out';
+    Gx.fillStyle = '#000';
+    for (let ty = y0; ty <= y1; ty++)
+      for (let tx = x0; tx <= x1; tx++) if (bg[ty * WW + tx]) Gx.fillRect(Math.floor(ox + tx * T), Math.floor(oy + ty * T), Math.ceil(T) + 1, Math.ceil(T) + 1);
+    const BLg = typeof BLOCK_LAYERS !== 'undefined' ? BLOCK_LAYERS.cv : null;
+    if (BLg) Gx.drawImage(BLg, 0, 0, W, H);
+    // (owner, Dec 28 2026: "yung sa bg nakikita sa character kapag na-zoom") everything drawn over the backdrop since
+    // it was captured (players, rides, drops, effects) gets no backdrop light: the backdrop copy and the screen now are
+    // compared ('difference'), every changed pixel made white by a filter, inverted, and multiplied into the glow
+    if (DN_CV.back && DN_CV.back.width === Gc.width) {
+      const [Dc, Dx] = dnCanvas('gdiff', LS),
+        [Mc2, Mx2] = dnCanvas('gdiffm', LS);
+      Dx.setTransform(1, 0, 0, 1, 0, 0);
+      Dx.drawImage(DN_CV.back, 0, 0);
+      Dx.globalCompositeOperation = 'difference';
+      Dx.drawImage(cv, 0, 0, Dc.width, Dc.height);
+      Dx.globalCompositeOperation = 'source-over';
+      // (white everywhere, minus the changed pixels made white = black where something was drawn)
+      Mx2.setTransform(1, 0, 0, 1, 0, 0);
+      Mx2.fillStyle = '#fff';
+      Mx2.fillRect(0, 0, Mc2.width, Mc2.height);
+      Mx2.globalCompositeOperation = 'difference';
+      Mx2.filter = 'grayscale(1) brightness(8) contrast(10)';
+      Mx2.drawImage(Dc, 0, 0);
+      Mx2.filter = 'none';
+      Mx2.globalCompositeOperation = 'source-over';
+      Gx.save();
+      Gx.setTransform(1, 0, 0, 1, 0, 0);
+      // (the cut-out holes made solid black first: multiply over a clear pixel would leave the mask's white there;
+      // black adds nothing under 'lighten')
+      Gx.globalCompositeOperation = 'destination-over';
+      Gx.fillStyle = '#000';
+      Gx.fillRect(0, 0, Gc.width, Gc.height);
+      Gx.globalCompositeOperation = 'multiply';
+      Gx.drawImage(Mc2, 0, 0);
+      Gx.restore();
+    }
+    Gx.globalCompositeOperation = 'source-over';
+    Lx.save();
+    Lx.setTransform(1, 0, 0, 1, 0, 0);
+    Lx.globalCompositeOperation = 'lighten';
+    Lx.globalAlpha = DN_GLOW_ALPHA;
+    Lx.drawImage(Gc, 0, 0);
+    Lx.restore();
   }
   // the moon stays as bright as the Night Machine's (its spot, minus the mountains in front)
   if (DN_MOON_AT && DN_MOON_HOLE) {
