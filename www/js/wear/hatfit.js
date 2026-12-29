@@ -96,6 +96,9 @@ function hairLift(hid, wornPrev) {
 // (owner, Dec 8 2026: "yung crown kapag suot yung rocker mohawk tumataas yung mismong crown, dapat normal parin san
 // siya nakasuot kapag walang buhok") hat|hair pairs where the hat is NOT lifted onto the hair (the hair shows through)
 const HAT_KEEP_ON = new Set(['golden_crown|rocker_mohawk']);
+// (owner, Dec 29 2026: "sa rocker mohawk tumataas yung mga hat ... dapat hindi") hair that never lifts ANY hat: the
+// hat sits where it does on a bald head
+const HAIR_NO_LIFT = new Set(['rocker_mohawk']);
 drawWorn = ((prev) =>
   function (c, top, sc, dy = 0) {
     const eq = (c && c.equipped) || {},
@@ -103,7 +106,7 @@ drawWorn = ((prev) =>
       hairOn = eq.hair && !(hat && hat.hideHair) && !(WEAR_BY_ID[eq.shirt] && WEAR_BY_ID[eq.shirt].hideHair),
       // (`noLift`, Nov 28 2026, the Frost Horns: "ganun lang din gawin mo sa horn", like the fruit suits) a hat that
       // stays where it was drawn on the head, the hair still showing: no lift, none of the ponytail fitting
-      lift = hat && hairOn && !hat.noLift && !HAT_KEEP_ON.has(eq.hat + '|' + eq.hair) ? hairLift(eq.hair, prev) : 0;
+      lift = hat && hairOn && !hat.noLift && !HAT_KEEP_ON.has(eq.hat + '|' + eq.hair) && !HAIR_NO_LIFT.has(eq.hair) ? hairLift(eq.hair, prev) : 0;
     if (hat && HAT_NO_HAIR.has(eq.hair)) {
       const a = Object.create(c);
       a.equipped = { ...eq, hat: null };

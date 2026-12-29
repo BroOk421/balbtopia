@@ -53,6 +53,9 @@ const GONE_ITEMS = new Set([
   'das_red_balloon',
   // (Dec 28 2026, owner: "alisin mo na yung wet sponge") placed ones turn back into Sponges (sponge.js)
   'wet_sponge',
+  // (Dec 29 2026, owner: "delete mo na yung dating gold wing at fallen wing") their new drawing is the Radiant Wings /
+  // Fallen Radiant Wings now (wear/goldwingfx.js)
+  'gold_wing', 'fallen_wing',
 ]);
 for (const id of [...GONE_ITEMS]) GONE_ITEMS.add(id + '_seed');
 const isGone = (id) => GONE_ITEMS.has(id);

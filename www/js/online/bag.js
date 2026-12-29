@@ -25,7 +25,7 @@ const Bag = (() => {
     again = false,
     lastT = 0,
     stashNote = 0,
-    heldN = 0,
+    heldN = -1, // (-1: not known yet this session)
     heldNote = -1e9,
     refusedNote = -1e9,
     gm = false, // (Nov 24 2026) a GM: no server bag, but what the GM loses is told to the server (gmLost)
@@ -117,9 +117,17 @@ const Bag = (() => {
     }
     base = S;
     const h = Object.values(d.held || {}).reduce((a, b) => a + (+b || 0), 0);
-    if (h > heldN && now - heldNote > 30000) {
+    // (Dec 29 2026) only when more starts waiting during play: what was already waiting when you came in isn't news
+    // (the first answer of the session just notes it)
+    if (heldN >= 0 && h > heldN && now - heldNote > 30000) {
       heldNote = now;
-      toast(h + ' item' + (h > 1 ? 's' : '') + ' will come a little later (hourly limit): they are safe on the server');
+      // (Dec 29 2026) which ones: the three biggest by name, so it's clear what is waiting
+      const top = Object.entries(d.held || {})
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 3)
+        .map(([id, q]) => (+q).toLocaleString() + ' ' + ((ITEMS[id] && ITEMS[id].name) || id))
+        .join(', ');
+      toast(h + ' item' + (h > 1 ? 's' : '') + ' will come a little later (hourly limit): they are safe on the server' + (top ? ' (' + top + ')' : ''));
     }
     heldN = h;
     Bag.held = d.held || {};

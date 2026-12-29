@@ -99,18 +99,20 @@ function sleighLead(st, n) {
 // its top (never standing on it), and comes back down after it; each eases on its own (SD_LIFT_EASE), so running into
 // a step the lead one goes up first. Up to SD_LIFT_MAX tiles; world px (x, y: the hooves; half: half their width).
 const SD_LIFT_GAP = 3,
-  SD_LIFT_MAX = 5,
+  SD_LIFT_MAX = 1, // (owner, Dec 29 2026: "kapag 2 higher yung block hindi makakataas, pwera na lang kung tumalon": was 5)
   SD_LIFT_EASE = 9;
 function sleighLiftWant(x, y, half) {
   if (typeof solidAt !== 'function' || typeof TS === 'undefined') return 0;
   let top = Infinity;
-  for (const px of [x - half, x, x + half]) {
+  for (const px of [x - half + 0.5, x, x + half - 0.5]) {
     const tx = Math.floor(px / TS);
     if (tx < 0 || tx >= WW) continue; // (past the world's edge: no rising, sleighStop keeps them inside)
     let ty = Math.floor((y + SD_LIFT_GAP) / TS);
     if (!solidAt(tx, ty) || ty >= WH) continue;
-    let k = 0;
-    while (k < SD_LIFT_MAX && ty - 1 >= 0 && solidAt(tx, ty - 1)) ty--, k++;
+    // a step taller than SD_LIFT_MAX tiles: not climbed (sleighStop keeps them on this side of it)
+    let k = 1;
+    while (ty - 1 >= 0 && solidAt(tx, ty - 1)) ty--, k++;
+    if (k > SD_LIFT_MAX) continue;
     top = Math.min(top, ty * TS);
   }
   return top === Infinity ? 0 : Math.max(0, y + SD_LIFT_GAP - top);

@@ -563,6 +563,7 @@ function drawWearStrip(w, top, sc, dy, sx = 1, part) {
 function wearArt(id, f) {
   if (f === undefined) f = ANIM_N[id] ? Math.floor(now / ANIM_N[id][0]) % ANIM_N[id][1] : ANIM[id] ? Math.floor(now / ANIM[id]) % 2 : 0;
   const k = id + ':' + f;
+  if (typeof WEAR_ART[id] !== 'function') return (ARTS['?'] ||= artCanvas(() => {}, 0)); // (no drawing: an empty one, not a crash)
   return (ARTS[k] ||= artCanvas(WEAR_ART[id], f));
 }
 // draw one worn overlay (call inside the character transform: x 0 is the body's middle, facing right)
@@ -1216,7 +1217,12 @@ function wearIcon(id) {
     const [sy, sh] = w.slot === 'shirt' ? [98, 64] : w.slot === 'pants' ? [138, 66] : [176, 40];
     x.drawImage(body, 14, sy, 90, sh, 2, 16 - (sh * 28) / 90 / 2, 28, (sh * 28) / 90);
   } else if (w.tint) x.drawImage(itemImg(w.id + '_icon'), 0, 0, 32, 32);
-  else if (w.iconImg && IMG[w.iconImg] && IMG[w.iconImg].width) x.drawImage(IMG[w.iconImg], 1, 1, 30, 30);
+  // (Dec 29 2026: a missing icon picture, the Shadow Mist Aura's, fell through to wearArt() of an item with no
+  // drawing and threw "paint is not a function", breaking every icon after it) an item with its own icon picture
+  // never falls through: no picture (yet) = an empty icon
+  else if (w.iconImg) {
+    if (IMG[w.iconImg] && IMG[w.iconImg].width) x.drawImage(IMG[w.iconImg], 1, 1, 30, 30);
+  }
   else if (w.strip) {
     // the strip's first frame, cropped to the hair
     const im = IMG[w.strip.img],

@@ -36,23 +36,28 @@ const SE = {
   graceMs: 60000, // an event still counts as this world's this long after its end
   skyAt: 0.3, // Santa flies this far down the screen (the sky band you see), see seSkyY
 };
-// what's in a present (the same odds as schema.sql santa_unwrap; owner: the commonest the Santa boots, pants and socks,
-// the rarest the dearest in the exchange)
+// what's in a present (the same odds as schema.sql santa_unwrap)
+// (owner, Dec 29 2026: "gawin mo common nakukuha 1-3 na Christmas Tree, 2-3 na Christmas Light, tapos 1 sock lang ...
+// wag mo gawing common yung mga wearable at tools ... sobra sa 250 na gift siguro nasa 10 lang chance sa pinaka-rare,
+// yung ride, sack, gift aura") the commons: trees / lights / one sock (90 %); the wearables ~10 %; the sleigh, the sack
+// and the Gift Aura together 0.4 % (about one in 250 presents)
 const SE_ODDS = [
-  ['ride_santa_car', 0.3],
-  ['gift_aura', 0.6],
-  ['santa_sack', 1],
-  ['reindeer_antlers', 1.6],
-  ['santa_hair', 2.5],
-  ['santa_beard', 3.2],
-  ['santa_hat', 4.5],
-  ['santa_glasses', 5],
-  ['santa_coat', 6.3],
-  ['santa_pants', 15],
-  ['santa_boots', 15],
-  ['santa_sock', 45], // (SE_SOCKS of them)
+  ['ride_santa_car', 0.1],
+  ['gift_aura', 0.15],
+  ['santa_sack', 0.15],
+  ['reindeer_antlers', 0.5],
+  ['santa_hair', 0.7],
+  ['santa_beard', 0.9],
+  ['santa_hat', 1.2],
+  ['santa_glasses', 1.2],
+  ['santa_coat', 1.5],
+  ['santa_pants', 1.8],
+  ['santa_boots', 1.8],
+  ['christmas_tree', 35], // (1 to 3)
+  ['christmas_lights', 30], // (2 to 3)
+  ['santa_sock', 25], // (1)
 ];
-const SE_SOCKS = [10, 50];
+const SE_QTY = { christmas_tree: [1, 3], christmas_lights: [2, 3], santa_sock: [1, 1] };
 // the Sock Exchange's prices (owner: sleigh 5k, aura 4k, sack 3k, antlers 2k, hair 1k, beard 800, hat 500, "etc": the rest
 // by Claude; the same as schema.sql santa_exchange)
 const SE_PRICES = [
@@ -468,6 +473,10 @@ setInterval(() => {
 // ---------- picking a present up: the server gives it (like an event item, schema.sql santa_take) ----------
 spPick = ((prev) =>
   function (d) {
+    if (d && d.seGhost) {
+      Bag.pull(); // (already in the bag on the server: show it)
+      return true;
+    }
     if (!seFromSanta(d) || d.id === SE.gift) return prev(d);
     const id = spEvId(d.uid);
     if (typeof Bag === 'undefined' || !Bag.on() || !spOnline() || !Net.rpc) return false; // (offline / GM: addItem as usual)
@@ -475,8 +484,7 @@ spPick = ((prev) =>
       if (error) {
         console.warn('[Balbtopia] santa_take: ' + (error.message || error));
         if (window.BALB_ERRORS && window.BALB_ERRORS.length < 50) window.BALB_ERRORS.push('santa_take: ' + (error.message || error));
-        addItem(d.id, 1); // (not lost here; bag_sync decides)
-        return;
+        return toast('Present: the server could not give it (' + String(error.message || error).slice(0, 60) + ')');
       }
       if (data) Bag.pull();
       else toast('Someone else got that present first');
@@ -487,8 +495,12 @@ spPick = ((prev) =>
 // ---------- breaking a placed present: one random Santa prize (like the Autumn Chest) ----------
 function seRoll() {
   let r = Math.random() * 100;
-  for (const [id, w] of SE_ODDS) if ((r -= w) < 0) return { got: id, q: id === SE.sock ? SE_SOCKS[0] + Math.floor(Math.random() * (SE_SOCKS[1] - SE_SOCKS[0] + 1)) : 1 };
-  return { got: SE.sock, q: SE_SOCKS[0] };
+  for (const [id, w] of SE_ODDS)
+    if ((r -= w) < 0) {
+      const [lo, hi] = SE_QTY[id] || [1, 1];
+      return { got: id, q: lo + Math.floor(Math.random() * (hi - lo + 1)) };
+    }
+  return { got: SE.sock, q: 1 };
 }
 const SE_RARE = new Set(['ride_santa_car', 'gift_aura', 'santa_sack', 'reindeer_antlers']);
 function seShowPrize(got, q, x, y, fly) {
@@ -506,15 +518,25 @@ function seShowPrize(got, q, x, y, fly) {
 // the prize in the bag; the placing may not have reached the server yet, so it asks again a few times
 async function seUnwrap(kind, x, y) {
   for (let k = 0; k < 5; k++) {
-    const { data, error } = await Net.rpc('santa_unwrap', { p_item: kind });
+    const { data, error } = await Net.rpc('santa_unwrap', { p_item: kind, p_last: k === 4 });
     if (error) {
       console.warn('[Balbtopia] santa_unwrap: ' + (error.message || error));
       if (window.BALB_ERRORS && window.BALB_ERRORS.length < 50) window.BALB_ERRORS.push('santa_unwrap: ' + (error.message || error));
       return toast('Present: the server could not open it (' + String(error.message || error).slice(0, 60) + ')');
     }
     if (data && data.got) {
-      Bag.pull();
-      return seShowPrize(data.got, data.q | 0 || 1, x, y, true);
+      // (owner, Dec 29 2026: "dapat mag-floating item yung mga item na drop sa gift") the prize floats out like the
+      // Autumn Chest's: the server already put it in your bag; this drop is only its picture here (SE ghost: not sent,
+      // not saved, picking it up just shows the bag); the bag is read when you pick it up (or in a minute anyway)
+      const q = data.q | 0 || 1,
+        d = { uid: 'sg' + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36), id: data.got, qty: q, x: x * TS + 16, y: y * TS + 16, age: 0, minAge: 0.6, ph: Math.random() * 6.28, born: Date.now(), by: playerName, seGhost: true };
+      drops.push(d);
+      setTimeout(() => {
+        const i = drops.indexOf(d);
+        if (i >= 0) drops.splice(i, 1);
+        Bag.pull();
+      }, 60000);
+      return seShowPrize(data.got, q, x, y, false);
     }
     await new Promise((r) => setTimeout(r, 1400));
   }
@@ -776,3 +798,15 @@ async function seSwap(id, price) {
   st.textContent = '.spwgrid.segrid{grid-template-columns:repeat(4,minmax(0,1fr))}.segrid .spwitem>img{width:34px;height:34px}.segrid .spwpr .spwtiximg{width:16px;height:16px}.segrid .spwnm{font-size:7px}#dlg:has(.segrid){width:min(96vw,520px);max-width:min(96vw,520px)}';
   document.head.appendChild(st);
 }
+// a prize's picture-only drop (seGhost) is never saved with the world
+savedDrops = ((prev) =>
+  function (...a) {
+    const ghosts = drops.filter((d) => d.seGhost);
+    if (!ghosts.length) return prev.apply(this, a);
+    for (const d of ghosts) drops.splice(drops.indexOf(d), 1);
+    try {
+      return prev.apply(this, a);
+    } finally {
+      drops.push(...ghosts);
+    }
+  })(savedDrops);

@@ -50,6 +50,10 @@ const PETS = [
   { id: 'glacier_dragon', name: 'Glacier Dragon', move: 'big', sky: true, img: 'pet_glacier_dragon', ball: 'pet_flame_ball_glacier', ballFile: 'flame_ball_glacier', head: [30.2, 30.7], dir: 41.3, mouth: [112, 46], len: 110, gold: 100000, rarity: 'Legendary', desc: 'A white dragon with ice-blue crystal wings and spikes. It flies behind you, and every time you hit a block or a seed it breathes a fireball at it: one hit less to break it.' },
   { id: 'pearl_dragon', name: 'Pearl Dragon', move: 'big', sky: true, img: 'pet_pearl_dragon', ball: 'pet_flame_ball_pearl', ballFile: 'flame_ball_pearl', head: [30.2, 30.7], dir: 41.3, mouth: [113, 42], len: 111, gold: 100000, rarity: 'Legendary', desc: 'A pearl white dragon with blue eyes. It flies behind you, and every time you hit a block or a seed it breathes a fireball at it: one hit less to break it.' },
   { id: 'jade_dragon', name: 'Jade Dragon', move: 'big', sky: true, img: 'pet_jade_dragon', ball: 'pet_flame_ball_jade', ballFile: 'flame_ball_jade', head: [30.2, 30.7], dir: 41.3, mouth: [116, 36], len: 114, gold: 100000, rarity: 'Legendary', desc: 'A green dragon with golden horns and a misty tail. It flies behind you, and every time you hit a block or a seed it breathes a fireball at it: one hit less to break it.' },
+  // (owner, Dec 29 2026: rat_1 / rat_2.png, "add mo pet pero lumilipad-lipad sa paligid ng character parang dragon")
+  // the Balloon Hamster: his picture (art-source/pets/hamster_cut.py: 2 frames of 97 x 120, eyes open / shut) drawn
+  // smaller in code (HAM.h world px tall), floating round you on its balloons (drawHamster)
+  { id: 'balloon_hamster', name: 'Balloon Hamster', move: 'balloon', img: 'pet_balloon_hamster', gold: 50000, rarity: 'Epic', desc: 'A chubby hamster hugging a sunflower seed, floating on a bunch of balloons. It drifts round and round you, blinking happily.' },
 ];
 for (const p of PETS) {
   if (p.img) A[p.img] = 'assets/pets/' + p.id + '.png';
@@ -158,7 +162,10 @@ const BIG_FRAMES = 10,
 const CYBORG = { frames: 20, idle: [0, 4], walk: [4, 6], left: 10, scale: 64 / 60, plant: 4, sink: 1 };
 // the flying dragons: every one as long as SKY.len world px from tail to snout
 const SKY = { frames: 12, beat: 9, roar: 9, len: 100, flapMs: 80, roarMs: 420, fireAt: 150, hover: 8, headY: 38 };
-const petScale = (p) => (p.sky ? SKY.len / p.len : p.robot ? CYBORG.scale : BIG_SCALE);
+// the Balloon Hamster: HAM.h world px tall (balloons included); its float round you: an oval HAM.rx x HAM.ry round
+// your middle, one turn in HAM.lap ms, at HAM.up px over your feet; blinks for HAM.blink ms every few seconds
+const HAM = { frames: 2, h: 40, rx: 32, ry: 7, lap: 5200, up: 8, bob: 3, blink: 160 }; // (Dec 29: 32 -> 40, owner)
+const petScale = (p) => (p.move === 'balloon' ? HAM.h / 120 : p.sky ? SKY.len / p.len : p.robot ? CYBORG.scale : BIG_SCALE);
 function stripFrames(im, n) {
   const w = Math.floor(im.width / n);
   return Array.from({ length: n }, (_, k) => {
@@ -264,6 +271,7 @@ function petFrames(id) {
     // a drawn animation (the big pets): its frames from the picture; nothing until the picture has loaded
     const im = IMG[PET_BY_ID[id].img];
     if (!im || !im.complete || !im.naturalWidth) return null;
+    if (PET_BY_ID[id].move === 'balloon') return (PET_FRAMES[id] = stripFrames(im, HAM.frames));
     if (PET_BY_ID[id].robot) return (PET_FRAMES[id] = stripFrames(im, CYBORG.frames)); // its feet are drawn already
     if (PET_BY_ID[id].sky) return (PET_FRAMES[id] = stripFrames(im, SKY.frames)); // flying: no feet to fix
     const feet = DINO_FEET[PET_BY_ID[id].id];
@@ -381,6 +389,7 @@ function drawPet(key, c, ox, oy) {
   const id = c.equipped && c.equipped.pet;
   if (!id || !PET_BY_ID[id] || !petFrames(id)) return;
   if (PET_BY_ID[id].move === 'big') return drawBig(key, c, ox, oy, id);
+  if (PET_BY_ID[id].move === 'balloon') return drawHamster(key, c, ox, oy, id);
   const p = PET_BY_ID[id],
     s = petFor(key, c, id),
     frames = petFrames(id),
@@ -443,9 +452,63 @@ function drawPet(key, c, ox, oy) {
 function drawPetOf(c, ox, oy, which) {
   if (!c || !c.name || !c.equipped || !c.equipped.pet || c.portrait) return;
   const p = PET_BY_ID[c.equipped.pet];
-  if (which && p && (p.move === 'big') !== (which === 'big')) return;
+  // the Balloon Hamster goes round you: behind you (with the big pets) on the far half of its lap, in front on the near
+  if (p && p.move === 'balloon') {
+    if (which && hamBehind(c) !== (which === 'big')) return;
+  } else if (which && p && (p.move === 'big') !== (which === 'big')) return;
   const key = c.id ? c.id : c.name === playerName ? 'me' : null;
   if (key) drawPet(key, c, ox, oy);
+}
+
+// ---------- the Balloon Hamster ----------
+// It floats round you on an oval (HAM), easing after you when you move (it lags a little, like a balloon on a string),
+// bobbing up and down; it faces the way it is drifting; the balloons lean a little the other way; it blinks now and
+// then (frame 1). Each player's hamster has its own place on the lap (from the name).
+const hamPhase = (c) => {
+  let h = 0;
+  for (const ch of String(c.name || '')) h = (h * 31 + ch.charCodeAt(0)) | 0;
+  return ((now / HAM.lap) * Math.PI * 2 + (h % 628) / 100) % (Math.PI * 2);
+};
+const hamBehind = (c) => Math.sin(hamPhase(c)) < 0;
+function drawHamster(key, c, ox, oy, id) {
+  const frames = petFrames(id);
+  if (!frames) return;
+  let s = petState.get(key);
+  const cx = c.x + c.w / 2,
+    feet = c.y + c.h;
+  if (!s || s.id !== id || s.w !== worldName) {
+    s = { id, w: worldName, x: cx, y: feet, t: now, face: 1, blinkAt: now + 2000 };
+    petState.set(key, s);
+  }
+  const dt = Math.min(0.1, Math.max(0.001, (now - s.t) / 1000));
+  s.t = now;
+  const a = hamPhase(c),
+    tx = cx + Math.cos(a) * HAM.rx,
+    ty = feet - HAM.up + Math.sin(a) * HAM.ry; // (a little higher on the far side)
+  if (Math.hypot(tx - s.x, ty - s.y) > TS * 6) {
+    s.x = tx;
+    s.y = ty;
+  }
+  const px = s.x;
+  s.x += (tx - s.x) * Math.min(1, dt * 4);
+  s.y += (ty - s.y) * Math.min(1, dt * 4);
+  const vx = (s.x - px) / dt;
+  if (Math.abs(vx) > 6) s.face = Math.sign(vx);
+  if (now > s.blinkAt + HAM.blink) s.blinkAt = now + 2200 + Math.random() * 2600;
+  const k = now >= s.blinkAt && now < s.blinkAt + HAM.blink ? 1 : 0,
+    S = petScale(PET_BY_ID[id]),
+    w = frames[0].width * S,
+    h = frames[0].height * S,
+    y = s.y + Math.sin(now / 520 + a) * HAM.bob,
+    lean = Math.max(-0.18, Math.min(0.18, -vx / 400)); // (drifting: the balloons trail a little)
+  g.save();
+  if (c.dead) g.globalAlpha = 0.5;
+  g.imageSmoothingEnabled = true; // (his picture shrunk: smooth, not pixel-dropped)
+  g.translate(Math.round(ox + s.x * Z), Math.round(oy + y * Z));
+  g.rotate(lean);
+  g.scale(s.face, 1);
+  g.drawImage(frames[k], (-w / 2) * Z, -h * Z, w * Z, h * Z);
+  g.restore();
 }
 
 // ---------- the big pets (Cosmic Dragon, Fire Dragon, T-Rex, Raptor) ----------

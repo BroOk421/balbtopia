@@ -8219,3 +8219,247 @@ pads) shows while the ~130 scripts and the pictures load; landing.js only hides 
   falling from that platform's underside (seCeilY). Both removed: every gift comes out of the sack as Santa passes
   over its x and falls from his row straight to its tile, drawn over whatever is in between. Tested 200 gifts: all 174
   that had dropped started falling within 40 px of Santa's x.
+
+## 2026-12-28 al
+- blocks64c.js dropShutIn: a drop inside a solid block's tile (solid !== false; not gates, Moon Rocks, Spike Gates /
+  shut blocks, which keep their own rule) can't be picked up (you, vacuums, the hose) until that block is broken.
+
+## 2026-12-28 am
+- schema.sql bag_earn: what grows from a seed (bag_farmed: item_info has '<item>_seed', or it is such a seed) has its
+  own hourly counter 'farm' (bag_rate cls 'farm'), cap 20000 / hour instead of its rarity's (rare 800, epic 200,
+  legendary 50), so a big Legendary / Epic harvest isn't held for days. Non-farm items and locks unchanged. Tested:
+  12000 gold_vein + 300 seeds synced at once, nothing held. RE-RUN.
+
+## 2026-12-28 an
+- schema.sql bag_earn: the 'farm' hourly limit 20000 -> 50000 (owner). Tested: 52000 gold_vein synced -> 50000 in the
+  bag, 2000 held for the next hour. RE-RUN.
+
+## 2026-12-28 ao
+- The 50k farm limit missed 67 trees (item_info has no '<item>_seed' row for them: the steel furniture, the farmable
+  wearables, ...). schema.sql: new table farm_item = every tree in www/data/farming.json (633); bag_farmed checks it
+  (and '<tree>_seed'), plus the old item_info rule. KEEP farm_item IN STEP WITH farming.json when trees are added.
+  Tested: all 633 trees count as farm. RE-RUN.
+
+## 2026-12-28 ap (Dec 29)
+- "Present: the server says no present of that kind was placed": the pool had none (the owner's presents likely came
+  from santa_take's old error fallback, addItem locally, never in the server bag). santa_take errors no longer add the
+  item locally. schema.sql santa_unwrap(p_item, p_last): pool first; on the game's last try (p_last) one of the
+  breaker's own server-bag presents of that kind (the placing not synced yet). Old santa_unwrap(text) dropped. RE-RUN.
+- A broken present's prize floats out as a drop (owner): online the server has already put it in the bag, so the drop
+  is a picture only (seGhost: by = you, not sent, not saved: savedDrops wrapper; picking it up = Bag.pull; gone + pull
+  after 60 s anyway). Offline / GM: a real spawnDrop as before.
+
+## 2026-12-28 aq (Dec 29)
+- Still "N items will come later (hourly limit)" for the owner. bag.js: that toast now names the 3 biggest waiting
+  items. schema.sql: 70 game items had no item_info row (counted 'legendary', 50/hour): empty_bucket, bag_slot (none),
+  ivory_wings_seed and the newer farm seeds; added with their game rarity. RE-RUN.
+
+## 2026-12-28 ar (Dec 29)
+- Owner's held list: 9,657 Gold Lock, 179 Crystal Lock, 39 Gold Present. Locks move between players in play (vend
+  takings, drops) but each pick-up was a gain under the lock hourly limit (300 / 5 / 1). schema.sql: bag_pooled(item) =
+  tracked OR a lock class; bag_sync / bag_gm_lost put lost locks into bag_pool; bag_earn takes locks from the pool first
+  with no hourly limit, the rest by the old lock limit. Tested: lose 1500, gain 1700 -> 1500 from pool + 200 by limit,
+  nothing held. RE-RUN. (Already-held items: release by SQL, see the reply.)
+- Also re-sent www/js/render/tagicons.js (the owner's folder was missing it: vipbadge.js tagSlotCode error).
+
+## 2026-12-28 as (Dec 29)
+- bag.js: the "N items will come a little later" toast only when MORE starts waiting during play (heldN starts -1:
+  the session's first answer only notes what was already waiting, so old held items don't toast on every visit).
+
+## 2026-12-28 at (Dec 29)
+- schema.sql ONCE (schema_once 'release_held_dec29'): every player's bag_held goes into their bag (add_owned for
+  tracked items), logged in cheat_log as 'bag held released (Dec 29): <item>'; bag_held emptied. Tested: runs once.
+  RE-RUN.
+
+## 2026-12-28 au (Dec 29)
+- Present odds redone (owner): christmas_tree 35 % (1-3), christmas_lights 30 % (2-3), santa_sock 25 % (1); wearables
+  ~10 % (antlers 0.5, hair 0.7, beard 0.9, hat 1.2, glasses 1.2, coat 1.5, pants 1.8, boots 1.8); sleigh 0.1, aura
+  0.15, sack 0.15 (0.4 % together, ~1 in 250). santaevent.js SE_ODDS / SE_QTY = schema.sql santa_unwrap (20000 rolls
+  checked). RE-RUN.
+- hatfit.js HAIR_NO_LIFT: the Rocker Mohawk never lifts a hat (owner).
+
+## 2026-12-28 av (Dec 29)
+- physics.js BODY_PAD (5): the box that bumps into solid tiles is P.w + 2 x 5 = 21 px wide (the drawn head), so the
+  character's picture never goes into a solid tile beside it (owner's picture). collide() x / y and the "feet resting"
+  probe use it; standing still with a block now touching only the extra width pushes you out sideways (not on top).
+  P.x / P.w themselves unchanged (network, drops, reach). Still fits a 1-tile gap. Tested: head flush with both walls.
+
+## 2026-12-28 aw (Dec 29)
+- santacar.js: SD_LIFT_MAX 5 -> 1. The reindeer only rise over a 1-tile step; a step / wall 2 or more tiles high is
+  not climbed (sleighLiftWant skips it; sleighStop bunches them before it), unless the sleigh jumps (their feet are
+  then above it). The hoof probe stays 0.5 px inside its width (so a wall it only touches isn't climbed).
+
+## 2026-12-29 a — Gold Wing / Fallen Wing redrawn, glow
+- Owner's new drawing (art-source/wear/gold_wing2_src.png: 3 poses of the right wing + a feather, pixel art blown up
+  ~7.37x) -> art-source/wear/gold_wing2_cut.py: each pose at 2 of his pixels a pixel, mirrored into a pair, the roots
+  lined up; 6 jump frames (lowered small, lowered, half, up x3) -> wings_gold_ase_0-5.png (70 x 43), gold_wing_icon
+  (the raised wing), gold_wing_feather (his feather, his pixels); the Fallen Wing the same, dark (old recolour).
+  (gold_wing_cut.py is the first version: running it would bring the old art back.)
+- goldwingfx.js: strip x -105.5, y -26.3, w 329, h 202.1 (1 px = 4.7 body px, roots at the shoulders). While out in a
+  jump a glow under the wings (gwxGlow: the frame's shape in the glow colour, blurred, 6 px of room; pulsing): gold
+  for the Gold Wing, dark violet for the Fallen Wing.
+
+## 2026-12-29 b
+- goldwingfx.js: wings bigger (1 px = 6 body px: strip x -151, y -64, w 420, h 258). While out: gwxAura draws soft
+  light rays turning behind the character (GWX_RAYS 12, GWX_RAY_R 230 body px from the shoulders, radial fade) and a
+  halo over the head (GWX_HALO, bobbing, glowing; the Fallen Wing's violet and tilted), both growing in with the frames.
+
+## 2026-12-29 c — Seraph Wings (owner's picture of a light beam from above)
+- New items seraph_wings (Seraph Wings) / fallen_seraph_wings (Fallen Seraph Wings) with the new drawing; the old
+  gold_wing / fallen_wing are in core/gone.js (owner: "gawan mo ng bagong slot, delete mo na yung dating"). schema.sql
+  item_info rows (legendary). RE-RUN.
+- goldwingfx.js (beam + raised wings started by a parallel session, finished here): the wings up to the shoulders
+  (strip y -88); the turning rays replaced by ONE beam from above (GWX_BEAM: top -560 .. bot 260 body px, 80 -> 240
+  wide), made once per wing on its own canvas (gwxBeamPic: blurred column, fades along; erasing the fades on the screen
+  itself had punched holes in the world) and drawn behind the character, then again in front with 'screen' at 0.55
+  (drawAuraFront wrapper, c._gwxBeam) so the light falls on the character; a soft pool of light, sparkles drifting down
+  in it, the halo.
+
+## 2026-12-29 d
+- BUG in c: the new wings were given the id seraph_wings, which is the Shop's white Seraph Wings (wear.js line 50):
+  that entry was overwritten. Now radiant_wings (Radiant Wings) / fallen_radiant_wings (Fallen Radiant Wings);
+  schema.sql puts seraph_wings back to 'epic'. RE-RUN.
+- The old drawing kept showing (browser cache: same picture names). New picture names: assets/items/radiant_wing_0-5,
+  radiant_wing_icon, radiant_wing_feather, fallen_radiant_wing_* (gold_wing2_cut.py writes these); the old
+  wings_gold_ase_*, wings_fallen_ase_*, gold_wing_icon/feather, fallen_wing_icon/feather deleted.
+- The beam removed (owner: "alisin mo na yung sunray sa taas"); only the halo and sparkles round the character stay.
+
+## 2026-12-29 e
+- Radiant Wings: a small pair under the big one (owner): gold_wing2_cut.py puts the same pose at half size (4 of his
+  pixels a pixel) turned SMALL_TURN -38 deg, its root SMALL_DROP 11 px under the big root, behind the big pair. Frames
+  70 x 54; it prints the strip numbers: x -151, y -88, w 420, h 324 (goldwingfx.js).
+- goldwingfx.js loads the pictures with ?v=GWX_PIC_V (2): raise it when the pictures change (browser caches).
+
+## 2026-12-29 f
+- Radiant Wings' small pair bigger and less blocky (owner: "naging pixel na masyado ... itaas mo pa or lakihan"): made
+  at 1.4 x the big pair's pixel (SMALL_STEP, was 2), turned -48 deg, 9 px under the big root. Frames 70 x 58: strip h
+  348. GWX_PIC_V 3.
+
+## 2026-12-29 g
+- Radiant Wings' small pair drawn in CODE now (owner: too pixelated; "liitan mo lang yung size, wag sa pixel, gamit
+  code"): gold_wing2_cut.py SMALL = False (frames back to 70 x 43, strip h 258); goldwingfx.js gwxSmall draws the right
+  half of the big frame (and its glow) at GWX_SMALL.s 0.6, turned 0.84 rad round its root, 9 picture px under the big
+  roots, mirrored for the left; behind the big pair. GWX_ROOT { row 29, gap 1 } must match the cut script.
+- The thrown feathers glow too (gwxGlow of the feather picture under each one). GWX_PIC_V 4.
+
+## 2026-12-29 h
+- goldwingfx.js: the halo removed (owner); the small pair closer, like build f (GWX_SMALL s 0.7, turn 0.84, drop 8).
+  Only the sparkles stay round the character (gwxAura).
+
+## 2026-12-29 h — Balloon Hamster pet; Radiant Wings without the halo
+- goldwingfx.js: the halo removed (owner); the small pair closer under the big one like build f (GWX_SMALL s 0.7,
+  turn 0.84, drop 8).
+- NEW pet pet_balloon_hamster (Balloon Hamster, Epic, Shop PETS 50,000 gold; schema.sql shop_prices + item_info:
+  RE-RUN). Owner's rat_1 / rat_2.png (art-source/pets/hamster/) -> art-source/pets/hamster_cut.py -> assets/pets/
+  balloon_hamster.png (2 frames 97 x 120: eyes open / shut, cut to the balloons + hamster). pets.js move 'balloon':
+  drawHamster floats it round you on an oval (HAM: 32 px tall drawn smooth, rx 30, ry 7, one lap 5.2 s, 10 px over
+  your feet, bobbing, easing after you, leaning with its drift, blinking every 2-5 s); hamPhase per player (from the
+  name); drawPetOf draws it behind you on the far half of the lap (with the big pets) and in front on the near half.
+
+## 2026-12-29 i
+- Balloon Hamster bigger (HAM.h 40, rx 32, up 8).
+- Radiant Wings: each jump / air jump a burst of dark fog (gwxFog: GWX_FOG 14 soft puffs from round the lower body,
+  spreading 24-60 px, drifting down, growing x2.4, fading in 0.8-1.3 s; drawn in the drawSmoke wrapper under the
+  feathers).
+
+## 2026-12-29 j
+- Radiant Wings: always shown (idle = spread frame 5; a jump replays the opening + feathers). Jump fog removed.
+- Small under-pair removed (gwxSmall kept but no longer called).
+- Flame aura (gwxFlames, GWX_FLAME): 7 blurred tinted copies of the wing (gold for radiant, near-black for fallen,
+  GWX_SETS[].flame) rising 70 px, swaying, stretching and tapering, fading on a 1.1 s loop; drawn OVER the wing.
+
+## 2026-12-29 k
+- Radiant Wings aura is now drifting smoke, not wing-shaped flames (gwxFlames no longer called): gwxSmokeEmit lets
+  off 2 soft puffs every 70 ms round the wings in WORLD space (they trail when moving); gwxSmokeDraw (in the
+  drawSmoke wrapper, in front of the character, under the feathers) makes each rise, wander on two sines, swell and
+  fade (GWX_SMOKE). Colours GWX_SETS[].smoke: gold mix / dark violet-black mix. Shop descs updated.
+
+## 2026-12-29 l
+- Radiant Wings: small under-pair back (gwxSmall called again; the owner's "buntot" was the flame copies).
+- Aura now gwxShade (idea from the owner's smoke shader): tileable warped ridged value-noise picture made once
+  (gwxNoise, 96 px, percentile-normalised); per frame two tiled copies at 2 scales scroll up / sideways at different
+  speeds and are multiplied (2nd layer on gwxShadeTmp first — destination-in tile by tile wipes the rest!), cut to
+  the wing outline grown 5 px + blurred (gwxShadeMask, pad 12, x3 res) and filled with a moving 3-colour gradient
+  (GWX_SETS[].shade: gold / the shader's purples). Drawn over the big wing at alpha 0.8. Drifting puffs
+  (gwxSmokeEmit) no longer called.
+
+## 2026-12-29 m
+- Radiant Wings looked crunchy in game (normal zoom ~2.4 screen px per art px, drawn unsmoothed). Pictures are now
+  blown up x4 with hard pixels (gwxUp, cached as IMG[img+'_up']) and drawn smoothed: big wing, small pair, feathers.
+- Smoke (gwxShadeDraw) now mostly BEHIND the wings (alpha 1) plus a thin layer over them (GWX_SHADE.front 0.3).
+
+## 2026-12-29 n
+- Radiant Wings still washed out in game (dark night background + normal zoom): the pulsing glow copy is now
+  0.4±0.15 (was 0.75±0.25), smoke only behind the wings (GWX_SHADE.front 0, alpha 0.85), gold smoke darker
+  (#f0a020 / #8a4a06 / #ffd860) so the feathers keep their contrast. Tested at Z 2 at night.
+- Feathers get the same swirling smoke (gwxShade of the feather picture, 1.5x, drawn twice) in the drawSmoke wrapper.
+
+## 2026-12-29 o
+- Radiant Wings big wing drawn by gwxCrisp: in screen space (from g.getTransform(), keeps the facing flip), a whole
+  number of screen px per art px (nearest, min 1), unsmoothed, on the pixel grid: crisp like the close-ups at any
+  zoom (the wing grows/shrinks a little with zoom). Small pair still smoothed (gwxUp; it is rotated).
+- Feathers: no feather picture or glow any more, only the swirling smoke of the feather's shape (gwxShade, 1.5x),
+  fading 0.85 -> 0 over its life, "smoke left behind".
+
+## 2026-12-29 p
+- The owner's folder still had the OLD radiant_wing_* / fallen_radiant_wing_* pictures (70x58, small pair baked in):
+  later zips only carried the changed js, never the re-cut pictures. Re-sent all 12 wing frames + icon/feather and
+  the cut script/source; GWX_PIC_V 5 so browsers fetch them again. Lesson: when an art cut changes, ship the PNGs.
+- Adopted the owner's newer copies (parallel session) of blocks64c/64i, publicuse, vend, net, subscriber, gmbadge,
+  alocks, signs, world, skate_cut, ase_parse, gold_wing_cut + new ride art (fox/panda/trex/beach ball), santa hair
+  idles, ballride.js, crowd13.js.
+
+## 2026-12-29 q
+- Radiant Wings: gold smoke brighter (#ffb000 / #ff7000 / #fff060, alpha 1). Feathers back (glow + picture via
+  gwxUp) on top of their fading smoke. Wing smoke stays on the wings but eases after the player (gwxLag, ~0.16 s,
+  max GWX_SHADE.lag 40 body px, facing flip handled) so it trails when moving.
+
+## 2026-12-29 r
+- Radiant Wings: gwxCrisp no longer used (its whole-px rounding made the wing jump in size with zoom); big wing is
+  the exact size again from gwxUp, smoothed.
+- Feathers plain (no glow, no smoke on them). Each feather also lets off its own smoke wisp (gwxFSmokes,
+  gwxFeatherSmokeDraw) from another spot on the wing, own direction, swelling and fading.
+- Gold smoke lighter: #ffd24a / #ffa832 / #fff6b0.
+
+## 2026-12-29 s
+- Radiant Wings: smoke over the wing too (GWX_SHADE.front 0.5; the behind layer stays at 1).
+
+## 2026-12-29 t
+- NEW wear/smokeaura.js: Mist Auras (Aura slot, Legendary, not in Shop): gold_mist_aura, violet_mist_aura,
+  crimson_mist_aura, frost_mist_aura. The Radiant Wings' smoke (gwxShade, now takes optional cols) cut to the
+  character's own outline (smaMask: skin_<skin>_closed at half size, grown SMA.grow 16 px, top thinner), drawn
+  twice behind (drawBehind) + 0.2 over the body (drawAuraFront), easing after the player (smaLag). auraHalfW
+  wrapped. Icons from art-source/items/mist_aura_icons.py. schema.sql: item_info rows (legendary).
+
+## 2026-12-29 u
+- Mist Auras fixed on the character (no lag/trailing; smaLag removed). Wisps 1.8x bigger (gwxShade's new `big`
+  arg scales both noise layers; SMA.big). Radiant Wings unchanged (big = 1).
+
+## 2026-12-29 v
+- Mist Auras rewritten as loose wisps (no outline shape): smaWisp = 64 px round soft piece of gwxNoise (2 crops
+  added), coloured, 6 looks per set; smaTick lets one off every 35 ms (max 55) round the body in BODY px (fixed on
+  the character), each drifting out + up, swaying, turning, swelling x1.8, fading over 1.2-2.1 s. 35% pass in
+  front (drawAuraFront, alpha x0.5), the rest behind (drawBehind). gwxShade `big` arg stays (unused now).
+
+## 2026-12-29 w
+- NEW Void Wings (void_wings, goldwingfx.js GWX_SETS): pure black recolour of the Radiant Wings
+  (gold_wing2_cut.py black(): void_wing_0-5, _icon, _feather), black glow, black/grey smoke.
+- NEW Shadow Mist Aura (shadow_mist_aura, smokeaura.js): black wisps with a little grey; icon from
+  mist_aura_icons.py. schema.sql: item_info rows (legendary). Both not in the Shop.
+
+## 2026-12-29 x
+- Void Wings flat black (no lines inside): gold_wing2_cut.py black() maps everything to #060607. GWX_PIC_V 6.
+
+## 2026-12-29 y
+- Radiant Wings flat light gold (#ffeeaa, no lines): gold_wing2_cut.py light(), applied LAST (fallen / void are
+  made from the lined radiant pictures first). GWX_PIC_V 7.
+
+## 2026-12-29 z
+- Radiant Wings lighter (#fff7d6 flat, GWX_PIC_V 8); their smoke and the Golden Mist Aura the same light gold
+  (#fff0b8 / #ffd76a / #ffffff). Void Wings' smoke = Shadow Mist Aura colours (the black aura).
+
+## 2026-12-30 a
+- Owner's console: shadow_mist_aura_icon.png missing in his folder -> wearIcon fell through to wearArt() of an
+  item with no drawing -> "paint is not a function", breaking all icons after it. wear.js: an item with iconImg
+  never falls through (missing picture = empty icon); wearArt() of an id with no drawing returns an empty canvas.
+  Re-sent the icon + the other Mist Aura / Void Wings files in case others were missed.

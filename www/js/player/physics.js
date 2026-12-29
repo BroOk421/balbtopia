@@ -16,9 +16,14 @@ function fallGravity() {
 // ===== physics =====
 const EDGE_PAD = 8; // world px between the player's box and the world's left / right side (Dec 26 2026)
 // prevBottom: where the feet were before this move (platforms only catch you from above)
+// (owner, Dec 29 2026, his picture of the character's head inside the blocks on both sides: "dapat buong tile collision
+// para hindi makapasok yung character") the box that bumps into solid tiles is as wide as the character's drawn head
+// (about 21 px), not the 11 px box: BODY_PAD more on each side. P.x / P.w stay as they were (everything else, the
+// network, the drops, reaches... keeps using them); the body still fits a 1-tile gap (21 < 32).
+const BODY_PAD = 5;
 function collide(axis, prevBottom) {
-  const x0 = Math.floor(P.x / TS),
-    x1 = Math.floor((P.x + P.w - 0.01) / TS),
+  const x0 = Math.floor((P.x - BODY_PAD) / TS),
+    x1 = Math.floor((P.x + P.w + BODY_PAD - 0.01) / TS),
     y0 = Math.floor(P.y / TS),
     y1 = Math.floor((P.y + P.h - 0.01) / TS);
   let lava = false;
@@ -35,8 +40,13 @@ function collide(axis, prevBottom) {
       }
       if (inW(tx, ty) && fg[at(tx, ty)] === LAVA) lava = true;
       if (axis === 'x') {
-        if (P.vx > 0) P.x = tx * TS - P.w;
-        else if (P.vx < 0) P.x = tx * TS + TS;
+        if (P.vx > 0) P.x = tx * TS - P.w - BODY_PAD;
+        else if (P.vx < 0) P.x = tx * TS + TS + BODY_PAD;
+        // standing still with a block now beside the body (just placed, the body's wider box): out to the side away
+        // from it, if only the extra width touches it (not on top of it as the next check would do)
+        else if (P.x + P.w > tx * TS && P.x < tx * TS + TS) continue;
+        else if (tx * TS + TS / 2 > P.x + P.w / 2) P.x = tx * TS - P.w - BODY_PAD;
+        else P.x = tx * TS + TS + BODY_PAD;
         P.vx = 0;
       } else {
         if (P.vy > 0) {
@@ -181,8 +191,8 @@ function step(dt) {
   // feet resting on a tile (tiny penetrations are below the collision epsilon): count as grounded
   if (P.vy >= 0 && !P.ground) {
     const fy = Math.floor((P.y + P.h + 0.5) / TS),
-      fx0 = Math.floor(P.x / TS),
-      fx1 = Math.floor((P.x + P.w - 0.01) / TS);
+      fx0 = Math.floor((P.x - BODY_PAD) / TS),
+      fx1 = Math.floor((P.x + P.w + BODY_PAD - 0.01) / TS);
     const edgePlat = (x) => isPlat(x, fy) && platTop(x, fy) === fy * TS, // (a lower top, platY: below)
       plat = P.y + P.h <= fy * TS + 0.5 && (edgePlat(fx0) || edgePlat(fx1));
     if (P.y + P.h > fy * TS - 1 && (solidAt(fx0, fy) || solidAt(fx1, fy) || plat)) {

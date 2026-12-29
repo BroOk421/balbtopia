@@ -6904,33 +6904,47 @@ begin
 end $$;
 -- a placed present broken: one placed present of that kind leaves the pool and a prize goes in the breaker's bag (the
 -- same odds as santaevent.js SE_ODDS). null = none placed (yet: the game asks again a few times)
-create or replace function public.santa_unwrap(p_item text)
+drop function if exists public.santa_unwrap(text); -- (Dec 29 2026: now with p_last)
+create or replace function public.santa_unwrap(p_item text, p_last boolean default false)
 returns jsonb language plpgsql volatile security definer set search_path = public as $$
 declare me uuid := auth.uid(); pool bigint; r numeric; pick text; q int := 1;
 begin
   if me is null or public.my_name() is null then raise exception 'Log in first'; end if;
   if public.is_banned() then raise exception 'This account is banned' using errcode = '42501'; end if;
   if p_item not in ('santa_gift_green', 'santa_gift_red', 'santa_gift_gold', 'santa_gift_tall', 'santa_gift_small', 'santa_gift_orange') then return null; end if;
-  select qty into pool from public.bag_pool where item = p_item for update;
-  if coalesce(pool, 0) < 1 then return null; end if;
-  update public.bag_pool set qty = qty - 1 where item = p_item;
-  r := random() * 100;
-  pick := case
-    when r < 0.3 then 'ride_santa_car'
-    when r < 0.9 then 'gift_aura'
-    when r < 1.9 then 'santa_sack'
-    when r < 3.5 then 'reindeer_antlers'
-    when r < 6.0 then 'santa_hair'
-    when r < 9.2 then 'santa_beard'
-    when r < 13.7 then 'santa_hat'
-    when r < 18.7 then 'santa_glasses'
-    when r < 25.0 then 'santa_coat'
-    when r < 40.0 then 'santa_pants'
-    when r < 55.0 then 'santa_boots'
-    else 'santa_sock' end;
-  if pick = 'santa_sock' then q := 10 + floor(random() * 41)::int; end if;
   perform public.bag_init(me);
   perform 1 from public.bag_meta where user_id = me for update;
+  select qty into pool from public.bag_pool where item = p_item for update;
+  if coalesce(pool, 0) >= 1 then
+    update public.bag_pool set qty = qty - 1 where item = p_item;
+  elsif p_last and public.bag_qty(me, p_item) >= 1 then
+    -- (Dec 29 2026) the game's last try: the placing still hasn't reached the server (bag_sync every few seconds), so
+    -- one of the breaker's own of that kind
+    perform public.bag_add(me, p_item, -1);
+  else
+    return null;
+  end if;
+  -- (owner, Dec 29 2026) commons: 1-3 Christmas Trees / 2-3 Christmas Lights / 1 Santa Sock; wearables ~10 %; the
+  -- sleigh, the Gift Aura and the sack 0.4 % together (the same as santaevent.js SE_ODDS)
+  r := random() * 100;
+  pick := case
+    when r < 0.10 then 'ride_santa_car'
+    when r < 0.25 then 'gift_aura'
+    when r < 0.40 then 'santa_sack'
+    when r < 0.90 then 'reindeer_antlers'
+    when r < 1.60 then 'santa_hair'
+    when r < 2.50 then 'santa_beard'
+    when r < 3.70 then 'santa_hat'
+    when r < 4.90 then 'santa_glasses'
+    when r < 6.40 then 'santa_coat'
+    when r < 8.20 then 'santa_pants'
+    when r < 10.00 then 'santa_boots'
+    when r < 45.00 then 'christmas_tree'
+    when r < 75.00 then 'christmas_lights'
+    else 'santa_sock' end;
+  if pick = 'christmas_tree' then q := 1 + floor(random() * 3)::int;
+  elsif pick = 'christmas_lights' then q := 2 + floor(random() * 2)::int;
+  end if;
   perform public.bag_add(me, pick, q);
   if public.is_tracked(pick) then perform public.add_owned(me, pick, q); end if;
   return jsonb_build_object('got', pick, 'q', q, 'bag', public.bag_of(me));
@@ -6981,5 +6995,302 @@ create or replace function public.santa_now()
 returns bigint language sql stable as $$ select floor(extract(epoch from now()) * 1000)::bigint $$;
 revoke execute on function public.santa_now() from public, anon;
 grant execute on function public.santa_now() to authenticated;
-revoke execute on function public.santa_take(bigint, text, text, text), public.santa_unwrap(text), public.santa_exchange(text), public.santa_auto(text) from public, anon;
-grant execute on function public.santa_take(bigint, text, text, text), public.santa_unwrap(text), public.santa_exchange(text), public.santa_auto(text) to authenticated;
+revoke execute on function public.santa_take(bigint, text, text, text), public.santa_unwrap(text, boolean), public.santa_exchange(text), public.santa_auto(text) from public, anon;
+grant execute on function public.santa_take(bigint, text, text, text), public.santa_unwrap(text, boolean), public.santa_exchange(text), public.santa_auto(text) to authenticated;
+
+-- (Dec 29 2026) the game's items that had no item_info row (so they counted as 'legendary': 50 an hour): their bag
+-- classes from the game's rarity. Safe to re-run.
+insert into public.item_info (item, cls) values
+  ('ivory_wings_seed', 'legendary'), ('bag_slot', 'none'), ('empty_bucket', 'common'), ('steel_stairs_seed', 'uncommon'), ('steel_table_seed', 'uncommon'), ('blue_couch_seed', 'uncommon'),
+  ('steel_chair_seed', 'uncommon'), ('gold_chair_seed', 'uncommon'), ('midnight_tee_seed', 'common'), ('brown_tee_seed', 'common'), ('gray_tee_seed', 'common'), ('green_tee_seed', 'common'),
+  ('orange_tee_seed', 'common'), ('pink_tee_seed', 'common'), ('red_tee_seed', 'common'), ('smiley_tee_seed', 'uncommon'), ('black_button_polo_seed', 'uncommon'), ('white_button_polo_seed', 'uncommon'),
+  ('charcoal_open_shirt_seed', 'uncommon'), ('white_open_shirt_seed', 'uncommon'), ('red_open_shirt_seed', 'uncommon'), ('black_shorts_seed', 'common'), ('blue_shorts_seed', 'common'), ('lime_shorts_seed', 'common'),
+  ('orange_shorts_seed', 'common'), ('red_shorts_seed', 'common'), ('white_shorts_seed', 'common'), ('black_sneakers_seed', 'uncommon'), ('charcoal_sneakers_seed', 'uncommon'), ('black_flip_flops_seed', 'common'),
+  ('gray_flip_flops_seed', 'common'), ('green_flip_flops_seed', 'common'), ('orange_flip_flops_seed', 'common'), ('red_flip_flops_seed', 'common'), ('black_shades_seed', 'uncommon'), ('green_shades_seed', 'uncommon'),
+  ('yellow_shades_seed', 'uncommon'), ('bob_cut_seed', 'uncommon'), ('good_boy_cut_seed', 'uncommon'), ('golden_bob_cut_seed', 'uncommon'), ('black_silk_scarf_seed', 'uncommon'), ('crimson_silk_scarf_seed', 'uncommon'),
+  ('trucker_cap_seed', 'uncommon'), ('gray_hoodie_seed', 'uncommon'), ('frog_hood_seed', 'rare'), ('handlebar_mustache_seed', 'uncommon'), ('gentleman_mustache_seed', 'uncommon'), ('button_mustache_seed', 'common'),
+  ('bold_eyeliner_seed', 'uncommon'), ('brown_neat_cut_seed', 'uncommon'), ('black_neat_cut_seed', 'uncommon'), ('red_neat_cut_seed', 'uncommon'), ('messy_wolf_cut_seed', 'rare'), ('hime_cut_seed', 'uncommon'),
+  ('flipped_bob_seed', 'uncommon'), ('professor_tufts_seed', 'common'), ('onyx_shades_seed', 'uncommon'), ('rocker_mohawk_seed', 'uncommon'), ('fluffy_afro_seed', 'rare'), ('caveman_fur_seed', 'uncommon'),
+  ('messy_mop_seed', 'rare'), ('warrior_loincloth_seed', 'uncommon'), ('warrior_sandals_seed', 'uncommon'), ('blackout_shades_seed', 'uncommon'), ('crimson_shades_seed', 'uncommon'), ('rocket_jetpack_seed', 'epic'),
+  ('wrap_shades_seed', 'uncommon'), ('wooden_boomerang_seed', 'epic'), ('hunter_bow_seed', 'epic'), ('pamalo_seed', 'rare')
+on conflict (item) do nothing;
+-- (Dec 28 2026, owner: "pano kung pinafarm nila is legendary na block, kung 50 lang per hour, e what if nakakuha sila
+-- ng 10k+") what grows from a seed (an item with a '<item>_seed', and those seeds) has its own hourly limit: 'farm',
+-- 50000 an hour (first 20000; owner: "sige" to 50k) (not its rarity's 800 / 200 / 50), counted apart from the other items of that rarity. A big harvest of
+-- a Legendary / Epic block goes into the bag right away instead of waiting in bag_held for days. Safe to re-run.
+-- (00:05 Dec 29: item_info has no seed rows for 67 of the trees, e.g. the newer wearables and the steel furniture, so
+-- those still had their rarity's limit) the farm's items: every tree in www/data/farming.json (633; their seeds are
+-- '<item>_seed'). Keep in step with farming.json when trees are added.
+create table if not exists public.farm_item (item text primary key);
+alter table public.farm_item enable row level security;
+revoke all on public.farm_item from anon, authenticated;
+insert into public.farm_item (item) values
+  ('steel_beam'), ('steel_bridge'), ('dirt'), ('cave'), ('grass'), ('rock'), ('lava'), ('dark_cave'), ('door'), ('sign'),
+  ('lava_rock'), ('wood_block'), ('glass_pane'), ('bricks'), ('daisy'), ('mushroom'), ('rose'), ('crappy_sign'), ('happy_joy_plaque'), ('rock_background'),
+  ('wooden_background'), ('torch'), ('amber_glass'), ('brown_block'), ('black_block'), ('green_block'), ('red_block'), ('grey_block'), ('mud_glob'), ('super_crate_box'),
+  ('pointy_sign'), ('wooden_platform'), ('stone_wall'), ('evil_bricks'), ('aqua_block'), ('white_block'), ('yellow_block'), ('red_bricks'), ('brick_background'), ('wooden_table'),
+  ('window'), ('flowery_wallpaper'), ('poppy'), ('grimstone'), ('red_wood_wall'), ('barn_block'), ('toilet'), ('bush'), ('romantic_bushes'), ('orange_block'),
+  ('blueberry'), ('blue_block'), ('purple_block'), ('glass_block'), ('red_glass_block'), ('bubble_wrap'), ('wooden_window'), ('stripey_wallpaper'), ('dark_grey_block'), ('dark_green_block'),
+  ('dark_brown_block'), ('dark_red_block'), ('sidewalk'), ('tiger_block'), ('dark_yellow_block'), ('dark_aqua_block'), ('dark_blue_block'), ('dark_orange_block'), ('dark_purple_block'), ('polka_dot_block'),
+  ('rainbow_block'), ('blue_glass_block'), ('neon_lights'), ('dreamstone_block'), ('cloudstone_block'), ('ceramic_tile'), ('ice'), ('bathtub'), ('water_bucket'), ('wooden_chair'),
+  ('orange'), ('lollipop'), ('apple'), ('cherry'), ('tomato'), ('dungeon_door'), ('barrel'), ('picket_fence'), ('olde_timey_radio'), ('bed'),
+  ('school_desk'), ('clouds'), ('blue_star_wallpaper'), ('checker_wallpaper'), ('staircase'), ('lattice_background'), ('dresser'), ('house_entrance'), ('bookcase'), ('magic_bacon_wallpaper'),
+  ('art_wall'), ('aqua_wallpaper'), ('black_wallpaper'), ('blue_wallpaper'), ('brown_wallpaper'), ('green_wallpaper'), ('grey_wallpaper'), ('orange_wallpaper'), ('purple_wallpaper'), ('red_wallpaper'),
+  ('white_wallpaper'), ('yellow_wallpaper'), ('rustic_fence'), ('note_block'), ('checkpoint'), ('plumbing'), ('copper_plumbing'), ('streetlamp'), ('venus_guytrap'), ('screen_door'),
+  ('hospital_bed'), ('barn_door'), ('big_old_sideways_arrow'), ('big_arrow_left'), ('big_arrow_up'), ('big_arrow_down'), ('open_sign'), ('cave_spikes'), ('grass_platform'), ('cave_platform'),
+  ('dirt_gate'), ('cave_pillar'), ('cave_ledge'), ('olive_cave_bg'), ('olive_cave_block'), ('prism_crystal_bg'), ('neon_gray_platform'), ('neon_green_platform'), ('neon_red_platform'), ('neon_orange_platform'),
+  ('neon_blue_platform'), ('neon_purple_platform'), ('neon_yellow_platform'), ('neon_white_platform'), ('neon_off_platform'), ('secret_passage'), ('ice_crust_block'), ('seaweed'), ('das_red_balloon'), ('danger_sign'),
+  ('biohazard_sign'), ('death_spikes'), ('cactus'), ('stalactite'), ('portcullis'), ('steel_block'), ('golden_block'), ('boombox'), ('flashlight'), ('pencil'),
+  ('just_one_boxing_glove'), ('sword'), ('pickaxe'), ('piano'), ('display_box'), ('mannequin'), ('letter_a'), ('letter_b'), ('letter_c'), ('letter_d'),
+  ('letter_e'), ('letter_f'), ('letter_g'), ('letter_h'), ('letter_i'), ('letter_j'), ('letter_k'), ('letter_l'), ('letter_m'), ('letter_n'),
+  ('letter_o'), ('letter_p'), ('letter_q'), ('letter_r'), ('letter_s'), ('letter_t'), ('letter_u'), ('letter_v'), ('letter_w'), ('letter_x'),
+  ('letter_y'), ('letter_z'), ('number_0'), ('number_1'), ('number_2'), ('number_3'), ('number_4'), ('number_5'), ('number_6'), ('number_7'),
+  ('number_8'), ('number_9'), ('arrow_block_up'), ('arrow_block_down'), ('arrow_block_left'), ('arrow_block_right'), ('mailbox'), ('question_door'), ('crystal_block'), ('ruby_block'),
+  ('emerald_block'), ('amethyst_block'), ('checker_marble'), ('cobblestone'), ('mossy_cobblestone'), ('cloud_block'), ('candy_block'), ('chocolate_block'), ('toy_block'), ('wooden_crate'),
+  ('angel_statue'), ('wisdom_owl'), ('baby_crib'), ('teddy_bear'), ('rubber_duck'), ('baby_mobile'), ('spike_gate'), ('sapphire_block'), ('topaz_block'), ('obsidian_block'),
+  ('gold_bricks'), ('ice_bricks'), ('hay_bale'), ('gift_box'), ('magma_block'), ('pastel_tiles'), ('treasure_chest'), ('baby_rattle'), ('rainbow_arch'), ('golden_trophy'),
+  ('snowman'), ('bonsai_tree'), ('storage_chest'), ('stove'), ('rose_quartz_block'), ('onyx_block'), ('terracotta_block'), ('sandstone_bricks'), ('cherry_planks'), ('bamboo_block'),
+  ('cheese_block'), ('cookie_block'), ('jelly_block'), ('starry_block'), ('circuit_block'), ('snow_block'), ('leaf_block'), ('slate_tiles'), ('fridge'), ('birthday_cake'),
+  ('grandfather_clock'), ('floor_lamp'), ('piggy_bank'), ('christmas_tree'), ('jack_o_lantern'), ('campfire'), ('globe'), ('telescope'), ('toy_robot'), ('rocking_horse'),
+  ('high_chair'), ('baby_stroller'), ('stained_glass'), ('mosaic_tiles'), ('granite_block'), ('carpet_block'), ('wool_block'), ('coral_block'), ('mushroom_block'), ('watermelon_block'),
+  ('ice_cream_block'), ('glow_block'), ('diamond_plate'), ('rusty_metal'), ('cardboard_box'), ('white_bricks'), ('gingerbread_block'), ('fountain'), ('scarecrow'), ('potted_fern'),
+  ('potted_tulips'), ('beach_umbrella'), ('arcade_machine'), ('retro_tv'), ('guitar'), ('easel'), ('bean_bag'), ('toy_car'), ('balloon_bunch'), ('baby_bath'),
+  ('diaper_stack'), ('capiz_window'), ('nipa_thatch'), ('banig_mat'), ('pearl_block'), ('hex_tiles'), ('mossy_bricks'), ('quilt_block'), ('steel_grate'), ('gold_coins_block'),
+  ('galaxy_block'), ('parol'), ('halo_halo'), ('coconut_tree'), ('electric_fan'), ('rice_cooker'), ('bubble_tea'), ('basketball_hoop'), ('cactus_pot'), ('hammock'),
+  ('toy_rocket'), ('copper_block'), ('marble_pillar'), ('basalt_block'), ('dark_oak_planks'), ('pool_tiles'), ('donut_block'), ('moon_rock'), ('toy_bricks'), ('frost_block'),
+  ('vine_wall'), ('air_conditioner'), ('water_dispenser'), ('karaoke_machine'), ('banana_tree'), ('fruit_basket'), ('snow_globe'), ('bird_cage'), ('gaming_pc'), ('cupcake'),
+  ('sakura_leaves'), ('autumn_leaves'), ('diner_tiles'), ('caramel_block'), ('disco_floor'), ('aquarium_glass'), ('ruin_bricks'), ('royal_velvet'), ('camo_block'), ('solar_panel'),
+  ('ice_cream_cart'), ('desk_lamp'), ('potted_monstera'), ('drum_set'), ('mic_stand'), ('traffic_cone'), ('fire_hydrant'), ('pirate_flag'), ('wishing_well'), ('water_gun'),
+  ('pastel_pink_bg'), ('pastel_peach_bg'), ('pastel_yellow_bg'), ('pastel_mint_bg'), ('pastel_aqua_bg'), ('pastel_blue_bg'), ('pastel_lavender_bg'), ('pastel_cream_bg'), ('bounce_block'), ('spring'),
+  ('portal'), ('elevator'), ('bounce_mushroom'), ('bait_basket'), ('fishing_rod'), ('golden_rod'), ('noah_rod'), ('aquarium'), ('tank_lid'), ('spotlight'),
+  ('hanging_vines'), ('arrow_gate_up'), ('arrow_gate_down'), ('arrow_gate_left'), ('arrow_gate_right'), ('neon_gray'), ('neon_green'), ('neon_red'), ('neon_orange'), ('neon_blue'),
+  ('neon_purple'), ('neon_yellow'), ('neon_white'), ('neon_off'), ('seashell'), ('starfish'), ('sand_castle'), ('tombstone'), ('skull_sign'), ('bent_danger_sign'),
+  ('diving_board'), ('rocket_ship'), ('moon_sand'), ('moon_sand_wall'), ('moon_rock_wall'), ('dark_pastel_pink_bg'), ('dark_pastel_peach_bg'), ('dark_pastel_yellow_bg'), ('dark_pastel_mint_bg'), ('dark_pastel_aqua_bg'),
+  ('dark_pastel_blue_bg'), ('dark_pastel_lavender_bg'), ('dark_pastel_cream_bg'), ('pastel_check_bg'), ('candy_stripe_bg'), ('polka_dot_bg'), ('argyle_bg'), ('starry_wall_bg'), ('heart_wall_bg'), ('dusk_brick_bg'),
+  ('wave_wall_bg'), ('plain_rose_bg'), ('plain_coral_bg'), ('plain_apricot_bg'), ('plain_butter_bg'), ('plain_sage_bg'), ('plain_teal_bg'), ('plain_sky_bg'), ('plain_periwinkle_bg'), ('plain_lilac_bg'),
+  ('plain_mauve_bg'), ('plain_sand_bg'), ('plain_slate_bg'), ('plain_charcoal_bg'), ('plain_graphite_bg'), ('plain_dark_gray_bg'), ('plain_iron_gray_bg'), ('plain_gray_bg'), ('plain_ash_gray_bg'), ('plain_warm_gray_bg'),
+  ('plain_blue_gray_bg'), ('blue_umbrella'), ('dice_block'), ('colour_roll_block'), ('roulette_block'), ('rainbow_shift_block'), ('plain_portal'), ('password_door'), ('steel_screen_door'), ('air_blower_right'),
+  ('air_blower_left'), ('air_blower_up'), ('air_blower_down'), ('needle_trap'), ('saw_blade'), ('caltrops'), ('green_laser_gate'), ('red_laser_gate'), ('stone_pusher_left'), ('stone_pusher_right'),
+  ('stone_pusher_up'), ('stone_pusher_down'), ('pressure_plate'), ('slide_ice'), ('super_bounce'), ('factory_gate'), ('spin_trigger'), ('factory_button'), ('steam_pipe'), ('factory_cutter'),
+  ('generator'), ('fuel_can'), ('pressure_booster'), ('suction_hose'), ('factory_core'), ('suction_intake'), ('lift_gate'), ('factory_plate'), ('factory_wall'), ('knife'),
+  ('hand_scythe'), ('death_scythe'), ('golden_scythe'), ('flame_scythe'), ('furious_scythe'), ('garden_scythe'), ('tree_trunk'), ('ladder'), ('zigzag_stairs'), ('steel_stairs'),
+  ('steel_table'), ('blue_couch'), ('steel_chair'), ('gold_chair'), ('chain'), ('iron_lantern'), ('autumn_leaf_block'), ('maple_plank_block'), ('autumn_leaf_wall'), ('bubble_gum'),
+  ('wooden_boomerang'), ('hunter_bow'), ('pamalo'), ('laser_visor'), ('midnight_tee'), ('brown_tee'), ('gray_tee'), ('green_tee'), ('orange_tee'), ('pink_tee'),
+  ('red_tee'), ('smiley_tee'), ('black_button_polo'), ('white_button_polo'), ('charcoal_open_shirt'), ('white_open_shirt'), ('red_open_shirt'), ('gray_hoodie'), ('caveman_fur'), ('black_shorts'),
+  ('blue_shorts'), ('lime_shorts'), ('orange_shorts'), ('red_shorts'), ('white_shorts'), ('warrior_loincloth'), ('black_sneakers'), ('charcoal_sneakers'), ('black_flip_flops'), ('gray_flip_flops'),
+  ('green_flip_flops'), ('orange_flip_flops'), ('red_flip_flops'), ('warrior_sandals'), ('black_shades'), ('green_shades'), ('yellow_shades'), ('onyx_shades'), ('wrap_shades'), ('blackout_shades'),
+  ('crimson_shades'), ('bold_eyeliner'), ('bob_cut'), ('good_boy_cut'), ('golden_bob_cut'), ('brown_neat_cut'), ('black_neat_cut'), ('red_neat_cut'), ('hime_cut'), ('flipped_bob'),
+  ('professor_tufts'), ('rocker_mohawk'), ('messy_mop'), ('messy_wolf_cut'), ('fluffy_afro'), ('black_silk_scarf'), ('crimson_silk_scarf'), ('trucker_cap'), ('rocket_jetpack'), ('frog_hood'),
+  ('handlebar_mustache'), ('gentleman_mustache'), ('button_mustache'), ('hanging_grass'), ('ice_spikes'), ('flower_grass'), ('street_platform'), ('wooden_box'), ('wooden_gate'), ('coral_bricks'),
+  ('rose_gold_block'), ('magma_crystal'), ('sakura_tiles'), ('copper_tiles'), ('honey_bricks'), ('obsidian_bricks'), ('amethyst_tiles'), ('mint_choco_block'), ('strawberry_block'), ('marshmallow_block'),
+  ('lemon_block'), ('blue_bricks'), ('desert_tiles'), ('purple_bricks'), ('jade_bricks'), ('grape_block'), ('kiwi_block'), ('pumpkin_block'), ('denim_block'), ('plain_white_bg'),
+  ('plain_red_bg'), ('plain_orange_bg'), ('plain_yellow_bg'), ('plain_green_bg'), ('plain_blue_bg'), ('plain_violet_bg'), ('plain_brown_bg'), ('plain_aqua_bg'), ('plain_pink_bg'), ('plain_magenta_bg'),
+  ('plain_lime_bg'), ('plain_dark_green_bg'), ('plain_dark_brown_bg'), ('plain_dark_red_bg'), ('plain_dark_yellow_bg'), ('plain_dark_aqua_bg'), ('plain_dark_blue_bg'), ('plain_dark_orange_bg'), ('plain_dark_violet_bg'), ('dark_cave_bg'),
+  ('red_paint'), ('orange_paint'), ('yellow_paint'), ('green_paint'), ('blue_paint'), ('purple_paint'), ('pink_paint'), ('white_paint'), ('black_paint'), ('brown_paint'),
+  ('aqua_paint'), ('sky_blue_paint'), ('lime_paint'), ('dark_green_paint'), ('maroon_paint'), ('navy_paint'), ('gray_paint'), ('gold_paint'), ('beige_paint'), ('magenta_paint'),
+  ('golden_gate'), ('shoji_gate'), ('red_gate')
+on conflict do nothing;
+create or replace function public.bag_farmed(p_item text)
+returns boolean language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.farm_item where item = p_item)
+      or (p_item like '%\_seed' and exists (select 1 from public.farm_item where item = left(p_item, length(p_item) - 5)))
+      or exists (select 1 from public.item_info where item = p_item || '_seed')
+$$;
+create or replace function public.bag_earn(p_user uuid, p_item text, p_qty bigint, p_hold boolean)
+returns bigint language plpgsql volatile security definer set search_path = public as $$
+declare c text := public.bag_cls(p_item); rc text; cap bigint; r public.bag_rate; g bigint; pool bigint; nm text;
+begin
+  if p_qty <= 0 then return 0; end if;
+  if public.is_gm() then perform public.bag_add(p_user, p_item, p_qty); return p_qty; end if;
+  if c = 'none' then return 0; end if;
+  if public.is_tracked(p_item) then
+    -- Shop-only: only what players lost of it can be picked up again
+    select qty into pool from public.bag_pool where item = p_item for update;
+    g := least(p_qty, coalesce(pool, 0));
+    if g > 0 then
+      update public.bag_pool set qty = qty - g where item = p_item;
+      perform public.bag_add(p_user, p_item, g);
+    end if;
+    return g;
+  end if;
+  -- (the farm's own limit for what grows from seeds; locks keep theirs)
+  if c not like 'lock%' and public.bag_farmed(p_item) then rc := 'farm'; cap := greatest(public.bag_cap(c), 50000); -- (owner: 20000 -> 50000)
+  else rc := c; cap := public.bag_cap(c); end if;
+  insert into public.bag_rate (user_id, cls) values (p_user, rc) on conflict do nothing;
+  select * into r from public.bag_rate where user_id = p_user and cls = rc for update;
+  if r.hour_start < now() - interval '1 hour' then
+    update public.bag_rate set hour_start = now(), n = 0 where user_id = p_user and cls = rc returning * into r;
+  end if;
+  g := least(p_qty, greatest(cap - r.n, 0));
+  if g > 0 then
+    update public.bag_rate set n = n + g where user_id = p_user and cls = rc;
+    perform public.bag_add(p_user, p_item, g);
+  end if;
+  if g < p_qty and p_hold then
+    insert into public.bag_held (user_id, item, qty) values (p_user, p_item, p_qty - g)
+    on conflict (user_id, item) do update set qty = public.bag_held.qty + excluded.qty;
+    if not exists (select 1 from public.cheat_log where player_id = p_user and what = 'bag held: ' || rc and created_at > now() - interval '1 hour') then
+      select name into nm from public.usernames where id = p_user;
+      insert into public.cheat_log (player_id, name, what, before_value, after_value) values (p_user, nm, 'bag held: ' || rc, cap, p_qty - g);
+    end if;
+  end if;
+  return g;
+end $$;
+revoke execute on function public.bag_farmed(text), public.bag_earn(uuid, text, bigint, boolean) from public, anon, authenticated;
+
+
+-- (Dec 29 2026, owner's held list: 9,657 Gold Lock, 179 Crystal Lock) locks move between players in play (a Vending
+-- Machine's takings, dropped / placed and picked up again), but each pick-up was a new GAIN under the lock hourly
+-- limit (Gold 300, Crystal 5, Onyx 1 an hour), so a vend's takings waited for days. Now locks work like the Shop-only
+-- items: what a player loses goes into bag_pool, and gains come out of it first with no hourly limit (bag_earn); the
+-- total of locks still only grows through the Shop / the lock converter. Safe to re-run.
+create or replace function public.bag_pooled(p_item text)
+returns boolean language sql stable security definer set search_path = public as $$
+  select public.is_tracked(p_item) or public.bag_cls(p_item) like 'lock%'
+$$;
+revoke execute on function public.bag_pooled(text) from public, anon, authenticated;
+create or replace function public.bag_earn(p_user uuid, p_item text, p_qty bigint, p_hold boolean)
+returns bigint language plpgsql volatile security definer set search_path = public as $$
+declare c text := public.bag_cls(p_item); rc text; cap bigint; r public.bag_rate; g bigint; pool bigint; nm text;
+begin
+  if p_qty <= 0 then return 0; end if;
+  if public.is_gm() then perform public.bag_add(p_user, p_item, p_qty); return p_qty; end if;
+  if c = 'none' then return 0; end if;
+  if public.is_tracked(p_item) then
+    -- Shop-only: only what players lost of it can be picked up again
+    select qty into pool from public.bag_pool where item = p_item for update;
+    g := least(p_qty, coalesce(pool, 0));
+    if g > 0 then
+      update public.bag_pool set qty = qty - g where item = p_item;
+      perform public.bag_add(p_user, p_item, g);
+    end if;
+    return g;
+  end if;
+  -- (Dec 29 2026) locks: first out of the pool (locks players lost: paid into a Vending Machine, dropped, placed...)
+  -- with no hourly limit, so selling in a vend / picking up dropped locks isn't held; only what the pool can't cover
+  -- goes by the lock's hourly limit (300 / 5 / 1) as before
+  if c like 'lock%' then
+    select qty into pool from public.bag_pool where item = p_item for update;
+    g := least(p_qty, coalesce(pool, 0));
+    if g > 0 then
+      update public.bag_pool set qty = qty - g where item = p_item;
+      perform public.bag_add(p_user, p_item, g);
+      if g >= p_qty then return g; end if;
+      return g + public.bag_earn(p_user, p_item, p_qty - g, p_hold);
+    end if;
+  end if;
+  -- (the farm's own limit for what grows from seeds; locks keep theirs)
+  if c not like 'lock%' and public.bag_farmed(p_item) then rc := 'farm'; cap := greatest(public.bag_cap(c), 50000); -- (owner: 20000 -> 50000)
+  else rc := c; cap := public.bag_cap(c); end if;
+  insert into public.bag_rate (user_id, cls) values (p_user, rc) on conflict do nothing;
+  select * into r from public.bag_rate where user_id = p_user and cls = rc for update;
+  if r.hour_start < now() - interval '1 hour' then
+    update public.bag_rate set hour_start = now(), n = 0 where user_id = p_user and cls = rc returning * into r;
+  end if;
+  g := least(p_qty, greatest(cap - r.n, 0));
+  if g > 0 then
+    update public.bag_rate set n = n + g where user_id = p_user and cls = rc;
+    perform public.bag_add(p_user, p_item, g);
+  end if;
+  if g < p_qty and p_hold then
+    insert into public.bag_held (user_id, item, qty) values (p_user, p_item, p_qty - g)
+    on conflict (user_id, item) do update set qty = public.bag_held.qty + excluded.qty;
+    if not exists (select 1 from public.cheat_log where player_id = p_user and what = 'bag held: ' || rc and created_at > now() - interval '1 hour') then
+      select name into nm from public.usernames where id = p_user;
+      insert into public.cheat_log (player_id, name, what, before_value, after_value) values (p_user, nm, 'bag held: ' || rc, cap, p_qty - g);
+    end if;
+  end if;
+  return g;
+end $$;
+create or replace function public.bag_sync(p_delta jsonb)
+returns jsonb language plpgsql volatile security definer set search_path = public as $$
+declare me uuid := auth.uid(); k text; v jsonb; q bigint; have bigint; refused jsonb := '{}'::jsonb; g bigint; h public.bag_held;
+begin
+  if me is null or public.my_name() is null then raise exception 'Log in first'; end if;
+  if public.is_banned() then raise exception 'This account is banned' using errcode = '42501'; end if;
+  perform public.bag_init(me);
+  perform 1 from public.bag_meta where user_id = me for update; -- one change at a time per player
+  if jsonb_typeof(p_delta) = 'object' then
+    if (select count(*) from jsonb_object_keys(p_delta)) > 200 then raise exception 'Too many changes at once'; end if;
+    -- losses first (so a swap in one go works), then gains
+    for k, v in select key, value from jsonb_each(p_delta) loop
+      if k !~ '^[a-z0-9_]{1,40}$' or k = 'gold' or k like 'wkey\_%' or jsonb_typeof(v) <> 'number' then continue; end if;
+      q := floor((v #>> '{}')::numeric);
+      if q >= 0 or q < -1000000 then continue; end if;
+      have := public.bag_qty(me, k);
+      perform public.bag_add(me, k, -least(-q, have));
+      if public.bag_pooled(k) and least(-q, have) > 0 then
+        insert into public.bag_pool (item, qty) values (k, least(-q, have)) on conflict (item) do update set qty = public.bag_pool.qty + excluded.qty;
+      end if;
+    end loop;
+    for k, v in select key, value from jsonb_each(p_delta) loop
+      if k !~ '^[a-z0-9_]{1,40}$' or k = 'gold' or k like 'wkey\_%' or jsonb_typeof(v) <> 'number' then continue; end if;
+      q := floor((v #>> '{}')::numeric);
+      if q <= 0 or q > 1000000 then continue; end if;
+      g := public.bag_earn(me, k, q, true);
+      if g < q and (public.bag_cls(k) = 'none' or public.is_tracked(k)) then refused := jsonb_set(refused, array[k], to_jsonb(q - g)); end if;
+    end loop;
+  end if;
+  -- what waited: as much as the hour allows now
+  for h in select * from public.bag_held where user_id = me loop
+    g := public.bag_earn(me, h.item, h.qty, false);
+    if g >= h.qty then delete from public.bag_held where user_id = me and item = h.item;
+    elsif g > 0 then update public.bag_held set qty = qty - g where user_id = me and item = h.item;
+    end if;
+  end loop;
+  return public.bag_of(me) || jsonb_build_object('refused', refused);
+end $$;
+create or replace function public.bag_gm_lost(p_delta jsonb)
+returns void language plpgsql volatile security definer set search_path = public as $$
+declare k text; v jsonb; q bigint;
+begin
+  if not public.is_gm() then raise exception 'GM only' using errcode = '42501'; end if;
+  if jsonb_typeof(p_delta) <> 'object' then return; end if;
+  if (select count(*) from jsonb_object_keys(p_delta)) > 200 then raise exception 'Too many changes at once'; end if;
+  for k, v in select key, value from jsonb_each(p_delta) loop
+    if k !~ '^[a-z0-9_]{1,40}$' or k = 'gold' or k like 'wkey\_%' or jsonb_typeof(v) <> 'number' then continue; end if;
+    q := floor((v #>> '{}')::numeric);
+    if q <= 0 or q > 1000000 then continue; end if;
+    if public.bag_pooled(k) then
+      insert into public.bag_pool (item, qty) values (k, q) on conflict (item) do update set qty = public.bag_pool.qty + excluded.qty;
+    end if;
+  end loop;
+end $$;
+revoke execute on function public.bag_earn(uuid, text, bigint, boolean) from public, anon, authenticated;
+revoke execute on function public.bag_sync(jsonb), public.bag_gm_lost(jsonb) from public, anon;
+grant execute on function public.bag_sync(jsonb), public.bag_gm_lost(jsonb) to authenticated;
+
+-- (Dec 29 2026, owner: "gusto ko mawala na yung 9300+ na nasa server pa, mailagay dapat sa inventory") ONCE: everything
+-- waiting in bag_held (held back by the old limits: locks, presents, farm items) goes into its owner's bag now, and is
+-- written in cheat_log so a GM can see who got what. Runs one time only (schema_once 'release_held_dec29').
+do $$
+begin
+  if not exists (select 1 from public.schema_once where k = 'release_held_dec29') then
+    insert into public.cheat_log (player_id, name, what, before_value, after_value)
+    select h.user_id, u.name, 'bag held released (Dec 29): ' || h.item, 0, h.qty
+    from public.bag_held h left join public.usernames u on u.id = h.user_id;
+    insert into public.bag (user_id, item, qty)
+    select user_id, item, qty from public.bag_held
+    on conflict (user_id, item) do update set qty = public.bag.qty + excluded.qty;
+    perform public.add_owned(user_id, item, qty) from public.bag_held where public.is_tracked(item);
+    delete from public.bag_held;
+    insert into public.schema_once (k) values ('release_held_dec29');
+  end if;
+end $$;
+
+-- (Dec 29 2026) the Radiant Wings / Fallen Radiant Wings (wear/goldwingfx.js: the owner's new drawing); the old Gold
+-- Wing / Fallen Wing are gone from the game (core/gone.js). (Build c named them seraph_wings by mistake: that id is
+-- the Shop's white Seraph Wings, epic; put back.)
+insert into public.item_info (item, cls) values ('radiant_wings', 'legendary'), ('fallen_radiant_wings', 'legendary'), ('seraph_wings', 'epic')
+on conflict (item) do update set cls = excluded.cls;
+delete from public.item_info where item = 'fallen_seraph_wings';
+
+-- (Dec 29 2026) the Balloon Hamster pet (items/pets.js): in the Shop's PETS tab, 50,000 gold, tracked like the other pets
+insert into public.shop_prices (item, qty, gold, tracked, bc) values ('pet_balloon_hamster', 1, 50000, true, 0)
+on conflict (item, qty) do update set gold = excluded.gold, tracked = excluded.tracked, bc = excluded.bc;
+insert into public.item_info (item, cls) values ('pet_balloon_hamster', 'epic') on conflict (item) do update set cls = excluded.cls;
+
+-- (Dec 29 2026) the Mist Auras (wear/smokeaura.js: the Radiant Wings' smoke all round the character, Aura slot):
+-- gold, violet, red, light blue. Legendary, not in the Shop (given from the bag / GM, like the Radiant Wings).
+insert into public.item_info (item, cls) values ('gold_mist_aura', 'legendary'), ('violet_mist_aura', 'legendary'), ('crimson_mist_aura', 'legendary'), ('frost_mist_aura', 'legendary')
+on conflict (item) do update set cls = excluded.cls;
