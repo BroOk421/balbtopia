@@ -8463,3 +8463,87 @@ pads) shows while the ~130 scripts and the pictures load; landing.js only hides 
   item with no drawing -> "paint is not a function", breaking all icons after it. wear.js: an item with iconImg
   never falls through (missing picture = empty icon); wearArt() of an id with no drawing returns an empty canvas.
   Re-sent the icon + the other Mist Aura / Void Wings files in case others were missed.
+
+## 2026-12-30 b
+- NEW pet Astronaut Hamster (pets.js astronaut_hamster, move 'balloon' like the Balloon Hamster): 2 frames are a
+  paddle (paddle: 320 ms each, offset by its lap place), tips INTO its drift (lean: 1), 30 world px tall (new hh,
+  petScale uses p.hh || HAM.h). Art: art-source/pets/astronaut_cut.py (his clear-background pictures, biggest
+  piece, same box, premultiplied shrink to 120 px) -> assets/pets/astronaut_hamster.png. schema.sql: shop_prices
+  50000 tracked + item_info epic.
+
+## 2026-12-30 c
+- Both hamsters bigger: Balloon HAM.h 48 (rx 36), Astronaut hh 36.
+
+## 2026-12-30 d
+- Break cracks tinted (render.js crackTint / crackPicTint): the dark crack pixels take a deeper shade of the
+  block's (or, with no block, the background's) icon average colour (x0.5; on a dark block x1.7 + 30, lighter);
+  cached per item id / colour. drawCrack uses the tile i (the background crack call now passes i too); no i =
+  the old dark crack.
+
+## 2026-12-30 e
+- Blocks take at least HITS_MIN 5 punches (wear.js blockBaseHits; easy blocks = music notes keep 1; pickaxes /
+  pets still take off). Backgrounds unchanged (3 / 4).
+- Cracks grow slowly at first: crackPic uses r^1.7 (min 0.05).
+- NEW blocks/fireworks.js: Red / Green / Blue Firework, blocks 577-579 (NEXT FREE BLOCK: 580), Shop WORLD tab 250
+  gold. Punched by a builder (hitBlockAt wrapper): the tile empties, the rocket flies up 6 tiles (950 ms, spark
+  trail) and bursts into ~110 square pixel sparks (+ flash), falling/twinkling/fading (drawSmoke wrapper). Others
+  see it via Net.sendMev({fw, x, y}); netMev wrapper -> fwIn. Art: art-source/blocks/fireworks_cut.py (his picture
+  stood upright, red recoloured green / blue) -> assets/items/firework_<colour>.png. schema.sql: shop_prices +
+  item_info (common).
+
+## 2026-12-30 f
+- Fireworks rework (written by a parallel session, adopted): items you HOLD (kind consumable); a click on a tile
+  launches from it (act wrapper, takeItem). Random shell each launch like the firework simulator: chrysanthemum,
+  ring, palm, willow, crackle, strobe; pixel stars with trails, additive glow, sky flash. Net.sendMev carries
+  { fw, x, y, s: shell, r: seed } so all screens draw the same shell. Old placed rockets (577-579) still launch.
+- NEW world/citymachine.js: City Machine, block 580 (NEXT FREE BLOCK: 581), Shop WORLD 10,000. currentWeather
+  'night' + CITY_W (weather.js: CITY_W flag, isWeatherT, currentWeather branch). drawAlpine('night') answered
+  true while CITY_W (no mountains); drawBg wrapper draws the skyline: art-source/background/city_cut.py (flood
+  fill sky removal, TOL 7, small islands dropped) -> assets/background/city.webp; repeated across, every other
+  copy mirrored, plus a hazy smaller back row (parallax 0.3 / 0.16). schema.sql: shop_prices + item_info epic.
+
+## 2026-12-30 g
+- Fireworks look = the owner's simulator (written by a parallel session, adopted): round glowing stars with short
+  streaks, shells peony / chrysanthemum / willow / ring / crackle, sky lit at the burst, and at night the burst
+  lights the world round it (fireworks.js FX_LIGHTS -> daynight.js drawDayNightLight adds them to the lights).
+- City Machine has its own backdrop (drawCity, replaces the night one entirely): sky gradient CITY_SKY, seeded
+  twinkling stars, clouds.js clouds darkened violet, buildings with their feet fixed on the world's ground line
+  (surface + 0.03h), front row 0.42h, back row 0.9 of it, 0.06h higher.
+- (same build, owner: "i-fix sa mismong bedrock, sa taas ng bedrock") the front row goes down to the bedrock
+  (cityTallRow): skyline where it was, then CITY.band (city.webp rows 560-618, one floor) repeated down, the
+  shopfronts (rows 618-685) standing on FLOOR_ROW's top. Seen underground only where there is no dirt / wall.
+
+## 2026-12-30 h
+- City Machine: under the buildings (front row back to a plain cityRow, feet at the ground line) his four ground
+  strips (art-source/background/city_ground_cut.py -> assets/background/city_ground_0-3.webp: grass+kerb, road,
+  brick pavement, broken pavement) stacked down to the bedrock's top (cityGround: 4 strips overlapping 30 %, dark
+  earth filled behind, each shifted / mirrored when repeated). Shows underground only where there's no dirt / wall.
+- Santa presents: Fireworks (1-3 of one colour) 20 % among the commons (trees 25, lights 25, socks 20): SE_ODDS /
+  SE_QTY and schema.sql santa_unwrap (tested: 6000 rolls ~20 %).
+
+## 2026-12-30 i
+- City Machine: ground strips dropped (owner: "pangit"; city_ground_*.webp, city_ground_cut.py and ground_src.png
+  deleted). Both building rows now stand on the bedrock's top and are BIG: front row (FLOOR_ROW - SURF + CITY.above
+  11) tiles tall, back row x1.12; sky gradient, stars, the Night Machine's moon (concert.js nightImg('moon')) with a
+  glow, clouds.
+
+## 2026-12-30 j
+- City Machine buildings smaller ("sobrang laki", owner): CITY.above 11 -> 7 tiles over the ground line (feet still
+  on the bedrock; the back row x1.12).
+
+## 2026-12-30 k
+- City Machine buildings at their picture's own size (CITY.px 1 screen px per picture px: sharp at any zoom), back
+  row x0.8, feet on the bedrock. Consequence: from the surface (bedrock ~30 tiles down) they are not seen; only in
+  caves. Owner told; standing them on the ground line at the same sharp size is the alternative.
+
+## 2026-12-30 k
+- City Machine buildings at the WORLD's scale (cityWall): CITY.px 0.9 world px per picture px (a shop door ~ the
+  character's 41 px); rows stacked from the bedrock's top upward (each shifted), only while their feet are under the
+  ground line (the top row's towers rise ~8 tiles over the ground; no rows in the sky); front wall moves with the
+  world, hazy wall behind x0.8, parallax 0.7, 5 tiles higher. (A parallel session edited this file at the same time
+  and left it half-mixed with undefined CITY fields -> an endless loop; rewritten whole, the row loop capped / guarded.)
+
+## 2026-12-30 l
+- City Machine: smaller (CITY.px 0.7) and ONE row only, repeated sideways ("hindi sa taas, yung dagdag sa right").
+  Feet on the bedrock -> in a normal world the whole row is under the ground line (seen in caves only); above ground
+  just the sky, stars, moon, clouds. (Told the owner; offered standing them on the ground line instead.)

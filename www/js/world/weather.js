@@ -356,6 +356,7 @@ HD_DECO.night_weather_machine = (x, { P, R, E }) => {
 // grassy top and the bushes in snow white (seasonbush.js bushSeason). NIGHT_SNOW_W tells them. Shop WORLD 10,000 gold.
 const WEATHER_NIGHT_SNOW = 565; // block number (permanent). NEXT FREE BLOCK: 566.
 let NIGHT_SNOW_W = false; // (set by currentWeather: the Night Snow Machine is the one running)
+let CITY_W = false; // (set by currentWeather: the City Machine is the one running: world/citymachine.js)
 BLOCK[WEATHER_NIGHT_SNOW] = { id: 'night_snow_weather_machine', name: 'Night Snow Machine', hits: 8, art: 'deco', solid: false, fx: ['#1a3a7a', '#ffffff', '#cfe4ff'] };
 ITEMS.night_snow_weather_machine = {
   name: 'Night Snow Machine',
@@ -399,7 +400,7 @@ let weatherNow = null,
 // A machine is switched off by a punch and on again by the next one (bit WEATHER_OFF of its tile's `vari`,
 // which is saved with the world and sent to everyone like the tile itself).
 const WEATHER_OFF = 4;
-const isWeatherT = (t) => t === WEATHER_SNOW || t === WEATHER_SUNNY || t === WEATHER_RAIN || t === WEATHER_DESERT || t === WEATHER_BLACKOUT || t === WEATHER_DISCO || t === WEATHER_HALLOWEEN || t === WEATHER_NIGHT || t === WEATHER_NIGHT_SNOW || (typeof WEATHER_FALL !== 'undefined' && t === WEATHER_FALL); // (Fall Machine: autumn.js)
+const isWeatherT = (t) => t === WEATHER_SNOW || t === WEATHER_SUNNY || t === WEATHER_RAIN || t === WEATHER_DESERT || t === WEATHER_BLACKOUT || t === WEATHER_DISCO || t === WEATHER_HALLOWEEN || t === WEATHER_NIGHT || t === WEATHER_NIGHT_SNOW || (typeof WEATHER_FALL !== 'undefined' && t === WEATHER_FALL) || (typeof WEATHER_CITY !== 'undefined' && t === WEATHER_CITY); // (Fall Machine: autumn.js; City Machine: citymachine.js)
 const machineOn = (t) => {
   for (let i = 0; i < fg.length; i++) if (fg[i] === t && !(vari[i] & WEATHER_OFF)) return true;
   return false;
@@ -417,6 +418,7 @@ function toggleWeather(i) {
 }
 function currentWeather() {
   NIGHT_SNOW_W = false;
+  CITY_W = false;
   // snow wins over rain, rain over sun, sun over desert (only one machine is on at a time anyway: weatherSolo)
   const w = !inWorld
     ? null
@@ -438,6 +440,8 @@ function currentWeather() {
                     ? 'night'
                     : machineOn(WEATHER_NIGHT_SNOW)
                     ? ((NIGHT_SNOW_W = true), 'night') // (the Night Snow Machine: the night, plus snow)
+                    : typeof WEATHER_CITY !== 'undefined' && machineOn(WEATHER_CITY)
+                    ? ((CITY_W = true), 'night') // (the City Machine: the night, with the city in place of the hills)
                     : typeof WEATHER_FALL !== 'undefined' && machineOn(WEATHER_FALL)
                       ? 'fall' // (autumn.js)
                       : // (owner, Dec 15 2026: "sa snow season parang hindi nag-snow, di gaya kapag na-click mo yung snow

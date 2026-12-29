@@ -707,6 +707,9 @@ function drawDayNightLight(ox, oy) {
   }
   // (Dec 28 2026) Santa's Sleigh's reindeer light like a player (santacar.js SLEIGH_LIGHTS, drawn this frame)
   if (typeof SLEIGH_LIGHTS !== 'undefined') for (const [lx, ly, lt] of SLEIGH_LIGHTS) if (lt === now) lights.push([lx, ly, DN_BLOCK_R * TS * Z, null, DN_CHAR_LIGHT]);
+  // (Dec 30 2026) passing lights: a firework's burst (blocks/fireworks.js FX_LIGHTS, [x, y, radius, strength, time]; drawn
+  // after this, so the last frame's count)
+  if (typeof FX_LIGHTS !== 'undefined') for (const [lx, ly, lr, la, lt] of FX_LIGHTS) if (now - lt < 120 && la > 0.02) lights.push([lx, ly, lr, null, Math.min(1, la)]);
   // the light blocks on (or just off) the screen
   const M = 5,
     x0 = Math.max(0, Math.floor(cam.x / TS) - M),

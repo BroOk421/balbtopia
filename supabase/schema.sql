@@ -6926,6 +6926,8 @@ begin
   end if;
   -- (owner, Dec 29 2026) commons: 1-3 Christmas Trees / 2-3 Christmas Lights / 1 Santa Sock; wearables ~10 %; the
   -- sleigh, the Gift Aura and the sack 0.4 % together (the same as santaevent.js SE_ODDS)
+  -- (Dec 30 2026: "yung sa fireworks add mo na common na nakukuha sa gift") + 1-3 Fireworks of one colour, 20 %
+  -- (trees 25 %, lights 25 %, socks 20 %)
   r := random() * 100;
   pick := case
     when r < 0.10 then 'ride_santa_car'
@@ -6939,11 +6941,13 @@ begin
     when r < 6.40 then 'santa_coat'
     when r < 8.20 then 'santa_pants'
     when r < 10.00 then 'santa_boots'
-    when r < 45.00 then 'christmas_tree'
-    when r < 75.00 then 'christmas_lights'
+    when r < 35.00 then 'christmas_tree'
+    when r < 60.00 then 'christmas_lights'
+    when r < 80.00 then (array['firework_red', 'firework_green', 'firework_blue'])[1 + floor(random() * 3)::int] -- (Dec 30 2026)
     else 'santa_sock' end;
   if pick = 'christmas_tree' then q := 1 + floor(random() * 3)::int;
   elsif pick = 'christmas_lights' then q := 2 + floor(random() * 2)::int;
+  elsif pick like 'firework_%' then q := 1 + floor(random() * 3)::int;
   end if;
   perform public.bag_add(me, pick, q);
   if public.is_tracked(pick) then perform public.add_owned(me, pick, q); end if;
@@ -7294,3 +7298,25 @@ insert into public.item_info (item, cls) values ('pet_balloon_hamster', 'epic') 
 -- gold, violet, red, light blue. Legendary, not in the Shop (given from the bag / GM, like the Radiant Wings).
 insert into public.item_info (item, cls) values ('gold_mist_aura', 'legendary'), ('violet_mist_aura', 'legendary'), ('crimson_mist_aura', 'legendary'), ('frost_mist_aura', 'legendary')
 on conflict (item) do update set cls = excluded.cls;
+
+-- (Dec 29 2026) the black Void Wings (wear/goldwingfx.js) and the Shadow Mist Aura (wear/smokeaura.js): Legendary,
+-- not in the Shop, like the Radiant Wings / the other Mist Auras.
+insert into public.item_info (item, cls) values ('void_wings', 'legendary'), ('shadow_mist_aura', 'legendary')
+on conflict (item) do update set cls = excluded.cls;
+
+-- (Dec 29 2026) the Astronaut Hamster pet (items/pets.js): in the Shop's PETS tab, 50,000 gold, tracked like the Balloon Hamster
+insert into public.shop_prices (item, qty, gold, tracked, bc) values ('pet_astronaut_hamster', 1, 50000, true, 0)
+on conflict (item, qty) do update set gold = excluded.gold, tracked = excluded.tracked, bc = excluded.bc;
+insert into public.item_info (item, cls) values ('pet_astronaut_hamster', 'epic') on conflict (item) do update set cls = excluded.cls;
+
+-- (Dec 29 2026) Fireworks (blocks/fireworks.js): Red / Green / Blue Firework, in the Shop's WORLD tab at 250 gold each,
+-- tracked like the other Shop items; launched = used up.
+insert into public.shop_prices (item, qty, gold, tracked, bc) values ('firework_red', 1, 250, true, 0), ('firework_green', 1, 250, true, 0), ('firework_blue', 1, 250, true, 0)
+on conflict (item, qty) do update set gold = excluded.gold, tracked = excluded.tracked, bc = excluded.bc;
+insert into public.item_info (item, cls) values ('firework_red', 'common'), ('firework_green', 'common'), ('firework_blue', 'common')
+on conflict (item) do update set cls = excluded.cls;
+
+-- (Dec 30 2026) the City Machine (world/citymachine.js): Shop WORLD tab, 10,000 gold like the other Weather Machines
+insert into public.shop_prices (item, qty, gold, tracked, bc) values ('city_weather_machine', 1, 10000, true, 0)
+on conflict (item, qty) do update set gold = excluded.gold, tracked = excluded.tracked, bc = excluded.bc;
+insert into public.item_info (item, cls) values ('city_weather_machine', 'epic') on conflict (item) do update set cls = excluded.cls;

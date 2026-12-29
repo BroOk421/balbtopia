@@ -994,7 +994,7 @@ function render() {
       // (owner, Oct 21 2026: no more dark shade on a background next to / under a block; walls look the same
       // everywhere, blocks just sit on top of them)
       if (fg[i]) continue;
-      if (bgDmg[i]) drawCrack(px, py, T, bgDmg[i] / bgHits(bg[i]));
+      if (bgDmg[i]) drawCrack(px, py, T, bgDmg[i] / bgHits(bg[i]), i);
     }
   // blocks, with a shadow like the characters' (owner, Oct 31 2026; shadow.js SHADOW_DX / DY / ALPHA): every block is
   // drawn on a layer the size of the screen, a black copy of that layer goes on the screen first (a little down and
@@ -1431,15 +1431,85 @@ function crackPics() {
   return CRACK_PICS;
 }
 // the crack picture for damage r (0..1): small at first, longer with every hit
+// (owner, Dec 29 2026: "ibahin mo itsura nung break, wag agad malaki, pa-konti-konti lang") it grows slowly at first
+// (r^1.7): the first punch only a speck in the middle, most of the crack in the last punches
 function crackPic(r) {
-  const f = Math.max(0.14, Math.min(1, r * 1.15));
+  const f = Math.max(0.05, Math.min(1, Math.pow(Math.max(0, r), 1.7) * 1.1));
   return crackPics()[Math.min(CRACK_STEPS - 1, Math.max(0, Math.ceil(f * CRACK_STEPS) - 1))];
 }
 // (i, n, need: the tile, its hits and the hits it takes: items/vcbreak.js draws the Void Cleaver's own marks)
+// (owner, Dec 29 2026: "kapag nag-break, sobrang dark, i-light mo depende sa kulay nung blocks or bg or seeds") the
+// crack is no longer near-black on everything: it is a deeper shade of the thing being broken (crackTint: the
+// average colour of its icon, made darker; on a dark thing, lighter instead), so it reads as a crack IN that block.
+// i: the tile (the block on it, or else its background); without i the old dark crack.
+const CRACK_TINT = new Map(); // item id -> 'r,g,b'
+function crackTint(i) {
+  if (i == null) return null;
+  const t = fg[i] || bg[i],
+    b = BLOCK[t],
+    id = b && b.id;
+  if (!id || !ITEMS[id]) return null;
+  if (CRACK_TINT.has(id)) return CRACK_TINT.get(id);
+  let col = null;
+  try {
+    const c = iconCanvas(id),
+      d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+    let r = 0,
+      gg = 0,
+      bb = 0,
+      n = 0;
+    for (let k = 0; k < d.length; k += 4)
+      if (d[k + 3] > 200) {
+        r += d[k];
+        gg += d[k + 1];
+        bb += d[k + 2];
+        n++;
+      }
+    if (n) {
+      r /= n;
+      gg /= n;
+      bb /= n;
+      const lum = 0.3 * r + 0.59 * gg + 0.11 * bb,
+        f = lum > 70 ? 0.5 : 1.7, // (a deeper shade; on a dark block a lighter one, so it still shows)
+        add = lum > 70 ? 0 : 30;
+      col = [r, gg, bb].map((v) => Math.round(Math.min(255, v * f + add))).join(',');
+    }
+  } catch (e) {
+    col = null; // (a picture that can't be read: the old crack)
+  }
+  CRACK_TINT.set(id, col);
+  return col;
+}
+const CRACK_TINTED = new Map(); // 'r,g,b' -> the CRACK_STEPS pictures in that colour
+function crackPicTint(r, col) {
+  const base = crackPic(r);
+  if (!col) return base;
+  let set = CRACK_TINTED.get(col);
+  if (!set) CRACK_TINTED.set(col, (set = []));
+  const k = crackPics().indexOf(base);
+  if (!set[k]) {
+    const c = document.createElement('canvas');
+    c.width = c.height = 32;
+    const x = c.getContext('2d');
+    x.drawImage(base, 0, 0);
+    const d = x.getImageData(0, 0, 32, 32),
+      [cr, cg, cb] = col.split(',').map(Number);
+    for (let p = 0; p < d.data.length; p += 4)
+      if (d.data[p + 3] > 100 && d.data[p] < 60) {
+        d.data[p] = cr;
+        d.data[p + 1] = cg;
+        d.data[p + 2] = cb;
+        d.data[p + 3] = 235;
+      }
+    x.putImageData(d, 0, 0);
+    set[k] = c;
+  }
+  return set[k];
+}
 function drawCrack(px, py, T, r, i, n, need) {
   const sm = g.imageSmoothingEnabled;
   g.imageSmoothingEnabled = false;
-  g.drawImage(crackPic(r), px, py, T, T);
+  g.drawImage(crackPicTint(r, crackTint(i)), px, py, T, T);
   g.imageSmoothingEnabled = sm;
 }
 const ICON = {};

@@ -53,11 +53,16 @@ const SE_ODDS = [
   ['santa_coat', 1.5],
   ['santa_pants', 1.8],
   ['santa_boots', 1.8],
-  ['christmas_tree', 35], // (1 to 3)
-  ['christmas_lights', 30], // (2 to 3)
-  ['santa_sock', 25], // (1)
+  // (owner, Dec 30 2026: "yung sa fireworks add mo na common na nakukuha sa gift") the fireworks among the commons:
+  // 1 to 3 of one colour, 20 % in all (the trees, lights and socks a little less)
+  ['christmas_tree', 25], // (1 to 3)
+  ['christmas_lights', 25], // (2 to 3)
+  ['firework_red', 20 / 3], // (1 to 3)
+  ['firework_green', 20 / 3],
+  ['firework_blue', 20 / 3],
+  ['santa_sock', 20], // (1)
 ];
-const SE_QTY = { christmas_tree: [1, 3], christmas_lights: [2, 3], santa_sock: [1, 1] };
+const SE_QTY = { christmas_tree: [1, 3], christmas_lights: [2, 3], firework_red: [1, 3], firework_green: [1, 3], firework_blue: [1, 3], santa_sock: [1, 1] };
 // the Sock Exchange's prices (owner: sleigh 5k, aura 4k, sack 3k, antlers 2k, hair 1k, beard 800, hat 500, "etc": the rest
 // by Claude; the same as schema.sql santa_exchange)
 const SE_PRICES = [

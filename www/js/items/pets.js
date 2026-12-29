@@ -54,6 +54,12 @@ const PETS = [
   // the Balloon Hamster: his picture (art-source/pets/hamster_cut.py: 2 frames of 97 x 120, eyes open / shut) drawn
   // smaller in code (HAM.h world px tall), floating round you on its balloons (drawHamster)
   { id: 'balloon_hamster', name: 'Balloon Hamster', move: 'balloon', img: 'pet_balloon_hamster', gold: 50000, rarity: 'Epic', desc: 'A chubby hamster hugging a sunflower seed, floating on a bunch of balloons. It drifts round and round you, blinking happily.' },
+  // (owner, Dec 29 2026: astronaut_1/2.png, "gawin mo rin pet na lumilipad-lipad sa paligid, same sa isang hamster")
+  // the Astronaut Hamster: floats round you like the Balloon Hamster (move 'balloon'), but its two frames are a
+  // paddle (paddle: ms per frame, arms and legs swimming through the air) and it tips INTO the way it drifts (lean +1);
+  // art-source/pets/astronaut_cut.py -> www/assets/pets/astronaut_hamster.png (2 frames, 115 x 120)
+  { id: 'astronaut_hamster', name: 'Astronaut Hamster', move: 'balloon', img: 'pet_astronaut_hamster', paddle: 320, lean: 1, hh: 36, // (hh: world px tall; no balloons, so smaller than HAM.h)
+    gold: 50000, rarity: 'Epic', desc: 'A chubby hamster in a little space helmet, swimming through the air round and round you as if it were in zero gravity.' },
 ];
 for (const p of PETS) {
   if (p.img) A[p.img] = 'assets/pets/' + p.id + '.png';
@@ -164,8 +170,8 @@ const CYBORG = { frames: 20, idle: [0, 4], walk: [4, 6], left: 10, scale: 64 / 6
 const SKY = { frames: 12, beat: 9, roar: 9, len: 100, flapMs: 80, roarMs: 420, fireAt: 150, hover: 8, headY: 38 };
 // the Balloon Hamster: HAM.h world px tall (balloons included); its float round you: an oval HAM.rx x HAM.ry round
 // your middle, one turn in HAM.lap ms, at HAM.up px over your feet; blinks for HAM.blink ms every few seconds
-const HAM = { frames: 2, h: 40, rx: 32, ry: 7, lap: 5200, up: 8, bob: 3, blink: 160 }; // (Dec 29: 32 -> 40, owner)
-const petScale = (p) => (p.move === 'balloon' ? HAM.h / 120 : p.sky ? SKY.len / p.len : p.robot ? CYBORG.scale : BIG_SCALE);
+const HAM = { frames: 2, h: 48, rx: 36, ry: 7, lap: 5200, up: 8, bob: 3, blink: 160 }; // (Dec 29: 32 -> 40 -> 48, owner)
+const petScale = (p) => (p.move === 'balloon' ? (p.hh || HAM.h) / 120 : p.sky ? SKY.len / p.len : p.robot ? CYBORG.scale : BIG_SCALE);
 function stripFrames(im, n) {
   const w = Math.floor(im.width / n);
   return Array.from({ length: n }, (_, k) => {
@@ -495,12 +501,13 @@ function drawHamster(key, c, ox, oy, id) {
   const vx = (s.x - px) / dt;
   if (Math.abs(vx) > 6) s.face = Math.sign(vx);
   if (now > s.blinkAt + HAM.blink) s.blinkAt = now + 2200 + Math.random() * 2600;
-  const k = now >= s.blinkAt && now < s.blinkAt + HAM.blink ? 1 : 0,
-    S = petScale(PET_BY_ID[id]),
+  const P = PET_BY_ID[id],
+    k = P.paddle ? Math.floor((now + (a / (Math.PI * 2)) * 1000) / P.paddle) % 2 : now >= s.blinkAt && now < s.blinkAt + HAM.blink ? 1 : 0, // (the Astronaut paddles; the Balloon blinks)
+    S = petScale(P),
     w = frames[0].width * S,
     h = frames[0].height * S,
     y = s.y + Math.sin(now / 520 + a) * HAM.bob,
-    lean = Math.max(-0.18, Math.min(0.18, -vx / 400)); // (drifting: the balloons trail a little)
+    lean = Math.max(-0.18, Math.min(0.18, ((P.lean || -1) * vx) / 400)); // (drifting: the balloons trail a little; the Astronaut tips into it)
   g.save();
   if (c.dead) g.globalAlpha = 0.5;
   g.imageSmoothingEnabled = true; // (his picture shrunk: smooth, not pixel-dropped)
