@@ -7320,3 +7320,17 @@ on conflict (item) do update set cls = excluded.cls;
 insert into public.shop_prices (item, qty, gold, tracked, bc) values ('city_weather_machine', 1, 10000, true, 0)
 on conflict (item, qty) do update set gold = excluded.gold, tracked = excluded.tracked, bc = excluded.bc;
 insert into public.item_info (item, cls) values ('city_weather_machine', 'epic') on conflict (item) do update set cls = excluded.cls;
+
+-- (Dec 30 2026) the Picture Machines (world/citymachine.js): Starry Sea, Sunset Lake and Alpine Dawn Machines, Shop WORLD
+-- tab, 10,000 gold like the City Machine and the other Weather Machines
+insert into public.shop_prices (item, qty, gold, tracked, bc) values ('starry_sea_machine', 1, 10000, true, 0), ('sunset_lake_machine', 1, 10000, true, 0), ('alpine_dawn_machine', 1, 10000, true, 0)
+on conflict (item, qty) do update set gold = excluded.gold, tracked = excluded.tracked, bc = excluded.bc;
+insert into public.item_info (item, cls) values ('starry_sea_machine', 'epic'), ('sunset_lake_machine', 'epic'), ('alpine_dawn_machine', 'epic')
+on conflict (item) do update set cls = excluded.cls;
+
+-- (Dec 30 2026) two more Picture Machines (world/citymachine.js): Sakura Valley and Chocolate Land, Shop WORLD tab,
+-- 10,000 gold like the others
+insert into public.shop_prices (item, qty, gold, tracked, bc) values ('sakura_valley_machine', 1, 10000, true, 0), ('chocolate_land_machine', 1, 10000, true, 0)
+on conflict (item, qty) do update set gold = excluded.gold, tracked = excluded.tracked, bc = excluded.bc;
+insert into public.item_info (item, cls) values ('sakura_valley_machine', 'epic'), ('chocolate_land_machine', 'epic')
+on conflict (item) do update set cls = excluded.cls;

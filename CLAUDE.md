@@ -8547,3 +8547,97 @@ pads) shows while the ~130 scripts and the pictures load; landing.js only hides 
 - City Machine: smaller (CITY.px 0.7) and ONE row only, repeated sideways ("hindi sa taas, yung dagdag sa right").
   Feet on the bedrock -> in a normal world the whole row is under the ground line (seen in caves only); above ground
   just the sky, stars, moon, clouds. (Told the owner; offered standing them on the ground line instead.)
+
+## 2026-12-30 m
+- City Machine backdrop = the owner's storm-city picture over the WHOLE world (drawCity): assets/background/
+  city_storm.webp (his 1280 x 768, art-source/background/city/city_storm_src.jpg) stretched to WW x WH tiles
+  (3200 x 1920 world px, x2.5), fixed to the world. Ground line (row 24) at 40 % of it: above ground mostly storm sky +
+  tower tips; the streets are underground (caves). Old sky / stars / moon / rows no longer drawn (cityWall,
+  city.webp unused).
+
+## 2026-12-30 n
+- City Machine backdrop: the owner's redone storm-city picture, a true 3200 x 1920 (city_storm.webp from
+  art-source/background/city/city_storm_src.png; the 1280 x 768 jpg dropped): one picture px = one world px.
+
+## 2026-12-30 o
+- City Machine picture fitted from the world's top to the TOP of the bedrock (rows 0-53, 3200 x 1728; the 6 bedrock
+  rows left out), so its bottom edge sits on the bedrock (x0.9 up-down).
+
+## 2026-12-30 p
+- City Machine picture in HD: the owner's 6400 x 3456 (2x of 3200 x 1728) -> city_storm_hd.webp (Medium / High
+  graphics, GFX.res >= 1.5) and a 3200 x 1728 city_storm.webp (Low / Lowest); cityStorm() loads only the one wanted,
+  the small one stands in while the HD one loads. Source: art-source/background/city/city_storm_src.png (6400 x 3456).
+
+## 2026-12-30 q
+- City Machine redone from the owner's night-city picture (no lightning): art-source/background/city2_cut.py (sky
+  flood fill TOL 6 + all rows above 250, biggest piece kept) -> assets/background/city2.webp (1280 x 511). drawCity:
+  own sky (CITY_SKY gradient, stars, nightImg('moon') + glow, darkened clouds), a flat dark SILHOUETTE copy behind
+  (CITY2.silPx 0.64, parallax 0.75), the buildings in front (CITY2.px 0.5 world px per picture px = ~1 screen px at
+  the usual zoom, sharp; moves with the world), repeated / mirrored side by side, bottom on the ground line (+6 px).
+- Dropped: the storm picture (city_storm*.webp, city_storm_src.png), the first skyline (city.webp, city_cut.py,
+  city_src.png), cityWall / cityStorm code.
+
+## 2026-12-30 r
+- City Machine: the buildings' bottom on the top of the bedrock (city2Row). The silhouette is now drawn in code
+  (citySil): seeded flat dark towers (2-5 tiles wide, stepped tops, spires with blinking red lights) from the bedrock
+  up to 2-12 tiles over the ground line, two rows (far paler, parallax 0.55; near darker with dim windows, 0.8), so
+  the skyline shows above the ground while the sharp buildings sit at the bottom (caves).
+
+## 2026-12-30 s
+- City silhouette lower (far 2-6 tiles, near 1-4 over the ground line), both rows fixed to the world (no parallax),
+  windows lit by their own row / column number (they "followed" on a jump: a running random sequence started at the
+  first window on screen).
+
+## 2026-12-30 t
+- Picture Machines (world/citymachine.js, PIC_BG): a painting of the owner's laid over the whole world (top to the
+  bedrock's top, 3200 x 1728 world px, fixed to the world) as the backdrop. City Machine (580, now his city painting:
+  the cut-out rows / silhouette code is gone) + NEW Starry Sea (581, night), Sunset Lake (582, sunny), Alpine Dawn
+  (583, sunny) Machines; NEXT FREE BLOCK: 584. weather.js: PIC_W (the running PIC_BG entry) + CITY_W, isWeatherT
+  uses PIC_BG_T, currentWeather returns its wx. Pictures: art-source/background/picbg_cut.py (pics/*.png, 6400 x 3456)
+  -> assets/background/bg_<name>_hd.webp + bg_<name>.webp (3200 x 1728, Low / Lowest). Icons: the night globe with a
+  little scene (PIC_ICON). schema.sql: shop_prices 10000 + item_info epic for the 3 new ones.
+- Dropped: city2.webp, city2_cut.py, city2_src.png.
+
+## 2026-12-30 u
+- Picture Machines drawn like the Desert Machine's backdrop (drawPicBg): a screen-sized layer (1620 x 971 at scale s),
+  parallax PIC_F 0.14, repeated / mirrored, its top row stretched above. Each picture's own ground line (PIC_BG
+  .ground: city 0.86, starry sea 0.82, sunset lake 0.8, alpine dawn 0.84 of its height) sits on the world's ground
+  line. picbg_cut.py now cuts his 6400 x 3456 to the backdrop's shape (5766 x 3456 from the middle) -> bg_<name>_hd
+  (3240 x 1942) + bg_<name> (1620 x 971).
+
+## 2026-12-30 v
+- Picture Machines follow the player down (like the desert): the picture's ground line never rises above PIC_PIN
+  0.6 of the screen, so underground (to the bedrock) it stays in view; under the picture its bottom 3 rows are
+  stretched to the screen's bottom (no dead space).
+
+## 2026-12-30 w
+- Picture Machines: the picture is PIC_TALL 1.35 x the screen's height and slides with the camera: camera at the
+  world's bottom -> its bottom edge on the screen's bottom, at the world's top -> its top edge on the screen's top,
+  in between in proportion (cam.y / camMax). Always covers the screen (the stretched-rows extension is gone);
+  PIC_BG.ground is no longer used.
+- City picture replaced by the owner's Upscayl'd one (12800 x 6912, saved as pics/city.png at 6400 x 3456).
+
+## 2026-12-30 x
+- Weather flash on every machine switch: currentWeather compares a look key (weather + PIC_W id + night-snow flag,
+  weatherKey) instead of the weather word alone (City / Starry Sea / Night / Night Snow are all 'night', Sunset Lake /
+  Alpine Dawn / Sun are 'sunny', so switching between them never flashed).
+
+## 2026-12-30 y
+- Two more Picture Machines: Sakura Valley (584, sunny) and Chocolate Land (585, sunny); NEXT FREE BLOCK: 586.
+  pics/sakura_valley.png + chocolate_land.png (6400 x 3456) -> bg_<name>(_hd).webp; PIC_ICON scenes; schema.sql
+  shop_prices 10000 + item_info epic.
+
+## 2026-12-30 z
+- Picture Machines: no more side-by-side (mirrored) copies. ONE copy, sized so it is wider than the screen; it slides
+  left/right in proportion to the camera like it does up/down (world left edge = picture's left edge, world right edge
+  = picture's right edge). PIC_F / PIC_FLIP removed.
+
+## 2026-12-31 a
+- Picture Machine icons: the plain colour-band scenes (PIC_ICON) replaced by each machine's own picture shrunk into
+  the Night Machine's globe (PIC_ICON_PX, 24 x 24, 20 colours, baked into citymachine.js by
+  art-source/background/picbg_icons.py; re-run it when a picture changes). City Machine keeps its skyline icon.
+
+## 2026-12-31 b
+- Picture Machine icons: no dark rim round the globe (the picture now fills radius 12.5, rows above the stand only).
+- Gave the owner the Sun Machine's whole backdrop as one picture (6400 x 3456, the world minus the bedrock, rendered
+  from drawBg at Z 2) to make more pictures in the same size/style. Not in the repo.
