@@ -8641,3 +8641,53 @@ pads) shows while the ~130 scripts and the pictures load; landing.js only hides 
 - Picture Machine icons: no dark rim round the globe (the picture now fills radius 12.5, rows above the stand only).
 - Gave the owner the Sun Machine's whole backdrop as one picture (6400 x 3456, the world minus the bedrock, rendered
   from drawBg at Z 2) to make more pictures in the same size/style. Not in the repo.
+
+## 2027-01-01 a
+- Sakura Valley Machine plays the owner's video instead of the still picture: PIC_BG `vid` -> picVid() in
+  citymachine.js, assets/background/vid_sakura_valley(_hd).mp4 (1280x768 / 2400x1438, no sound, 13.1 s). The loop fade
+  is baked in by art-source/background/picvid_cut.sh (last 2 s cross-fade into the first 2 s, so the restart is
+  invisible). Muted+playsinline autoplay; still webp shows until the video has a frame; paused 1.5 s after not drawn.
+- sw.js: .mp4 bypasses the service worker (range requests; Safari) and is not pre-fetched by swFill. Still in the OTA
+  manifest so the phone app has it locally.
+
+## 2027-01-01 b
+- Alpine Dawn Machine is a video too (vid_alpine_dawn(_hd).mp4).
+- Videos re-cut clearer (owner: "parang lumabo"): same sizes as the still pictures (HD 3240 x 1942, SD 1620 x 970),
+  crf 20 / 21, preset slow, unsharp 1.0. HD files ~20-25 MB (the owner's sources are softer than the stills; an
+  upscaled source would be sharper still).
+
+## 2027-01-01 c
+- Alpine Dawn video: the cross-fade loop looked broken around 12-14 s (its end is too unlike its start, two different
+  cloud pictures over each other). Now plays forward then backward (picvid_cut.sh `pingpong`, 30.2 s, nothing mixed).
+  Sharper (cas 0.7 + unsharp 1.2); HD re-encoded crf 26 to keep it ~32 MB (SD ~13 MB). picvid_cut.sh is bash now.
+
+## 2027-01-01 d
+- Alpine Dawn back to a fade loop like Sakura (owner didn't like forward/backward), but a 1 s cross-fade
+  (picvid_cut.sh <src> alpine_dawn fade 1) so the mixed moment is short. 14.1 s; HD crf 24 ~22 MB, SD ~9 MB.
+
+## 2027-01-01 e
+- Chocolate Land (fade 1.5 s) and City Machine (fade 2 s) are videos too: vid_chocolate_land(_hd).mp4, vid_city(_hd).mp4.
+  Their still pictures (shown while the video loads) + Chocolate Land's icon now come from the video's first frame
+  (same centre crop as the video), since the City video is a different scene from the old picture.
+
+## 2027-01-01 f
+- Sunset Lake is a video too (vid_sunset_lake(_hd).mp4, source only 5 s -> 4 s loop, fade 1 s); still picture + icon
+  from its first frame. Starry Sea is the only still Picture Machine left.
+
+## 2027-01-01 g
+- Video loop glitch (owner: "nag-glitch konti after fade"): (1) citymachine.js picVid now has TWO <video> players per
+  video (no `loop`): the waiting one sits paused on frame 0 and takes over when the playing one ends, so the drawn
+  video never seeks. (2) The fade is now frame-exact: art-source/background/picvid_loop.py (called by picvid_cut.sh
+  for `fade`) streams frames by hand: out = src[NF..M-NF-1] + mix(src[M-NF+i], src[i]) with weight i/(NF-1), so the
+  last frame is src[NF-1] and the first is src[NF]. NF is picked near the asked length at the calmest source step:
+  the owner's Sakura / Chocolate videos have their own small jump every 60 frames (59->60, 119->120 ...), and the old
+  2 s fade put one right on the restart. All four videos re-cut.
+- Sunset Lake's video was a still picture (all 150 frames identical): back to the still (no `vid`), its mp4s removed.
+- Fireworks: ONE `firework` item (sold 250 gold, Santa's presents give it) instead of Red/Green/Blue; each launch
+  picks red/green/blue at random. The old three still work if owned but are not sold/given. Art:
+  art-source/blocks/firework_mix.py -> assets/items/firework.png. schema.sql: shop_prices + item_info for firework,
+  old three removed from shop_prices, santa_unwrap gives firework.
+
+## 2027-01-01 h
+- Sunset Lake is a video again with the owner's new (moving) file: vid_sunset_lake(_hd).mp4 (fade 56 frames), still +
+  icon from its first frame. All 5 picture machines but Starry Sea are videos.

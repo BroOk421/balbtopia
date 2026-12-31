@@ -64,7 +64,7 @@ async function swFill() {
       have = new Set((await cache.keys()).map((r) => r.url)),
       todo = Object.entries(swMan.map)
         .map(([p, h]) => swScope() + p + '?h=' + h)
-        .filter((u) => !have.has(u) && !/\/(index\.html|sw\.js)\?/.test(u));
+        .filter((u) => !have.has(u) && !/\/(index\.html|sw\.js)\?/.test(u) && !/\.mp4\?/.test(u)); // (videos: see the fetch handler)
     let i = 0;
     const one = async () => {
       while (i < todo.length) {
@@ -130,5 +130,9 @@ self.addEventListener('fetch', (e) => {
   // same file the manifest hashes, so it is kept too; any other ?query goes to the network)
   const plainV = /^\?v=[^&]*$/.test(url.search);
   if (rel.startsWith('ota/') || rel === 'sw.js' || (url.search && !plainV)) return; // (the manifest, this file, other ?queries)
+  // (Jan 1 2027) videos (the Picture Machines' looping backdrops) go straight to the network: a <video> asks for byte
+  // ranges, and a whole cached file given back for a range request makes Safari refuse to play it; they are big too,
+  // so they are not fetched ahead into the cache either (swFill)
+  if (rel.endsWith('.mp4')) return;
   e.respondWith(swFile(req, rel));
 });

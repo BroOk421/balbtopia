@@ -11,13 +11,13 @@
 // 10,000 gold each like the other machines. Loaded after world/weather.js and world/daynight.js.
 const WEATHER_CITY = 580;
 const PIC_BG = [
-  { t: 580, id: 'city_weather_machine', name: 'City Machine', pic: 'city', ground: 0.86, wx: 'night', fx: ['#3a4a7a', '#ffd870', '#c8d4ec'], desc: 'Place it in a world for a city at night: streets, shops and towers with lit windows under a stormy sky.' },
+  { t: 580, id: 'city_weather_machine', name: 'City Machine', pic: 'city', vid: 'city', ground: 0.86, wx: 'night', fx: ['#3a4a7a', '#ffd870', '#c8d4ec'], desc: 'Place it in a world for a city at night: streets, shops and towers with lit windows under a stormy sky.' },
   { t: 581, id: 'starry_sea_machine', name: 'Starry Sea Machine', pic: 'starry_sea', ground: 0.82, wx: 'night', fx: ['#1c2440', '#e8a060', '#c8d0ec'], desc: 'Place it in a world for a starry night over the sea: towering clouds parting on a last glow of sunset.' },
-  { t: 582, id: 'sunset_lake_machine', name: 'Sunset Lake Machine', pic: 'sunset_lake', ground: 0.8, wx: 'sunny', fx: ['#8a3a3a', '#ff9ac0', '#6ac0e0'], desc: 'Place it in a world for a lake at sunset: red pines, pink flowers and mountains mirrored in the water.' },
-  { t: 583, id: 'alpine_dawn_machine', name: 'Alpine Dawn Machine', pic: 'alpine_dawn', ground: 0.84, wx: 'sunny', fx: ['#e06040', '#ffc070', '#c8d0e8'], desc: 'Place it in a world for a blazing dawn over snowy peaks, dark pines and a still mountain lake.' },
+  { t: 582, id: 'sunset_lake_machine', name: 'Sunset Lake Machine', pic: 'sunset_lake', vid: 'sunset_lake', ground: 0.8, wx: 'sunny', fx: ['#8a3a3a', '#ff9ac0', '#6ac0e0'], desc: 'Place it in a world for a lake at sunset: red pines, pink flowers and mountains mirrored in the water.' },
+  { t: 583, id: 'alpine_dawn_machine', name: 'Alpine Dawn Machine', pic: 'alpine_dawn', vid: 'alpine_dawn', ground: 0.84, wx: 'sunny', fx: ['#e06040', '#ffc070', '#c8d0e8'], desc: 'Place it in a world for a blazing dawn over snowy peaks, dark pines and a still mountain lake.' },
   // (owner, Dec 30 2026: two more paintings, "yan gawin mo rin jan")
-  { t: 584, id: 'sakura_valley_machine', name: 'Sakura Valley Machine', pic: 'sakura_valley', ground: 0.8, wx: 'sunny', fx: ['#f0a0c0', '#6aa050', '#bcd8f0'], desc: 'Place it in a world for a spring morning in a valley: cherry blossoms, a little shrine, tea fields and a snowy peak.' },
-  { t: 585, id: 'chocolate_land_machine', name: 'Chocolate Land Machine', pic: 'chocolate_land', ground: 0.8, wx: 'sunny', fx: ['#6a3a20', '#e8b070', '#f0d8c0'], desc: 'Place it in a world for a land made of chocolate: a cocoa river, a candy castle, wafer towers and frosted peaks at sunset.' },
+  { t: 584, id: 'sakura_valley_machine', name: 'Sakura Valley Machine', pic: 'sakura_valley', vid: 'sakura_valley', ground: 0.8, wx: 'sunny', fx: ['#f0a0c0', '#6aa050', '#bcd8f0'], desc: 'Place it in a world for a spring morning in a valley: cherry blossoms, a little shrine, tea fields and a snowy peak.' },
+  { t: 585, id: 'chocolate_land_machine', name: 'Chocolate Land Machine', pic: 'chocolate_land', vid: 'chocolate_land', ground: 0.8, wx: 'sunny', fx: ['#6a3a20', '#e8b070', '#f0d8c0'], desc: 'Place it in a world for a land made of chocolate: a cocoa river, a candy castle, wafer towers and frosted peaks at sunset.' },
 ];
 const PIC_BG_T = new Map(PIC_BG.map((p) => [p.t, p]));
 for (const p of PIC_BG) {
@@ -43,7 +43,7 @@ HD_DECO.city_weather_machine = (x, a) => {
 // the other machines' icons (owner: "yung bg mismo ilagay sa icon, papaliitin lang"): the Night Machine's globe with
 // the machine's own picture shrunk into it, over the globe's dark rim too (owner: no black border) (pixels baked by art-source/background/picbg_icons.py)
 // PIC_ICON_PX start (made by art-source/background/picbg_icons.py)
-const PIC_ICON_PX = {"starry_sea_machine":{"c":["#f7ac89","#bc8b95","#967c91","#7a6782","#5c6187","#5c5774","#574f6c","#4e5274","#444f72","#414a69","#424767","#384763","#384061","#2f3f60","#2c3a5a","#2c3752","#283756","#273656","#2a3148","#24304a"],"p":["..........................","........ooqooqqnlr........","......nnqqqqonnnonno......",".....niehnmjonniliijo.....","....tpoheeedoohhkknotp....","...otttookhelohhjottttt...","..ptptppphehlnhehosttpto..","..ottrrmkjiqoonmlkmppttl..",".stttmklilonoonnijmkmnssl.",".lljmmjjihiiilieefhjhimjm.",".miheiheiedeeeieeedhhmomj.",".oljhheedeeeeeecceefhomhj.",".mjkjidcdcdceeccdfdcfiikf.",".hiomifdccdccccdcccefjmjf.",".jjgfgfddcccbbbbccddfgfek.",".kfddbbdbbaaabbccbbcbbdfh.",".fjeecbbbbbbaaaaaaabbdgfe.",".eggffccbaaaaaaaaaacfffgk.","..gkggkgdcbaaaaabdggggkk..","..kjhkkkjgfdbaacffffgggg..","...eefeedddddbcddddeeee...","....mlkjjjjhkgffhjllms....",".....nllljjjlggkjjijh.....","......lmmljjjkmkijll......","..........................",".........................."]},"sunset_lake_machine":{"c":["#ded4d2","#d5c0c8","#c2b1bb","#cb9ca0","#6a9acb","#e0878b","#cf7582","#a27986","#74788b","#4580b4","#9a6072","#686063","#763f59","#515667","#4d2941","#2e556d","#254353","#1f3b51","#202a42","#2a1633"],"p":["..........................","........jjjjeeeeee........","......eeeeeeeeeeeeee......",".....eeeeeeeeeeeeeeee.....","....eccceecccccccccccc....","...nkkihfcddcbbbbbbbbba...","..gggkkkggghkggfbaaaaaah..","..dbbbbbbbbfffbbfgffbdff..",".ffffaaaaaaaaaahkkfafbako.",".nhdhhffdnnihhnnlllghbfmo.",".pjinjighiinihiiiihhkkgmo.",".iioohighihhhhhhhhgggffmt.",".mltokfffingfgffffffffkoo.",".oottmghjpnkffffffffbagom.",".ttttmmppnniihfdfkmmdafoo.",".ttttoomnnomiiiilotokhltt.",".ttttooooooommnnntttmmott.",".tssoooqrsssonpprtttoosst.","..qlmlllprolonppqrssorrr..","..lllllklqllllppqrqqqqqq..","...nllnpprqqqpppqrqrrqr...","....qqqrqrqqqnppprrrrr....",".....qnnnqqnplijprrqm.....","......hffnlfiffhprrm......","..........................",".........................."]},"alpine_dawn_machine":{"c":["#fad2bd","#e3bc9a","#baaaba","#ea976a","#b199b9","#8697c6","#e2855c","#ed7354","#df644f","#9d83a2","#ad6669","#d74f40","#bc5158","#9f4e5e","#bb393b","#913748","#73415a","#3c426f","#562a40","#1f213f"],"p":["..........................","........ffffffffff........","......eeeeeeeeffjjfj......",".....jkjjjejjjjjjjjqq.....","....ccccccccceceecccce....","...eeccccccccccccccccce...","..sqqpppppnnnnnqnnqnnqqp..","..iiiiiiiilllllliiiiiiii..",".aaaaaaaaaaaaaaaaaaaaaaaa.",".bbbbbebbddkjjkkkkkddbbbd.",".kmmopoppopppppoppppoonkd.",".ppooooooooololoooooloooo.",".ollliiillllllllllllollll.",".innhhhhhhhiilihmqnhqnhii.",".rrrkdddddghhhhmqrrqrrkhh.",".rrrqddaadddggnqnrrrrrrkg.",".rrqqpibdddigknknsrrqqqrq.",".qqqnomdggdghiimpqqqqsnqq.","..snnnphiididhhimnmmpsmm..","..ttsssmppismhhimmnnssmn..","...ttttstsqtspmmmnnnqsm...","....ttttttttsqqqnmmnqs....",".....rrrrttttsnkkhhdn.....","......ssrrrtttnmhmnq......","..........................",".........................."]},"sakura_valley_machine":{"c":["#fdefbc","#eee4c4","#ecd8bc","#d0dad4","#b2d2e4","#9bcced","#c0bcaf","#98c0db","#8abbeb","#7db2e9","#909775","#887d56","#68845f","#66773f","#5c6e48","#6d6242","#596340","#4b6038","#52503c","#38472c"],"p":["..........................","........iiiiiiijji........","......iiiiiiiiiiiiii......",".....fffffffffffffefi.....","....ffffffffffffffffff....","...effeffffffffffeeffff...","..eeegcdeeeeeeeedddefdce..","..deedcbbddddddddeddbacg..",".gccddddddbbbbbbbdbbccgcd.",".bdbbbbccbaaaaaaabbbbccbb.",".gccaaaaaaaaaaaaaaccaaaac.",".lcccgkgaaaaaaacggghgcccc.",".mmmmmkkkkgggccggggggggkk.",".rroookgkmkkkkgcbcgkmkkmm.",".rsmoooqommkkkgggkkmooomm.",".ttqpmorqookkggmmmkklmmmq.",".stssqsrrmlllmkkkkmmmmort.",".ttpppslkroonkkkkmronplrt.","..lpsqnkkolormmllnlklggs..","..llppsprnllnnkmnrkgnlnn..","...lllppqsrnnnnnnnnnnnn...","....lkkllppsqmsrrrrrrr....",".....plkklnrtrtttttrt.....","......pllrrrnorrrrtt......","..........................",".........................."]},"chocolate_land_machine":{"c":["#fed186","#f8b876","#e8a668","#da8f69","#ba903a","#cc7e64","#ca7a65","#c77262","#bf7062","#bf685a","#a0703f","#b86057","#a96044","#a05228","#88522a","#8a4321","#863c1b","#7c3a1b","#773216","#5d250e"],"p":["..........................","........jjjjjjjjjj........","......jiihhijjjjjiii......",".....hhhhhhhhhhhhhhii.....","....hhhhhhhhhhhhhhhhhg....","...ggfggggggffgggggfghg...","..gddggfgffffffffdfgfcdg..","..baabdfdabddddddddcaaad..",".ccbbbbdcccccccbacdbccccd.",".bbccbccccbbbbbbbbcccccbb.",".afaibbbbbbbaabbbbbbbcdaa.",".fnpspnmjbbaaaabbcdfnqrnd.",".prqqrrqrnmfcbdfmmnqprrrr.",".nnnmnssrrpmdemmmnnnnnpnn.",".prnnnsqqpnmmpnnnmppnmnqr.",".pssnpppppnrpmqpnqppqpsts.",".ssssrrsstppnmsrpsrsrstst.",".sqpqpprqkmnnnqprrpponnpq.","..rprqqrqnnpnnpmmspnpprr..","..srpqqssttsqpqppqrpqqqr..","...tttttssrqqqqsssttttt...","....ttsrqrrqqrsrqqqsst....",".....orrsrqssqqrrrsrr.....","......oookkonnkokkkk......","..........................",".........................."]}};
+const PIC_ICON_PX = {"starry_sea_machine":{"c":["#f7ac89","#bc8b95","#967c91","#7a6782","#5c6187","#5c5774","#574f6c","#4e5274","#444f72","#414a69","#424767","#384763","#384061","#2f3f60","#2c3a5a","#2c3752","#283756","#273656","#2a3148","#24304a"],"p":["..........................","........ooqooqqnlr........","......nnqqqqonnnonno......",".....niehnmjonniliijo.....","....tpoheeedoohhkknotp....","...otttookhelohhjottttt...","..ptptppphehlnhehosttpto..","..ottrrmkjiqoonmlkmppttl..",".stttmklilonoonnijmkmnssl.",".lljmmjjihiiilieefhjhimjm.",".miheiheiedeeeieeedhhmomj.",".oljhheedeeeeeecceefhomhj.",".mjkjidcdcdceeccdfdcfiikf.",".hiomifdccdccccdcccefjmjf.",".jjgfgfddcccbbbbccddfgfek.",".kfddbbdbbaaabbccbbcbbdfh.",".fjeecbbbbbbaaaaaaabbdgfe.",".eggffccbaaaaaaaaaacfffgk.","..gkggkgdcbaaaaabdggggkk..","..kjhkkkjgfdbaacffffgggg..","...eefeedddddbcddddeeee...","....mlkjjjjhkgffhjllms....",".....nllljjjlggkjjijh.....","......lmmljjjkmkijll......","..........................",".........................."]},"sunset_lake_machine":{"c":["#dfcecc","#d7bbc2","#f0aa8f","#96aad4","#cf948c","#6995cc","#d8797c","#a27482","#717490","#3e7abb","#8f5766","#685765","#4e5460","#553a4d","#4f1f33","#254e72","#1f3b51","#14324a","#15223f","#22102e"],"p":["..........................","........jjjjffjjjf........","......fffffffffffffd......",".....ffffffffffffdddd.....","....fddddddddddddddddd....","...lkkihcdehddbbdddbbba...","..egghhgggghkggccabbaaah..","..ccabbabbccccccegccccgc..",".ecccaabaabaaabilkgaccaho.",".mhehhechpmihhmmlllhhbeln.",".pjimpighiimihiiiihhhkhkt.",".iiooiighihhhhhhhhgggggkt.",".kltoggggimgggggggccccgon.",".ootokghppmkgcccccggcceon.",".ttttonpppmlihcccknocacnn.",".ttttoonlnolliiilotokhltt.",".ttttoonnooonlpmntttonstt.",".tssonoqqstqonppqtttoosst.","..snnnnlqrnnnmppqrssoqrr..","..nnlnlklqnllkppqrrqqqrr..","...mlmmqqrqqqpppqrqrrrr...","....qqqqqrqqqnppqrrrrr....",".....qqmmrnmpmijprrqn.....","......hggmneigchprrn......","..........................",".........................."]},"alpine_dawn_machine":{"c":["#fad2bd","#e3bc9a","#baaaba","#ea976a","#b199b9","#8697c6","#e2855c","#ed7354","#df644f","#9d83a2","#ad6669","#d74f40","#bc5158","#9f4e5e","#bb393b","#913748","#73415a","#3c426f","#562a40","#1f213f"],"p":["..........................","........ffffffffff........","......eeeeeeeeffjjfj......",".....jkjjjejjjjjjjjqq.....","....ccccccccceceecccce....","...eeccccccccccccccccce...","..sqqpppppnnnnnqnnqnnqqp..","..iiiiiiiilllllliiiiiiii..",".aaaaaaaaaaaaaaaaaaaaaaaa.",".bbbbbebbddkjjkkkkkddbbbd.",".kmmopoppopppppoppppoonkd.",".ppooooooooololoooooloooo.",".ollliiillllllllllllollll.",".innhhhhhhhiilihmqnhqnhii.",".rrrkdddddghhhhmqrrqrrkhh.",".rrrqddaadddggnqnrrrrrrkg.",".rrqqpibdddigknknsrrqqqrq.",".qqqnomdggdghiimpqqqqsnqq.","..snnnphiididhhimnmmpsmm..","..ttsssmppismhhimmnnssmn..","...ttttstsqtspmmmnnnqsm...","....ttttttttsqqqnmmnqs....",".....rrrrttttsnkkhhdn.....","......ssrrrtttnmhmnq......","..........................",".........................."]},"sakura_valley_machine":{"c":["#fdefbc","#eee4c4","#ecd8bc","#d0dad4","#b2d2e4","#9bcced","#c0bcaf","#98c0db","#8abbeb","#7db2e9","#909775","#887d56","#68845f","#66773f","#5c6e48","#6d6242","#596340","#4b6038","#52503c","#38472c"],"p":["..........................","........iiiiiiijji........","......iiiiiiiiiiiiii......",".....fffffffffffffefi.....","....ffffffffffffffffff....","...effeffffffffffeeffff...","..eeegcdeeeeeeeedddefdce..","..deedcbbddddddddeddbacg..",".gccddddddbbbbbbbdbbccgcd.",".bdbbbbccbaaaaaaabbbbccbb.",".gccaaaaaaaaaaaaaaccaaaac.",".lcccgkgaaaaaaacggghgcccc.",".mmmmmkkkkgggccggggggggkk.",".rroookgkmkkkkgcbcgkmkkmm.",".rsmoooqommkkkgggkkmooomm.",".ttqpmorqookkggmmmkklmmmq.",".stssqsrrmlllmkkkkmmmmort.",".ttpppslkroonkkkkmronplrt.","..lpsqnkkolormmllnlklggs..","..llppsprnllnnkmnrkgnlnn..","...lllppqsrnnnnnnnnnnnn...","....lkkllppsqmsrrrrrrr....",".....plkklnrtrtttttrt.....","......pllrrrnorrrrtt......","..........................",".........................."]},"chocolate_land_machine":{"c":["#ffce80","#f8b66c","#f1a668","#dc8d60","#bf8c30","#cd7b60","#ce7a58","#c9725a","#c26c56","#aa703e","#b9604a","#a95f3e","#a04e1e","#895922","#88481f","#8c3f16","#873810","#7d3510","#752d0a","#5c1e03"],"p":["..........................","........iiiiiiiiii........","......iiiiiiiiiiiiii......",".....hhhhhhhhhhhhhhhh.....","....hhhhhhhhhhhhghhhhh....","...gffgfggffggggggfffhf...","..fcdhffgdfffffffdfffcdf..","..baabddcabddddddddcaaac..",".cccbbbdcccccccbacdcccccd.",".bccccccccbbbbbbbbcccccbb.",".bgbicbcbbbbaabbbbbbbcdaa.",".iorsomljbbbaabbbcdgmqsod.",".psqqqqqrmlecbdgllmrprrrr.",".mmmlmssrrpmgejlmmmmompmm.",".qqmmmsqqpmejmmmmloqmlmqr.",".psrppppppmqplpmmqppqprts.",".ssssrrsstppmlsrpsqsrstss.",".sqpqpprpjmmmmqprrpqoompq.","..rprpqrqlmpmmmmmrpmppqr..","..srpqqssstrppqooqqpqrpq..","...tstttssrqqqqssssttst...","....ttsrqqrqqrrrrrrsst....",".....orrssrssqrqrrssr.....","......nnnnnronnonnlj......","..........................",".........................."]}};
 // PIC_ICON_PX end
 for (const [id, d] of Object.entries(PIC_ICON_PX))
   HD_DECO[id] = (x, a) => {
@@ -80,12 +80,70 @@ function picImg(name) {
   if (ok(want)) return want;
   return ok(PIC_IMG[name]) ? PIC_IMG[name] : ok(PIC_IMG[name + '_hd']) ? PIC_IMG[name + '_hd'] : null;
 }
+// (owner, Jan 1 2027: "papalitan neto [a video], pag patapos na mag-fade tapos babalik sa una para hindi halata yung
+// pagka-ulit") a machine with `vid` plays assets/background/vid_<name>(_hd).mp4 on a loop instead of its still picture.
+// The loop is baked into the file (art-source/background/picvid_cut.sh): Sakura Valley's last 2 s cross-fade into its
+// first 2 s; Chocolate Land 1.5 s, City 2 s, Alpine Dawn's cross-fade is 1 s (its end looks unlike its start: a long mix looked broken; the owner
+// didn't want it played backward either). Muted + playsinline so it may autoplay; the still picture
+// shows until the video has a frame. It only plays while it is being drawn (paused 1.5 s after the machine is off).
+// (owner, Jan 1 2027: "may na-corrupt kapag after fade, parang nag-glitch") a <video loop> hiccups when it jumps back
+// to the start (the browser seeks, a frame repeats or goes missing). So each video has TWO players: the next one waits,
+// paused and already showing its first frame, and takes over the moment the playing one reaches its end; the old one
+// then goes back to the start and waits in turn. No seek ever happens on the one being drawn.
+const PIC_VID = {};
+function picVidEl(src) {
+  const v = document.createElement('video');
+  v.muted = true;
+  v.defaultMuted = true;
+  v.loop = false;
+  v.playsInline = true;
+  v.setAttribute('playsinline', '');
+  v.setAttribute('muted', '');
+  v.preload = 'auto';
+  v.src = src;
+  return v;
+}
+const picVidPlay = (v) => {
+  if (!v.paused || v._starting) return;
+  v._starting = true;
+  const pr = v.play();
+  if (pr && pr.then) pr.then(() => (v._starting = false), () => setTimeout(() => (v._starting = false), 1000));
+  else v._starting = false;
+};
+const picVidReady = (v) => v.readyState >= 2 && v.videoWidth;
+function picVid(name) {
+  const k = typeof GFX === 'undefined' || GFX.res >= 1.5 ? name + '_hd' : name;
+  let P = PIC_VID[k];
+  if (!P) {
+    const src = 'assets/background/vid_' + k + '.mp4';
+    P = PIC_VID[k] = { els: [picVidEl(src), picVidEl(src)], cur: 0 };
+  }
+  P.usedAt = performance.now();
+  const cur = P.els[P.cur],
+    nxt = P.els[1 - P.cur];
+  // the waiting player: paused on its first frame
+  if (!nxt.paused && !nxt._starting) nxt.pause();
+  if (nxt.paused && nxt.currentTime !== 0 && !nxt.seeking) nxt.currentTime = 0;
+  const d = cur.duration;
+  if (d && (cur.ended || cur.currentTime >= d - 0.034) && picVidReady(nxt) && !nxt.seeking) {
+    P.cur = 1 - P.cur;
+    picVidPlay(nxt);
+    cur.pause();
+    return nxt;
+  }
+  if (!cur.ended) picVidPlay(cur);
+  return picVidReady(cur) ? cur : null;
+}
+setInterval(() => {
+  const t = performance.now();
+  for (const P of Object.values(PIC_VID)) if (t - (P.usedAt || 0) > 1500) for (const v of P.els) if (!v.paused) v.pause();
+}, 500);
 // (owner, Dec 30 2026: "gawin mo na lang kung paano ginawa sa Desert Machine, ganun na rin sa 4 machine") drawn like the
 // Desert Machine's pictures (render.js drawBg): a backdrop layer sized to the screen (971 px tall at scale s, its
 // bottom just under the ground line), sliding slowly with the camera (since changed: below).
 const PIC_TALL = 1.35; // (a picture's height, x the screen's: room to slide up / down with the camera)
 function drawPicBg(p) {
-  const im = picImg(p.pic);
+  const im = (p.vid && picVid(p.vid)) || picImg(p.pic);
   if (!im) {
     g.fillStyle = p.wx === 'night' ? '#141428' : '#7a8ab8';
     g.fillRect(0, 0, cv.width, cv.height);

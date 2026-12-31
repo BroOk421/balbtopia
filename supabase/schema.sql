@@ -6943,11 +6943,11 @@ begin
     when r < 10.00 then 'santa_boots'
     when r < 35.00 then 'christmas_tree'
     when r < 60.00 then 'christmas_lights'
-    when r < 80.00 then (array['firework_red', 'firework_green', 'firework_blue'])[1 + floor(random() * 3)::int] -- (Dec 30 2026)
+    when r < 80.00 then 'firework' -- (Dec 30 2026; Jan 1 2027: the one Firework instead of red / green / blue)
     else 'santa_sock' end;
   if pick = 'christmas_tree' then q := 1 + floor(random() * 3)::int;
   elsif pick = 'christmas_lights' then q := 2 + floor(random() * 2)::int;
-  elsif pick like 'firework_%' then q := 1 + floor(random() * 3)::int;
+  elsif pick = 'firework' then q := 1 + floor(random() * 3)::int;
   end if;
   perform public.bag_add(me, pick, q);
   if public.is_tracked(pick) then perform public.add_owned(me, pick, q); end if;
@@ -7334,3 +7334,11 @@ insert into public.shop_prices (item, qty, gold, tracked, bc) values ('sakura_va
 on conflict (item, qty) do update set gold = excluded.gold, tracked = excluded.tracked, bc = excluded.bc;
 insert into public.item_info (item, cls) values ('sakura_valley_machine', 'epic'), ('chocolate_land_machine', 'epic')
 on conflict (item) do update set cls = excluded.cls;
+
+-- (Jan 1 2027) "imbis na tatlo, gawin mong isa na lang": one Firework (blocks/fireworks.js), a random colour per launch,
+-- Shop WORLD tab 250 gold, given by Santa's presents (santa_unwrap above). The Red / Green / Blue ones are no longer sold.
+insert into public.shop_prices (item, qty, gold, tracked, bc) values ('firework', 1, 250, true, 0)
+on conflict (item, qty) do update set gold = excluded.gold, tracked = excluded.tracked, bc = excluded.bc;
+insert into public.item_info (item, cls) values ('firework', 'common')
+on conflict (item) do update set cls = excluded.cls;
+delete from public.shop_prices where item in ('firework_red', 'firework_green', 'firework_blue');

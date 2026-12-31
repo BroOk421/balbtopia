@@ -36,9 +36,24 @@ for (const k of FW_KINDS) {
   FW_BY_T.set(t, k);
   FW_BY_ID.set(id, k);
   FW_BY_COL.set(col, k);
-  SHOP.push({ id, gold: FW_GOLD, cat: 'world' });
+  SHOP_ICON[id] = fwIcon(im);
+}
+// (owner, Jan 1 2027: "imbis na tatlo, gawin mong isa na lang, tapos kada pindot sa tile random na lalabas yung green,
+// blue at red") ONE Firework item, the one sold and given; each launch picks red, green or blue at random. The three
+// coloured ones above are no longer sold or given, but the ones players already have still work (their own colour).
+// Art: art-source/blocks/firework_mix.py -> www/assets/items/firework.png (red nose, green middle, blue bottom).
+const FW_ONE = 'firework';
+{
+  const im = new Image();
+  im.src = 'assets/items/' + FW_ONE + '.png';
+  FW_PIC[FW_ONE] = im;
+  ITEMS[FW_ONE] = { name: 'Firework', kind: 'consumable', rarity: 'Common', desc: 'A firework rocket. Hold it and click a tile: it shoots up from there and bursts into red, green or blue stars (a surprise each time, and a different shell too). One is used up per launch.' };
+  SHOP.push({ id: FW_ONE, gold: FW_GOLD, cat: 'world' });
+  SHOP_ICON[FW_ONE] = fwIcon(im);
+}
+function fwIcon(im) {
   let icon = null;
-  SHOP_ICON[id] = () => {
+  return () => {
     if (icon) return icon;
     const c = document.createElement('canvas');
     c.width = c.height = 32;
@@ -271,13 +286,14 @@ function fwSend(k, x, y, st) {
 let fwLastT = 0;
 act = ((prev) =>
   function () {
-    const k = FW_BY_ID.get(hand);
+    let k = FW_BY_ID.get(hand);
+    if (hand === FW_ONE) k = FW_KINDS[Math.floor(Math.random() * FW_KINDS.length)]; // (a surprise colour each launch)
     if (!k || P.dead) return prev();
     const t = tileUnder();
     if (!inW(t.x, t.y)) return;
     if (now - fwLastT < 350) return; // (one click, not a held-down stream)
     fwLastT = now;
-    if (!takeItem(k[0])) return;
+    if (!takeItem(hand)) return;
     const st = fwStart(k, t.x, t.y);
     fwSend(k, t.x, t.y, st);
     renderBars();
