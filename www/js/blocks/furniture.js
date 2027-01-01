@@ -256,7 +256,10 @@ function paintCouch(a, m) {
 // The owner's reference: a square of little leaf chunks in many greens (deep to bright lime, a few olive), with
 // small dark gaps everywhere (here they are see-through, so a player standing inside shows through them) and a
 // ragged edge instead of an outline. Pieces next to each other join: a joined side keeps its leaves to the edge.
-const FOLIAGE_G = ['#06301a', '#0a4a16', '#0f6614', '#168a18', '#1fae1c', '#34cc22', '#74e622', '#b4fa34'];
+// (owner, Jan 1 2027: "yung foliage wag mo na lagyan ng mga black, ok lang kahit may butas, dapat yung black kakulay
+// nung foliage") no near-black: the darkest is a deep green, and the shading next to gaps / the ragged edge is a
+// step down this list instead of a blackening multiply
+const FOLIAGE_G = ['#0f5a1c', '#136b1c', '#178020', '#1c9420', '#24ae22', '#38c826', '#74e622', '#b4fa34'];
 const FOLIAGE_OLIVE = ['#4a6a18', '#6e8e22', '#9ab832'];
 // m: which sides join another Foliage (1 up, 2 right, 4 down, 8 left); v: 0-3, which leaf pattern
 function paintFoliage(m, v) {
@@ -278,31 +281,24 @@ function paintFoliage(m, v) {
   };
   // the inside of the bush: deep greens everywhere, so the leaves on top leave no holes of their own
   for (let j = 0; j < 32; j++) for (let i = 0; i < 32; i++) set(i, j, FOLIAGE_G[1 + Math.floor(rnd() * 2) + (j < 14 && rnd() < 0.5 ? 1 : 0)]);
-  // leaves: little chunks of 2-3 x 2-3 px, darker ones first and lighter on top (lit from the top)
-  const leaves = [];
-  for (let n = 0; n < 230; n++) {
-    const i = Math.floor(rnd() * 34) - 1,
-      j = Math.floor(rnd() * 34) - 1,
-      w = 2 + Math.floor(rnd() * 2),
-      h = 2 + Math.floor(rnd() * 2),
-      up = 1 - j / 32; // higher up = a bit lighter
-    const t = Math.floor(rnd() * 5 + up * 2.6);
-    leaves.push({ i, j, w, h, t: Math.max(0, Math.min(7, t)), olive: rnd() < 0.08 });
-  }
-  leaves.sort((a, b) => a.t - b.t);
-  for (const L of leaves)
-    for (let jj = 0; jj < L.h; jj++)
-      for (let ii = 0; ii < L.w; ii++) {
-        // the top-left pixel of a chunk catches more light
-        const t = ii === 0 && jj === 0 && L.t < 7 ? L.t + 1 : L.t;
-        set(L.i + ii, L.j + jj, L.olive ? FOLIAGE_OLIVE[Math.min(2, t >> 1)] : FOLIAGE_G[t]);
+  // (owner, Jan 1 2027: "yung foliage din baguhin mo") the leaves are the Hedge's round petals now (bushes.js
+  // hedgePetalK: the Leaf Glider's petal shapes, wrapping round the tile so joined Foliage has no seam), v turning them
+  // another way; lit from the top; the see-through gaps and the ragged edge below as before
+  const K = typeof hedgePetalK === 'function' ? hedgePetalK(v) : null;
+  if (K)
+    for (let j = 0; j < 32; j++)
+      for (let i = 0; i < 32; i++) {
+        const t = Math.max(0, Math.min(7, K[j * 32 + i] + (j < 10 && !(m & 1) ? 1 : 0) - (j > 24 && !(m & 4) ? 1 : 0)));
+        set(i, j, FOLIAGE_G[t]);
       }
   // small gaps all through it: single pixels and little pairs, never two gaps touching
   const gap = new Uint8Array(32 * 32);
-  for (let n = 0; n < 170; n++) {
+  // (with the petals: fewer, and only in the dark bits between petals, so the petals stay whole)
+  for (let n = 0; n < (K ? 260 : 170); n++) {
     const i = Math.floor(rnd() * 32),
-      j = Math.floor(rnd() * 32),
-      long = rnd() < 0.6,
+      j = Math.floor(rnd() * 32);
+    if (K && K[j * 32 + i] !== 1) continue;
+    const long = rnd() < 0.6,
       across = rnd() < 0.5,
       cells = long ? [[i, j], across ? [i + 1, j] : [i, j + 1]] : [[i, j]];
     if (cells.some(([a, b]) => a > 31 || b > 31)) continue;
@@ -317,10 +313,12 @@ function paintFoliage(m, v) {
     if (near) continue;
     for (const [a, b] of cells) gap[b * 32 + a] = 1;
   }
+  // (shade = mixed toward the deepest green, never toward black)
+  const DK = [15, 72, 24];
   const darken = (k, f) => {
-    p[k * 4] = Math.round(p[k * 4] * f);
-    p[k * 4 + 1] = Math.round(p[k * 4 + 1] * f);
-    p[k * 4 + 2] = Math.round(p[k * 4 + 2] * f);
+    p[k * 4] = Math.round(p[k * 4] * f + DK[0] * (1 - f));
+    p[k * 4 + 1] = Math.round(p[k * 4 + 1] * f + DK[1] * (1 - f));
+    p[k * 4 + 2] = Math.round(p[k * 4 + 2] * f + DK[2] * (1 - f));
   };
   for (let k = 0; k < 32 * 32; k++)
     if (gap[k]) {

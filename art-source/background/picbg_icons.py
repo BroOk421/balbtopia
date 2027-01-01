@@ -5,7 +5,7 @@
 from PIL import Image, ImageEnhance
 import json, re, sys
 Image.MAX_IMAGE_PIXELS = None
-NAMES = ['starry_sea', 'sunset_lake', 'alpine_dawn', 'sakura_valley', 'chocolate_land']
+NAMES = ['starry_sea', 'sunset_lake', 'alpine_dawn', 'sakura_valley', 'chocolate_land', 'cloud_sky']
 CX, CY, R = 16, 14, 12.5     # (12.5: the picture covers the globe's dark rim too; owner: no black border)
 X0, Y0, N = 3, 1, 26          # the box the circle sits in
 out = {}

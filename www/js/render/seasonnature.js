@@ -173,7 +173,9 @@ drawAlpine = ((prev) =>
 // "imbis na grass yung dirt kapag nag snow gawin mong white na kulay snow yung green": while it snows (bushSeason()
 // 'snow': Snow Machine, or winter by the calendar) the grassy top of Dirt is drawn in snow whites instead of greens,
 // the same shape (each grass shade -> a snow shade, the soft shadow on the dirt a cold grey-blue)
-const SNOW_TOP_COLS = ['#5d6c88', '#a9bad6', '#c8d6ec', '#e4edf9', '#ffffff', '#ffffff'];
+// (owner, Jan 1 2027: "yung taas parang may border, i-sagad mo yung white, alisin mo yun") the grass's dark top
+// outline row (HD_GRASS[0]) is white in snow, so the snow goes right up to the tile's top
+const SNOW_TOP_COLS = ['#ffffff', '#a9bad6', '#c8d6ec', '#e4edf9', '#ffffff', '#ffffff'];
 let SNOW_GRASST = null;
 function snowGrassTop(src) {
   if (SNOW_GRASST) return SNOW_GRASST;
@@ -196,10 +198,10 @@ function snowGrassTop(src) {
       if (dd < bd) (bd = dd), (best = n);
     }
     if (p[k + 3] < 200) {
-      // the see-through shadow under the lip
-      p[k] = 40;
-      p[k + 1] = 52;
-      p[k + 2] = 78;
+      // the see-through shadow under the lip (its own see-through kept: the fading shadow, art/misc.js GRASS_SHADE)
+      p[k] = 30;
+      p[k + 1] = 38;
+      p[k + 2] = 60;
       continue;
     }
     [p[k], p[k + 1], p[k + 2]] = to[best];

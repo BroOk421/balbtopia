@@ -27,7 +27,11 @@ for (const [id, col, grow] of [['bush_block', ['#2f8a2a', '#1a4a16', '#6ccf4a'],
 // twigs showing under it when nothing is below. m: which sides join another hedge (1 up, 2 right, 4 down, 8 left);
 // m & 16: the speckles mirrored (every other tile, so a long hedge doesn't repeat).
 const ROSE_SPOTS = [[7, 9], [22, 7], [14, 17], [27, 19], [5, 25], [20, 27]];
-const HEDGE_GREENS = ['#063d0c', '#0b5a12', '#127a18', '#1c9420', '#2db226', '#4fcb2a', '#7fe12a', '#b5f23a'];
+// (owner, Jan 1 2027: "hindi masyadong matapang yung kulay, parang color palette lang") soft muted greens, a small
+// palette, instead of the bright saturated ones
+// (then "eto na lang", his screenshot of the first leaf version, with the round petals; then "sobrang tingkad, gusto
+// ko sana na hindi masyado": between those bright greens and the muted ones)
+const HEDGE_GREENS = ['#154a1c', '#1d6224', '#277a2c', '#329034', '#45a83e', '#64bd4e', '#8fd26a', '#bbe48c'];
 function paintHedge(x, { P, E }, m, roses) {
   const U = !(m & 1),
     Rt = !(m & 2),
@@ -53,30 +57,26 @@ function paintHedge(x, { P, E }, m, roses) {
       return ii >= 0 && jj >= 0 && ii <= 31 && jj <= 31 && !inside(ii, jj);
     });
   };
+  // (owner, Jan 1 2027: "baguhin mo style ng pagka-drawing, parang gawa sa petal-petal pero walang butas") the
+  // hedge is a pile of small pointed leaves now instead of speckles: a deep green bed first (so there is never a hole),
+  // then HEDGE_LEAVES overlapping leaves (each with a dark rim, a lit upper half and a pale middle vein), laid top row
+  // first so the lower ones overlap. Leaves wrap round the 32 px tile, so joined hedges carry on without a seam.
+  // (then "wag pahaba, parang petal ng leaf ride"): the leaves are the Leaf Glider's round petals (HEDGE_PETALS, the
+  // same shapes as items/rides.js PETAL_MAPS: tones 0 rim .. 3 light), turned / flipped, laid wrapping round the tile
+  const K = hedgePetalK(0);
   for (let j = 0; j < 32; j++)
     for (let i = 0; i < 32; i++) {
       if (!inside(i, j)) continue;
       if (open(i, j)) {
-        P(i, j, '#04210a');
+        P(i, j, HEDGE_GREENS[1]); // (owner, Jan 1 2027: "wag mo lagyan ng border, gawin mo lang dark na kakulay ng hedge")
         continue;
       }
-      // light from the top right: brighter there, deeper bottom left; plus speckle noise
-      const ni = flipN(i),
-        // brighter towards an open top / right side, deeper towards an open bottom / left side; joined sides stay
-        // even, so a wall of hedges reads as one
-        light =
-          0.5 +
-          (U ? Math.max(0, (12 - j) / 12) * 0.4 : 0) +
-          (Rt ? Math.max(0, (i - 19) / 12) * 0.35 : 0) -
-          (D ? Math.max(0, (j - 19) / 12) * 0.4 : 0) -
-          (L ? Math.max(0, (12 - i) / 12) * 0.3 : 0),
-        n = hdNoise(ni, j, 21) * 0.75 + hdNoise(ni >> 1, j >> 1, 22) * 0.45,
-        v = light * 0.55 + n * 0.62 - 0.12;
-      let k = Math.max(0, Math.min(HEDGE_GREENS.length - 1, Math.floor(v * HEDGE_GREENS.length)));
-      // just inside an open side it is a little darker (the leaves curl in)
-      if ((L && i <= 1) || (D && j >= 30)) k = Math.max(0, k - 2);
-      if ((U && j <= 1) || (Rt && i >= 30)) k = Math.max(0, k - 1);
-      P(i, j, HEDGE_GREENS[k]);
+      // light from the top right on open sides (joined sides stay even, so a wall of hedges reads as one)
+      const light =
+        (U ? Math.max(0, (12 - j) / 12) * 2 : 0) + (Rt ? Math.max(0, (i - 19) / 12) * 1.5 : 0) - (D ? Math.max(0, (j - 19) / 12) * 2 : 0) - (L ? Math.max(0, (12 - i) / 12) * 1.5 : 0);
+      let k = K[j * 32 + i] + Math.round(light) + (hdNoise(i, j, 23) < 0.08 ? 1 : 0);
+      if ((L && i <= 1) || (D && j >= 30)) k -= 1;
+      P(i, j, HEDGE_GREENS[Math.max(0, Math.min(HEDGE_GREENS.length - 1, k))]);
     }
   // twigs showing at the bottom when nothing is under it
   if (D)
@@ -97,6 +97,61 @@ function paintHedge(x, { P, E }, m, roses) {
       P(cx - 1, cy - 1, '#ff9aa8');
       P(cx + 1, cy, '#6a0818');
     }
+}
+// the leaves (made once): a jittered grid, top rows first; [x, y, angle, half length, half width]
+// the Leaf Glider's petals (items/rides.js PETAL_MAPS, the round ones), tones 0-3
+const HEDGE_PETALS = [
+  ['00000..........', '0111100........', '.0222111.......', '.022222210.....', '..022222210....', '..0122222211...', '...01222222100.', '....01122211100', '.....000000....'],
+  ['.........00...', '........010000', '.......0123320', '......01233320', '....012333330.', '..01333233320.', '.00333212100..', '.0333310000...', '01221000......', '000...........'],
+  ['.......00....', '..03200200...', '0023330220...', '03333333220..', '.03333333320.', '..0233332220.', '....000000000'],
+  ['000......', '0210.....', '022211...', '.1222211.', '.12222210', '..111110.', '...0000..'],
+  ['...000.', '..03330', '.033330', '.03330.', '.0330..', '0000...'],
+];
+// where they go (made once): a jittered 4 x 4 grid, top rows first; [x, y, petal, turn / flip bits]
+let HEDGE_LEAF_LIST = null;
+function hedgeLeaves() {
+  if (HEDGE_LEAF_LIST) return HEDGE_LEAF_LIST;
+  const out = [],
+    N = 5,
+    G = 32 / N;
+  for (let gy = 0; gy < N; gy++)
+    for (let gx = 0; gx < N; gx++) {
+      const n1 = hdNoise(gx, gy, 31),
+        n2 = hdNoise(gx, gy, 32),
+        n3 = hdNoise(gx, gy, 33);
+      out.push([gx * G + (gy % 2) * G * 0.5 + (n1 - 0.5) * 3, gy * G + (n2 - 0.5) * 3, Math.floor(n3 * HEDGE_PETALS.length) % HEDGE_PETALS.length, Math.floor(n1 * 8) % 8]);
+    }
+  out.sort((a, b) => a[1] - b[1]);
+  return (HEDGE_LEAF_LIST = out);
+}
+// the petals laid on a 32 x 32 map of tones (1 rim, 3 / 4 body, 6 light; 1 where none: the deep bed); v turns every
+// petal a different way (Foliage's 4 patterns). Shared with the Foliage (furniture.js paintFoliage). Cached.
+const HEDGE_K = {};
+function hedgePetalK(v) {
+  if (HEDGE_K[v]) return HEDGE_K[v];
+  const K = new Int8Array(32 * 32).fill(1),
+    TONE = [1, 3, 4, 6];
+  for (const [cx, cy, n, rot0] of hedgeLeaves()) {
+    const rot = (rot0 + v * 3) % 8,
+      rows = HEDGE_PETALS[(n + v) % HEDGE_PETALS.length],
+      h0 = rows.length,
+      w0 = Math.max(...rows.map((r) => r.length)),
+      tr = rot & 4, // swap across the diagonal (a quarter turn with the flips)
+      w = tr ? h0 : w0,
+      hh = tr ? w0 : h0;
+    for (let b = 0; b < hh; b++)
+      for (let a = 0; a < w; a++) {
+        let u = rot & 1 ? w - 1 - a : a,
+          q = rot & 2 ? hh - 1 - b : b;
+        if (tr) [u, q] = [q, u];
+        const ch = (rows[q] || '')[u];
+        if (!ch || ch === '.') continue;
+        const i = (((Math.round(cx - w / 2) + a) % 32) + 32) % 32,
+          j = (((Math.round(cy - hh / 2) + b) % 32) + 32) % 32;
+        K[j * 32 + i] = TONE[+ch];
+      }
+  }
+  return (HEDGE_K[v] = K);
 }
 const HEDGE_PICS = {};
 function hedgeCanvas(id, m) {

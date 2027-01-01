@@ -642,7 +642,16 @@ const HITS_MAX = 8;
 // (owner, Dec 29 2026: "yung ibang below 5 sa pag-break ng blocks, gawin mong 5 na pinaka-min") and at least HITS_MIN
 // (a pickaxe / pet still takes some off that). Blocks marked easy (music notes) keep their 1 punch.
 const HITS_MIN = 5;
-const blockBaseHits = (b) => (b.hits === Infinity ? Infinity : b.easy ? b.hits : Math.max(HITS_MIN, Math.min(HITS_MAX, b.hits + rarityHits(b.id))));
+// (owner, Jan 1 2027: "gawin mo yung common na block 3 click lang para ma-break") a Common block: 3 punches with the
+// bare hand (HITS_COMMON + HAND_EXTRA), fewer with a pickaxe; HITS_MIN is for the rest
+const HITS_COMMON = 2;
+function blockIsCommon(id) {
+  const r = typeof rarityOf === 'function' ? rarityOf(id) : null;
+  if (r && typeof rarityTier === 'function') return rarityTier(r) === 'Common';
+  return ((ITEMS[id] || {}).rarity || 'Common') === 'Common';
+}
+const blockBaseHits = (b) =>
+  b.hits === Infinity ? Infinity : b.easy ? b.hits : blockIsCommon(b.id) ? HITS_COMMON : Math.max(HITS_MIN, Math.min(HITS_MAX, b.hits + rarityHits(b.id)));
 // (owner, Dec 16 2026: "yung hand +1 mo lang yung pag-break para mas matagal, pero kapag may hawak na weapon, yung normal
 // ngayon") the bare hand (or anything that isn't a tool / weapon) needs HAND_EXTRA more punches; tools and weapons
 // as before. The Factory Cutter's blade counts as a bare hand (machines.js cutterStrike).

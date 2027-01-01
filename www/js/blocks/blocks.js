@@ -1087,23 +1087,16 @@ function wallpaper({ R, P }, [base, hi, lo]) {
 for (const [k] of [['aqua'], ['black'], ['blue'], ['brown'], ['green'], ['grey'], ['orange'], ['purple'], ['red'], ['white'], ['yellow']])
   TEX[k + '_wallpaper'] = (h) => wallpaper(h, NEW_BY_ID[k + '_wallpaper'].color);
 Object.assign(TEX, {
-  lattice_background({ R, P, x }) {
+  // (Jan 1 2027) seamless like the HD picture (art/blocks_b.js): slats every 8 px, no frame bars, so neighbours join
+  lattice_background({ P, x }) {
     x.clearRect(0, 0, 32, 32);
-    for (let k = -16; k < 16; k += 5)
+    for (let j = 0; j < 16; j++)
       for (let i = 0; i < 16; i++) {
-        const a = i + k,
-          b = 15 - i + k;
-        if (a >= 0 && a < 16) {
-          P(i, a, '#5a3a20');
-          if (a + 1 < 16) P(i, a + 1, '#a86c3c');
-        }
-        if (b >= 0 && b < 16) {
-          P(i, b, '#8a5a32');
-          if (b + 1 < 16) P(i, b + 1, '#c98a52');
-        }
+        const a = (((i + j) % 8) + 8) % 8,
+          b = (((i - j) % 8) + 8) % 8;
+        if (b < 2) P(i, j, b === 0 ? '#c98a52' : '#8a5a32');
+        if (a < 2) P(i, j, a === 0 ? '#e0a868' : '#5a3a20');
       }
-    R(0, 0, 16, 1, '#5a3a20');
-    R(0, 15, 16, 1, '#5a3a20');
   },
   magic_bacon_wallpaper({ R, P }) {
     R(0, 0, 16, 16, '#f2c8b0');

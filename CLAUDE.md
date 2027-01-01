@@ -8691,3 +8691,186 @@ pads) shows while the ~130 scripts and the pictures load; landing.js only hides 
 ## 2027-01-01 h
 - Sunset Lake is a video again with the owner's new (moving) file: vid_sunset_lake(_hd).mp4 (fade 56 frames), still +
   icon from its first frame. All 5 picture machines but Starry Sea are videos.
+
+## 2027-01-01 i
+- Videos off (owner: "balik mo na lang sa dati na di sila nagalaw, malag kasi"): no PIC_BG entry has `vid`; all six
+  Picture Machines are the owner's still pictures again (bg_city / chocolate_land / sunset_lake webps re-cut from
+  art-source/background/pics/*.png, icons re-baked). picVid code kept, unused. The vid_*.mp4 files can be deleted.
+
+## 2027-01-01 j
+- Night: a character's own light circle back to the old bigger size (owner: "balik mo rin yung size ng laki ng circle
+  sa character pag gabi"): daynight.js uses DN_LIGHT_R (4.6 tiles) again instead of DN_BLOCK_R (2.2, since
+  '2026-12-27 d'). Hand Torch / Mining Hat unchanged (max of DN_LIGHT_R and their own).
+- (same build) Night bluer round the player, true colours inside his circle (owner: "medyo blue yung paligid, tapos
+  kapag natamaan ng circle ng character mag-normal yung kulay"): DN_NIGHT_MUL [92,100,128] -> [74,90,156] (same
+  darkness, bluer) and a character's own circle at full strength DN_SELF_LIGHT = 1 (was DN_CHAR_LIGHT 0.8).
+
+## 2027-01-01 k
+- Night: blocks blue where no light reaches, true colours inside ANY light (owner: "kahit anong ilaw"): DN_NIGHT_MUL
+  -> [64,82,168] and DN_CHAR_LIGHT (every block light, doors, beams, sleigh) 0.8 -> 1, like the character's own.
+
+## 2027-01-01 l
+- Night moonlight hue (owner: "di parin nag-iba itsura, parang patay na kulay"): drawDayNightLight step 4 lays
+  DN_MOON_BLUE ('#3a64d8') with the 'color' blend at DN_MOON_HUE 0.6 x night over everything no light reaches (the
+  lights drawn again as see-through white on a clear canvas `lightA`, + prism/plain bg tiles + the moon's spot, cut
+  out of the blue), before the darkness multiply. Inside any light: true colours.
+
+## 2027-01-01 m
+- Drop shadows a bit farther (owner: "medyo layo mo pa ng konti"): shadow.js SHADOW_DX / DY -2 / 2 -> -3 / 3 world px
+  (characters, and every block / tree / deco via render.js, which reads the same constants).
+
+## 2027-01-01 n
+- Lattice Background seamless (owner: "i-combine mo lahat kapag magkakatabi"): art/blocks_b.js (HD) slats every 16 px,
+  blocks.js TEX (SD) every 8 px, no top / bottom frame bars, so neighbours read as one lattice.
+- Dirt's grassy top: the soft shadow on the dirt under the grass is 4 px fading (art/misc.js GRASS_SHADE, was 1 px);
+  snowy top (seasonnature.js): the dark top outline row is white now (SNOW_TOP_COLS[0]), snow right to the top edge.
+
+## 2027-01-01 o
+- Night less blue (owner: "bawasan mo lang konti"): DN_MOON_HUE 0.6 -> 0.4, DN_NIGHT_MUL [64,82,168] -> [72,86,148].
+  A character's own circle back to the small one (DN_BLOCK_R, owner: "balik mo ulit sa maliit").
+- Dirt's grassy top: no long tufts, the edge only a pixel up / down (art/misc.js grassTop; done by a parallel session,
+  adopted).
+- Common blocks (rarityTier(rarityOf) === 'Common', 54 of them: dirt, rock, lava ...): 3 punches with the bare hand
+  (wear.js HITS_COMMON 2 + HAND_EXTRA 1; a pickaxe takes off more). HITS_MIN 5 stays for the rest.
+
+## 2027-01-01 p
+- Hedge / Rose Hedge drawn as a pile of pointed leaves instead of speckles (owner: "parang gawa sa petal-petal pero
+  walang butas"): bushes.js paintHedge: deep green bed, then hedgeLeaves() (5 x 5 jittered, wrapping round the tile
+  so joined hedges have no seam), each with a rim, lit / shaded halves and a vein; open-side outline, light from the
+  top right, rounded corners, twigs and roses as before.
+
+## 2027-01-01 q
+- Hedge colours softer (owner: "hindi masyadong matapang, parang color palette lang"): HEDGE_GREENS a muted 8-green
+  palette (#24392e .. #b0c995), outline #1b2a22; Rose Hedge roses in softer reds.
+
+## 2027-01-01 r
+- Hedge: a step lighter palette, and the leaves are the Leaf Glider's round petals (HEDGE_PETALS, from rides.js
+  PETAL_MAPS, tones rim / mid / light) turned / flipped on a jittered 5 x 5 wrapping grid, not long pointed leaves
+  (owner: "wag pahaba, parang petal ng leaf ride").
+
+## 2027-01-01 s
+- Hedge greener (owner: "lagyan mo pa ng konting kulay na green, sobrang dead pa"): HEDGE_GREENS #24492c .. #c2e0a4.
+- HUD: the owner's Aseprite icons (art-source/ui/diary_book.ase, emotes_face.aseprite; hud_icons_cut.py ->
+  assets/ui/hud_diary.png, hud_emotes.png). The Balb Diary button (guide.js #guideBtn) and the Emotes button
+  (emotebtn.js #emoBtn) are now just the picture: no box / background / border (hbcol colour ignored for them),
+  a small drop shadow, brighter on hover; the open Emotes shows a yellow glow instead of the outline.
+
+## 2027-01-01 t
+- Hedge: the first leaf build's bright greens back (HEDGE_GREENS #063d0c .. #b5f23a, outline #04210a, roses red)
+  with the round Leaf Glider petals (owner: "eto na lang, pero ibahin mo lang yung petals").
+- Balb Diary icon: the owner's new book.ase (art-source/ui/diary_book.ase).
+- NEW js/ui/hudicons.js (after ui/balbpass.js): the owner's pictures as the buttons themselves (no box): Shop
+  (#shopBtn, hud_shop), Chat (#chatIcon, hud_message), News (#newsBtn, hud_news, its badge kept), Voice (#vcBtn,
+  hud_mic; vcMicPic overridden; ON = a pulsing red glow), Balb Pass (#bpBtn, hud_battlepass, SOON tag kept).
+  art-source/ui/hud_src/*.png (his 1024 px pictures) -> hud_icons_cut.py (see-through / white taken away, box-filtered
+  down to ~26-30 px, hard alpha, 32 colours) -> www/assets/ui/hud_*.png. index.html: script tag added.
+
+## 2027-01-01 u
+- Hedge: no near-black outline on open sides, a dark green of its own (HEDGE_GREENS[1]). The petal map is now
+  bushes.js hedgePetalK(v) (cached, v = another turn of every petal), shared with the Foliage.
+- Foliage (furniture.js paintFoliage): the Hedge's round petals (hedgePetalK(v), its 4 patterns = v) instead of the
+  small chunks, lit from an open top; the see-through gaps only in the dark bits between petals; ragged edge kept.
+- Starter Week button (#stwBtn): the owner's gift picture (hud_gift.png, hudicons.js; its red dot kept).
+
+## 2027-01-01 v
+- Foliage: no near-black (owner: "wag mo na lagyan ng mga black, kakulay nung foliage"): FOLIAGE_G darkest is a deep
+  green now (#0f5a1c ..), and the shading over gaps / on the ragged edge mixes toward that green, not toward black.
+  The see-through gaps stay.
+- HUD layout (hudicons.js): the Voice mic sits in the top right row right after the Chat icon; the Diary, News,
+  Starter Week gift and Balb Pass moved from the row under the profile card to a column on the right under the Emotes
+  face (#hudRightCol; #hudLeft hidden); the Emotes list opens to the left of the column. The chat ticker narrows by
+  itself (gcLayout keeps clear of the leftmost top-right button).
+
+## 2027-01-01 w
+- Emotes list: each button is the owner's Emotes face with that emote's eyes / brows / mouth (+ zz / a note for
+  Sleep / Dance) and the name under it: art-source/ui/emote_faces.py (his emotes_face.aseprite shape + nose layers)
+  -> www/assets/ui/emote_<k>.png (22 x 20, shown 44 x 40), emotebtn.js panel uses them instead of the yellow faces.
+- Hedge less bright (owner: "sobrang tingkad, gusto ko sana na hindi masyado"): HEDGE_GREENS #154a1c .. #bbe48c.
+
+## 2027-01-01 x
+- Emotes list: no box round each face (owner: "wag mo na lagyan ng button, parang sa emojis lang"): just the face and
+  the name; hover brighter, the emote going on glows yellow.
+- The faces (list + the Emotes button) take YOUR skin colour (owner: "i-ayon mo yung kulay ng player"): emotebtn.js
+  emoSkinPic recolours the face's skin shades (EMO_SKIN_SRC) by FACE_COLOR[skin][0] / the face's main colour, on
+  canvases (.emoface), redrawn when the list opens and when your skin changes (checked every 1.5 s).
+
+## 2027-01-01 y
+- Emotes list faces = YOUR character's head as the emote shows it in the world (owner: "kung ano yung mukha nila kapag
+  nag-thumbs up or love, yung mismong ulo lang"): emotebtn.js emoHeadPic: IMG skin_<skin>_open cut at the neck
+  (EMO_HEAD top 46, h 96 of the 118 x 215 picture) + blockyImg(skin, EMO_EXPR[k]) (cry frame 05, dance = nice), Love
+  + its heart eyes (emotes.js LOVE_EYES / loveEyeBoxes). Redrawn when the list opens / your skin changes; the drawn
+  faces (emote_<k>.png recoloured) only until those pictures have loaded.
+
+## 2027-01-01 z
+- Night a little less blue again: DN_MOON_HUE 0.4 -> 0.28, DN_NIGHT_MUL [72,86,148] -> [80,90,132]. The unlit-blocks
+  hue (step 4 moonblue) checked working in both the Night Machine and the normal night (owner said it stopped:
+  daynight.js re-sent whole).
+
+## 2027-01-01 za (builds after z go za, zb, ...)
+- Sand simpler, like Dirt (owner): art/classic_tex.js HD_TEX.sand = the Dirt's inside tile (tile_dirt_0 first 32 px)
+  recoloured by brightness RANK into SAND_RAMP (made again once the dirt picture has loaded). Sand with an open top
+  gets the Dirt's grassy top shape in sand colours (art/misc.js sandTop / SAND_TOP, drawTileBlock wrapper; in misc.js
+  because render.js must be loaded first).
+- Beach Blast islands (worldBg 'desert', no weather machine on, winter's snow doesn't count) show the owner's beach
+  sunset picture the Picture Machine way: art-source/background/pics/beach.png -> bg_beach(_hd).webp (picbg_cut.py),
+  citymachine.js PIC_BEACH (not sold) via blast.js BEACH_BG_NOW (worked out from the tiles; weatherNow set 'sunny'
+  so no winter snow falls there; weather.js returns its remembered weatherNow, so don't decide from w).
+
+## 2027-01-01 zb
+- HUD pictures further apart (owner: "medyo layo-layo mo rin spacing nila"): hudicons.js .topr gap 14px, #hudRightCol
+  gap 14px (margin-top 14px). (The za zip was never sent: this one carries za too.)
+
+## 2027-01-01 zc
+- Beach Blast backdrop: the owner's sharper picture (6400 x 3456, starry top) -> pics/beach.png -> bg_beach(_hd).webp.
+
+## 2027-01-01 zd
+- NEW Cloud Sky Machine (block 586, cloud_sky_machine, Picture Machine list, Shop WORLD 10,000, Epic; NEXT FREE BLOCK
+  587): an ANIMATED backdrop (PIC_BG `anim: 'clouds'` -> drawCloudSky): blue gradient (CLOUD_SKY), the owner's 3 clouds
+  (art-source/background/clouds/, cloud_sky_cut.py -> assets/background/cloud_sky_<1-3>.webp, 900 px, see-through)
+  drifting left at random speeds in two layers: CS_BACK small / slow / 38 % see-through, CS_FRONT big / solid; a cloud
+  gone off the left comes back past the right as a new random one. Still picture bg_cloud_sky(_hd).webp (icon via
+  picbg_icons.py, shown until the clouds load). schema.sql: shop_prices + item_info.
+
+## 2027-01-01 ze
+- Cloud Sky Machine's far clouds: the same clouds filled dark blue (CS_TINT #1c3a7a, csTinted) at 42 %, as big as the
+  near ones and in the same band (not up top), slower (CS_BACK).
+
+## 2027-01-01 zf
+- Cloud Sky far clouds easier to see (owner: "wala akong makita, i-blue mo pa"): CS_TINT #2650a8 at 78 %.
+
+## 2027-01-01 zg
+- Cloud Sky: the sky itself bluer (owner: "i-blue mo pa yung bg"): CLOUD_SKY #1a66da -> #6cb6ff (still picture + icon
+  re-made).
+
+## 2027-01-01 zh
+- Cloud Sky clouds down at YOUR FEET (owner: "laging nasa paanan, above lang ng konti, sobrang bagal, lakihan"): each
+  cloud's bottom part is under your feet on the screen (hidden by the ground), only CS_*.y of it rises above; very slow
+  (front 3-6, back 1.5-3 px/s at 900 px); bigger (s 0.62-0.92). (The feet anchoring + speeds came from a parallel
+  session editing the same file; adopted.) Far clouds rise a bit higher (y 0.32-0.5) so they peek over the near ones.
+- Far clouds keep their cloud detail (owner: "tanaw parin yung pagka-cloud niya ng konti"): csTinted multiplies the
+  cloud by CS_TINT #3a68c8 (then cut to its shape) instead of filling it flat.
+
+## 2027-01-01 zi
+- Cloud Sky (with a parallel session's edits, adopted): the sky ONE plain blue #3a8cf0 (owner: "i-blue mo lang yung bg,
+  parang may gradient, iww"; still picture + icon re-made); the clouds' line is the ground (SURF row) not your feet, so
+  jumping doesn't move them ("nakakahilo, stay mo lang"); far silhouettes more see-through (a 0.5).
+
+## 2027-01-01 zj
+- Cloud Sky: in a world built up in the sky (owner's world "14", tables high above the ground) the clouds tied to the
+  ground line were far below and never showed. Now csFeet: the line is the level you last STOOD on (eased 4 % a
+  frame while on the ground; jumps don't move it; a jump of more than a screen = at once).
+
+## 2027-01-01 zk
+- Cloud Sky clouds live in the WORLD now (owner: "bumabalik / tumataas kapag umapak sa iba; stay mo lang sa pwesto
+  niya, pa-left; damihan; meron din sa pataas; liitan ng konti"): each cloud has a world spot (x, bottom y) anywhere from
+  2 tiles under the top of the world down to 3 tiles under the ground line, 300-440 world px wide; drawn at
+  (pos - cam) * Z like the blocks, drifting left (front 3-6, back 1.5-3 world px/s) and coming back past the right edge
+  at a new random height. 14 + 14 per 100 tiles of width; made again on entering another world. csFeet removed; the sky
+  is one colour (CLOUD_SKY.top).
+
+## 2027-01-01 zl
+- Cloud Sky: 32 + 32 clouds per 100 tiles of width (14 + 14 left a zoomed-in screen all blue in the owner's world).
+
+## 2027-01-01 zm
+- Cloud Sky clouds over the WHOLE world height (owner: "dapat buong world meron clouds"): y from 2 tiles down to the
+  bottom of the world; count scaled by height (same density: ~71 + 71 in a 100 x 60 world; only those on screen drawn).

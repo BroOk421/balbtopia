@@ -520,8 +520,9 @@ guideBtn.className = 'newsbtn guidebtn';
 guideBtn.type = 'button';
 guideBtn.setAttribute('aria-label', 'Balb Diary');
 guideBtn.title = 'Balb Diary'; // (build q, owner: "palitan mo na nga rin name imbis na guide balb diary na lang")
-guideBtn.innerHTML =
-  '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 5.5C4 4.7 4.7 4 5.5 4H11v15H5.5C4.7 19 4 18.3 4 17.5z" fill="#fff"/><path d="M13 4h5.5c.8 0 1.5.7 1.5 1.5v12c0 .8-.7 1.5-1.5 1.5H13z" fill="#dce9ff"/><path d="M6.5 7.5h3M6.5 10h3M15 7.5h3M15 10h3M15 12.5h2" stroke="#1e3560" stroke-width="1.3" stroke-linecap="round"/></svg>';
+// (owner, Jan 1 2027: "yung diary, wag mo na lagyan ng button, i-direct button mo na yan na mismo icon naka-png") his
+// book picture IS the button (art-source/ui/hud_icons_cut.py -> assets/ui/hud_diary.png), no box round it
+guideBtn.innerHTML = '<img src="assets/ui/hud_diary.png" alt="" draggable="false">';
 guideBtn.onclick = () => (guideEl.hidden ? openGuide() : closeGuide());
 {
   const anchor = document.getElementById('newsBtn') || document.getElementById('burger');
@@ -529,7 +530,10 @@ guideBtn.onclick = () => (guideEl.hidden ? openGuide() : closeGuide());
 }
 {
   const st = document.createElement('style');
-  st.textContent = '.guidebtn{position:relative;flex:none;width:38px;height:38px;box-sizing:border-box;display:grid;place-content:center;padding:0;border-radius:6px;cursor:pointer}body.landing #guideBtn{display:none}';
+  st.textContent = '.guidebtn{position:relative;flex:none;width:38px;height:38px;box-sizing:border-box;display:grid;place-content:center;padding:0;border-radius:6px;cursor:pointer}body.landing #guideBtn{display:none}' +
+    '#guideBtn,body.hbcol #guideBtn{background:none !important;border:0 !important;box-shadow:none !important;outline:0}' +
+    '#guideBtn img{height:35px;width:auto;image-rendering:pixelated;display:block;filter:drop-shadow(0 2px 0 rgba(0,0,0,.35))}' +
+    '#guideBtn:hover img{filter:brightness(1.15) drop-shadow(0 2px 0 rgba(0,0,0,.35))}#guideBtn:active img{transform:translateY(1px)}';
   document.head.appendChild(st);
 }
 // ---------- the old RECIPES world: typing its name opens the guide instead ----------

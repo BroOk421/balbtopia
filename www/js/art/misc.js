@@ -170,19 +170,24 @@ function grassTuft() {
 }
 // the grassy top of a dirt block that has air above it (drawn over the dirt picture; transparent below)
 let HD_GRASST;
+const GRASS_SHADE = [0.55, 0.38, 0.22, 0.1];
 function grassTop() {
   return (HD_GRASST ||= hdCanvas((x, { P, R }) => {
     for (let i = 0; i < 32; i++) {
-      // uneven bottom edge with longer tufts hanging down here and there
+      // a slightly uneven bottom edge
       const n = hdNoise(i, 5, 12),
-        h = 6 + Math.round(Math.sin(i * 0.7) * 1.2 + n * 2) + (n > 0.88 ? 3 : 0);
+        // (owner, Jan 1 2027: "yung mahahaba na grass ng dirt bawasan mo or alisin, i-pantay mo na lang") no long tufts
+        // hanging down any more, and the edge only a pixel up / down
+        h = 6 + Math.round(Math.sin(i * 0.7) * 0.6 + (n - 0.5) * 0.8);
       for (let j = 0; j < h; j++) {
         let col = j < 2 ? HD_GRASS[4] : j < h * 0.5 ? HD_GRASS[3] : HD_GRASS[2];
         if (hdNoise(i, j, 13) < 0.1) col = HD_GRASS[j < 3 ? 5 : 2];
         P(i, j, col);
       }
       P(i, h, HD_GRASS[1]); // shaded lip
-      P(i, h + 1, 'rgba(22,63,18,.55)'); // soft shadow on the dirt
+      // (owner, Jan 1 2027: "yung baba ng grass sa dirt lagyan mo ng medyo dark color parang shadow") a soft shadow
+      // the grass casts on the dirt, 4 px fading out (was 1 px)
+      GRASS_SHADE.forEach((a, k) => P(i, h + 1 + k, 'rgba(20,12,6,' + a + ')'));
       if (n < 0.18) P(i, 1, HD_GRASS[5]); // bright blade tips
     }
     R(0, 0, 32, 1, HD_GRASS[0]); // outline on top
@@ -438,3 +443,53 @@ SHOP_ICON.clear_world = () =>
       P(i, j + 1, '#fff4b8');
     }
   });
+
+// (owner, Jan 1 2027: "lagyan mo rin ng parang grass sa tuktok ng sand, pero kulay sand parin") Sand with nothing on
+// top gets the Dirt's grassy top shape in sand colours (the grass shades -> SAND_TOP, its soft shadow a warm brown);
+// made once from the plain grass picture (art/misc.js HD_GRASST, not the snowy one), drawn by drawTileBlock below. (Here, not in classic_tex.js: render.js must be loaded first.)
+const SAND_TOP = ['#f6e3ae', '#c4a266', '#d8b878', '#e8cc8c', '#f3dca2', '#fff0c8']; // for HD_GRASS 0..5
+let SAND_TOP_PIC = null;
+function sandTop() {
+  if (SAND_TOP_PIC) return SAND_TOP_PIC;
+  if (typeof grassTop === 'function') grassTop(); // (makes HD_GRASST)
+  const src = typeof HD_GRASST !== 'undefined' ? HD_GRASST : null;
+  if (!src || typeof HD_GRASS === 'undefined') return null;
+  const c = document.createElement('canvas');
+  c.width = src.width;
+  c.height = src.height;
+  const x = c.getContext('2d');
+  x.drawImage(src, 0, 0);
+  const d = x.getImageData(0, 0, c.width, c.height),
+    p = d.data,
+    hex = (h) => [1, 3, 5].map((k) => parseInt(h.slice(k, k + 2), 16)),
+    from = HD_GRASS.map(hex),
+    to = SAND_TOP.map(hex);
+  for (let k = 0; k < p.length; k += 4) {
+    if (p[k + 3] < 8) continue;
+    if (p[k + 3] < 200) {
+      // the see-through shadow on the sand under the top
+      p[k] = 120;
+      p[k + 1] = 84;
+      p[k + 2] = 40;
+      continue;
+    }
+    let best = 0,
+      bd = 1e9;
+    for (let n = 0; n < from.length; n++) {
+      const dd = (p[k] - from[n][0]) ** 2 + (p[k + 1] - from[n][1]) ** 2 + (p[k + 2] - from[n][2]) ** 2;
+      if (dd < bd) (bd = dd), (best = n);
+    }
+    [p[k], p[k + 1], p[k + 2]] = to[best];
+  }
+  x.putImageData(d, 0, 0);
+  return (SAND_TOP_PIC = c);
+}
+drawTileBlock = ((prev) =>
+  function (b, t, i, x, y, ox, oy, T) {
+    prev(b, t, i, x, y, ox, oy, T);
+    if (b && b.id === 'sand' && typeof maskOf === 'function' && maskOf(x, y) & 1) {
+      const pic = sandTop();
+      if (pic) g.drawImage(pic, ox + x * T, oy + y * T, T, T);
+    }
+  })(drawTileBlock);
+

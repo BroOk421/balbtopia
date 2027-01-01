@@ -7342,3 +7342,10 @@ on conflict (item, qty) do update set gold = excluded.gold, tracked = excluded.t
 insert into public.item_info (item, cls) values ('firework', 'common')
 on conflict (item) do update set cls = excluded.cls;
 delete from public.shop_prices where item in ('firework_red', 'firework_green', 'firework_blue');
+
+-- (Jan 1 2027) Cloud Sky Machine (world/citymachine.js, block 586): an animated blue sky with drifting clouds.
+-- Shop WORLD tab, 10,000 gold like the other Picture Machines
+insert into public.shop_prices (item, qty, gold, tracked, bc) values ('cloud_sky_machine', 1, 10000, true, 0)
+on conflict (item, qty) do update set gold = excluded.gold, tracked = excluded.tracked, bc = excluded.bc;
+insert into public.item_info (item, cls) values ('cloud_sky_machine', 'epic')
+on conflict (item) do update set cls = excluded.cls;

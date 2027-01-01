@@ -616,10 +616,19 @@ const DN_MAX_LIGHTS = 160; // at most this many block lights on the screen (a bi
 // (owner, Nov 21 2026: "lights must not add up, only combine, so many lights together aren't too bright; the colour of
 // many is the colour of one"; then "the line where they meet showed") one canvas for how much light (grey), one for
 // the lights' colour; lights are laid over each other normally, so they blend smoothly and never go past white
-const DN_NIGHT_MUL = [92, 100, 128];
+// (owner, Jan 1 2027: "kapag nag-gabi medyo blue yung paligid, tapos kapag natamaan ng circle ng character mag-normal
+// yung kulay") the night colour bluer (about as dark as before: [92, 100, 128]), and a character's own circle is at
+// full strength (DN_SELF_LIGHT) so its middle shows the true colours
+// (owner, Jan 1 2027, later: "yung mga blocks mag-iiba kulay kapag gabi kapag di natamaan ng circle ng lights sa
+// character or sa torch or sa hand torch or kahit anong ilaw") bluer still, and EVERY light (blocks, doors, beams,
+// the sleigh: DN_CHAR_LIGHT) at full strength too, so inside any light the blocks show their true colours
+const DN_NIGHT_MUL = [80, 90, 132]; // (less blue: was [64, 82, 168], then [72, 86, 148])
+const DN_SELF_LIGHT = 1;
+const DN_MOON_BLUE = '#3a64d8', // the moonlight hue the unlit world takes at night
+  DN_MOON_HUE = 0.28; // (Jan 1 2027: 0.6 -> 0.4 -> 0.28, owner: "bawasan mo lang konti yung pagka-blue", twice) // how much (0 = none, 1 = all blue)
 const DN_TINT_MAX = 0.32, // how strong the lights' colour gets at full night
   DN_BLOCK_LIGHT = 0.78, // (no longer used: light blocks now take DN_CHAR_LIGHT, the character's strength)
-  DN_CHAR_LIGHT = 0.8; // at full night the world is multiplied by this colour (darker, a little blue)
+  DN_CHAR_LIGHT = 1; // a light's strength in the middle (1 = the true colours there; was 0.8)
 const DN_CV = {};
 // (Dec 15 2026, owner: "medyo lag, pano maipalakas, lalo sa low end device") the night's light / darkness maps are
 // soft, so they are made at DN_LIGHT_SCALE of the screen (half: 4x fewer pixels to fill each frame, 1/3 on LOW / LOWEST
@@ -703,7 +712,9 @@ function drawDayNightLight(ox, oy) {
     const torch = typeof thLightOf === 'function' ? thLightOf(ch) : null;
     // (owner, Dec 27 2026: "kapag gabi medyo malaki parin yung circle nung sa character, dapat same na sa torch kung wala
     // siyang suot na mining hat at hand torch") without one: the size of a Torch block's light (DN_BLOCK_R)
-    lights.push([ox + (ch.x + (ch.w || 0) / 2) * Z, oy + (ch.y + (ch.h || 0) * 0.45) * Z, (torch ? Math.max(DN_LIGHT_R, torch.night) : DN_BLOCK_R) * T, null, torch ? 1 : DN_CHAR_LIGHT]);
+    // (owner, Jan 1 2027: "balik mo rin yung size ng laki ng circle sa character pag gabi") back to the old, bigger one
+    // (DN_LIGHT_R, 4.6 tiles); then (same day) "balik mo ulit sa maliit": the Torch block's size again (DN_BLOCK_R)
+    lights.push([ox + (ch.x + (ch.w || 0) / 2) * Z, oy + (ch.y + (ch.h || 0) * 0.45) * Z, (torch ? Math.max(DN_LIGHT_R, torch.night) : DN_BLOCK_R) * T, null, torch ? 1 : DN_SELF_LIGHT]);
   }
   // (Dec 28 2026) Santa's Sleigh's reindeer light like a player (santacar.js SLEIGH_LIGHTS, drawn this frame)
   if (typeof SLEIGH_LIGHTS !== 'undefined') for (const [lx, ly, lt] of SLEIGH_LIGHTS) if (lt === now) lights.push([lx, ly, DN_BLOCK_R * TS * Z, null, DN_CHAR_LIGHT]);
@@ -764,15 +775,21 @@ function drawDayNightLight(ox, oy) {
   // see-through white picture laid normally over the black: where lights meet they blend smoothly (1 - (1-a)(1-b)),
   // never past white, no seam
   const wsp = dnSprite('#ffffff');
+  // (Jan 1 2027) the same lights as see-through white on a clear canvas: where the moonlight blue is taken away (4.)
+  const [Ac, Ax] = dnCanvas('lightA', LS);
+  Ax.clearRect(0, 0, W, H);
   for (const l of lights)
     if (seen(l)) {
       // (Dec 27 2026) a beam's circles keep the brightest, not add up: crossing beams are as bright as one
       Lx.globalCompositeOperation = l[5] ? 'lighten' : 'source-over';
       Lx.globalAlpha = l[5] ? Math.min(1, l[4] * 1.15) : l[4];
       Lx.drawImage(wsp, l[0] - l[2], l[1] - l[2], l[2] * 2, l[2] * 2);
+      Ax.globalAlpha = Lx.globalAlpha;
+      Ax.drawImage(wsp, l[0] - l[2], l[1] - l[2], l[2] * 2, l[2] * 2);
     }
   Lx.globalCompositeOperation = 'source-over';
   Lx.globalAlpha = 1;
+  Ax.globalAlpha = 1;
   // (owner, Dec 27 2026: "yung mismong isang tile lang yung nag-li-light, gaya sa vend, pero hindi circle, isang buong
   // tile lang, walang radius") a Prism Crystal Background tile (natplat.js) lights exactly its own square
   // (owner, Dec 28 2026: "nagkakaroon ng shadow ... kapag sa prism na bg") a tile with a see-through block in front
@@ -791,7 +808,11 @@ function drawDayNightLight(ox, oy) {
     Lx.fillStyle = '#fff';
     for (let ty = y0; ty <= y1; ty++)
       for (let tx = x0; tx <= x1; tx++)
-        if ((bg[ty * WW + tx] === PRISMBG || DN_TILE_LIT.has(bg[ty * WW + tx])) && dnPrismSeen(fg[ty * WW + tx])) Lx.fillRect(Math.floor(ox + tx * T), Math.floor(oy + ty * T), Math.ceil(T) + 1, Math.ceil(T) + 1);
+        if ((bg[ty * WW + tx] === PRISMBG || DN_TILE_LIT.has(bg[ty * WW + tx])) && dnPrismSeen(fg[ty * WW + tx])) {
+          Lx.fillRect(Math.floor(ox + tx * T), Math.floor(oy + ty * T), Math.ceil(T) + 1, Math.ceil(T) + 1);
+          Ax.fillStyle = '#fff';
+          Ax.fillRect(Math.floor(ox + tx * T), Math.floor(oy + ty * T), Math.ceil(T) + 1, Math.ceil(T) + 1);
+        }
   }
   // the backdrop's own lights (DN_GLOW above), the world's walls and blocks cut out of them
   if (DN_GLOW_T === now && DN_CV.glow) {
@@ -866,6 +887,7 @@ function drawDayNightLight(ox, oy) {
     if (BLc && BLc.width === DN_MOON_HOLE.width && BLc.height === DN_MOON_HOLE.height) hx.drawImage(BLc, 0, 0);
     hx.globalCompositeOperation = 'source-over';
     Lx.drawImage(DN_MOON_HOLE, 0, 0);
+    Ax.drawImage(DN_MOON_HOLE, 0, 0); // (the moon keeps its own colour too)
   }
   // 2. the darkness: the night colour, lifted to white where there is light (screen = night + (1 - night) * light)
   const mul = DN_NIGHT_MUL.map((v) => Math.round(255 + (v - 255) * (dark / DN_DARK))),
@@ -885,10 +907,24 @@ function drawDayNightLight(ox, oy) {
     for (const l of tinted) x.drawImage(dnSprite(l[3]), l[0] - l[2], l[1] - l[2], l[2] * 2, l[2] * 2);
     Gc = c;
   }
+  // 4. (owner, Jan 1 2027: "di parin nag-iba itsura, parang patay na kulay") moonlight: everything no light reaches
+  // takes a blue hue (the 'color' blend keeps each pixel's brightness, swaps its colour for blue), then the darkness
+  // below; inside any light (the clear-canvas copy cut out of the blue) the blocks keep their true colours
+  const [Bc, Bx] = dnCanvas('moonblue', LS);
+  Bx.setTransform(1, 0, 0, 1, 0, 0);
+  Bx.fillStyle = DN_MOON_BLUE;
+  Bx.fillRect(0, 0, Bc.width, Bc.height);
+  Bx.globalCompositeOperation = 'destination-out';
+  Bx.drawImage(Ac, 0, 0);
+  Bx.globalCompositeOperation = 'source-over';
   g.save();
   g.setTransform(1, 0, 0, 1, 0, 0);
-  g.globalCompositeOperation = 'multiply';
   g.imageSmoothingEnabled = true; // (the small maps stretched softly)
+  g.globalCompositeOperation = 'color';
+  g.globalAlpha = DN_MOON_HUE * (dark / DN_DARK);
+  g.drawImage(Bc, 0, 0, W, H);
+  g.globalAlpha = 1;
+  g.globalCompositeOperation = 'multiply';
   g.drawImage(Mc, 0, 0, W, H);
   if (Gc) {
     g.globalCompositeOperation = 'screen';

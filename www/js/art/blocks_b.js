@@ -193,18 +193,18 @@ Object.assign(HD_TEX, {
     for (const [i, j] of [[5, 5], [6, 5], [5, 6], [7, 5], [5, 7]]) P(i, j, '#ffffff');
   },
   // see-through wooden lattice background: diagonal slats crossing, with lit edges
-  lattice_background(x, { P, R }) {
+  // (owner, Jan 1 2027: "yung lattice background i-combine mo lahat kapag magkakatabi") seamless: the slats repeat
+  // every 16 px (32 / 16 fits, so the next tile carries on the same lines) and the frame bars at the top and bottom
+  // are gone, so side-by-side / stacked Lattice Backgrounds read as one lattice
+  lattice_background(x, { P }) {
     x.clearRect(0, 0, 32, 32);
     for (let j = 0; j < 32; j++)
       for (let i = 0; i < 32; i++) {
-        const a = (((i + j) % 10) + 10) % 10, // down-right slats
-          b = (((i - j) % 10) + 10) % 10; // up-right slats
-        if (b < 3) P(i, j, b === 0 ? '#c98a52' : b === 1 ? '#a86c3c' : '#5a3a20');
-        if (a < 3) P(i, j, a === 0 ? '#e0a868' : a === 1 ? '#b87a46' : '#6b4424');
+        const a = (((i + j) % 16) + 16) % 16, // down-right slats
+          b = (((i - j) % 16) + 16) % 16; // up-right slats
+        if (b < 4) P(i, j, ['#c98a52', '#a86c3c', '#8a5a32', '#5a3a20'][b]);
+        if (a < 4) P(i, j, ['#e0a868', '#c98a52', '#b87a46', '#6b4424'][a]);
       }
-    R(0, 0, 32, 2, '#5a3a20');
-    R(0, 0, 32, 1, '#8a5a32');
-    R(0, 30, 32, 2, '#5a3a20');
   },
   // white gallery wall splattered with paint blobs and drips
   art_wall(x, { P, R, E }) {

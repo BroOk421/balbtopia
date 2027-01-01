@@ -221,21 +221,44 @@
   });
 })();
 
-// Sand: soft beige grains with little ripples left by the wind, a few darker and shiny grains; seamless
+// Sand (owner, Jan 1 2027: "simplehan mo nga lang yung sand, parang dirt lang dapat pero kulay parin ng sand"): the
+// Dirt's own wavy inside tile (tile_dirt_0, its first 32 px) recoloured by brightness into sand colours (SAND_RAMP).
+// Until the dirt picture has loaded, plain sand; then the picture is made again (NEWART / ICON dropped once).
+const SAND_RAMP = ['#a8864c', '#c09e62', '#d4b474', '#e3c787', '#eed699', '#f6e3ae']; // dark -> light
+let SAND_FROM_DIRT = false;
 Object.assign(HD_TEX, {
-  sand(x, { P }) {
+  sand(x, { R }) {
+    const im = typeof IMG !== 'undefined' ? IMG.tile_dirt_0 : null;
+    if (!(im && im.complete && im.width)) {
+      R(0, 0, 32, 32, SAND_RAMP[3]);
+      return;
+    }
+    SAND_FROM_DIRT = true;
+    const t = document.createElement('canvas');
+    t.width = t.height = 32;
+    const tx = t.getContext('2d');
+    tx.drawImage(im, 0, 0, 32, 32, 0, 0, 32, 32);
+    const d = tx.getImageData(0, 0, 32, 32).data,
+      lum = (k) => d[k] * 0.3 + d[k + 1] * 0.59 + d[k + 2] * 0.11;
+    // each of the dirt's few colours gets a sand shade by its RANK in brightness (so its wide bands spread over the
+    // ramp instead of bunching up because of a couple of dark specks)
+    const uniq = [...new Set(Array.from({ length: 1024 }, (_, n) => Math.round(lum(n * 4))))].sort((a, b) => a - b);
     for (let j = 0; j < 32; j++)
       for (let i = 0; i < 32; i++) {
-        const ripple = Math.sin((i / 32) * Math.PI * 4 + Math.sin((j / 32) * Math.PI * 2) * 1.2 + (j / 32) * Math.PI * 6),
-          n = hdNoise(i, j, 11);
-        let col = ripple > 0.75 ? '#f6dfa4' : ripple < -0.8 ? '#d2b674' : '#e8cf8e';
-        if (n < 0.1) col = '#c8a862';
-        else if (n > 0.95) col = '#fff4cc';
-        else if (n > 0.9) col = '#a8884a';
-        P(i, j, col);
+        const r = uniq.indexOf(Math.round(lum((j * 32 + i) * 4))),
+          n = Math.min(SAND_RAMP.length - 1, Math.floor((r / Math.max(1, uniq.length - 1)) * (SAND_RAMP.length - 0.01)));
+        R(i, j, 1, 1, SAND_RAMP[n]);
       }
   },
 });
+(function sandWait() {
+  const im = typeof IMG !== 'undefined' ? IMG.tile_dirt_0 : null;
+  if (!(im && im.complete && im.width)) return setTimeout(sandWait, 300);
+  if (!SAND_FROM_DIRT && typeof NEWART !== 'undefined') {
+    delete NEWART.sand;
+    if (typeof ICON !== 'undefined') delete ICON.sand;
+  }
+})();
 
 // The two paintings, redrawn as our own pictures: a white duck on a sunset pond, a brown puppy with a ball.
 // (Same bevelled wooden frame with gold studs as before.)

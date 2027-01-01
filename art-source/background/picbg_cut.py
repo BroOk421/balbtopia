@@ -8,7 +8,7 @@ import sys
 from PIL import Image
 
 ROOT = sys.argv[1] if len(sys.argv) > 1 else '.'
-for name in ('city', 'starry_sea', 'sunset_lake', 'alpine_dawn', 'sakura_valley', 'chocolate_land'):
+for name in ('city', 'starry_sea', 'sunset_lake', 'alpine_dawn', 'sakura_valley', 'chocolate_land', 'beach'):
     im = Image.open(ROOT + '/art-source/background/pics/%s.png' % name).convert('RGB')
     w = round(im.height * 1620 / 971)
     x0 = (im.width - w) // 2

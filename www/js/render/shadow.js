@@ -7,8 +7,9 @@
 // The name tag and chat bubble are kept out of it (noted while drawing, drawn after on the screen) so they cast no
 // shadow and stay over the pet.
 // ===== shadow =====
-const SHADOW_DX = -2,
-  SHADOW_DY = 2,
+// (owner, Jan 1 2027: "yung mga shadow ng blocks, trees, character ... medyo layo mo pa ng konti") 2 -> 3 world px
+const SHADOW_DX = -3,
+  SHADOW_DY = 3,
   SHADOW_ALPHA = 0.2,
   SHADOW_BOX = { l: 110, t: 40, b: 10 }; // world px round the character's box: big pets (l), hair / flames / wings (t)
 // one small canvas the size of the box, reused (grown when needed)

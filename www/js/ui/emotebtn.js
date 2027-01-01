@@ -182,6 +182,9 @@ function emoBtnIcon(k, s) {
     'body.hbcol #emoBtn{background:var(--hbCol) !important}' +
     '#emoBtn canvas{width:26px;height:26px;image-rendering:pixelated;display:block}' +
     '#emoBtn.on{outline:2px solid var(--sun,#ffd23f);outline-offset:1px}' +
+    '#emoBtn,body.hbcol #emoBtn{background:none !important;border:0 !important;box-shadow:none !important}' +
+    '#emoBtn img,#emoBtn canvas.emoface{width:32px;height:auto;image-rendering:pixelated;display:block;filter:drop-shadow(0 2px 0 rgba(0,0,0,.35))}' +
+    '#emoBtn:hover canvas.emoface{filter:brightness(1.12) drop-shadow(0 2px 0 rgba(0,0,0,.35))}#emoBtn.on{outline:0}#emoBtn.on canvas.emoface{filter:drop-shadow(0 0 3px var(--sun,#ffd23f))}' +
     '#emoPanel{position:absolute;top:100%;right:0;margin-top:54px;z-index:30;display:grid;grid-template-columns:repeat(5,58px);gap:6px;padding:10px;' +
     'background:rgba(10,21,48,.94);border:2px solid var(--b-edge,#0a1530);border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.45)}' +
     '#emoPanel[hidden]{display:none}' +
@@ -191,6 +194,12 @@ function emoBtnIcon(k, s) {
     '#emoPanel button:hover{filter:brightness(1.2)}' +
     '#emoPanel button[aria-pressed="true"]{border-color:var(--sun,#ffd23f)}' +
     '#emoPanel canvas{width:32px;height:32px;image-rendering:pixelated;display:block}' +
+    '#emoPanel canvas.emohead{width:44px !important;height:36px !important;image-rendering:auto !important}' +
+    '#emoPanel canvas.emoface{width:44px;height:40px;image-rendering:pixelated;display:block;filter:drop-shadow(0 2px 0 rgba(0,0,0,.35))}' +
+    // (owner: "wag mo na lagyan ng button, parang sa emojis lang") the faces sit on the panel with no box round each
+    '#emoPanel button{background:none !important;border:0 !important;box-shadow:none !important;padding:2px 0 !important}' +
+    '#emoPanel button:hover canvas.emoface{filter:brightness(1.12) drop-shadow(0 2px 0 rgba(0,0,0,.35))}' +
+    '#emoPanel button[aria-pressed="true"] canvas.emoface{filter:drop-shadow(0 0 3px var(--sun,#ffd23f)) drop-shadow(0 0 2px var(--sun,#ffd23f))}' +
     'body.landing #emoBtn,body.landing #emoPanel,body.rvbrun #emoPanel{display:none !important}';
   document.head.appendChild(st);
 }
@@ -201,7 +210,90 @@ EMO_BTN.type = 'button';
 EMO_BTN.title = 'Emotes';
 EMO_BTN.setAttribute('aria-label', 'Emotes');
 EMO_BTN.setAttribute('aria-expanded', 'false');
-EMO_BTN.appendChild(emoBtnIcon('omg', 2));
+// (owner, Jan 1 2027: "palitan mo yung emojis icon", his face picture, the picture itself as the button like the Balb
+// Diary: art-source/ui/hud_icons_cut.py -> assets/ui/hud_emotes.png)
+// (then "yung sa face, i-ayon mo yung kulay ng player") the face takes YOUR skin colour (emoSkinPic): the button's
+// and every face in the list, redrawn when the list opens / your skin changes
+const EMO_SKIN_SRC = ['#ffb49f', '#eda096', '#e9a09a', '#dc8d86', '#c1766a', '#bb7075'],
+  EMO_SKIN_REF = [0xed, 0xa0, 0x96], // the face's main colour, matched to FACE_COLOR[skin][0]
+  EMO_PICS = {};
+function emoPicLoad(src) {
+  if (EMO_PICS[src]) return EMO_PICS[src];
+  const im = new Image();
+  im.src = src;
+  im.onload = () => emoSkinRefresh(true);
+  return (EMO_PICS[src] = im);
+}
+const EMO_SKIN_SET = new Set(EMO_SKIN_SRC.map((h) => parseInt(h.slice(1), 16)));
+function emoSkinPic(src, c) {
+  const im = emoPicLoad(src);
+  if (!im.complete || !im.naturalWidth) return c;
+  c.width = im.naturalWidth;
+  c.height = im.naturalHeight;
+  const x = c.getContext('2d');
+  x.clearRect(0, 0, c.width, c.height);
+  x.drawImage(im, 0, 0);
+  const sk = (typeof FACE_COLOR !== 'undefined' && FACE_COLOR[typeof skin !== 'undefined' ? skin : 'porcelain']) || null;
+  if (!sk) return c;
+  const t = [1, 3, 5].map((k) => parseInt(sk[0].slice(k, k + 2), 16)),
+    d = x.getImageData(0, 0, c.width, c.height),
+    p = d.data;
+  for (let i = 0; i < p.length; i += 4) {
+    if (!p[i + 3] || !EMO_SKIN_SET.has((p[i] << 16) | (p[i + 1] << 8) | p[i + 2])) continue;
+    for (let n = 0; n < 3; n++) p[i + n] = Math.max(0, Math.min(255, Math.round((t[n] * p[i + n]) / EMO_SKIN_REF[n])));
+  }
+  x.putImageData(d, 0, 0);
+  return c;
+}
+let EMO_SKIN_NOW = null;
+function emoSkinRefresh(force) {
+  const sNow = typeof skin !== 'undefined' ? skin : '';
+  if (!force && sNow === EMO_SKIN_NOW) return;
+  EMO_SKIN_NOW = sNow;
+  for (const c of document.querySelectorAll('#emoBtn canvas.emoface,#emoPanel canvas.emoface')) if (!c.dataset.k || !emoHeadPic(c.dataset.k, c)) emoSkinPic(c.dataset.src, c);
+}
+function emoFaceCanvas(src) {
+  const c = document.createElement('canvas');
+  c.className = 'emoface';
+  c.dataset.src = src;
+  return emoSkinPic(src, c);
+}
+EMO_BTN.appendChild(emoFaceCanvas('assets/ui/hud_emotes.png'));
+// (then "yung itsura din sana, kung ano yung mukha nila kapag nag-thumbs up or love, yung mismong ulo lang") each face in
+// the list is YOUR character's head exactly as the emote shows it in the world: your skin's standing picture
+// (idle_open) cut at the neck, with that emote's face picture over it (blockybody.js blockyImg(skin, 'expr_...');
+// Love adds its heart eyes, emotes.js LOVE_EYES / loveEyeBoxes). Until those have loaded, the drawn face above.
+const EMO_EXPR = { nice: 'expr_nice', love: 'expr_love', omg: 'expr_omg', cry: 'expr_cry_05', angry: 'expr_angry', sleep: 'expr_sleep', dance: 'expr_nice', troll: 'expr_troll' },
+  EMO_HEAD = { top: 46, h: 96 }; // the head in the 118 x 215 character picture
+function emoHeadPic(k, c) {
+  const sk = typeof skin !== 'undefined' ? skin : 'porcelain',
+    base = IMG['skin_' + sk + '_open'],
+    ex = typeof blockyImg === 'function' ? blockyImg(sk, EMO_EXPR[k]) || blockyImg('porcelain', EMO_EXPR[k]) : null;
+  if (!base || !base.naturalWidth || !ex) return false;
+  c.width = base.naturalWidth;
+  c.height = EMO_HEAD.h;
+  const x = c.getContext('2d');
+  x.clearRect(0, 0, c.width, c.height);
+  x.imageSmoothingEnabled = false;
+  x.drawImage(base, 0, -EMO_HEAD.top);
+  x.drawImage(ex, 0, -EMO_HEAD.top);
+  if (k === 'love' && typeof loveEyeBoxes === 'function' && typeof LOVE_EYES !== 'undefined' && LOVE_EYES.naturalWidth) {
+    const hb = loveEyeBoxes();
+    if (hb) for (const [x0, y0, w, h] of hb) x.drawImage(LOVE_EYES, x0, y0, w, h, x0, y0 - EMO_HEAD.top, w, h);
+  }
+  c.classList.add('emohead');
+  return true;
+}
+function emoHeadCanvas(k) {
+  const c = emoFaceCanvas('assets/ui/emote_' + k + '.png');
+  c.dataset.k = k;
+  emoHeadPic(k, c);
+  return c;
+}
+function emoHeadRefresh() {
+  for (const c of EMO_PANEL.querySelectorAll('canvas[data-k]')) emoHeadPic(c.dataset.k, c);
+}
+setInterval(() => emoSkinRefresh(!!document.querySelector('#emoPanel canvas[data-k]:not(.emohead)')), 1500); // (also until the heads have loaded)
 EMO_PANEL.id = 'emoPanel';
 EMO_PANEL.hidden = true;
 EMO_PANEL.setAttribute('role', 'menu');
@@ -212,7 +304,9 @@ for (const [k, name] of EMO_BTN_LIST) {
   b.dataset.emo = k;
   b.title = name + ' (/' + k + ')';
   b.setAttribute('role', 'menuitem');
-  b.appendChild(emoBtnIcon(k, 3));
+  // (owner, Jan 1 2027: "parang yung sa emojis icon, yung mukha lang, tapos may text sa baba") his Emotes face with
+  // each emote's eyes / brows / mouth (art-source/ui/emote_faces.py -> assets/ui/emote_<k>.png), the name under it
+  b.appendChild(emoHeadCanvas(k));
   b.appendChild(document.createTextNode(name.toUpperCase()));
   EMO_PANEL.appendChild(b);
 }
@@ -234,7 +328,7 @@ function emoPanelShow(on) {
   EMO_PANEL.hidden = !on;
   EMO_BTN.classList.toggle('on', on);
   EMO_BTN.setAttribute('aria-expanded', String(on));
-  if (on) emoBtnMark();
+  if (on) emoBtnMark(), emoSkinRefresh(true);
 }
 EMO_BTN.onclick = (e) => {
   e.stopPropagation();

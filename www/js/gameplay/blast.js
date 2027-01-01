@@ -301,10 +301,19 @@ genWorld = function (name) {
   return _genWorldBlast(name);
 };
 // with no weather machine on, the island shows the desert (the machines still win while one is on)
+// (owner, Jan 1 2027: "etong beach, kapag nag-beach blast yan yung magiging background") BEACH_BG_NOW tells
+// world/citymachine.js to show the beach sunset picture (PIC_BEACH) instead of the Desert Machine's backdrop
+let BEACH_BG_NOW = false;
 const _currentWeatherBlast = currentWeather;
 currentWeather = function () {
   const w = _currentWeatherBlast();
-  return w === null && inWorld && worldBg === 'desert' ? 'desert' : w;
+  // no weather machine on (winter's snow doesn't count: the island stays a beach). Worked out from the tiles, not
+  // from w: weather.js hands back its remembered weatherNow, which is set below while it is the beach
+  let on = false;
+  if (inWorld && worldBg === 'desert') for (let i = 0; i < fg.length && !on; i++) if (isWeatherT(fg[i]) && !(vari[i] & WEATHER_OFF)) on = true;
+  BEACH_BG_NOW = inWorld && worldBg === 'desert' && !on;
+  if (BEACH_BG_NOW) weatherNow = 'sunny'; // (no winter snow falling / snowy trees on the island)
+  return BEACH_BG_NOW ? 'desert' : w;
 };
 
 // ---------- using it ----------
